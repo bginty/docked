@@ -36,6 +36,7 @@ import {
   PackCinematicBack,
   revealTiming,
 } from "./pack-cinematic";
+import { useEnvironmentPresentation as useLoungePresentation } from "./environment-context";
 import { PackPullShare } from "./pack-pull-share";
 import {
   cinemaEligible,
@@ -140,6 +141,30 @@ export default function PackOpening(props: PackOpeningProps) {
   const revealControl = useRef<HTMLButtonElement>(null);
   const skipControl = useRef<HTMLButtonElement>(null);
   const card = receipt?.cards[index];
+  const { loungeAvailable } = useLoungePresentation();
+  const announced = useRef(new Set<string>());
+  useEffect(() => {
+    if (
+      !loungeAvailable ||
+      !props.commercial ||
+      replaying ||
+      stage !== "revealed" ||
+      !receipt ||
+      !card ||
+      !["ICON", "LEGENDARY"].includes(card.tier) ||
+      announced.current.has(card.id)
+    )
+      return;
+    announced.current.add(card.id);
+    void fetch("/api/locker-room", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "reveal",
+        input: { pack: receipt.id, card: card.id },
+      }),
+    }).catch(() => {});
+  }, [loungeAvailable, props.commercial, replaying, stage, receipt, card]);
   const prototype =
     cinemaEligible(card?.sport, card?.tier) &&
     !(props.preview && props.legacyRevealPreview);
@@ -454,6 +479,7 @@ export default function PackOpening(props: PackOpeningProps) {
       </div>
       <div className="pack-minor-actions">
         <PackPullShare
+          owned
           card={card}
           prominent={headlinePull(card)}
           label="Share My Pull"
@@ -994,6 +1020,7 @@ export default function PackOpening(props: PackOpeningProps) {
                   <div>
                     {cinematic && (
                       <PackPullShare
+                        owned
                         card={card}
                         prominent={headlinePull(card)}
                         label="Share My Pull"

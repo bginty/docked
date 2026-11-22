@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { useEnvironmentPresentation } from "./environment-context";
 import type { AwardedCard } from "@/core/pack-opening";
 
 // Preload code on intent, without rasterising nine images or touching inventory.
@@ -9,12 +10,15 @@ const loadPullPreview = () => import("./pack-pull-preview");
 export function PackPullShare({
   card,
   prominent = false,
+  owned = false,
   label = "Share",
 }: {
   card: AwardedCard;
   prominent?: boolean;
+  owned?: boolean;
   label?: "Share" | "Share My Pull";
 }) {
+  const { loungeAvailable } = useEnvironmentPresentation();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<AwardedCard | null>(null);
   const [PullImagePreview, setPreview] = useState<
@@ -82,7 +86,16 @@ export function PackPullShare({
       {open && selected && PullImagePreview && (
         <PullImagePreview
           card={selected}
-          autoShare
+          loungeHref={
+            owned && loungeAvailable
+              ? "/fantasy/social?" +
+                new URLSearchParams({
+                  channel: selected.sport,
+                  shareCard: selected.id,
+                })
+              : undefined
+          }
+          autoShare={!(owned && loungeAvailable)}
           onClose={() => setOpen(false)}
         />
       )}

@@ -1,0 +1,233 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+
+import { checkLoungePulls } from "../fixtures/lounge-pull-checks";
+import { multiSportDatabase } from "../fixtures/multi-sport-db";
+import { messageInput, eligibleAnnouncement } from "../../src/core/locker-room";
+
+test("Lounge media and sender are server-owned; channels and announcement defaults are bounded", () => {
+  const command = { requestId: randomUUID(), channel: "main", body: "My pull" };
+  assert(messageInput.safeParse(command).success);
+  for (const extra of [
+    { channel: "nba" },
+    { card: { name: "Invented" } },
+    { imageUrl: "https://invalid" },
+    { userId: randomUUID() },
+    { body: "https://invalid" },
+  ])
+    assert(!messageInput.safeParse({ ...command, ...extra }).success);
+  assert(eligibleAnnouncement("ICON", "anonymous", "customer", true));
+  for (const tier of ["CORE", "RARE", "ELITE", "ULTRA_RARE"])
+    assert(!eligibleAnnouncement(tier, "named", "customer", true));
+  assert(!eligibleAnnouncement("LEGENDARY", "off", "customer", true));
+  assert(!eligibleAnnouncement("ICON", "named", "test", true));
+  assert(!eligibleAnnouncement("ICON", "named", "reconciliation", true));
+  assert(!eligibleAnnouncement("ICON", "named", "customer", false));
+});
+test("Lounge migration: verified member admission, consent, ownership of messages, duplicate keys, channel replies, blocks, muted and retired sessions", async () => {
+  const d = await multiSportDatabase(undefined, false, undefined, true, true);
+  try {
+    await d.q(
+      "insert into private.region_policies(country,state,version,effective_from,effective_to,review_at,approved,minimum_age,evidence,features) values('AU','NSW','lounge-qa','2020-01-01','2100-01-01','2100-01-01',true,18,'Isolated Lounge test',array['public_profiles','community_social'])",
+    );
+    const ids: string[] = [];
+    for (const u of [d.user, d.other]) {
+      await d.q(
+        "insert into public.profiles(id,country,state,age_attested,accepted_version) values($1,'AU','NSW',true,'lounge-qa')",
+        [u],
+      );
+      ids.push(
+        (
+          await d.q(
+            "insert into private.social_profiles(user_id,handle,display_name,visibility) values($1,$2,'Fictional member','members') returning id",
+            [u, "qa" + u.replaceAll("-", "").slice(0, 14)],
+          )
+        )[0].id,
+      );
+    }
+    const login = async (u: string) => {
+      await d.pg.exec("reset role");
+      await d.asUser(u);
+      await d.pg.exec("set role docked_app");
+    };
+    await login(d.user);
+    assert.equal(
+      (await d.q("select private.lounge_actor(false) id"))[0].id,
+      null,
+    );
+    await assert.rejects(
+      d.q("insert into private.lounge_members(profile_id) values($1)", [
+        ids[0],
+      ]),
+      /permission denied/i,
+    );
+    await d.pg.exec("reset role");
+    const enter = async () =>
+      (await d.q("select private.enter_member_lounge(false) as id"))[0].id;
+    await login(d.user);
+    assert.equal(await enter(), null);
+    await d.pg.exec("reset role");
+    await d.q("update private.lounge_release set members_enabled=true");
+    await login(d.user);
+    assert.equal(await enter(), null, "unverified phone");
+    for (const [index, user] of [d.user, d.other].entries()) {
+      await d.pg.exec("reset role");
+      await d.q("update auth.users set phone=$2,phone_confirmed_at=now() where id=$1", [
+        user, "+6149157000" + index,
+      ]);
+      await login(user);
+      assert.equal(await enter(), ids[index]);
+      assert.equal(await enter(), ids[index], "repeat visit");
+      await assert.rejects(d.q("update private.lounge_release set members_enabled=false"), /permission denied/i);
+    }
+    await d.pg.exec("reset role");
+    await d.q("update private.lounge_members set banned=true where profile_id=$1", [ids[0]]);
+    await login(d.user);
+    assert.equal(await enter(), null, "re-entry preserves ban");
+    await d.pg.exec("reset role");
+    await d.q("update private.lounge_members set banned=false where profile_id=$1", [ids[0]]);
+    await login(d.user);
+    const rid = randomUUID();
+    const send = (
+      actor: string,
+      id = rid,
+      channel = "main",
+      parent: string | null = null,
+    ) =>
+      d.q(
+        "insert into private.lounge_messages(channel,author_id,request_id,body,reply_to) values($1,$2,$3,'Great pull',$4) returning id",
+        [channel, actor, id, parent],
+      );
+    await assert.rejects(send(ids[0]), /row-level security/);
+    await d.q(
+      "insert into private.lounge_preferences(profile_id,guidelines) values($1,'locker-room-v1')",
+      [ids[0]],
+    );
+    const mid = (await send(ids[0]))[0].id;
+    await assert.rejects(send(ids[0]), /duplicate key/);
+    await assert.rejects(send(ids[1], randomUUID()), /row-level security/);
+    await assert.rejects(send(ids[0], randomUUID(), "afl", mid), /foreign key/);
+    await login(d.other);
+    assert.equal(
+      (await d.q("select id from private.lounge_messages")).length,
+      1,
+    );
+    // The transport carries no message text, user details, or frozen card metadata.
+    await d.pg.exec("reset role");
+    assert.deepEqual(
+      (await d.q("select payload,topic,private from realtime.messages"))[0],
+      { payload: {}, topic: "lounge:main", private: true },
+    );
+    await login(d.other);
+    await assert.rejects(d.q("select private.lounge_review()"), /Owner MFA/);
+    await d.q(
+      "insert into private.lounge_reports(reporter,message,target,reason) values($1,$2,'message','spam')",
+      [ids[1], mid],
+    );
+    await assert.rejects(
+      d.q("select * from private.lounge_reports"),
+      /permission denied/,
+    );
+    await d.pg.exec("reset role");
+    await d.q(
+      "insert into private.roles(user_id,role) values($1,'owner') on conflict(user_id) do update set role='owner'",
+      [d.other],
+    );
+    await login(d.other);
+    const report = (await d.q("select private.lounge_review() r"))[0].r
+      .reports[0];
+    const reviewKey = randomUUID();
+    const review = () =>
+      d.q(
+        "select private.lounge_moderate($1,$2,'warn','Please follow the community guidelines',null) id",
+        [report.id, reviewKey],
+      );
+    assert.equal((await review())[0].id, (await review())[0].id);
+    await login(d.user);
+    assert.match(
+      (await d.q("select private.lounge_warning() note"))[0].note,
+      /guidelines/,
+    );
+    await d.q(
+      "select private.lounge_device('https://fcm.googleapis.com/fake', '{}', 'enable')",
+    );
+    await d.q(
+      "update private.lounge_preferences set replies=true where profile_id=$1",
+      [ids[0]],
+    );
+    await login(d.other);
+    await d.q(
+      "insert into private.lounge_preferences(profile_id,guidelines) values($1,'locker-room-v1')",
+      [ids[1]],
+    );
+    await send(ids[1], randomUUID(), "main", mid);
+    await d.pg.exec("reset role");
+    await d.pg.exec("set role docked_lounge_push");
+    const jobs = await d.q("select * from private.claim_lounge_push()");
+    assert.equal(jobs.length, 1);
+    assert.equal(
+      (await d.q("select * from private.claim_lounge_push()")).length,
+      0,
+    );
+    await d.q("select private.finish_lounge_push($1,$2,'expired')", [
+      jobs[0].id,
+      jobs[0].lease,
+    ]);
+    await login(d.user);
+    assert.equal(
+      (
+        await d.q(
+          "select private.lounge_device('https://fcm.googleapis.com/fake','{}','status') enabled",
+        )
+      )[0].enabled,
+      false,
+    );
+    await checkLoungePulls(d, ids[0]);
+    await d.pg.exec("reset role");
+    await d.q(
+      "insert into private.social_blocks(actor_id,target_id) values($1,$2)",
+      ids,
+    );
+    await login(d.other);
+    assert.equal(
+      (await d.q("select id from private.lounge_messages where id=$1", [mid]))
+        .length,
+      0,
+    );
+    await d.pg.exec("reset role");
+    await d.q(
+      "update private.lounge_members set muted_until=now()+interval '1 hour' where profile_id=$1",
+      [ids[0]],
+    );
+    await login(d.user);
+    await assert.rejects(send(ids[0], randomUUID()), /row-level security/);
+    await d.pg.exec("reset role");
+    await d.q(
+      "update auth.sessions set not_after=now()-interval '2 minutes' where id=$1",
+      [d.sessions[d.user]],
+    );
+    await login(d.user);
+    assert.equal(
+      (await d.q("select id from private.lounge_messages")).length,
+      0,
+    );
+    for (const role of [
+      "anon",
+      "authenticated",
+      "service_role",
+      "docked_commercial_app",
+    ])
+      assert.equal(
+        (
+          await d.q(
+            "select has_table_privilege($1,'private.lounge_messages','select') ok",
+            [role],
+          )
+        )[0].ok,
+        false,
+      );
+  } finally {
+    await d.pg.close();
+  }
+});

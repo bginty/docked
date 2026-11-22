@@ -72,6 +72,28 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     (async () => {
       const data = event.data?.json();
+      if (data?.kind === "lounge") {
+        const uuid =
+          /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+        if (
+          !uuid.test(data.id) ||
+          !uuid.test(data.message) ||
+          !["main", "nfl", "afl", "nrl"].includes(data.channel)
+        )
+          return;
+        if (!(await rememberPush("lounge-" + data.id))) return;
+        const href =
+          "/fantasy/social?" +
+          new URLSearchParams({ channel: data.channel, focus: data.message }) +
+          "#message-" +
+          data.message;
+        await self.registration.showNotification("The Locker Room", {
+          body: "You have a Lounge update.",
+          tag: "lounge-" + data.id,
+          data: { href },
+        });
+        return;
+      }
       if (!data || typeof data.id !== "string" || typeof data.body !== "string")
         return;
       const href = new URL(data.href || "/notifications", self.location.origin);

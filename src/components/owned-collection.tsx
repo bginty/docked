@@ -525,7 +525,13 @@ function CollectionInventory({
             </FantasySheet>
           }
         >
-          <Viewer card={detail} onClose={close} />
+          <Viewer
+            card={detail}
+            owned={
+              detail.inventory === "collectible" && !detail.preserveArtwork
+            }
+            onClose={close}
+          />
         </Suspense>
       )}
     </>

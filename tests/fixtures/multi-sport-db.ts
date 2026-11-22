@@ -86,10 +86,34 @@ export async function multiSportDatabase(
   await pg.exec(
     `create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key,email text,phone text unique,phone_confirmed_at timestamptz,email_confirmed_at timestamptz,is_anonymous boolean default false,banned_until timestamptz);create table auth.sessions(id uuid primary key,user_id uuid references auth.users,not_after timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;grant usage on schema auth to authenticated;`,
   );
+  // Hosted Auth/Realtime objects normally supplied by Supabase. This records
+  // committed broadcast hints in the isolated fixture and never delivers push.
+  await pg.exec(`alter table auth.users add column deleted_at timestamptz;
+    create table auth.mfa_factors(user_id uuid,status text);
+    create schema realtime;
+    create table realtime.messages(extension text, topic text, payload jsonb, private boolean);
+    alter table realtime.messages enable row level security;
+    create function realtime.topic() returns text language sql stable as $$select current_setting('realtime.topic',true)$$;
+    create function realtime.send(payload jsonb,event text,topic text,private boolean) returns void language sql as
+     $$insert into realtime.messages values('broadcast',$3,$1,$4)$$;`);
   for (const f of (await readdir("supabase/migrations"))
     .filter((f) => f.endsWith(".sql"))
-    .sort())
-    await pg.exec(await readFile("supabase/migrations/" + f, "utf8"));
+    .sort()) {
+    const sql = await readFile("supabase/migrations/" + f, "utf8");
+    try {
+      await pg.exec(sql);
+    } catch (cause) {
+      const e = cause as Error & { position?: number; internalQuery?: string };
+      const pos = Number(e.position);
+      throw new Error(
+        f +
+          ": " +
+          e.message +
+          (pos ? " near " + sql.slice(Math.max(0, pos - 55), pos + 65) : ""),
+        { cause },
+      );
+    }
+  }
   // Controlled clock for isolated time-travel tests; guard/lock logic is unchanged.
   await pg.exec(`create schema qa; create function qa.now() returns timestamptz language sql as $$select coalesce(nullif(current_setting('qa.now',true),''),'2099-01-01T00:00:00Z')::timestamptz$$;
   do $$declare r record;begin for r in select p.oid from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('sports_feed','beta_fantasy') and p.prokind='f' and position('clock_timestamp()' in p.prosrc)>0 loop execute replace(pg_get_functiondef(r.oid),'clock_timestamp()','qa.now()');end loop;end$$;`);

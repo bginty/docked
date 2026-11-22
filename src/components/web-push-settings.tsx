@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
-export function WebPushSettings() {
+export function WebPushSettings({ lounge = false }: { lounge?: boolean } = {}) {
+  const endpoint = lounge ? "/api/locker-room/push" : "/api/notifications/push";
   const [config, setConfig] = useState<{
       available: boolean;
       publicKey: string | null;
@@ -23,21 +24,25 @@ export function WebPushSettings() {
       );
       return;
     }
-    void boundedFetch("/api/notifications/push")
+    void boundedFetch(endpoint)
       .then(async (r) => {
         if (!r.ok) throw Error();
         const c = await r.json();
         if (!active) return;
         setConfig(c);
         setMessage(
-          c.available
-            ? "Enable card-sale alerts on this device. Permission is requested only when you choose Enable."
-            : "Push delivery is awaiting server configuration. In-app sale notifications are available.",
+          lounge
+            ? c.available
+              ? "Enable the Lounge categories you selected on this device."
+              : "Lounge push delivery is unavailable on this deployment."
+            : c.available
+              ? "Enable card-sale alerts on this device. Permission is requested only when you choose Enable."
+              : "Push delivery is awaiting server configuration. In-app sale notifications are available.",
         );
         const registration = await navigator.serviceWorker.getRegistration();
         const subscription = await registration?.pushManager.getSubscription();
         if (subscription && active) {
-          const check = await boundedFetch("/api/notifications/push", {
+          const check = await boundedFetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ action: "status", subscription }),
@@ -57,7 +62,7 @@ export function WebPushSettings() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [endpoint, lounge]);
   async function update() {
     setBusy(true);
     try {
@@ -69,13 +74,13 @@ export function WebPushSettings() {
       let subscription = await registration.pushManager.getSubscription();
       if (enabled) {
         if (subscription) {
-          const r = await boundedFetch("/api/notifications/push", {
+          const r = await boundedFetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ action: "disable", subscription }),
           });
           if (!r.ok) throw Error("Could not disable push. Please retry.");
-          await subscription.unsubscribe();
+          if (!lounge) await subscription.unsubscribe();
         }
         setEnabled(false);
         setMessage(
@@ -104,7 +109,7 @@ export function WebPushSettings() {
           applicationServerKey: key,
         });
       }
-      const r = await boundedFetch("/api/notifications/push", {
+      const r = await boundedFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "enable", subscription }),
@@ -113,7 +118,11 @@ export function WebPushSettings() {
       if (!r.ok || !result.enabled)
         throw Error(result.error || "Subscription was not saved. Try again.");
       setEnabled(true);
-      setMessage("Card-sale push enabled on this device.");
+      setMessage(
+        lounge
+          ? "Lounge push enabled on this device."
+          : "Card-sale push enabled on this device.",
+      );
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -126,7 +135,11 @@ export function WebPushSettings() {
   }
   return (
     <section className="app-panel">
-      <h2>Card-sale push notifications</h2>
+      <h2>
+        {lounge
+          ? "Lounge device notifications"
+          : "Card-sale push notifications"}
+      </h2>
       <p role="status">{message}</p>
       {supported && (config?.available || enabled) && (
         <button
@@ -142,8 +155,9 @@ export function WebPushSettings() {
         </button>
       )}
       <p className="small-note">
-        Device alerts may show the card and sale amount on your lock screen.
-        Detailed receipts require sign-in.
+        {lounge
+          ? "Lounge alerts show a generic notice. Open Docked to read the message."
+          : "Device alerts may show the card and sale amount on your lock screen. Detailed receipts require sign-in."}
       </p>
     </section>
   );

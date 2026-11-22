@@ -143,7 +143,12 @@ export function AppShell({
       : href;
   const { production, liveBeta, commercialSurface, publicCustomer } =
     useEnvironmentPresentation();
-  const activeNav = nav;
+  const { loungeAvailable } = useEnvironmentPresentation();
+  const activeNav = loungeAvailable
+    ? nav.map((n) =>
+        n.href === "/fantasy/social" ? { ...n, label: "Lounge" } : n,
+      )
+    : nav;
   const destination = appDestination(path);
   const shell = useEditingViewport(authenticated);
   const inherited = useContext(ShellContext);

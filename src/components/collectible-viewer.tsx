@@ -299,10 +299,14 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
 }
 export function CollectibleViewer({
   card,
+  historical = false,
+  owned = false,
   onClose,
   appliedMultiplier,
 }: {
   card: ViewerCard;
+  historical?: boolean;
+  owned?: boolean;
   onClose: () => void;
   appliedMultiplier?: number;
 }) {
@@ -313,6 +317,8 @@ export function CollectibleViewer({
       className="collectible-viewer"
     >
       <CollectibleCardDetails
+        historical={historical}
+        owned={owned}
         card={card}
         appliedMultiplier={appliedMultiplier}
       />
@@ -323,9 +329,13 @@ export function CollectibleViewer({
 /** Shared player inspection content; the caller owns its navigation layer. */
 export function CollectibleCardDetails({
   card,
+  historical = false,
+  owned = false,
   appliedMultiplier,
 }: {
   card: ViewerCard;
+  historical?: boolean;
+  owned?: boolean;
   appliedMultiplier?: number;
 }) {
   return (
@@ -336,9 +346,9 @@ export function CollectibleCardDetails({
         appliedMultiplier={appliedMultiplier}
       />
       <div className="card-detail-share">
-        <PackPullShare key={card.id} card={card} />
+        <PackPullShare key={card.id} card={card} owned={owned} />
       </div>
-      <CardSellAction key={card.id} card={card} />
+      {!historical && <CardSellAction key={card.id} card={card} />}
     </div>
   );
 }
