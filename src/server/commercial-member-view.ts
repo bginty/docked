@@ -188,12 +188,15 @@ export class CommercialMemberView {
         const source = this.includePreserved
           ? sql`${commercial} union all select p.id,null::uuid,p.serial,null::uuid,${q.sport}::text,p.rarity,null::integer,p.snapshot,p.acquired_at,p.preserved,true from commercial_billing.preserved_collection_rows(${this.member}::uuid,${q.sport}) p where not exists(select 1 from commercial_billing.cards c where c.id::text=p.id)`
           : commercial;
-        const counts =
-          await sql`with owned as (${source}) select rarity,count(*)::int n from owned group by rarity`;
-        const [summary] =
-          await sql`with owned as (${source}) select md5(coalesce(string_agg(to_jsonb(owned)::text,',' order by id),'')) revision,array_agg(distinct snapshot->>'team') teams,array_agg(distinct snapshot->>'position') positions from owned`;
-        const filtered = sql`select * from (${source}) owned where (${q.rarity}='ALL' or rarity=${q.rarity}) and (${q.team}='' or snapshot->>'team'=${q.team}) and (${q.position}='' or snapshot->>'position'=${q.position}) and (${q.search}='' or strpos(lower((snapshot->>'name')||' '||(snapshot->>'team')||' '||serial::text),lower(${q.search}))>0)`;
-        const [n] = await sql`select count(*)::int total from (${filtered}) f`;
+        // Materialise the member-scoped projection once for all facets and counts.
+        const match = sql`(${q.rarity}='ALL' or rarity=${q.rarity}) and (${q.team}='' or snapshot->>'team'=${q.team}) and (${q.position}='' or snapshot->>'position'=${q.position}) and (${q.search}='' or strpos(lower((snapshot->>'name')||' '||(snapshot->>'team')||' '||serial::text),lower(${q.search}))>0)`;
+        const [summary] = await sql`with owned as materialized (${source})
+          select md5(coalesce(string_agg(to_jsonb(owned)::text,',' order by id),'')) revision,
+            array_agg(distinct snapshot->>'team') teams,array_agg(distinct snapshot->>'position') positions,
+            count(*)::int total,count(*) filter(where ${match})::int filtered,
+            (select coalesce(jsonb_object_agg(rarity,n),'{}'::jsonb) from
+              (select rarity,count(*)::int n from owned group by rarity) tiers) counts from owned`;
+        const filtered = sql`select * from (${source}) owned where ${match}`;
         const order = {
           recent: "acquired_at desc,id desc",
           name: "lower(snapshot->>'name'),id",
@@ -209,9 +212,9 @@ export class CommercialMemberView {
         return {
           member: this.member,
           sport: q.sport,
-          total: counts.reduce((n, r) => n + r.n, 0),
-          filtered: n.total,
-          counts: Object.fromEntries(counts.map((r) => [r.rarity, r.n])),
+          total: summary.total,
+          filtered: summary.filtered,
+          counts: summary.counts,
           teams: summary.teams ?? [],
           positions: summary.positions ?? [],
           revision: summary.revision,
@@ -235,7 +238,7 @@ export class CommercialMemberView {
             };
           }),
           next:
-            !changed && page.offset + collectionPageSize < n.total
+            !changed && page.offset + collectionPageSize < summary.filtered
               ? Buffer.from(
                   JSON.stringify({
                     scope,

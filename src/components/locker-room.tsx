@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { memo, useEffect, useRef, useState } from "react";
 import {
   channels,
   emojis,
@@ -12,6 +13,16 @@ import { CollectibleViewer } from "./collectible-viewer";
 import { FantasyCardArtwork } from "./fantasy-card-artwork";
 import styles from "./locker-room.module.css";
 
+// In-memory drafts last only in the current signed-in workspace. A different
+// viewer always starts with an empty draft store.
+let draftOwner = "";
+const channelDrafts = new Map<LoungeChannel, string>();
+const clock = new Intl.DateTimeFormat("en-AU", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Australia/Sydney",
+  timeZoneName: "short",
+});
 type Preferences = {
   guidelines: string;
   announcement: "anonymous" | "off" | "named";
@@ -78,11 +89,19 @@ export function LockerRoom({
     refresh = useRef<() => void>(() => {}),
     bottom = useRef(true);
   useEffect(() => {
+    if (draftOwner !== initial.viewer) {
+      channelDrafts.clear();
+      draftOwner = initial.viewer;
+    }
+    setBody(channelDrafts.get(channel) ?? "");
+  }, [channel, initial.viewer]);
+  useEffect(() => {
     const stop = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined,
       events: EventSource | undefined,
       running = false,
-      queued = false;
+      queued = false,
+      needHistory = false;
     const sync = async () => {
       if (stop.signal.aborted || document.hidden) return;
       if (running) {
@@ -90,9 +109,14 @@ export function LockerRoom({
         return;
       }
       running = true;
+      const history = needHistory;
+      needHistory = false;
+      const anchor = pageAnchor.current;
       try {
         const r = await fetch(
-          "/api/locker-room?channel=" + channel + pageAnchor.current,
+          "/api/locker-room?channel=" +
+            channel +
+            (history ? anchor : "&scope=unread"),
           { signal: stop.signal, cache: "no-store" },
         );
         if (!r.ok) {
@@ -101,17 +125,32 @@ export function LockerRoom({
             setReply(null);
             setViewer(null);
             setPrefs(null);
+            channelDrafts.clear();
+            setBody("");
+            setCardId(undefined);
+            setSafety(null);
+            setUnread([]);
           }
           throw Error("Lounge access unavailable.");
         }
         const page: Page = await r.json();
         if (stop.signal.aborted) return;
+        if (page.viewer && page.viewer !== initial.viewer) {
+          setRows([]);
+          setPrefs(null);
+          setViewer(null);
+          channelDrafts.clear();
+          setBody("");
+          setError("Your account changed. Reopen the Lounge.");
+          return;
+        }
+        setUnread(page.unread);
+        if (!history || anchor !== pageAnchor.current) return;
         const end = page.messages.at(-1)?.id;
         // Replace the visible page to apply blocks/removals, including while reconnecting.
         setRows(page.messages);
         setMore(page.more);
         setWarning(page.warning);
-        setUnread(page.unread);
         setPrefs(page.preferences);
         setError("");
         if (
@@ -140,26 +179,30 @@ export function LockerRoom({
         running = false;
         if (queued) {
           queued = false;
-          schedule();
+          schedule(false);
         }
       }
     };
-    const schedule = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => void sync(), 160);
+    const schedule = (history = true) => {
+      needHistory ||= history;
+      if (timer !== undefined) return;
+      timer = setTimeout(() => {
+        timer = undefined;
+        void sync();
+      }, 160);
     };
     const start = () => {
       events?.close();
       clearTimeout(timer);
+      timer = undefined;
       if (document.hidden) return;
       events = new EventSource("/api/locker-room/events?channel=" + channel);
       events.onmessage = (e) => {
         setConnected(true);
         if (pageAnchor.current && e.data === "changed") setNew(true);
-        schedule();
+        schedule(e.data !== "unread");
       };
       events.onerror = () => setConnected(false);
-      schedule();
     };
     refresh.current = schedule;
     start();
@@ -175,7 +218,7 @@ export function LockerRoom({
       document.removeEventListener("visibilitychange", start);
       window.removeEventListener("online", start);
     };
-  }, [channel]);
+  }, [channel, initial.viewer]);
   async function run(action: () => Promise<void>) {
     if (pending) return;
     setPending(true);
@@ -219,7 +262,8 @@ export function LockerRoom({
       </header>
       <nav aria-label="Lounge channels">
         {Object.entries(channels).map(([id, name]) => (
-          <a
+          <Link
+            prefetch={false}
             key={id}
             aria-current={channel === id ? "page" : undefined}
             href={
@@ -234,7 +278,7 @@ export function LockerRoom({
             {id !== channel && unread.includes(id) && (
               <span aria-label="unread messages"> ●</span>
             )}
-          </a>
+          </Link>
         ))}
       </nav>
       {warning && <p role="status">Message from a moderator: {warning}</p>}
@@ -335,6 +379,9 @@ export function LockerRoom({
           const n = box.current;
           if (n) {
             bottom.current = n.scrollHeight - n.scrollTop - n.clientHeight < 80;
+            if (!bottom.current && !pageAnchor.current && latest.current)
+              pageAnchor.current =
+                "&focus=" + encodeURIComponent(latest.current);
             if (bottom.current) setNew(false);
           }
         }}
@@ -351,35 +398,15 @@ export function LockerRoom({
             id={"message-" + m.id}
             key={m.id}
           >
-            <header>
-              <strong>{m.important?"Community announcement · ":""}{m.displayName}</strong>
-              <time dateTime={m.created}>
-                {new Date(m.created).toLocaleTimeString("en-AU", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  timeZone: "Australia/Sydney",
-                  timeZoneName: "short",
-                })}
-              </time>
-            </header>
-            {m.replyTo && (
-              <small>
-                Reply to{" "}
-                {rows.find((r) => r.id === m.replyTo)?.displayName ??
-                  "an earlier message"}
-              </small>
-            )}
-            {m.body && <p>{m.body}</p>}
-            {m.card && (
-              <button
-                className={styles.card}
-                aria-label={"Open shared " + m.card.name}
-                onClick={() => setViewer(m.card)}
-              >
-                <FantasyCardArtwork card={m.card} faceOnly />
-                <span>Shared at reveal or from collection</span>
-              </button>
-            )}
+            <MessageContent
+              m={m}
+              replyName={
+                m.replyTo
+                  ? rows.find((r) => r.id === m.replyTo)?.displayName
+                  : undefined
+              }
+              onView={setViewer}
+            />
             <footer>
               <button onClick={() => setSafety(m)}>Report or block</button>
               <button
@@ -476,6 +503,7 @@ export function LockerRoom({
             try {
               sessionStorage.removeItem(slot);
             } catch {}
+            channelDrafts.delete(channel);
             setBody("");
             setReply(null);
             setCardId(undefined);
@@ -507,6 +535,15 @@ export function LockerRoom({
             Selected Docked card ×
           </button>
         )}
+        <Link
+          prefetch={false}
+          className={styles.share}
+          href={
+            "/fantasy/cards" + (channel === "main" ? "" : "?sport=" + channel)
+          }
+        >
+          Share an owned card
+        </Link>
         <label>
           Message {channels[channel]}
           <textarea
@@ -514,6 +551,7 @@ export function LockerRoom({
             value={body}
             maxLength={500}
             onChange={(e) => {
+              channelDrafts.set(channel, e.target.value);
               setBody(e.target.value);
               clearDraftKey();
             }}
@@ -535,3 +573,38 @@ export function LockerRoom({
     </main>
   );
 }
+
+const MessageContent = memo(function MessageContent({
+  m,
+  replyName,
+  onView,
+}: {
+  m: LoungeMessage;
+  replyName?: string;
+  onView: (card: AwardedCard | null) => void;
+}) {
+  return (
+    <>
+      <header>
+        <strong>
+          {m.important ? "Community announcement · " : ""}
+          {m.displayName}
+        </strong>
+        <time dateTime={m.created}>{clock.format(new Date(m.created))}</time>
+      </header>
+      {m.replyTo && <small>Reply to {replyName ?? "an earlier message"}</small>}
+      {m.body && <p>{m.body}</p>}
+      {m.card && (
+        <button
+          className={styles.card}
+          aria-label={"Open shared " + m.card.name}
+          onClick={() => onView(m.card)}
+        >
+          <FantasyCardArtwork card={m.card} faceOnly />
+          <strong>{m.card.name}</strong>
+          <span>{m.card.tier.replaceAll("_", " ")} · View card</span>
+        </button>
+      )}
+    </>
+  );
+});

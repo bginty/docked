@@ -16,11 +16,15 @@ import {
 } from "@/core/locker-room";
 import type { TransactionSql } from "postgres";
 
-function rateBudget(key: "DOCKED_LOUNGE_POSTS_PER_MINUTE"|"DOCKED_LOUNGE_REACTIONS_PER_MINUTE",maximum:number) {
-  const raw=process.env[key];
-  if(raw===undefined)return maximum;
-  const n=Number(raw);
-  if(!Number.isInteger(n)||n<1||n>maximum)throw Error("Invalid Lounge rate budget");
+function rateBudget(
+  key: "DOCKED_LOUNGE_POSTS_PER_MINUTE" | "DOCKED_LOUNGE_REACTIONS_PER_MINUTE",
+  maximum: number,
+) {
+  const raw = process.env[key];
+  if (raw === undefined) return maximum;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1 || n > maximum)
+    throw Error("Invalid Lounge rate budget");
   return n;
 }
 function checkFlag() {
@@ -44,6 +48,25 @@ export const canEnterLounge = cache(async function canEnterLounge() {
     return false;
   }
 });
+async function readUnread(tx: TransactionSql, profile: string) {
+  const changes =
+    await tx`select ch.channel from unnest(array['main','nfl','afl','nrl']) ch(channel)
+     left join private.lounge_reads r on r.profile_id=${profile} and r.channel=ch.channel
+     where exists(select 1 from private.lounge_messages m where m.channel=ch.channel and m.author_id<>${profile}
+      and (r.profile_id is null or (m.created_at,m.id)>(r.seen_at,r.seen_id)))`;
+  return changes.map((x) => String(x.channel));
+}
+export async function loungeUnread() {
+  checkFlag();
+  return withCommunityActor(
+    "community_social",
+    false,
+    async (tx, _who, profile) => {
+      await admit(tx, profile, false);
+      return { viewer: profile, unread: await readUnread(tx, profile) };
+    },
+  );
+}
 export async function loungeHistory(
   channel: LoungeChannel,
   before?: { created: string; id: string },
@@ -79,14 +102,9 @@ export async function loungeHistory(
       where m.channel=${channel} ${anchor ? (focus ? tx`and (m.created_at,m.id)<=(${anchor.created}::timestamptz,${anchor.id}::uuid)` : tx`and (m.created_at,m.id)<(${anchor.created}::timestamptz,${anchor.id}::uuid)`) : tx``}
       order by m.created_at desc,m.id desc limit 41`;
       const [notice] = await tx`select private.lounge_warning() warning`;
-      const changes =
-        await tx`select ch.channel from unnest(array['main','nfl','afl','nrl']) ch(channel)
-     left join private.lounge_reads r on r.profile_id=${profile} and r.channel=ch.channel
-     where exists(select 1 from private.lounge_messages m where m.channel=ch.channel and m.author_id<>${profile}
-      and (r.profile_id is null or (m.created_at,m.id)>(r.seen_at,r.seen_id)))`;
       return {
         viewer: profile,
-        unread: changes.map((x) => String(x.channel)),
+        unread: await readUnread(tx, profile),
         warning: notice.warning as string | null,
         messages: rows.slice(0, 40).reverse(),
         more: rows.length > 40,
@@ -166,7 +184,10 @@ export async function sendLoungeMessage(input: unknown) {
       values(${p.channel},${id},${p.requestId},${p.body},${card ? tx.json(JSON.parse(JSON.stringify(card))) : null},${p.replyTo}) returning id`;
       return row.id as string;
     },
-    { scope: "lounge:send", limit: rateBudget("DOCKED_LOUNGE_POSTS_PER_MINUTE",12) },
+    {
+      scope: "lounge:send",
+      limit: rateBudget("DOCKED_LOUNGE_POSTS_PER_MINUTE", 12),
+    },
     Boolean(p.cardId),
   );
 }
@@ -183,7 +204,10 @@ export async function reactInLounge(input: unknown) {
       else
         await tx`delete from private.lounge_reactions where message_id=${r.messageId} and profile_id=${id} and emoji=${r.emoji}`;
     },
-    { scope: "lounge:react", limit: rateBudget("DOCKED_LOUNGE_REACTIONS_PER_MINUTE",40) },
+    {
+      scope: "lounge:react",
+      limit: rateBudget("DOCKED_LOUNGE_REACTIONS_PER_MINUTE", 40),
+    },
   );
 }
 export async function recordRareReveal(input: unknown) {

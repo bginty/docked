@@ -5,6 +5,7 @@ import { memberAccessFailure } from "@/core/member-access-recovery";
 import { sameOrigin } from "@/server/auth";
 import {
   loungeHistory,
+  loungeUnread,
   markLoungeRead,
   loungeSafety,
   recordRareReveal,
@@ -49,6 +50,7 @@ function failure(error: unknown) {
 export async function GET(req: Request) {
   try {
     const q = new URL(req.url).searchParams;
+    if (q.get("scope") === "unread") return reply(await loungeUnread());
     const channel = channelSchema.parse(q.get("channel") ?? "main");
     const before =
       q.has("before") || q.has("id")

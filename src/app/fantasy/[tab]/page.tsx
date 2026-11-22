@@ -246,7 +246,7 @@ export default async function FantasyPage({
       return (
         <AppShell authenticated>
           <LockerRoom
-            key={channel + String(focus ?? "")}
+            key={initial.viewer + channel + String(focus ?? "")}
             channel={channel}
             focus={focus}
             initial={initial}

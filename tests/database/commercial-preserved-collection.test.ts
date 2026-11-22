@@ -163,6 +163,29 @@ test(
       const current = new CommercialMemberView(ledger, d.user, authorize, true);
       await d.pg.exec("set role docked_commercial_app");
       const first = await current.collection({ sport: "nfl", sort: "name" });
+      if (process.env.DOCKED_COLLECTION_BENCHMARK_BASE) {
+        const { pathToFileURL } = await import("node:url");
+        const { CommercialMemberView: Baseline } = await import(
+          pathToFileURL(process.env.DOCKED_COLLECTION_BENCHMARK_BASE).href
+        );
+        const baseline = new Baseline(ledger, d.user, authorize, true);
+        const sample = { before: [] as number[], after: [] as number[] };
+        for (let i = 0; i < 20; i++) {
+          for (const side of i % 2
+            ? (["before", "after"] as const)
+            : (["after", "before"] as const)) {
+            const start = performance.now();
+            const result = await (
+              side === "before" ? baseline : current
+            ).collection({ sport: "nfl", sort: "name" });
+            sample[side].push(
+              Math.round((performance.now() - start) * 100) / 100,
+            );
+            assert.deepEqual(result, first);
+          }
+        }
+        console.log("COLLECTION_PROFILE", JSON.stringify(sample));
+      }
       assert.equal(first.total, 31);
       assert.equal(first.cards.length, 18);
       assert(first.next);
