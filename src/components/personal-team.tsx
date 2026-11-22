@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SevenField } from "./seven-field";
+import { CollectibleFace, type CollectibleIdentity } from "./collectible-face";
+import { rarityRule } from "@/core/card-rarity";
 import type { PublicSport } from "@/core/public-customer";
 import { boundedFetch } from "@/core/bounded-request";
 import { autoSelect } from "@/core/lineup-auto-select";
@@ -14,7 +17,7 @@ import {
 import type { LineupConfiguration } from "@/core/sport-configuration";
 
 type Draft = {
-  cards: (SevenCard & { name: string; serial: number })[];
+  cards: (SevenCard & CollectibleIdentity & { serial: number })[];
   configuration: LineupConfiguration;
   revision: number;
   selections: SlotSelection[];
@@ -45,6 +48,7 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
   const [team, setTeam] = useState<Draft | null>(null);
   const [picks, setPicks] = useState<SlotSelection[]>([]);
   const [message, setMessage] = useState("");
+  const [list, setList] = useState(false);
   const [saving, setSaving] = useState(false);
   const [attempt, reload] = useState(0);
   useEffect(() => {
@@ -102,7 +106,16 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
         return;
       }
       const updated: Draft = await res.json();
-      setTeam(updated);
+      // A save returns authoritative eligibility and selections. Keep display artwork
+      // already read for these same copies without fetching the collection again.
+      const previous = new Map(team.cards.map((card) => [card.id, card]));
+      setTeam({
+        ...updated,
+        cards: updated.cards.map((card) => ({
+          ...previous.get(card.id),
+          ...card,
+        })),
+      });
       setPicks(updated.selections);
       setMessage("Team saved.");
     } catch {
@@ -111,14 +124,8 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
       setSaving(false);
     }
   }
-  if (!cards.length)
-    return (
-      <p>
-        Open a pack to add eligible {sport.toUpperCase()} cards to your team.
-      </p>
-    );
   return (
-    <fieldset disabled={saving}>
+    <fieldset className="personal-team-editor" disabled={saving}>
       <legend>
         {sport.toUpperCase()} {mode === "OPEN" ? "All-Star" : "Traditional"}{" "}
         draft
@@ -130,33 +137,98 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
           {configuration.salaryCap.toLocaleString("en-AU")}
         </p>
       )}
-      {configuration.slots.map((slot) => (
-        <label key={slot.id} style={{ display: "block" }}>
-          {slot.id}{" "}
-          <select
-            aria-label={slot.id}
-            value={picks.find((p) => p.slot === slot.id)?.card ?? ""}
-            onChange={(e) => {
-              const card = e.target.value;
-              setMessage("");
-              setPicks((old) => [
-                ...old.filter((p) => p.slot !== slot.id),
-                ...(card ? [{ slot: slot.id, card }] : []),
-              ]);
-            }}
+      {!cards.length && (
+        <p>
+          Open a pack to add eligible {sport.toUpperCase()} cards to your team.
+        </p>
+      )}
+      <div className="lineup-pitch personal-pitch">
+        <div className="field-toolbar">
+          <strong>
+            {picks.length} / {configuration.slots.length} positions filled
+          </strong>
+          <button
+            type="button"
+            aria-pressed={list}
+            onClick={() => setList(!list)}
           >
-            <option value="">Empty</option>
-            {cards
-              .filter((c) => fitsSlot(c, slot.positions))
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} · {c.tier.replaceAll("_", " ")}
-                  {c.tier !== "CORE" ? " #" + c.serial : ""}
-                </option>
-              ))}
-          </select>
-        </label>
-      ))}
+            {list ? "Field view" : "List view"}
+          </button>
+        </div>
+        <SevenField
+          sport={sport}
+          slots={configuration.slots}
+          list={list}
+          label={sport.toUpperCase() + " team formation"}
+        >
+          {(slot) => {
+            const selected = picks.find((pick) => pick.slot === slot.id)?.card;
+            const card = cards.find((item) => item.id === selected);
+            const position = configuration.slots.find(
+              (item) => item.id === slot.id,
+            )!;
+            const eligible = cards.filter((item) =>
+              fitsSlot(item, position.positions),
+            );
+            return (
+              <label
+                className={list ? "personal-list-slot" : "personal-field-slot"}
+              >
+                {list ? (
+                  <strong>{slot.id}</strong>
+                ) : (
+                  <>
+                    {card ? (
+                      <CollectibleFace
+                        variant="lineup"
+                        card={{
+                          ...card,
+                          max_supply:
+                            card.max_supply ??
+                            rarityRule(card.tier).lifetimeCap ??
+                            undefined,
+                        }}
+                      />
+                    ) : (
+                      <span className="sport-empty-slot">
+                        <strong aria-hidden="true">+</strong>
+                        <span>{slot.id}</span>
+                        <small>Choose player</small>
+                      </span>
+                    )}
+                    {card && (
+                      <span className="personal-position">{slot.id}</span>
+                    )}
+                  </>
+                )}
+                <select
+                  aria-label={slot.id}
+                  disabled={!eligible.length}
+                  value={selected ?? ""}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    setMessage("");
+                    setPicks((old) => [
+                      ...old.filter((pick) => pick.slot !== slot.id),
+                      ...(id ? [{ slot: slot.id, card: id }] : []),
+                    ]);
+                  }}
+                >
+                  <option value="">
+                    {eligible.length ? "Empty" : "No eligible cards"}
+                  </option>
+                  {eligible.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name} · {item.tier.replaceAll("_", " ")}
+                      {item.tier !== "CORE" ? " #" + item.serial : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            );
+          }}
+        </SevenField>
+      </div>
       {check.errors.map((error) => (
         <p role="alert" key={error}>
           {error}
@@ -164,7 +236,7 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
       ))}
       <div className="actions">
         <button
-          disabled={!!check.errors.length}
+          disabled={!cards.length || !!check.errors.length}
           onClick={() => {
             const result = autoSelect(
               cards.map((c) => ({ ...c, value: null })),
@@ -182,7 +254,10 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
         >
           Fill empty positions
         </button>
-        <button disabled={!!check.errors.length} onClick={() => void save()}>
+        <button
+          disabled={!cards.length || !!check.errors.length}
+          onClick={() => void save()}
+        >
           Save team
         </button>
         <button onClick={refresh}>Reload saved team</button>

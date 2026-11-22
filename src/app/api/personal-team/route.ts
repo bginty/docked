@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { commercialRuntime } from "@/server/commercial-runtime";
 import { requireIdentity, sameOrigin } from "@/server/auth";
 import { db, rateLimit } from "@/server/db";
 import { publicCustomersEnabled } from "@/core/public-customer";
@@ -45,6 +46,33 @@ async function team(req: Request, save: boolean) {
         await tx`select public_gameplay.personal_team(${params.data.sport},${params.data.mode},${input?.revision ?? null}::int,${input ? tx.json(input.selections) : null}::jsonb) team`;
       return row.team;
     });
+    if (
+      !save &&
+      result.cards.length &&
+      process.env.DOCKED_COMMERCIAL_SERVICE === "true"
+    ) {
+      // Eligibility comes exclusively from personal_team. Decorate those copies
+      // from their issued snapshots; a display lookup never submits a lineup.
+      try {
+        const ids = result.cards.map((card: { id: string }) => card.id);
+        const { ledger } = await commercialRuntime();
+        const art = await ledger.sql`select c.id, d.snapshot->>'team' as team,
+        d.snapshot->>'colour' as colour, d.snapshot->>'accentColour' as "accentColour",
+        d.snapshot->'verifiedJerseyNumber' as "verifiedJerseyNumber", d.lifetime_cap as max_supply
+        from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition
+        join commercial_billing.packs p on p.id=c.pack
+        where c.owner_id=${who.user.id} and d.sport=${params.data.sport}
+        and c.id=any(${ids}::uuid[]) and p.opened_at is not null`;
+        const artwork = new Map(art.map(({ id, ...face }) => [id, face]));
+        result.cards = result.cards.map((card: { id: string }) => ({
+          ...card,
+          ...artwork.get(card.id),
+        }));
+      } catch {
+        // The private draft can still render its verified names, tiers and serials.
+        console.warn("Personal team artwork unavailable");
+      }
+    }
     return Response.json(result, { headers });
   } catch (error) {
     const msg = error instanceof Error ? error.message : "";

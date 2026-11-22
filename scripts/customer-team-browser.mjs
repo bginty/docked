@@ -4,6 +4,19 @@ import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";
+import { tsImport } from "tsx/esm/api";
+const { approvedAustralianLineup } = await tsImport(
+  "../src/core/approved-australian-rules.ts",
+  import.meta.url,
+);
+const layout = await readFile("src/app/layout.tsx", "utf8");
+const css = (
+  await Promise.all(
+    Array.from(layout.matchAll(/import "\.\/([^"]+\.css)";/g), ([, file]) =>
+      readFile("src/app/" + file, "utf8"),
+    ),
+  )
+).join("\n");
 const config = JSON.parse(await readFile("config/nfl-seven-v1.json", "utf8"));
 const card = {
   id: "aaaaaaaa-0000-4000-8000-000000000001",
@@ -32,7 +45,7 @@ import {PersonalTeam} from './src/components/personal-team';
 import {PackReviewCard} from './src/components/pack-review-card';
 import {EnvironmentProvider} from './src/components/environment-context';
 const card=${JSON.stringify(card)};
-createRoot(document.getElementById('root')).render(<EnvironmentProvider value={{publicCustomer:true,loungeAvailable:true}}><PersonalTeam sport="nfl"/><ul><PackReviewCard card={card} owned onView={()=>{}} /></ul></EnvironmentProvider>);`,
+createRoot(document.getElementById('root')).render(<EnvironmentProvider value={{publicCustomer:true,loungeAvailable:true}}><PersonalTeam sport={new URL(location.href).searchParams.get("sport") || "nfl"}/><ul><PackReviewCard card={card} owned onView={()=>{}} /></ul></EnvironmentProvider>);`,
       resolveDir: process.cwd(),
       loader: "tsx",
     },
@@ -43,13 +56,16 @@ createRoot(document.getElementById('root')).render(<EnvironmentProvider value={{
   })
 ).outputFiles[0].contents;
 const server = createServer((req, res) => {
-  if (req.url === "/main.js") {
+  if (req.url === "/layout.css") {
+    res.setHeader("Content-Type", "text/css");
+    res.end(css);
+  } else if (req.url === "/main.js") {
     res.setHeader("Content-Type", "text/javascript");
     res.end(js);
   } else {
     res.setHeader("Content-Type", "text/html");
     res.end(
-      '<meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script src="/main.js"></script>',
+      '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/layout.css"><div class="fantasy-mode" id="root"></div><script src="/main.js"></script>',
     );
   }
 });
@@ -64,12 +80,25 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 860 } });
     page.on("pageerror", (e) => console.error(e.message));
     const drafts = new Map();
+    const origin = "http://127.0.0.1:" + server.address().port;
     await page.route("**/api/personal-team?*", async (route) => {
       const request = route.request();
-      const mode = new URL(request.url()).searchParams.get("mode");
+      const params = new URL(request.url()).searchParams;
+      const sport = params.get("sport");
+      const mode = sport + ":" + params.get("mode");
+      const formation =
+        sport === "nfl" ? config : approvedAustralianLineup(sport);
+      const districtCard = {
+        ...card,
+        sport,
+        tier: "ULTRA_RARE",
+        serial: 3,
+        team: sport === "afl" ? "Gold Coast" : "Brisbane",
+        position: formation.slots[0].positions[0],
+      };
       let team = drafts.get(mode) ?? {
-        configuration: config,
-        cards: [card, card2],
+        configuration: formation,
+        cards: sport === "nfl" ? [card, card2] : [districtCard],
         revision: 0,
         selections: [],
       };
@@ -105,6 +134,11 @@ try {
       await page.getByLabel("QB1", { exact: true }).inputValue(),
       card2.id,
     );
+    await page
+      .locator(
+        '[data-slot="RB2"] .collectible-name[data-player-name="Test Runner"]',
+      )
+      .waitFor();
     await page.getByRole("button", { name: "Save team" }).click();
     await page.getByText("Team saved.").waitFor();
     await page.reload();
@@ -123,7 +157,7 @@ try {
     await page.getByRole("button", { name: "Save team" }).click();
     await page.getByText("Team saved.").waitFor();
     assert.equal(drafts.size, 2);
-    await page.getByRole("button", {name:"Share Test Runner"}).click();
+    await page.getByRole("button", { name: "Share Test Runner" }).click();
     const link = new URL(
       await page
         .getByRole("link", { name: "Share to Locker Room" })
@@ -138,6 +172,41 @@ try {
         width +
         " manual selection, fill empty, independent formats, persistence and social link",
     );
+    for (const sport of ["afl", "nrl"]) {
+      const slot = approvedAustralianLineup(sport).slots[0];
+      await page.goto(origin + "/?sport=" + sport);
+      const field = page.locator(
+        '[data-sport="' + sport + '"].compact-sport-formation',
+      );
+      await field.waitFor();
+      const picker = page.getByLabel(slot.id, { exact: true });
+      await picker.selectOption(card.id);
+      const face = field.locator(
+        '[data-slot="' + slot.id + '"] .collectible-face',
+      );
+      await face.waitFor();
+      assert.match(await face.innerText(), /#003 \/ 400/);
+      const box = await face.boundingBox();
+      assert(box.width > 44 && box.x >= 0 && box.x + box.width <= width);
+      assert.equal(await field.locator(".formation-markings").count(), 1);
+      await page.getByRole("button", { name: "List view" }).click();
+      assert.equal(await picker.inputValue(), card.id);
+      await page.getByRole("button", { name: "Field view" }).click();
+      await page.getByRole("button", { name: "Save team" }).click();
+      await page.getByText("Team saved.").waitFor();
+      await page.reload();
+      await face.waitFor();
+      assert.equal(await picker.inputValue(), card.id);
+      await page.getByLabel("Lineup format").selectOption("OPEN");
+      await page.getByText(sport.toUpperCase() + " All-Star draft").waitFor();
+      assert.equal(await picker.inputValue(), "");
+      console.log(
+        "PASS",
+        width,
+        sport,
+        "field position, serial, view switch, save/reload, independent All-Star",
+      );
+    }
     await page.close();
   }
 } finally {
