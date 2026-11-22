@@ -175,7 +175,7 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
                 className={list ? "personal-list-slot" : "personal-field-slot"}
               >
                 {list ? (
-                  <strong>{slot.id}</strong>
+                  sport === "nfl" && <strong>{slot.id}</strong>
                 ) : (
                   <>
                     {card ? (
@@ -192,11 +192,15 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
                     ) : (
                       <span className="sport-empty-slot">
                         <strong aria-hidden="true">+</strong>
-                        <span>{slot.id}</span>
-                        <small>Choose player</small>
+                        {sport === "nfl" && <span>{slot.id}</span>}
+                        <small>
+                          {eligible.length
+                            ? "Choose player"
+                            : "No eligible cards"}
+                        </small>
                       </span>
                     )}
-                    {card && (
+                    {card && sport === "nfl" && (
                       <span className="personal-position">{slot.id}</span>
                     )}
                   </>

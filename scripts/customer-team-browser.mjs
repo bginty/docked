@@ -179,6 +179,14 @@ try {
         '[data-sport="' + sport + '"].compact-sport-formation',
       );
       await field.waitFor();
+      const fieldBox = await field.boundingBox();
+      const toolbar = await page
+        .locator(".personal-pitch .field-toolbar")
+        .boundingBox();
+      assert(
+        toolbar.y + toolbar.height <= fieldBox.y + 1,
+        "Toolbar must clear the formation",
+      );
       const picker = page.getByLabel(slot.id, { exact: true });
       await picker.selectOption(card.id);
       const face = field.locator(
