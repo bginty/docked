@@ -1,5 +1,6 @@
 "use client";
 import { PublicClubhouse } from "./public-clubhouse";
+import { PersonalTeam } from "./personal-team";
 import { useEffect, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import type { PublicSport } from "@/core/public-customer";
@@ -81,6 +82,7 @@ function CompetitionWorkspace({
         schedules={[]}
       />
     );
+  if (!state.competitions.length) return <p>No competition rounds are open.</p>;
   return (
     <SportSandbox
       initial={state}
@@ -97,6 +99,7 @@ export function PublicGameplay(
   return (
     <>
       {props.surface === "play" && <PublicClubhouse sport={props.sport} />}
+      {props.surface === "play" && <PersonalTeam sport={props.sport} />}
       <CompetitionWorkspace {...props} />
     </>
   );
