@@ -1,0 +1,60 @@
+TAP version 13
+# Subtest: approved whole-credit rounding, no minimum and cap
+ok 1 - approved whole-credit rounding, no minimum and cap
+  ---
+  duration_ms: 10.8226
+  ...
+# Subtest: two members: shared feed, in-place versioned price, cancel/relist, sale journal, ownership, snapshots and replay
+ok 2 - two members: shared feed, in-place versioned price, cancel/relist, sale journal, ownership, snapshots and replay
+  ---
+  duration_ms: 359.1389
+  ...
+# Subtest: local fixtures are generated for actual Auth identities without rewriting hashed journals
+ok 3 - local fixtures are generated for actual Auth identities without rewriting hashed journals
+  ---
+  duration_ms: 216.4258
+  ...
+# Subtest: listing, fresh consent, exact 1000/950/50 receipt, ownership, replay and private history
+ok 4 - listing, fresh consent, exact 1000/950/50 receipt, ownership, replay and private history
+  ---
+  duration_ms: 261.0545
+  ...
+# Subtest: stale review, self purchase, forged amounts, insufficiency, two buyers and cancel versus buy are all or nothing
+ok 5 - stale review, self purchase, forged amounts, insufficiency, two buyers and cancel versus buy are all or nothing
+  ---
+  duration_ms: 247.036
+  ...
+# Subtest: active swap reserves both cards; exact expiry releases effective claim, acceptance denied and no fee escalation
+ok 6 - active swap reserves both cards; exact expiry releases effective claim, acceptance denied and no fee escalation
+  ---
+  duration_ms: 139.886
+  ...
+# Subtest: stable cursor pages, filters, own listings and private projections
+ok 7 - stable cursor pages, filters, own listings and private projections
+  ---
+  duration_ms: 207.0429
+  ...
+# Subtest: commission half-up, Core restriction and economy isolation
+ok 8 - commission half-up, Core restriction and economy isolation
+  ---
+  duration_ms: 114.4169
+  ...
+# Subtest: owner-only reservation details, versioned salary, unavailable context and nonfinancial cancellation/swap activity
+ok 9 - owner-only reservation details, versioned salary, unavailable context and nonfinancial cancellation/swap activity
+  ---
+  duration_ms: 122.1896
+  ...
+# Subtest: fresh rejection distinguishes cancelled listing and exact credit shortfall without partial grant
+ok 10 - fresh rejection distinguishes cancelled listing and exact credit shortfall without partial grant
+  ---
+  duration_ms: 119.4891
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8460.7965
