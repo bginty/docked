@@ -4,6 +4,12 @@ import { readFile, mkdir } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
 import { previewPackReceipt } from "../../src/components/pack-opening-preview";
+declare global {
+  interface Window {
+    showLounge(c: string, v: string): void;
+    streams: number;
+  }
+}
 test("large-text shared card, channel drafts, viewer change and live subscription cleanup", async ({
   page,
 }) => {
@@ -148,7 +154,7 @@ test("large-text shared card, channel drafts, viewer change and live subscriptio
         await share.screenshot({
           path: snapshot + "/lounge-card-detail-320.png",
         });
-        await tag.evaluate((e) => e.remove());
+        await tag.evaluate((e) => e.parentNode?.removeChild(e));
       });
     await page.screenshot({
       path: snapshot + "/lounge-shared-card-320-200.png",
@@ -178,9 +184,7 @@ test("large-text shared card, channel drafts, viewer change and live subscriptio
   async function show(channel: string, viewer = actor) {
     await page.evaluate(
       ([c, v]) => {
-        (
-          window as Window & { showLounge: (c: string, v: string) => void }
-        ).showLounge(c, v);
+        window.showLounge(c, v);
       },
       [channel, viewer],
     );
@@ -193,18 +197,12 @@ test("large-text shared card, channel drafts, viewer change and live subscriptio
   for (const channel of ["afl", "nfl", "nrl", "afl", "nfl", "nrl"]) {
     await show(channel);
     await expect(box).toHaveValue("");
-    expect(
-      await page.evaluate(
-        () => (window as Window & { streams: number }).streams,
-      ),
-    ).toBe(1);
+    expect(await page.evaluate(() => window.streams)).toBe(1);
   }
   await show("main");
   await expect(box).toHaveValue("main only");
   actor = "member-b";
   await show("main", actor);
   await expect(box).toHaveValue("");
-  expect(
-    await page.evaluate(() => (window as Window & { streams: number }).streams),
-  ).toBe(1);
+  expect(await page.evaluate(() => window.streams)).toBe(1);
 });
