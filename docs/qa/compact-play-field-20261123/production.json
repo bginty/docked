@@ -1,0 +1,92 @@
+{
+  "production": {
+    "at": "2026-11-22T21:24:19.893Z",
+    "id": "dpl_2m65qA45qfr7hX2fp1GBYobvvDAD",
+    "host": "docked-production-5k758aa66-briant-s-projects.vercel.app",
+    "source": "422f1465f794dfda79408ca04368c9bb426a3f02",
+    "prior": "dpl_9uJ4mNWkVXebMQY9foaRX23M51YY",
+    "checks": [
+      {
+        "path": "/app/login",
+        "status": 200,
+        "requestId": "syd1::syd1::7bcgm-1795382655067-970670e36447"
+      },
+      {
+        "path": "/api/locker-room?channel=afl",
+        "status": 401,
+        "requestId": "syd1::syd1::gfr4c-1795382657032-d364b99e539b"
+      },
+      {
+        "path": "/api/locker-room?channel=afl&scope=unread",
+        "status": 401,
+        "requestId": "syd1::syd1::8bx7v-1795382658525-b7f432768e2f"
+      },
+      {
+        "path": "/api/personal-team?sport=afl&mode=OPEN",
+        "status": 401,
+        "requestId": "syd1::syd1::q7kqg-1795382658604-b13a7d20a880"
+      },
+      {
+        "path": "/api/marketplace?sport=afl",
+        "status": 401,
+        "requestId": "syd1::syd1::vdqbx-1795382658705-5f28ba10950f"
+      }
+    ]
+  },
+  "rollback": "dpl_9uJ4mNWkVXebMQY9foaRX23M51YY",
+  "restore": {
+    "at": "2026-11-22T21:23:42.174Z",
+    "archiveSha256": "02e727c0dbdc2319674b68b280df23552ccd4715f5b19c5f0dbe970d7e62cb37",
+    "restored": true,
+    "protectedTables": 599,
+    "encryptedAtRest": "AES-256-GCM",
+    "protectedRecordsUnchanged": true
+  },
+  "staging": {
+    "at": "2026-11-22T20:54:10.083Z",
+    "deployment": "dpl_2m65qA45qfr7hX2fp1GBYobvvDAD",
+    "checks": [
+      {
+        "path": "/app/login",
+        "status": 200
+      },
+      {
+        "path": "/api/locker-room?channel=afl",
+        "status": 401
+      },
+      {
+        "path": "/api/locker-room?channel=afl&scope=unread",
+        "status": 401
+      },
+      {
+        "path": "/api/personal-team?sport=afl&mode=OPEN",
+        "status": 401
+      },
+      {
+        "path": "/api/marketplace?sport=afl",
+        "status": 401
+      }
+    ]
+  },
+  "publicAssets": {
+    "at": "2026-11-22T21:24:18.140Z",
+    "id": "dpl_2m65qA45qfr7hX2fp1GBYobvvDAD",
+    "host": "docked.com.au",
+    "stylesheetCount": 4,
+    "compactField": true,
+    "cardPicker": true
+  },
+  "integrity": {
+    "scored": 0,
+    "transfers": false,
+    "lounge": true,
+    "holds": 1,
+    "journal_errors": 0,
+    "supply_errors": 0,
+    "ownership_errors": 0
+  },
+  "matchedTables": 22,
+  "migrationsApplied": 0,
+  "androidBuildSubmitted": false,
+  "verificationScope": "Interactions in Chromium using synthetic accounts and inventories at 360, 412 and 1440 CSS pixels. Live deployment, login page, field stylesheets and anonymous API access checked. No signed-in physical Android session exercised in postflight."
+}
