@@ -1,6 +1,6 @@
 # Locker Room and Play Field
 
-The combined web release is staged at deployment `dpl_4xA183x5TeKCATZteehTA3g5fXuG`. Its application commit is `fa705ae94f2c8d6b0d2493417e4a490506e7124b`. The previous live deployment is `dpl_BjhfbSBqp11Mpm2tktogb1Jhjf8F`, source `7a4bee094c0a60547ee98bf7f96bad719f5676e1`. The adjacent manifest identifies the eight migration files by their Git byte hashes.
+Locker Room and the restored positional Play Field are live on docked.com.au for eligible signed-in members. At 22:07 Sydney time on 22 November 2026 the ordinary domain resolved to deployment `dpl_FFqkK4x67aQp4GvbPHrt4iX7YV6g`, application commit `c6056d477e3d2ff8600236db7a2d583a281d2707`. The fallback application is `dpl_BjhfbSBqp11Mpm2tktogb1Jhjf8F`. The manifest identifies all eight already-installed migrations. See HOSTED_STATUS.md for member, artwork, access and post-promotion evidence.
 
 The candidate reuses existing member admission, moderation, pack reveals, collection sharing and private team drafts. It preserves the live email verification repair. Drafts use the member's opened, available cards and have separate revisions by sport and format. Saving a draft does not enter a round. The release leaves the existing cron configuration intact and background push disabled.
 
