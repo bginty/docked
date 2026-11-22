@@ -23,3 +23,9 @@ AAB SHA-256 `3823ecd79c0787d0cd22b5c884dfbe5ecb8a0c31c5e1163733d7b478ba5d7395`. 
 Upload this bundle to the existing app's **Internal testing** track. Install the update through Play on the existing phone. Open a real, unused confirmation email with the app cold and check verified link resolution after installation. Verify warm return, the correct account and the applicable next step without disclosing an email link or code. Promote the same tested artifact to the Australian Production track after acceptance. No Play upload, track change or native rollout was performed by this repair.
 
 Rollback of the web change can restore the prior alias after checking live lineage. Once the Android release is distributed, preserve the association endpoint and HTTPS form for installed clients across rollbacks. Coordinate future Lounge promotion with the live web source above.
+
+## Installed v33 follow-up, 22 November
+
+Play made v33 / 1.32 available to internal testers. The founder's Play-installed Samsung opened Docked for the token-free verification URL. Capacitor displayed its packaged offline page for the server's HTTP 400. Its Retry action loads the normal entry point, which resumed the founder's existing Owner dashboard. This observation did not exercise token redemption.
+
+Web commit `02d70f63d1838abbca6e01e9e3f1e64bc75d3afe` was promoted to `dpl_FS9uDj4ZPBSVdV2Yu4F6EbmGB9Dn` after the protected build and route checks passed. The previous alias was `dpl_2p7woDxHRUt3K2aUvA3rA8h2aB9U`. All 12 targeted tests passed. The live Android WebView request for an incomplete link redirected to a token-free explanation (303 then 200). The ordinary browser still received 400. A synthetic, well-formed GET displayed the confirmation form without redemption. No Auth, database or native artifact changes were made for this follow-up. Public v33 promotion awaits a successful handset verification with an unused email link.
