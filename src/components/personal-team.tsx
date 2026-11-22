@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FantasySheet } from "./fantasy-sheet";
+import { PlayerJersey } from "./player-jersey";
+import { collectiblePresentation } from "@/core/card-presentation";
+import { rarityStyle } from "@/core/rarity-theme";
 import { SevenField } from "./seven-field";
 import { CollectibleFace, type CollectibleIdentity } from "./collectible-face";
 import { rarityRule } from "@/core/card-rarity";
@@ -26,18 +30,18 @@ type Draft = {
 export function PersonalTeam({ sport }: { sport: PublicSport }) {
   const [mode, setMode] = useState<NflMode>("SALARY_CAP");
   return (
-    <section className="fantasy-panel" aria-label="Team builder">
+    <section className="fantasy-panel team-builder" aria-label="Team builder">
       <h2>My team</h2>
-      <label>
-        Lineup format{" "}
-        <select
-          value={mode}
-          onChange={(e) => setMode(e.target.value as NflMode)}
-        >
-          <option value="SALARY_CAP">Traditional</option>
-          <option value="OPEN">All-Star</option>
-        </select>
-      </label>
+      <select
+        aria-label="Lineup format"
+        value={mode}
+        onChange={(e) => setMode(e.target.value as NflMode)}
+      >
+        <option value="SALARY_CAP">
+          {sport.toUpperCase()} Traditional Draft
+        </option>
+        <option value="OPEN">{sport.toUpperCase()} All-Star Draft</option>
+      </select>
       <TeamEditor key={sport + mode} sport={sport} mode={mode} />
     </section>
   );
@@ -50,6 +54,8 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
   const [message, setMessage] = useState("");
   const [list, setList] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [activeSlot, setActiveSlot] = useState<string | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
   const [attempt, reload] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -87,6 +93,36 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
     );
   const { cards, configuration } = team;
   const check = sevenIssues(mode, picks, cards, false, configuration);
+  const position = configuration.slots.find((slot) => slot.id === activeSlot);
+  const selectedId = picks.find((pick) => pick.slot === activeSlot)?.card;
+  const selected = cards.find((card) => card.id === selectedId);
+  const otherPicks = picks.filter((pick) => pick.slot !== activeSlot);
+  const otherIds = new Set(otherPicks.map((pick) => pick.card));
+  const otherCards = position
+    ? cards.filter((card) => otherIds.has(card.id))
+    : [];
+  const options = position
+    ? cards.filter(
+        (card) =>
+          card.id !== selectedId &&
+          fitsSlot(card, position.positions) &&
+          !sevenIssues(
+            mode,
+            [...otherPicks, { slot: position.id, card: card.id }],
+            [...otherCards, card],
+            false,
+            configuration,
+          ).errors.length,
+      )
+    : [];
+  function changePlayer(id?: string) {
+    if (!position) return;
+    setPicks(
+      id ? [...otherPicks, { slot: position.id, card: id }] : otherPicks,
+    );
+    setMessage("Draft updated. Save your team to keep this change.");
+    setActiveSlot(null);
+  }
   async function save() {
     if (!team || saving) return;
     setSaving(true);
@@ -130,13 +166,6 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
         {sport.toUpperCase()} {mode === "OPEN" ? "All-Star" : "Traditional"}{" "}
         draft
       </legend>
-      <p>Your team stays private. You can save it with empty positions.</p>
-      {mode === "SALARY_CAP" && (
-        <p>
-          Salary used ${check.total.toLocaleString("en-AU")} of $
-          {configuration.salaryCap.toLocaleString("en-AU")}
-        </p>
-      )}
       {!cards.length && (
         <p>
           Open a pack to add eligible {sport.toUpperCase()} cards to your team.
@@ -144,6 +173,15 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
       )}
       <div className="lineup-pitch personal-pitch">
         <div className="field-toolbar">
+          {mode === "SALARY_CAP" && (
+            <span>
+              Salary used
+              <strong>
+                ${check.total.toLocaleString("en-AU")} / $
+                {configuration.salaryCap.toLocaleString("en-AU")}
+              </strong>
+            </span>
+          )}
           <strong>
             {picks.length} / {configuration.slots.length} positions filled
           </strong>
@@ -164,81 +202,130 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
           {(slot) => {
             const selected = picks.find((pick) => pick.slot === slot.id)?.card;
             const card = cards.find((item) => item.id === selected);
-            const position = configuration.slots.find(
-              (item) => item.id === slot.id,
-            )!;
-            const eligible = cards.filter((item) =>
-              fitsSlot(item, position.positions),
-            );
+            const face = card && collectiblePresentation(card);
+            const rule = card && rarityRule(card.tier);
             return (
-              <label
-                className={list ? "personal-list-slot" : "personal-field-slot"}
+              <button
+                type="button"
+                className="team-marker"
+                aria-haspopup="dialog"
+                aria-label={
+                  slot.id +
+                  ": " +
+                  (card?.name ?? (selected ? "Unavailable card" : "Add player"))
+                }
+                style={card ? rarityStyle(card.tier) : undefined}
+                onClick={() => setActiveSlot(slot.id)}
               >
-                {list ? (
-                  sport === "nfl" && <strong>{slot.id}</strong>
+                {card && face && rule ? (
+                  <>
+                    <span className="marker-rarity">
+                      {rule.label} {(rule.multiplierTenths / 10).toFixed(1)}
+                      &times;
+                    </span>
+                    <span className="marker-player">
+                      <PlayerJersey card={card} />
+                      <span>
+                        <strong>{face.name}</strong>
+                        <small>{face.location}</small>
+                      </span>
+                    </span>
+                  </>
                 ) : (
                   <>
-                    {card ? (
-                      <CollectibleFace
-                        variant="lineup"
-                        card={{
-                          ...card,
-                          max_supply:
-                            card.max_supply ??
-                            rarityRule(card.tier).lifetimeCap ??
-                            undefined,
-                        }}
-                      />
-                    ) : (
-                      <span className="sport-empty-slot">
-                        <strong aria-hidden="true">+</strong>
-                        {sport === "nfl" && <span>{slot.id}</span>}
-                        <small>
-                          {eligible.length
-                            ? "Choose player"
-                            : "No eligible cards"}
-                        </small>
-                      </span>
-                    )}
-                    {card && sport === "nfl" && (
-                      <span className="personal-position">{slot.id}</span>
-                    )}
+                    <b aria-hidden="true">+</b>
+                    <span>{selected ? "Unavailable card" : "Add player"}</span>
                   </>
                 )}
-                <select
-                  aria-label={slot.id}
-                  disabled={!eligible.length}
-                  value={selected ?? ""}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    setMessage("");
-                    setPicks((old) => [
-                      ...old.filter((pick) => pick.slot !== slot.id),
-                      ...(id ? [{ slot: slot.id, card: id }] : []),
-                    ]);
-                  }}
-                >
-                  <option value="">
-                    {eligible.length ? "Empty" : "No eligible cards"}
-                  </option>
-                  {eligible.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name} · {item.tier.replaceAll("_", " ")}
-                      {item.tier !== "CORE" ? " #" + item.serial : ""}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                {sport === "nfl" && <small>{slot.id}</small>}
+              </button>
             );
           }}
         </SevenField>
       </div>
+      {position && (
+        <FantasySheet
+          title={position.id + " - " + (selected?.name ?? "Choose player")}
+          onClose={() => setActiveSlot(null)}
+          historyEntry
+        >
+          {selected && (
+            <div className="team-detail-card">
+              <CollectibleFace
+                variant="detailed"
+                card={{
+                  ...selected,
+                  max_supply:
+                    selected.max_supply ??
+                    rarityRule(selected.tier).lifetimeCap ??
+                    undefined,
+                }}
+              />
+            </div>
+          )}
+          {options.length > 0 ? (
+            <label className="team-replacement">
+              {selectedId ? "Replace player" : "Add player"}
+              <select
+                aria-label={selectedId ? "Replace player" : "Add player"}
+                value=""
+                onChange={(event) => changePlayer(event.target.value)}
+              >
+                <option disabled value="">
+                  Choose an eligible card
+                </option>
+                {options.map((card) => (
+                  <option key={card.id} value={card.id}>
+                    {card.name} - {rarityRule(card.tier).label}
+                    {card.tier !== "CORE" && " #" + card.serial}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <p>
+              {selectedId
+                ? "No eligible replacement for this position."
+                : "No eligible cards for this position."}
+            </p>
+          )}
+          {selectedId && (
+            <button type="button" onClick={() => changePlayer()}>
+              Remove from team
+            </button>
+          )}
+        </FantasySheet>
+      )}
+      {confirmClear && (
+        <FantasySheet
+          title="Clear this team?"
+          onClose={() => setConfirmClear(false)}
+        >
+          <p>
+            Your cards stay in your collection. Save the empty team to replace
+            this saved lineup.
+          </p>
+          <button type="button" onClick={() => setConfirmClear(false)}>
+            Keep team
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPicks([]);
+              setConfirmClear(false);
+              setMessage("Draft cleared. Save your team to keep this change.");
+            }}
+          >
+            Clear draft
+          </button>
+        </FantasySheet>
+      )}
       {check.errors.map((error) => (
         <p role="alert" key={error}>
           {error}
         </p>
       ))}
-      <div className="actions">
+      <div className="team-actions">
         <button
           disabled={!cards.length || !!check.errors.length}
           onClick={() => {
@@ -256,16 +343,25 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
             );
           }}
         >
-          Fill empty positions
+          Auto Fill
         </button>
         <button
-          disabled={!cards.length || !!check.errors.length}
+          type="button"
+          disabled={!picks.length}
+          onClick={() => setConfirmClear(true)}
+        >
+          Clear team
+        </button>
+        <button
+          className="team-save"
+          disabled={!!check.errors.length}
           onClick={() => void save()}
         >
           Save team
         </button>
-        <button onClick={refresh}>Reload saved team</button>
       </div>
+      <p>Your team stays private. You can save it with empty positions.</p>
+      <button onClick={refresh}>Reload saved team</button>
       <p role="status">{message}</p>
     </fieldset>
   );

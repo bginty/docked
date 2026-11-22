@@ -131,10 +131,10 @@
   }
 }
 @media (max-width: 600px) {
-  .compact-sport-field .sport-slot-grid {
+  .compact-sport-field:not(.personal-pitch *) .sport-slot-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
-  .compact-sport-field [data-group="FLEX"] .sport-slot-grid {
+  .compact-sport-field:not(.personal-pitch *) [data-group="FLEX"] .sport-slot-grid {
     grid-template-columns: minmax(0, 1fr) !important;
   }
   .sport-lineup.compact-sport-field {

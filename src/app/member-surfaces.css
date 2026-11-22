@@ -444,11 +444,61 @@
 .personal-team-editor { min-width: 0; margin-inline: 0; }
 .personal-pitch { max-width: 620px; margin: 1rem auto; }
 .personal-pitch .field-toolbar { position: static; display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
-.personal-field-slot { position: relative; display: block; width: 100%; max-width: 190px; margin-inline: auto; border-radius: 9px; }
-.personal-field-slot:focus-within { outline: 3px solid #65c6ff; outline-offset: 2px; }
-.personal-field-slot .sport-empty-slot { min-height: 44px; }
-.personal-field-slot > select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.personal-field-slot > select:disabled { cursor: default; }
-.personal-position { display: block; text-align: center; font-weight: 700; background: #071929; color: #e4f3ff; border-radius: 4px; }
-.personal-list-slot { display: grid; gap: .25rem; margin: .3rem; }
-.personal-list-slot select { width: 100%; min-width: 0; }
+.team-builder { padding: clamp(6px, 1.5vw, 14px); }
+.team-builder > select { display: block; width: 100%; min-height: 44px; background: #102033; color: #f2f8fc; border: 1px solid #789fb7; border-radius: 8px; padding-inline: 10px; }
+.personal-team-editor { border: 0; padding: 0; }
+.personal-team-editor legend { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+/* Keep the formation readable at phone width. The original collectible opens in the player sheet. */
+.personal-team-editor .personal-pitch { width: 100%; padding: 0; }
+.personal-pitch .field-toolbar { flex-wrap: wrap; }
+.personal-pitch .field-toolbar strong { display: block; font-size: .84rem; }
+.personal-pitch .field-toolbar span { font-size: .75rem; }
+.personal-pitch .compact-sport-formation {
+  background: repeating-linear-gradient(0deg, transparent 0 9%, #70f6ac08 9% 18%), radial-gradient(ellipse at 50% 45%, #17553a, #082c21 80%, #062030);
+  padding: 8px clamp(5px, 1.5vw, 14px);
+  border-color: #398476;
+}
+.personal-pitch [data-sport="afl"].compact-sport-formation { border-radius: 22% / 9%; }
+.personal-pitch .compact-sport-formation > section { margin: 0 auto 10px; }
+.personal-pitch .compact-sport-formation > section:last-child { margin-bottom: 4px; }
+.personal-pitch .compact-sport-formation h3 {
+  width: fit-content; margin: 4px auto; padding: 2px 12px; border-radius: 999px;
+  background: #061b25; color: #f2f8fc; border: 1px solid #54a898; font-size: .73rem;
+}
+.personal-pitch [data-group="FWD"], .personal-pitch [data-group="BACK"] { max-width: 87%; }
+.personal-pitch .compact-sport-formation [data-group="RUCK"] { max-width: 67%; }
+.personal-pitch .compact-sport-formation .sport-slot-grid { gap: clamp(3px, 1vw, 8px); }
+.personal-pitch .compact-sport-formation .sport-slot-label { display: none; }
+.personal-pitch .seven-field { padding: 12px; min-height: 0; gap: 8px; }
+.personal-pitch .seven-slot { min-width: 0; }
+.personal-pitch .team-marker {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 100%; max-width: 165px; min-width: 0; min-height: 46px; margin: auto;
+  padding: 3px; gap: 1px; border: 1px solid var(--tier, #83a7b8); border-radius: 8px;
+  background: linear-gradient(155deg, #132738, #07101c); color: #f5f9ff;
+  font: inherit; font-size: .74rem; line-height: 1.1; text-align: center;
+}
+.personal-pitch .team-marker:has(.marker-player) { box-shadow: 0 0 0 1px var(--tier), 0 0 8px color-mix(in srgb, var(--tier) 45%, transparent); }
+.personal-pitch .team-marker:focus-visible { outline: 3px solid white; outline-offset: 1px; }
+.personal-pitch .team-marker b { font-size: 1.25rem; }
+.marker-rarity {
+  max-width: 100%; border-radius: 3px; padding: 1px 3px; background: var(--rarity-badge);
+  color: var(--rarity-ink); font-weight: 700; font-size: .6rem;
+}
+.marker-player { width: 100%; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 2px; }
+.marker-player > .player-jersey { flex: none; width: clamp(19px, 5.6vw, 32px); height: auto; }
+.marker-player > span { min-width: 0; text-align: left; }
+.marker-player strong {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere; text-transform: uppercase;
+}
+.marker-player small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.marker-player small { color: #bad2de; font-size: .62rem; }
+.personal-pitch .seven-list .team-marker, .personal-pitch .sport-slot-list .team-marker { max-width: none; }
+.team-detail-card { width: min(57vw, 225px, 31dvh); margin: 0 auto 1rem; }
+.team-detail-card .collectible-face { width: 100%; }
+.team-replacement { display: grid; gap: 5px; margin: .75rem 0; }
+.team-replacement select { min-width: 0; width: 100%; min-height: 44px; }
+.team-actions { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 5px; margin: 10px 0; }
+.team-actions button { min-height: 44px; padding: 5px; }
+.team-actions .team-save { background: #56dcf1; color: #051a25; font-weight: 750; }

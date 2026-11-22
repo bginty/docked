@@ -76,7 +76,7 @@ const browser = await chromium.launch({
   headless: true,
 });
 try {
-  for (const width of [390, 1440]) {
+  for (const width of [360, 412, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 860 } });
     page.on("pageerror", (e) => console.error(e.message));
     const drafts = new Map();
@@ -98,7 +98,19 @@ try {
       };
       let team = drafts.get(mode) ?? {
         configuration: formation,
-        cards: sport === "nfl" ? [card, card2] : [districtCard],
+        cards:
+          sport === "nfl"
+            ? [
+                card,
+                card2,
+                {
+                  ...card2,
+                  id: "aaaaaaaa-0000-4000-8000-000000000005",
+                  player_id: "aaaaaaaa-0000-4000-8000-000000000006",
+                  name: "Reserve Quarterback",
+                },
+              ]
+            : [districtCard],
         revision: 0,
         selections: [],
       };
@@ -124,36 +136,30 @@ try {
         throw e;
       });
 
-    await page.getByLabel("RB2", { exact: true }).selectOption(card.id);
-    await page.getByRole("button", { name: "Fill empty positions" }).click();
-    assert.equal(
-      await page.getByLabel("RB2", { exact: true }).inputValue(),
-      card.id,
-    );
-    assert.equal(
-      await page.getByLabel("QB1", { exact: true }).inputValue(),
-      card2.id,
-    );
-    await page
-      .locator(
-        '[data-slot="RB2"] .collectible-name[data-player-name="Test Runner"]',
-      )
-      .waitFor();
+    const marker = (slot) =>
+      page.locator('[data-slot="' + slot + '"] .team-marker');
+    await marker("RB2").click();
+    await page.getByLabel("Add player", { exact: true }).selectOption(card.id);
+    await page.getByRole("button", { name: "Auto Fill" }).click();
+    assert.match(await marker("RB2").innerText(), /Test Runner/i);
+    assert.match(await marker("QB1").innerText(), /Test Quarterback/i);
     await page.getByRole("button", { name: "Save team" }).click();
     await page.getByText("Team saved.").waitFor();
     await page.reload();
-    await page.getByLabel("QB1", { exact: true }).waitFor();
-    assert.equal(
-      await page.getByLabel("QB1", { exact: true }).inputValue(),
-      card2.id,
-    );
+    await marker("QB1").waitFor();
+    assert.match(await marker("QB1").innerText(), /Test Quarterback/i);
+    await marker("QB1").click();
+    await page
+      .getByLabel("Replace player", { exact: true })
+      .selectOption({ label: "Reserve Quarterback - Core" });
+    assert.match(await marker("QB1").innerText(), /Reserve Quarterback/i);
     await page.getByLabel("Lineup format").selectOption("OPEN");
-    await page.getByText("NFL All-Star draft").waitFor();
-    assert.equal(
-      await page.getByLabel("RB2", { exact: true }).inputValue(),
-      "",
-    );
-    await page.getByRole("button", { name: "Fill empty positions" }).click();
+    await page
+      .getByRole("option", { name: "NFL All-Star Draft" })
+      .waitFor({ state: "attached" });
+    await marker("RB2").waitFor();
+    assert.match(await marker("RB2").innerText(), /Add player/);
+    await page.getByRole("button", { name: "Auto Fill" }).click();
     await page.getByRole("button", { name: "Save team" }).click();
     await page.getByText("Team saved.").waitFor();
     assert.equal(drafts.size, 2);
@@ -187,27 +193,78 @@ try {
         toolbar.y + toolbar.height <= fieldBox.y + 1,
         "Toolbar must clear the formation",
       );
-      const picker = page.getByLabel(slot.id, { exact: true });
-      await picker.selectOption(card.id);
-      const face = field.locator(
-        '[data-slot="' + slot.id + '"] .collectible-face',
+      const tile = marker(slot.id);
+      await tile.click();
+      await page
+        .getByLabel("Add player", { exact: true })
+        .selectOption(card.id);
+      await tile.click();
+      const dialog = page.getByRole("dialog");
+      assert.match(
+        await dialog.locator(".collectible-face").innerText(),
+        /#003 \/ 400/,
       );
-      await face.waitFor();
-      assert.match(await face.innerText(), /#003 \/ 400/);
-      const box = await face.boundingBox();
-      assert(box.width > 44 && box.x >= 0 && box.x + box.width <= width);
+      await dialog.getByRole("button", { name: "Remove from team" }).click();
+      assert.match(await tile.innerText(), /Add player/);
+      await page.getByRole("button", { name: "Auto Fill" }).click();
+      const filled = field
+        .locator(".team-marker")
+        .filter({ hasText: "Test Runner" });
+      if (
+        width === 412 &&
+        sport === "afl" &&
+        process.env.DOCKED_TEAM_PREVIEW_PATH
+      ) {
+        await page
+          .locator(".team-builder")
+          .screenshot({ path: process.env.DOCKED_TEAM_PREVIEW_PATH });
+      }
+      const box = await filled.boundingBox();
+      assert(
+        box.width >= 44 &&
+          box.height >= 44 &&
+          box.height <= 76 &&
+          box.x >= 0 &&
+          box.x + box.width <= width,
+        JSON.stringify(box),
+      );
+      if (sport === "afl") {
+        const mids = field.locator('[data-group="MID"] .team-marker');
+        const [first, fourth, fifth] = await Promise.all(
+          [0, 3, 4].map((i) => mids.nth(i).boundingBox()),
+        );
+        assert.equal(first.y, fourth.y);
+        assert(fifth.y > first.y);
+      }
       assert.equal(await field.locator(".formation-markings").count(), 1);
       await page.getByRole("button", { name: "List view" }).click();
-      assert.equal(await picker.inputValue(), card.id);
+      await page
+        .locator(".team-marker")
+        .filter({ hasText: "Test Runner" })
+        .click();
+      await dialog.getByRole("button", { name: "Close panel" }).click();
       await page.getByRole("button", { name: "Field view" }).click();
       await page.getByRole("button", { name: "Save team" }).click();
       await page.getByText("Team saved.").waitFor();
       await page.reload();
-      await face.waitFor();
-      assert.equal(await picker.inputValue(), card.id);
+      await filled.waitFor();
+      await page.getByRole("button", { name: "Clear team" }).click();
+      await dialog.getByRole("button", { name: "Keep team" }).click();
+      await filled.waitFor();
+      await page.getByRole("button", { name: "Clear team" }).click();
+      await dialog.getByRole("button", { name: "Clear draft" }).click();
+      assert.equal(await filled.count(), 0);
+      await page.getByRole("button", { name: "Reload saved team" }).click();
+      await filled.waitFor();
       await page.getByLabel("Lineup format").selectOption("OPEN");
-      await page.getByText(sport.toUpperCase() + " All-Star draft").waitFor();
-      assert.equal(await picker.inputValue(), "");
+      await field.waitFor();
+      assert.equal(await filled.count(), 0);
+      await page.getByRole("button", { name: "Auto Fill" }).click();
+      await filled.click();
+      await dialog.locator(".collectible-face").waitFor();
+      await dialog.getByRole("button", { name: "Close panel" }).click();
+      await page.getByRole("button", { name: "Save team" }).click();
+      await page.getByText("Team saved.").waitFor();
       console.log(
         "PASS",
         width,
