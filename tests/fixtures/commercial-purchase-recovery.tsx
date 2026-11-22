@@ -18,7 +18,7 @@ createRoot(document.getElementById("fixture-root")!).render(
   >
     <SportProvider>
       <CommercialMember
-        member="10000000-0000-4000-8000-000000000001"
+        member={(window as Window & { fixtureMember: string }).fixtureMember}
         sport="afl"
       />
     </SportProvider>

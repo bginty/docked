@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { PGlite } from "@electric-sql/pglite";
+import { multiSportDatabase } from "../fixtures/multi-sport-db";
 import type { Sql } from "postgres";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -21,9 +21,10 @@ test("committed commercial purchase survives failed history and page reload usin
   test.setTimeout(180000);
   // Real commercial migration/repository in isolated embedded PostgreSQL;
   // only Auth/HTTP transport and starting receipt are synthetic fixtures.
-  const db = new PGlite(),
+  const fixture = await multiSportDatabase();
+  const db = fixture.pg,
     sql = pgliteSql(db),
-    member = "10000000-0000-4000-8000-000000000001";
+    member = fixture.user;
   // The standard test adapter accepts a callback only. Preserve the production
   // member-view isolation option rather than replacing its SQL projection.
   // This transport-only bridge implements the two exercised begin overloads;
@@ -48,15 +49,6 @@ test("committed commercial purchase survives failed history and page reload usin
     }),
     authorize = async () => {};
   try {
-    await db.exec(
-      "create role anon;create role authenticated;create role service_role;",
-    );
-    await db.exec(
-      await readFile(
-        "supabase/migrations/20261101120754_commercial_google_ledger.sql",
-        "utf8",
-      ),
-    );
     const approvals = {
       owner: "isolated-fixture",
       legal: "isolated-fixture",
@@ -185,6 +177,9 @@ test("committed commercial purchase survives failed history and page reload usin
         body: `<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body class="fantasy-mode"><main id="fixture-root"></main><script>${script.replaceAll("</script", "<\\/script")}</script></body></html>`,
       });
     });
+    await page.addInitScript((id) => {
+      Object.assign(window, { fixtureMember: id });
+    }, member);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(
       "https://fixture.invalid/fantasy/cards?packs=buy&sport=afl",
