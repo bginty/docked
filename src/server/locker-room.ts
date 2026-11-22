@@ -27,7 +27,7 @@ function checkFlag() {
   if (process.env.DOCKED_LOCKER_ROOM !== "true") throw Error("Lounge closed");
 }
 async function admit(tx: TransactionSql, profile: string, posting: boolean) {
-  const [row] = await tx`select private.lounge_actor(${posting}) as id`;
+  const [row] = await tx`select private.enter_member_lounge(${posting}) as id`;
   if (row?.id !== profile) throw Error("Access denied");
 }
 export const canEnterLounge = cache(async function canEnterLounge() {
@@ -37,7 +37,7 @@ export const canEnterLounge = cache(async function canEnterLounge() {
     return await db().begin(async (tx) => {
       await setCommunityClaims(tx, who);
       const [r] =
-        await tx`select private.lounge_actor(false) is not null allowed`;
+        await tx`select private.enter_member_lounge(false) is not null allowed`;
       return r.allowed === true;
     });
   } catch {

@@ -26,13 +26,15 @@ await new Promise(resolve=>gateway.listen(0,"127.0.0.1",resolve));
 const root="ws://127.0.0.1:"+gateway.address().port+"/socket";
 async function fixture(admitted){
  const tag=randomUUID().replaceAll("-","").slice(0,14);
+ const fixtureMobile="614"+String(parseInt(tag.slice(0,7),16)%100000000).padStart(8,"0");
  const res=await fetch("http://127.0.0.1:59363/signup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:"lounge-"+tag+"@example.invalid",password:randomUUID()+"Qa!"})});
  if(!res.ok)throw Error("Isolated Auth signup status "+res.status);
  const a=await res.json();assert.ok(a.access_token);const uid=a.user.id;
  await db`insert into public.profiles(id,country,state,age_attested,accepted_version) values(${uid},'AU','NSW',true,'isolated-lounge') on conflict(id) do update set country='AU',state='NSW',age_attested=true,accepted_version='isolated-lounge'`;
  const [p]=await db`insert into private.social_profiles(user_id,handle,display_name) values(${uid},${"qa"+tag},'Fictional member') returning id`;
  if(admitted){
- await db`insert into private.lounge_members(profile_id) values(${p.id})`;
+ await db`update auth.users set phone=${fixtureMobile},phone_confirmed_at=now() where id=${uid}`;
+ await member({jwt:a.access_token,uid},async tx=>assert.equal((await tx`select private.enter_member_lounge(false) id`)[0].id,p.id));
  await db`insert into private.lounge_preferences(profile_id,guidelines) values(${p.id},'locker-room-v1')`;
  }
  return {jwt:a.access_token,uid,pid:p.id};
@@ -53,6 +55,7 @@ async function member(user,cb){
 }
 try{
  await db`insert into private.region_policies(country,state,version,effective_from,effective_to,review_at,approved,minimum_age,evidence,features) values('AU','NSW',${"lounge-"+randomUUID()},now()-interval '1 minute',now()+interval '1 day',now()+interval '1 day',true,18,'Isolated Auth and Realtime verification',array['public_profiles','community_social'])`;
+ await db`update private.lounge_release set members_enabled=true`;
  const a=await fixture(true),b=await fixture(true),c=await fixture(false);
  assert.equal((await member(a,async tx=>(await tx`select private.lounge_actor(false) id`)[0])).id,a.pid);
  const first=await subscribe(a),second=await subscribe(b),excluded=await subscribe(c);

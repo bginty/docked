@@ -10,7 +10,6 @@ import {
 import type { AwardedCard } from "@/core/pack-opening";
 import { CollectibleViewer } from "./collectible-viewer";
 import { FantasyCardArtwork } from "./fantasy-card-artwork";
-import { WebPushSettings } from "./web-push-settings";
 import styles from "./locker-room.module.css";
 
 type Preferences = {
@@ -73,11 +72,6 @@ export function LockerRoom({
   const [announcement, setAnnouncement] = useState<Preferences["announcement"]>(
     initial.preferences?.announcement ?? "anonymous",
   );
-  const [replies, setReplies] = useState(initial.preferences?.replies ?? false),
-    [rare, setRare] = useState(initial.preferences?.rare_pulls ?? false),
-    [community, setCommunity] = useState(
-      initial.preferences?.community ?? false,
-    );
   const box = useRef<HTMLDivElement>(null),
     key = useRef<string | null>(null),
     latest = useRef(rows.at(-1)?.id),
@@ -296,9 +290,9 @@ export function LockerRoom({
               await command("preferences", {
                 guidelines: loungeGuidelines,
                 announcement,
-                replies,
-                rarePulls: rare,
-                community,
+                replies: prefs?.replies ?? false,
+                rarePulls: prefs?.rare_pulls ?? false,
+                community: prefs?.community ?? false,
               });
               setOptions(false);
               refresh.current();
@@ -331,34 +325,9 @@ export function LockerRoom({
               <option value="named">Include my public display name</option>
             </select>
           </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={replies}
-              onChange={(e) => setReplies(e.target.checked)}
-            />
-            Reply notifications
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={rare}
-              onChange={(e) => setRare(e.target.checked)}
-            />
-            Rare pull notifications
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={community}
-              onChange={(e) => setCommunity(e.target.checked)}
-            />
-            Community announcements
-          </label>
           <button disabled={pending || !agreed}>Save preferences</button>
         </form>
       )}
-      {options && <WebPushSettings lounge />}
       <div
         className={styles.timeline}
         ref={box}

@@ -25,7 +25,7 @@ test("Lounge media and sender are server-owned; channels and announcement defaul
   assert(!eligibleAnnouncement("ICON", "named", "reconciliation", true));
   assert(!eligibleAnnouncement("ICON", "named", "customer", false));
 });
-test("Lounge migration: tester admission, consent, ownership of messages, duplicate keys, channel replies, blocks, muted and retired sessions", async () => {
+test("Lounge migration: verified member admission, consent, ownership of messages, duplicate keys, channel replies, blocks, muted and retired sessions", async () => {
   const d = await multiSportDatabase(undefined, false, undefined, true, true);
   try {
     await d.q(
@@ -63,10 +63,30 @@ test("Lounge migration: tester admission, consent, ownership of messages, duplic
       /permission denied/i,
     );
     await d.pg.exec("reset role");
-    await d.q(
-      "insert into private.lounge_members(profile_id) values($1),($2)",
-      ids,
-    );
+    const enter = async () =>
+      (await d.q("select private.enter_member_lounge(false) as id"))[0].id;
+    await login(d.user);
+    assert.equal(await enter(), null);
+    await d.pg.exec("reset role");
+    await d.q("update private.lounge_release set members_enabled=true");
+    await login(d.user);
+    assert.equal(await enter(), null, "unverified phone");
+    for (const [index, user] of [d.user, d.other].entries()) {
+      await d.pg.exec("reset role");
+      await d.q("update auth.users set phone=$2,phone_confirmed_at=now() where id=$1", [
+        user, "+6149157000" + index,
+      ]);
+      await login(user);
+      assert.equal(await enter(), ids[index]);
+      assert.equal(await enter(), ids[index], "repeat visit");
+      await assert.rejects(d.q("update private.lounge_release set members_enabled=false"), /permission denied/i);
+    }
+    await d.pg.exec("reset role");
+    await d.q("update private.lounge_members set banned=true where profile_id=$1", [ids[0]]);
+    await login(d.user);
+    assert.equal(await enter(), null, "re-entry preserves ban");
+    await d.pg.exec("reset role");
+    await d.q("update private.lounge_members set banned=false where profile_id=$1", [ids[0]]);
     await login(d.user);
     const rid = randomUUID();
     const send = (

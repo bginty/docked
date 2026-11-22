@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     "community_social",
     false,
     async (tx) => {
-      const [r] = await tx`select private.lounge_actor(false) is not null ok`;
+      const [r] = await tx`select private.enter_member_lounge(false) is not null ok`;
       return r.ok === true;
     },
     { scope: "lounge:connect", limit: 20 },

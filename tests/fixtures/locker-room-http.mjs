@@ -31,11 +31,12 @@ const child=spawn(process.execPath,["node_modules/next/dist/bin/next","dev","--w
 async function fixture(admitted) {
  const jar=new Map(),client=createServerClient(sb,anon,{cookies:{getAll:()=>[...jar].map(([name,value])=>({name,value})),setAll:items=>items.forEach(v=>jar.set(v.name,v.value))}});
  const tag=randomUUID().replaceAll("-","").slice(0,14);
+ const fixtureMobile="614"+String(parseInt(tag.slice(0,7),16)%100000000).padStart(8,"0");
  const {data,error}=await client.auth.signUp({email:"http-"+tag+"@example.invalid",password:randomUUID()+"a!"});if(error)throw Error("Local Auth failed: "+error.status);
  const u=data.user.id;
  await db`insert into public.profiles(id,country,state,age_attested,accepted_version) values(${u},'AU','NSW',true,'isolated-lounge') on conflict(id) do update set country='AU',state='NSW',age_attested=true,accepted_version='isolated-lounge'`;
- const [p]=await db`insert into private.social_profiles(user_id,handle,display_name) values(${u},${"qa"+tag},'Synthetic member') returning id`;
- if(admitted)await db`insert into private.lounge_members(profile_id) values(${p.id})`;
+ await db`insert into private.social_profiles(user_id,handle,display_name) values(${u},${"qa"+tag},'Synthetic member') returning id`;
+ if(admitted)await db`update auth.users set phone=${fixtureMobile},phone_confirmed_at=now() where id=${u}`;
  return [...jar].map(v=>v.join("=")).join("; ");
 }
 async function req(cookie,action,input,time=60000) {
@@ -43,6 +44,7 @@ async function req(cookie,action,input,time=60000) {
 }
 try{
  for(let i=0;i<90;i++){if(child.exitCode!==null)throw Error("Local app exited");try{await fetch(origin+"/robots.txt",{signal:AbortSignal.timeout(1500)});break}catch{await new Promise(r=>setTimeout(r,700))}}
+ await db`update private.lounge_release set members_enabled=true`;
  const a=await fixture(true),b=await fixture(true),c=await fixture(false);
  const aget=await req(a);assert.equal(aget.status,200,await aget.text());assert.equal((await req(c)).status,403);
  assert.equal((await req(a,"preferences",{guidelines:"locker-room-v1",announcement:"anonymous",replies:false,rarePulls:false,community:false})).status,200);
