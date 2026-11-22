@@ -1,0 +1,293 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { rarities, rarityRule, type Rarity } from "@/core/card-rarity";
+import {
+  fitsSlot,
+  salary,
+  sevenIssues,
+  type NflMode,
+  type SevenCard,
+  type SlotSelection,
+} from "@/core/nfl-seven";
+import type { LineupConfiguration } from "@/core/sport-configuration";
+import { CollectibleFace, type CollectibleIdentity } from "./collectible-face";
+import { FantasySheet } from "./fantasy-sheet";
+
+export type TeamCard = SevenCard & CollectibleIdentity & { serial: number };
+type Props = {
+  cards: TeamCard[];
+  picks: SlotSelection[];
+  position: LineupConfiguration["slots"][number];
+  configuration: LineupConfiguration;
+  mode: NflMode;
+  onChange: (id?: string) => void;
+  onClose: () => void;
+};
+
+const money = new Intl.NumberFormat("en-AU", {
+  style: "currency",
+  currency: "AUD",
+  maximumFractionDigits: 0,
+});
+const pageSize = 8;
+const sorts = {
+  multiplier: "Highest multiplier",
+  salary: "Lowest salary",
+  name: "Player name (A–Z)",
+  rarity: "Rarest first",
+};
+
+export function TeamCardPicker({
+  cards,
+  picks,
+  position,
+  configuration,
+  mode,
+  onChange,
+  onClose,
+}: Props) {
+  const [sort, setSort] = useState<keyof typeof sorts>("multiplier");
+  const [page, setPage] = useState(0);
+  const [list, setList] = useState(false);
+  const [highlight, setHighlight] = useState<string | null>(null);
+  const { rows, current, currentId, budget } = useMemo(() => {
+    const byId = new Map(cards.map((card) => [card.id, card]));
+    const currentId = picks.find((p) => p.slot === position.id)?.card;
+    const current = currentId ? byId.get(currentId) : undefined;
+    const otherPicks = picks.filter((p) => p.slot !== position.id);
+    const occupied = new Map<string, string>();
+    const otherCards: TeamCard[] = [];
+    for (const pick of otherPicks) {
+      const card = byId.get(pick.card);
+      if (card) {
+        occupied.set(card.canonical_player_id ?? card.player_id, pick.slot);
+        otherCards.push(card);
+      }
+    }
+    const base = sevenIssues(
+      mode,
+      otherPicks,
+      otherCards,
+      false,
+      configuration,
+    );
+    const budget = base.remaining;
+    const rows = cards
+      .filter((card) => fitsSlot(card, position.positions))
+      .map((card) => {
+        const cost = salary(card.tier, configuration);
+        const used = occupied.get(card.canonical_player_id ?? card.player_id);
+        const reasons: string[] = [];
+        if (card.id === currentId) reasons.push("In this position");
+        if (used) reasons.push("In lineup · " + used);
+        if (mode === "SALARY_CAP" && cost > budget)
+          reasons.push("Over cap by " + money.format(cost - budget));
+        if (!reasons.length) {
+          const candidate = sevenIssues(
+            mode,
+            [{ slot: position.id, card: card.id }],
+            [card],
+            false,
+            configuration,
+          );
+          reasons.push(...base.errors, ...candidate.errors);
+        }
+        return { card, cost, reasons, rule: rarityRule(card.tier) };
+      });
+    rows.sort((a, b) => {
+      let order = 0;
+      if (sort === "salary") order = a.cost - b.cost;
+      if (sort === "multiplier")
+        order = b.rule.multiplierTenths - a.rule.multiplierTenths;
+      if (sort === "rarity")
+        order =
+          rarities.indexOf(b.card.tier as Rarity) -
+          rarities.indexOf(a.card.tier as Rarity);
+      return (
+        order ||
+        a.card.name.localeCompare(b.card.name, "en-AU") ||
+        a.card.serial - b.card.serial ||
+        a.card.id.localeCompare(b.card.id)
+      );
+    });
+    return { rows, current, currentId, budget };
+  }, [cards, picks, position, configuration, mode, sort]);
+  const chosen = rows.find(
+    (row) => row.card.id === highlight && !row.reasons.length,
+  );
+  const pages = Math.ceil(rows.length / pageSize);
+  const visible = rows.slice(page * pageSize, (page + 1) * pageSize);
+
+  return (
+    <FantasySheet
+      title="Select player"
+      className="team-picker"
+      historyEntry
+      onClose={onClose}
+    >
+      <p className="picker-position">
+        {configuration.sport.toUpperCase()} · {position.id} ·{" "}
+        {position.positions.join(" / ")}
+      </p>
+      <div className="picker-budget">
+        {mode === "OPEN" ? (
+          <strong>All-Star · No salary cap</strong>
+        ) : (
+          <>
+            <span>
+              Remaining cap{" "}
+              <strong>
+                {money.format(
+                  budget - (current ? salary(current.tier, configuration) : 0),
+                )}
+              </strong>
+            </span>
+            {current && (
+              <span>
+                Available for replacement{" "}
+                <strong>{money.format(budget)}</strong>
+              </span>
+            )}
+          </>
+        )}
+      </div>
+      {currentId && (
+        <details className="picker-current">
+          <summary>
+            {current?.name ?? "Unavailable card"} · Current player
+          </summary>
+          {current && (
+            <div className="team-detail-card">
+              <CollectibleFace
+                variant="detailed"
+                card={{
+                  ...current,
+                  max_supply:
+                    current.max_supply ??
+                    rarityRule(current.tier).lifetimeCap ??
+                    undefined,
+                }}
+              />
+            </div>
+          )}
+          <button type="button" onClick={() => onChange()}>
+            Remove from team
+          </button>
+        </details>
+      )}
+      <div className="picker-tools">
+        <strong>My cards ({rows.length})</strong>
+        <label>
+          Sort{" "}
+          <select
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value as keyof typeof sorts);
+              setPage(0);
+              setHighlight(null);
+            }}
+          >
+            {Object.entries(sorts).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {rows.length === 0 && <p>You have no cards for this position.</p>}
+      <div className={list ? "team-picker-list" : "team-picker-grid"}>
+        {visible.map(({ card, cost, reasons, rule }) => (
+          <button
+            key={card.id}
+            type="button"
+            className="picker-card"
+            disabled={!!reasons.length}
+            aria-pressed={card.id === highlight}
+            aria-label={[
+              card.name,
+              rule.label,
+              "salary " + money.format(cost),
+              ...reasons,
+            ].join(", ")}
+            onClick={() => setHighlight(card.id)}
+          >
+            <CollectibleFace
+              variant="compact"
+              card={{
+                ...card,
+                max_supply: card.max_supply ?? rule.lifetimeCap ?? undefined,
+              }}
+            />
+            <span className="picker-card-info">
+              {list && <strong>{card.name}</strong>}
+              <span>Salary {money.format(cost)}</span>
+              {reasons.map((reason) => (
+                <small key={reason}>{reason}</small>
+              ))}
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="picker-controls">
+        {pages > 1 && (
+          <nav aria-label="Card pages">
+            <button
+              type="button"
+              aria-label="Previous page"
+              disabled={!page}
+              onClick={() => {
+                setPage(page - 1);
+                setHighlight(null);
+              }}
+            >
+              ‹
+            </button>
+            <span aria-live="polite">
+              {page + 1} / {pages}
+            </span>
+            <button
+              type="button"
+              aria-label="Next page"
+              disabled={page + 1 >= pages}
+              onClick={() => {
+                setPage(page + 1);
+                setHighlight(null);
+              }}
+            >
+              ›
+            </button>
+          </nav>
+        )}
+        {!!rows.length && (
+          <button type="button" onClick={() => setList(!list)}>
+            {list ? "Card grid" : "Card list"}
+          </button>
+        )}
+      </div>
+      <div className="picker-confirm">
+        <div aria-live="polite">
+          {chosen && (
+            <strong>
+              {chosen.card.name}
+              {mode === "SALARY_CAP" &&
+                " · " +
+                  money.format(budget - chosen.cost) +
+                  " cap after selection"}
+            </strong>
+          )}
+        </div>
+        <button
+          type="button"
+          disabled={!chosen}
+          onClick={() => {
+            if (chosen) onChange(chosen.card.id);
+          }}
+        >
+          Add to Team
+        </button>
+      </div>
+    </FantasySheet>
+  );
+}

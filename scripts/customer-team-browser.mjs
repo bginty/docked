@@ -114,6 +114,61 @@ try {
         revision: 0,
         selections: [],
       };
+      if (
+        new URL(page.url()).searchParams.has("pickerTest") &&
+        !drafts.has(mode)
+      ) {
+        const tiers = [
+          "ICON",
+          "LEGENDARY",
+          "ULTRA_RARE",
+          "ELITE",
+          "RARE",
+          "CORE",
+          "CORE",
+          "CORE",
+          "CORE",
+        ];
+        const names = [
+          "Avery Stone",
+          "Blair Vale",
+          "Casey Lane",
+          "Drew West",
+          "Emery Cole",
+          "Finley Kent",
+          "Harper Frost",
+          "Indy Rivers",
+          "Jules Nash",
+        ];
+        const pool = tiers.map((tier, i) => ({
+          ...card2,
+          id: "copy-" + i,
+          player_id: "player-" + i,
+          tier,
+          name: names[i],
+          team: "BUF",
+          serial: i + 1,
+        }));
+        team = {
+          ...team,
+          configuration: { ...formation, salaryCap: 1100000 },
+          cards: [
+            card,
+            card2,
+            ...pool,
+            {
+              ...card,
+              name: "Runner Flex Copy",
+              position: "QB",
+              id: "alternate-copy",
+            },
+          ],
+          selections: [
+            { slot: "RB2", card: card.id },
+            { slot: "QB1", card: card2.id },
+          ],
+        };
+      }
       if (request.method() === "POST") {
         const next = request.postDataJSON();
         assert.equal(next.revision, team.revision);
@@ -138,8 +193,17 @@ try {
 
     const marker = (slot) =>
       page.locator('[data-slot="' + slot + '"] .team-marker');
+    const add = page.getByRole("button", { name: "Add to Team", exact: true });
+    async function choose(name) {
+      const choice = page
+        .getByRole("dialog")
+        .getByRole("button", { name: new RegExp("^" + name + ",") });
+      await choice.click();
+      assert.equal(await choice.getAttribute("aria-pressed"), "true");
+      await add.click();
+    }
     await marker("RB2").click();
-    await page.getByLabel("Add player", { exact: true }).selectOption(card.id);
+    await choose(card.name);
     await page.getByRole("button", { name: "Auto Fill" }).click();
     assert.match(await marker("RB2").innerText(), /Test Runner/i);
     assert.match(await marker("QB1").innerText(), /Test Quarterback/i);
@@ -149,9 +213,7 @@ try {
     await marker("QB1").waitFor();
     assert.match(await marker("QB1").innerText(), /Test Quarterback/i);
     await marker("QB1").click();
-    await page
-      .getByLabel("Replace player", { exact: true })
-      .selectOption({ label: "Reserve Quarterback - Core" });
+    await choose("Reserve Quarterback");
     assert.match(await marker("QB1").innerText(), /Reserve Quarterback/i);
     await page.getByLabel("Lineup format").selectOption("OPEN");
     await page
@@ -195,13 +257,12 @@ try {
       );
       const tile = marker(slot.id);
       await tile.click();
-      await page
-        .getByLabel("Add player", { exact: true })
-        .selectOption(card.id);
+      await choose(card.name);
       await tile.click();
       const dialog = page.getByRole("dialog");
+      await dialog.locator("summary").click();
       assert.match(
-        await dialog.locator(".collectible-face").innerText(),
+        await dialog.locator(".team-detail-card .collectible-face").innerText(),
         /#003 \/ 400/,
       );
       await dialog.getByRole("button", { name: "Remove from team" }).click();
@@ -261,7 +322,7 @@ try {
       assert.equal(await filled.count(), 0);
       await page.getByRole("button", { name: "Auto Fill" }).click();
       await filled.click();
-      await dialog.locator(".collectible-face").waitFor();
+      await dialog.locator(".picker-card .collectible-face").first().waitFor();
       await dialog.getByRole("button", { name: "Close panel" }).click();
       await page.getByRole("button", { name: "Save team" }).click();
       await page.getByText("Team saved.").waitFor();
@@ -272,6 +333,81 @@ try {
         "field position, serial, view switch, save/reload, independent All-Star",
       );
     }
+    drafts.clear();
+    await page.goto(origin + "/?pickerTest=1");
+    await marker("QB1").click();
+    const picker = page.getByRole("dialog");
+    const tileByName = (name) =>
+      picker.getByRole("button", { name: new RegExp("^" + name + ",") });
+    const order = picker.getByRole("combobox", { name: "Sort" });
+    assert.match(
+      await picker.locator(".picker-budget").innerText(),
+      /Remaining cap.*\$100,000/s,
+    );
+    assert.match(
+      await picker.locator(".picker-budget").innerText(),
+      /Available for replacement.*\$600,000/s,
+    );
+    assert.equal(await add.isDisabled(), true);
+    assert.match(
+      await tileByName("Avery Stone").innerText(),
+      /Over cap by \$200,000/,
+    );
+    assert.equal(await tileByName("Avery Stone").isDisabled(), true);
+    assert.equal(await picker.locator(".picker-card").count(), 8);
+    await order.selectOption("name");
+    assert.match(
+      await picker.locator(".picker-card").first().getAttribute("aria-label"),
+      /^Avery Stone,/,
+    );
+    await order.selectOption("salary");
+    assert.match(
+      await picker.locator(".picker-card").first().getAttribute("aria-label"),
+      /^Finley Kent,/,
+    );
+    assert.match(
+      await tileByName("Runner Flex Copy").innerText(),
+      /In lineup.*RB2/,
+    );
+    assert.equal(await tileByName("Runner Flex Copy").isDisabled(), true);
+    await order.selectOption("rarity");
+    assert.match(
+      await picker.locator(".picker-card").first().getAttribute("aria-label"),
+      /^Avery Stone,/,
+    );
+    await picker.getByRole("button", { name: "Next page" }).click();
+    assert.equal(await picker.locator(".picker-card").count(), 3);
+    await picker.getByRole("button", { name: "Previous page" }).click();
+    await tileByName("Emery Cole").click();
+    assert.match(
+      await picker.locator(".picker-confirm").innerText(),
+      /\$0 cap after selection/,
+    );
+    if (width === 412 && process.env.DOCKED_PICKER_PREVIEW_PATH) {
+      await picker.screenshot({ path: process.env.DOCKED_PICKER_PREVIEW_PATH });
+    }
+    await picker.getByRole("button", { name: "Close panel" }).click();
+    assert.match(await marker("QB1").innerText(), /Test Quarterback/i);
+    await marker("QB1").click();
+    await choose("Emery Cole");
+    assert.match(await marker("QB1").innerText(), /Emery Cole/i);
+    await marker("RB1").click();
+    assert.equal(await tileByName("Test Runner").isDisabled(), true);
+    assert.match(await tileByName("Test Runner").innerText(), /In lineup.*RB2/);
+    await picker.getByRole("button", { name: "Close panel" }).click();
+    await page.getByLabel("Lineup format").selectOption("OPEN");
+    await marker("QB1").click();
+    await picker.getByText(/No salary cap/).waitFor();
+    await tileByName("Avery Stone").click();
+
+    await picker.getByRole("button", { name: "Card list" }).click();
+    await add.click();
+    assert.match(await marker("QB1").innerText(), /Avery Stone/i);
+    console.log(
+      "PASS",
+      width,
+      "owned position picker, cap and replacement, duplicate player, four sorts, pagination, explicit confirmation and uncapped All-Star",
+    );
     await page.close();
   }
 } finally {

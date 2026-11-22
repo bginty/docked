@@ -6,22 +6,20 @@ import { PlayerJersey } from "./player-jersey";
 import { collectiblePresentation } from "@/core/card-presentation";
 import { rarityStyle } from "@/core/rarity-theme";
 import { SevenField } from "./seven-field";
-import { CollectibleFace, type CollectibleIdentity } from "./collectible-face";
+import { TeamCardPicker, type TeamCard } from "./team-card-picker";
 import { rarityRule } from "@/core/card-rarity";
 import type { PublicSport } from "@/core/public-customer";
 import { boundedFetch } from "@/core/bounded-request";
 import { autoSelect } from "@/core/lineup-auto-select";
 import {
-  fitsSlot,
   sevenIssues,
   type NflMode,
-  type SevenCard,
   type SlotSelection,
 } from "@/core/nfl-seven";
 import type { LineupConfiguration } from "@/core/sport-configuration";
 
 type Draft = {
-  cards: (SevenCard & CollectibleIdentity & { serial: number })[];
+  cards: TeamCard[];
   configuration: LineupConfiguration;
   revision: number;
   selections: SlotSelection[];
@@ -94,29 +92,9 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
   const { cards, configuration } = team;
   const check = sevenIssues(mode, picks, cards, false, configuration);
   const position = configuration.slots.find((slot) => slot.id === activeSlot);
-  const selectedId = picks.find((pick) => pick.slot === activeSlot)?.card;
-  const selected = cards.find((card) => card.id === selectedId);
-  const otherPicks = picks.filter((pick) => pick.slot !== activeSlot);
-  const otherIds = new Set(otherPicks.map((pick) => pick.card));
-  const otherCards = position
-    ? cards.filter((card) => otherIds.has(card.id))
-    : [];
-  const options = position
-    ? cards.filter(
-        (card) =>
-          card.id !== selectedId &&
-          fitsSlot(card, position.positions) &&
-          !sevenIssues(
-            mode,
-            [...otherPicks, { slot: position.id, card: card.id }],
-            [...otherCards, card],
-            false,
-            configuration,
-          ).errors.length,
-      )
-    : [];
   function changePlayer(id?: string) {
     if (!position) return;
+    const otherPicks = picks.filter((pick) => pick.slot !== position.id);
     setPicks(
       id ? [...otherPicks, { slot: position.id, card: id }] : otherPicks,
     );
@@ -244,57 +222,16 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
         </SevenField>
       </div>
       {position && (
-        <FantasySheet
-          title={position.id + " - " + (selected?.name ?? "Choose player")}
+        <TeamCardPicker
+          key={position.id}
+          cards={cards}
+          picks={picks}
+          position={position}
+          configuration={configuration}
+          mode={mode}
           onClose={() => setActiveSlot(null)}
-          historyEntry
-        >
-          {selected && (
-            <div className="team-detail-card">
-              <CollectibleFace
-                variant="detailed"
-                card={{
-                  ...selected,
-                  max_supply:
-                    selected.max_supply ??
-                    rarityRule(selected.tier).lifetimeCap ??
-                    undefined,
-                }}
-              />
-            </div>
-          )}
-          {options.length > 0 ? (
-            <label className="team-replacement">
-              {selectedId ? "Replace player" : "Add player"}
-              <select
-                aria-label={selectedId ? "Replace player" : "Add player"}
-                value=""
-                onChange={(event) => changePlayer(event.target.value)}
-              >
-                <option disabled value="">
-                  Choose an eligible card
-                </option>
-                {options.map((card) => (
-                  <option key={card.id} value={card.id}>
-                    {card.name} - {rarityRule(card.tier).label}
-                    {card.tier !== "CORE" && " #" + card.serial}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <p>
-              {selectedId
-                ? "No eligible replacement for this position."
-                : "No eligible cards for this position."}
-            </p>
-          )}
-          {selectedId && (
-            <button type="button" onClick={() => changePlayer()}>
-              Remove from team
-            </button>
-          )}
-        </FantasySheet>
+          onChange={changePlayer}
+        />
       )}
       {confirmClear && (
         <FantasySheet
