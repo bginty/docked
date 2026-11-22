@@ -3,6 +3,9 @@ import { FantasyLoadError } from "@/components/fantasy-load-error";
 import { memberAccessFailure } from "@/core/member-access-recovery";
 import { StartupReady } from "@/components/startup-loading";
 import Link from "next/link";
+import { LockerRoom } from "@/components/locker-room";
+import { channelSchema } from "@/core/locker-room";
+import { canEnterLounge, loungeHistory } from "@/server/locker-room";
 import { SocialHome } from "@/components/social-home";
 import { z } from "zod";
 import { boundedRead } from "@/core/bounded-request";
@@ -76,6 +79,9 @@ export default async function FantasyPage({
 }: {
   params: Promise<{ tab: string }>;
   searchParams: Promise<{
+    channel?: string;
+    focus?: string;
+    shareCard?: string;
     tab?: string;
     sport?: string;
     cursor?: string;
@@ -233,6 +239,22 @@ export default async function FantasyPage({
       );
     }
     const query = await searchParams;
+    if (await canEnterLounge()) {
+      const channel = channelSchema.safeParse(query.channel).data ?? "main";
+      const focus = z.uuid().safeParse(query.focus).data;
+      const initial = await loungeHistory(channel, undefined, focus);
+      return (
+        <AppShell authenticated>
+          <LockerRoom
+            key={channel + String(focus ?? "")}
+            channel={channel}
+            focus={focus}
+            initial={initial}
+            sharedCard={z.uuid().safeParse(query.shareCard).data}
+          />
+        </AppShell>
+      );
+    }
     const feedTab = query.tab === "following" ? query.tab : "latest";
     const socialSport = workspaceSport(
       query.sport,

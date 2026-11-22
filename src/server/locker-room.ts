@@ -1,0 +1,247 @@
+import "server-only";
+import { z } from "zod";
+import { cache } from "react";
+import { db } from "./db";
+import { requireIdentity } from "./auth";
+import { withCommunityActor, setCommunityClaims } from "./community-social";
+import { snapshotSocialCards } from "./social-card-projection";
+import {
+  channels,
+  emojiInput,
+  loungeGuidelines,
+  messageInput,
+  type LoungeChannel,
+  type LoungeMessage,
+  type LoungePreferences,
+} from "@/core/locker-room";
+import type { TransactionSql } from "postgres";
+
+function rateBudget(key: "DOCKED_LOUNGE_POSTS_PER_MINUTE"|"DOCKED_LOUNGE_REACTIONS_PER_MINUTE",maximum:number) {
+  const raw=process.env[key];
+  if(raw===undefined)return maximum;
+  const n=Number(raw);
+  if(!Number.isInteger(n)||n<1||n>maximum)throw Error("Invalid Lounge rate budget");
+  return n;
+}
+function checkFlag() {
+  if (process.env.DOCKED_LOCKER_ROOM !== "true") throw Error("Lounge closed");
+}
+async function admit(tx: TransactionSql, profile: string, posting: boolean) {
+  const [row] = await tx`select private.lounge_actor(${posting}) as id`;
+  if (row?.id !== profile) throw Error("Access denied");
+}
+export const canEnterLounge = cache(async function canEnterLounge() {
+  if (process.env.DOCKED_LOCKER_ROOM !== "true") return false;
+  try {
+    const who = await requireIdentity();
+    return await db().begin(async (tx) => {
+      await setCommunityClaims(tx, who);
+      const [r] =
+        await tx`select private.lounge_actor(false) is not null allowed`;
+      return r.allowed === true;
+    });
+  } catch {
+    return false;
+  }
+});
+export async function loungeHistory(
+  channel: LoungeChannel,
+  before?: { created: string; id: string },
+  focus?: string,
+) {
+  checkFlag();
+  return withCommunityActor(
+    "community_social",
+    false,
+    async (tx, _who, profile) => {
+      await admit(tx, profile, false);
+      let anchor: { created: string; id: string } | undefined = before;
+      if (focus) {
+        const [found] =
+          await tx`select to_char(created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') created,id from private.lounge_messages where id=${focus} and channel=${channel}`;
+        if (found) anchor = { created: found.created, id: found.id };
+      }
+      if (channel === "main" && !anchor)
+        await tx`select private.deliver_lounge_pulls()`;
+      const [preferences] = await tx<
+        LoungePreferences[]
+      >`select guidelines, announcement, replies, rare_pulls, community from private.lounge_preferences where profile_id=${profile}`;
+      const rows = await tx<LoungeMessage[]>`
+      select m.id,m.channel,m.announcement,m.important,
+        case when m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named') then 'DOCKED' else p.display_name end as "displayName",
+        case when m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named') then '00000000-0000-4000-8000-000000000001'::uuid else p.id end as "profileId",
+        to_char(m.created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as created, m.body,m.card,parent.id as "replyTo",
+        coalesce((select jsonb_agg(jsonb_build_object('emoji',r.emoji,'total',r.total,'mine',r.mine) order by r.emoji)
+          from (select emoji,count(*) total,bool_or(profile_id=${profile}) mine from private.lounge_reactions
+            where message_id=m.id group by emoji) r),'[]'::jsonb) as reactions
+      from private.lounge_messages m join private.social_profiles p on p.id=m.author_id
+      left join private.lounge_messages parent on parent.id=m.reply_to
+      where m.channel=${channel} ${anchor ? (focus ? tx`and (m.created_at,m.id)<=(${anchor.created}::timestamptz,${anchor.id}::uuid)` : tx`and (m.created_at,m.id)<(${anchor.created}::timestamptz,${anchor.id}::uuid)`) : tx``}
+      order by m.created_at desc,m.id desc limit 41`;
+      const [notice] = await tx`select private.lounge_warning() warning`;
+      const changes =
+        await tx`select ch.channel from unnest(array['main','nfl','afl','nrl']) ch(channel)
+     left join private.lounge_reads r on r.profile_id=${profile} and r.channel=ch.channel
+     where exists(select 1 from private.lounge_messages m where m.channel=ch.channel and m.author_id<>${profile}
+      and (r.profile_id is null or (m.created_at,m.id)>(r.seen_at,r.seen_id)))`;
+      return {
+        viewer: profile,
+        unread: changes.map((x) => String(x.channel)),
+        warning: notice.warning as string | null,
+        messages: rows.slice(0, 40).reverse(),
+        more: rows.length > 40,
+        preferences: preferences ?? null,
+      };
+    },
+  );
+}
+export const loungePreferencesInput = z.strictObject({
+  guidelines: z.literal(loungeGuidelines),
+  announcement: z.enum(["anonymous", "off", "named"]),
+  replies: z.boolean(),
+  rarePulls: z.boolean(),
+  community: z.boolean(),
+});
+export async function saveLoungePreferences(input: unknown) {
+  checkFlag();
+  const p = loungePreferencesInput.parse(input);
+  return withCommunityActor(
+    "community_social",
+    false,
+    async (tx, _who, id) => {
+      await admit(tx, id, false);
+      await tx`insert into private.lounge_preferences (profile_id,guidelines,announcement,replies,rare_pulls,community)
+      values (${id},${p.guidelines},${p.announcement},${p.replies},${p.rarePulls},${p.community})
+      on conflict(profile_id) do update set guidelines=excluded.guidelines,announcement=excluded.announcement,
+      replies=excluded.replies,rare_pulls=excluded.rare_pulls,community=excluded.community`;
+    },
+    { scope: "lounge:preferences", limit: 12 },
+  );
+}
+export async function sendLoungeMessage(input: unknown) {
+  checkFlag();
+  const p = messageInput.parse(input);
+  return withCommunityActor(
+    "community_social",
+    true,
+    async (tx, who, id) => {
+      await admit(tx, id, true);
+      const [old] =
+        await tx`select id,channel,body,reply_to,card->>'id' as card_id from private.lounge_messages where author_id=${id} and request_id=${p.requestId}`;
+      if (old) {
+        if (
+          old.channel !== p.channel ||
+          old.body !== p.body ||
+          old.reply_to !== p.replyTo ||
+          old.card_id !== p.cardId
+        )
+          throw Error("Request conflict");
+        return old.id as string;
+      }
+      if (
+        p.replyTo &&
+        !(
+          await tx`select 1 from private.lounge_messages where channel=${p.channel} and id=${p.replyTo}`
+        ).length
+      )
+        throw Error("Message unavailable");
+      if (
+        p.body &&
+        (
+          await tx`select 1 from private.lounge_messages where author_id=${id} and lower(body)=lower(${p.body}) and created_at>now()-interval '2 minutes' limit 1`
+        ).length
+      )
+        throw Error("Repeated message");
+      const card = p.cardId
+        ? (await snapshotSocialCards(tx, who.user.id, [p.cardId]))[0]
+        : null;
+      if (
+        card &&
+        (!(card.sport in channels) ||
+          (p.channel !== "main" && p.channel !== card.sport))
+      )
+        throw Error("Card unavailable in this channel");
+      const [row] =
+        await tx`insert into private.lounge_messages(channel,author_id,request_id,body,card,reply_to)
+      values(${p.channel},${id},${p.requestId},${p.body},${card ? tx.json(JSON.parse(JSON.stringify(card))) : null},${p.replyTo}) returning id`;
+      return row.id as string;
+    },
+    { scope: "lounge:send", limit: rateBudget("DOCKED_LOUNGE_POSTS_PER_MINUTE",12) },
+    Boolean(p.cardId),
+  );
+}
+export async function reactInLounge(input: unknown) {
+  checkFlag();
+  const r = emojiInput.parse(input);
+  return withCommunityActor(
+    "community_social",
+    true,
+    async (tx, _who, id) => {
+      await admit(tx, id, true);
+      if (r.selected)
+        await tx`insert into private.lounge_reactions(message_id,profile_id,emoji) values(${r.messageId},${id},${r.emoji}) on conflict do nothing`;
+      else
+        await tx`delete from private.lounge_reactions where message_id=${r.messageId} and profile_id=${id} and emoji=${r.emoji}`;
+    },
+    { scope: "lounge:react", limit: rateBudget("DOCKED_LOUNGE_REACTIONS_PER_MINUTE",40) },
+  );
+}
+export async function recordRareReveal(input: unknown) {
+  checkFlag();
+  const p = z.strictObject({ pack: z.uuid(), card: z.uuid() }).parse(input);
+  return withCommunityActor(
+    "community_social",
+    false,
+    async (tx, who, id) => {
+      await admit(tx, id, false);
+      const [card] = await snapshotSocialCards(tx, who.user.id, [p.card]);
+      if (!card || !["ICON", "LEGENDARY"].includes(card.tier)) return;
+      await tx`select private.record_lounge_reveal(${p.pack},${p.card},${tx.json(JSON.parse(JSON.stringify(card)))})`;
+    },
+    { scope: "lounge:reveal", limit: 15 },
+    true,
+  );
+}
+export async function loungeSafety(input: unknown) {
+  checkFlag();
+  const p = z
+    .strictObject({
+      message: z.uuid(),
+      action: z.enum(["report-message", "report-member", "block"]),
+      reason: z.enum(["spam", "scam", "harassment", "privacy", "other"]),
+    })
+    .parse(input);
+  return withCommunityActor(
+    "community_social",
+    false,
+    async (tx, _who, id) => {
+      await admit(tx, id, false);
+      const [msg] =
+        await tx`select author_id,announcement,(identify_sharer and private.lounge_pull_visibility(author_id)='named') identify_sharer from private.lounge_messages where id=${p.message}`;
+      if (!msg || msg.author_id === id) throw Error("Message unavailable");
+      if (p.action === "block") {
+        if (msg.announcement && !msg.identify_sharer)
+          throw Error("Message unavailable");
+        await tx`insert into private.social_blocks(actor_id,target_id) values(${id},${msg.author_id}) on conflict do nothing`;
+      } else
+        await tx`insert into private.lounge_reports(reporter,message,target,reason) values(${id},${p.message},${p.action === "report-member" ? "member" : "message"},${p.reason}) on conflict do nothing`;
+    },
+    { scope: "lounge:safety", limit: 12 },
+  );
+}
+export async function markLoungeRead(input: unknown) {
+  checkFlag();
+  const q = z.strictObject({ id: z.uuid() }).parse(input);
+  return withCommunityActor(
+    "community_social",
+    false,
+    async (tx, _who, id) => {
+      await admit(tx, id, false);
+      await tx`insert into private.lounge_reads(profile_id,channel,seen_at,seen_id)
+  select ${id},m.channel,m.created_at,m.id from private.lounge_messages m where m.id=${q.id}
+  on conflict(profile_id,channel) do update set seen_at=excluded.seen_at,seen_id=excluded.seen_id
+  where (lounge_reads.seen_at,lounge_reads.seen_id)<(excluded.seen_at,excluded.seen_id)`;
+    },
+    { scope: "lounge:read", limit: 60 },
+  );
+}

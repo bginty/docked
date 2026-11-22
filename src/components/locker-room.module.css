@@ -1,0 +1,131 @@
+.lounge {
+  width: min(100%, 52rem);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem;
+  color: #f1f5ff;
+  background: #0c1422;
+  max-height: calc(100dvh - 8rem);
+  min-height: 20rem;
+}
+.lounge header,
+.lounge nav,
+.lounge footer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.lounge header {
+  justify-content: space-between;
+}
+.lounge h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+}
+.lounge nav a,
+.lounge button,
+.lounge select {
+  border: 1px solid #344966;
+  background: #14243a;
+  color: inherit;
+  border-radius: 0.55rem;
+  padding: 0.45rem 0.65rem;
+}
+.lounge nav a[aria-current],
+.lounge button[aria-pressed="true"] {
+  background: #174abe;
+  color: white;
+}
+.lounge nav a:focus-visible,
+.lounge button:focus-visible {
+  outline: 2px solid #81bbff;
+}
+.timeline {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 6rem;
+  flex: 1 1 25rem;
+}
+.timeline article {
+  margin: 0.65rem 0;
+  padding: 0.75rem 1rem;
+  background: #17263a;
+  border-radius: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.timeline p {
+  white-space: pre-wrap;
+}
+.timeline time,
+.timeline small {
+  color: #c3ccda;
+  font-size: 0.8rem;
+}
+.timeline footer button {
+  font-size: 0.85rem;
+}
+.card {
+  display: grid;
+  max-width: 12rem;
+  gap: 0.25rem;
+}
+.options {
+  overflow: auto;
+  flex: 0 1 auto;
+}
+.options label,
+.composer label {
+  display: block;
+}
+.composer {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.composer label {
+  flex: 1;
+  min-width: 10rem;
+}
+.composer textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  border-radius: 0.6rem;
+  padding: 0.5rem;
+  background: #112034;
+  color: inherit;
+}
+.lounge button:disabled {
+  opacity: 0.55;
+}
+@media (max-width: 520px) {
+  .lounge {
+    padding: 0.6rem;
+    max-height: calc(100dvh - 7rem);
+  }
+  .lounge nav a {
+    padding: 0.45rem;
+  }
+  .timeline footer {
+    gap: 0.25rem;
+  }
+}
+.timeline article[data-pull="true"] {
+  border: 1px solid #ae8d4d;
+  background: #242637;
+}
+.lounge,
+.lounge * {
+  box-sizing: border-box;
+}
+.lounge {
+  min-width: 0;
+}
+.lounge textarea {
+  max-width: 100%;
+}

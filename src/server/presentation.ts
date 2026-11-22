@@ -32,6 +32,9 @@ export const environmentPresentation = cache(async () => {
       process.env.BETA_ACCESS_ENABLED === "true");
   return {
     ...readiness,
+    loungeAvailable:
+      process.env.DOCKED_LOCKER_ROOM === "true" &&
+      (await (await import("./locker-room")).canEnterLounge()),
     commercialSurface: commercialSurfaceEnabled(),
     publicCustomer: publicCustomersEnabled(),
     reviewOnly: settings.reviewOnly,

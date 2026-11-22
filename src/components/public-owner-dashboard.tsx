@@ -291,6 +291,9 @@ export function PublicOwnerDashboard({
           <Link href="/admin/workspace/cards">Cards and supply</Link>
           <Link href="/admin/rosters">Player roster</Link>
           <Link href="/admin/workspace/packs">Pack receipts</Link>
+          {process.env.DOCKED_LOCKER_ROOM === "true" && (
+            <Link href="/admin/locker-room">Lounge moderation</Link>
+          )}
           <Link href="/admin/pack-awards">Award packs</Link>
           <Link href="/admin/commercial-billing">Billing and refunds</Link>
           <Link href="/admin/incidents">Operational incidents</Link>

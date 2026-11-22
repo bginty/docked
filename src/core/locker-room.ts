@@ -1,0 +1,76 @@
+import { z } from "zod";
+import { safeSocialText } from "./community-social";
+import type { AwardedCard } from "./pack-opening";
+
+export const channels = {
+  main: "Main Lounge",
+  nfl: "NFL",
+  afl: "AFL",
+  nrl: "NRL",
+} as const;
+export const channelSchema = z.enum(["main", "nfl", "afl", "nrl"]);
+export type LoungeChannel = z.infer<typeof channelSchema>;
+export const emojis = ["👍", "🔥", "🏆", "👏"] as const;
+export const messageText = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(safeSocialText, "Unsupported control characters.")
+  .refine(
+    (value) =>
+      !/(?:https?:\/\/|www\.|data:|<iframe|paypal\.me|payid|bank transfer|cashapp)/i.test(
+        value,
+      ),
+    "Links, embedded media and off-platform transactions are unavailable in the Lounge.",
+  );
+export const messageInput = z
+  .strictObject({
+    channel: channelSchema,
+    requestId: z.uuid(),
+    body: messageText,
+    replyTo: z.uuid().nullable().default(null),
+    cardId: z.uuid().nullable().default(null),
+  })
+  .refine(
+    (value) => Boolean(value.body || value.cardId),
+    "Add a message or an owned card.",
+  );
+export const emojiInput = z.strictObject({
+  messageId: z.uuid(),
+  emoji: z.enum(emojis),
+  selected: z.boolean(),
+});
+export const loungeGuidelines = "locker-room-v1";
+export type LoungeMessage = {
+  id: string;
+  announcement: boolean;
+  important?: boolean;
+  channel: LoungeChannel;
+  displayName: string;
+  profileId: string;
+  created: string;
+  body: string;
+  replyTo: string | null;
+  card: AwardedCard | null;
+  reactions: { emoji: (typeof emojis)[number]; total: number; mine: boolean }[];
+};
+export function eligibleAnnouncement(
+  tier: string,
+  preference: "off" | "anonymous" | "named",
+  origin: "customer" | "test" | "reconciliation",
+  revealed: boolean,
+) {
+  return (
+    revealed &&
+    origin === "customer" &&
+    preference !== "off" &&
+    ["LEGENDARY", "ICON"].includes(tier)
+  );
+}
+export type LoungePreferences = {
+  guidelines: string;
+  announcement: "anonymous" | "off" | "named";
+  replies: boolean;
+  rare_pulls: boolean;
+  community: boolean;
+};

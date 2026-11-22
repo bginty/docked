@@ -48,8 +48,9 @@ export async function bundleCommunityFixture(
             return { path: file, namespace: "fixture-source" };
           });
           b.onLoad({ filter: /.*/, namespace: "fixture-source" }, (args) => ({
-            contents:
-              sourceOverrides[args.path] ?? readFileSync(args.path, "utf8"),
+            contents: args.path.endsWith(".module.css")
+              ? "export default new Proxy({}, {get:(_,k)=>String(k)})"
+              : (sourceOverrides[args.path] ?? readFileSync(args.path, "utf8")),
             loader: args.path.endsWith(".tsx")
               ? "tsx"
               : args.path.endsWith(".ts")

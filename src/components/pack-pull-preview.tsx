@@ -40,10 +40,12 @@ function canShareFile(file: File) {
 export default function PullImagePreview({
   card,
   autoShare = false,
+  loungeHref,
   onClose,
 }: {
   card: AwardedCard;
   autoShare?: boolean;
+  loungeHref?: string;
   onClose: () => void;
 }) {
   const [details] = useState(() => pullImageDetails(card));
@@ -206,6 +208,11 @@ export default function PullImagePreview({
           )}
         </div>
         <div className="pack-pull-preview-actions">
+          {loungeHref && (
+            <a className="pack-control pack-primary" href={loungeHref}>
+              Share to Locker Room
+            </a>
+          )}
           <p>Story image · 1080 × 1920</p>
           <div>
             {image && (native || canShareFile(image.file)) && (
