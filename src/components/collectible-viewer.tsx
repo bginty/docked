@@ -14,7 +14,11 @@ import { RarityBadge } from "./rarity-badge";
 import { FantasyCardArtwork } from "./fantasy-card-artwork";
 import { FantasySheet } from "./fantasy-sheet";
 
-export type ViewerCard = AwardedCard & { canonical_player_id?: string };
+import { averageLabel } from "@/core/average-score";
+export type ViewerCard = AwardedCard & {
+  canonical_player_id?: string;
+  averageScore?: number | null;
+};
 /** Shared interactive wrapper. The existing front component and its styles are untouched. */
 export function FlippableCard({
   card,
@@ -345,6 +349,9 @@ export function CollectibleCardDetails({
         card={card}
         appliedMultiplier={appliedMultiplier}
       />
+      {card.averageScore !== undefined && (
+        <p>{averageLabel(card.averageScore)}</p>
+      )}
       <div className="card-detail-share">
         <PackPullShare key={card.id} card={card} owned={owned} />
       </div>

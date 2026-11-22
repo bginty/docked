@@ -254,9 +254,7 @@ export function TeamCardPicker({
             <span className="picker-card-info">
               {list && <strong>{card.name}</strong>}
               <span>Salary {money.format(cost)}</span>
-              {(card.averageScore != null || sort === "average") && (
-                <span>{averageLabel(card.averageScore)}</span>
-              )}
+              <span>{averageLabel(card.averageScore)}</span>
               {reasons.map((reason) => (
                 <small key={reason}>{reason}</small>
               ))}

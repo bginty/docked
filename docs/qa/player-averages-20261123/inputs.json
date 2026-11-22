@@ -1,0 +1,25 @@
+{
+  "season": 2025,
+  "sourceSha256": {
+    "stats_player_week_2025.csv": "e5e0615b3d96a3eaebfaee91e55afb4a4e7fe0caf057454177bcd7d6ad4bcfc2",
+    "stats_player_reg_2025.csv": "aaa8559478dd8d58569c93e278239e70e9411e79ee649c99d8d506030cd42b12",
+    "pbp_participation_2025.parquet": "3b26b9487267f011fdbafbce133800ce964c963fdb8b27725abf65663cc46e0f",
+    "snap_counts_2025.csv": "3fc2deb0e9ad86d34d4578cb80bb21c95253e088ee22ca028adf46f7485eff1f",
+    "players.csv": "a78280a0f60cd63b28cbbfe35cb2702e1e16ffc0f7d8ac27653c584b4251bf86"
+  },
+  "catalogue": {
+    "nfl": 485,
+    "afl": 551,
+    "nrl": 330
+  },
+  "scoring": "nflPostgameWeights (offensive base Full-PPR), regular season only, no rarity multiplier",
+  "appearanceEvidence": "FTN on-field participation plus nflverse weekly statistic rows; reconcile game IDs against positive snaps as a cross-check",
+  "sources": {
+    "weekly": "https://github.com/nflverse/nflverse-data/releases/tag/stats_player",
+    "participation": "https://github.com/nflverse/nflverse-data/releases/tag/pbp_participation"
+  },
+  "publicRows": 374,
+  "regularGames": 272,
+  "unpublishedNFL": 111,
+  "aflNrl": "No source verified for public commercial statistical display."
+}

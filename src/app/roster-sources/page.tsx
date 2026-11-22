@@ -6,7 +6,38 @@ export const metadata = {
 export default function RosterSources() {
   return (
     <main className="page-shell">
-      <h1>Real-player beta rosters</h1>
+      <h1>Player data sources</h1>
+      <section id="season-averages">
+        <h2>2025 NFL season averages</h2>
+        <p>
+          Docked calculates full-PPR base points per regular-season appearance
+          for quarterbacks, running backs, wide receivers and tight ends.
+          Scoreless appearances count. Playoff games and card rarity multipliers
+          are excluded. An unavailable average means we have no verified figure
+          for that player.
+        </p>
+        <p>
+          Player statistics from{" "}
+          <a href="https://github.com/nflverse/nflverse-data/releases/tag/stats_player">
+            nflverse
+          </a>{" "}
+          under{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          Participation from{" "}
+          <a href="https://github.com/nflverse/nflverse-data/releases/tag/pbp_participation">
+            FTN Data via nflverse
+          </a>
+          . Docked combined the data and calculated the season averages.
+          Download the{" "}
+          <a href="/data/season-averages/nfl-2025.csv">adapted data</a>,
+          licensed under{" "}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/">
+            CC BY-SA 4.0
+          </a>
+          .
+        </p>
+      </section>
+      <h2>Real-player beta rosters</h2>
       <p>
         NBA, AFL and NRL beta cards use real player names, teams and positions
         checked against Wikipedia roster lists and player profiles on 23 October

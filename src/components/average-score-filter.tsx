@@ -7,22 +7,27 @@ export function AverageScoreFilter({
   onChange: (next: AverageFilter) => void;
 }) {
   return (
-    <label>
-      Average score
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value as AverageFilter)}
-      >
-        {averageFilters.map((v) => (
-          <option key={v} value={v}>
-            {v === "any"
-              ? "Any average"
-              : v === "known"
-                ? "Has a published average"
-                : v + "+ points"}
-          </option>
-        ))}
-      </select>
-    </label>
+    <>
+      <label>
+        Average score
+        <select
+          value={value}
+          onChange={(event) => onChange(event.target.value as AverageFilter)}
+        >
+          {averageFilters.map((v) => (
+            <option key={v} value={v}>
+              {v === "any"
+                ? "Any average"
+                : v === "known"
+                  ? "Has a published average"
+                  : v + "+ points"}
+            </option>
+          ))}
+        </select>
+      </label>
+      <a className="small-note" href="/roster-sources#season-averages">
+        2025 average sources
+      </a>
+    </>
   );
 }

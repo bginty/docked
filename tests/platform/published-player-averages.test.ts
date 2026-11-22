@@ -32,7 +32,7 @@ test("empty, zero and negative scores have distinct filtering and sorting behavi
   assert(!matchesAverage(null, "known"));
   assert(matchesAverage(50, "50"));
   assert(!matchesAverage(49.99, "50"));
-  assert.equal(averageLabel(null), "No published average");
+  assert.equal(averageLabel(null), "2025 avg unavailable");
 });
 test("invalid appearances and conflicting sport publications fail validation", () => {
   assert.throws(() => indexPublishedAverages({ datasets: [data, data] }));

@@ -18,8 +18,8 @@ export function matchesAverage(
 }
 export function averageLabel(value: number | null | undefined) {
   return value == null
-    ? "No published average"
-    : "Avg " + value.toLocaleString("en-AU", { maximumFractionDigits: 2 });
+    ? "2025 avg unavailable"
+    : "2025 Avg " + value.toLocaleString("en-AU", { maximumFractionDigits: 2 });
 }
 
 export function compareHighestAverage(

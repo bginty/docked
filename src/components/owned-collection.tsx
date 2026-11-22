@@ -474,7 +474,7 @@ function CollectionInventory({
                   key={card.id}
                   card={card}
                   onOpen={open}
-                  showAverage={card.averageScore != null || sort === "average"}
+                  showAverage={summary?.supportsAverages === true}
                   disabled={!isVerified}
                 />
               ))}
