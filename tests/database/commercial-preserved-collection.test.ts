@@ -102,8 +102,10 @@ test(
         },
       )}`;
       await sql`update commercial_billing.products set approved=true`;
+      const scores: Record<string, number> = {};
       for (let i = 0; i < 10; i++) {
         const player = randomUUID();
+        if (i % 4 !== 0) scores[player] = [-3, 0, 70, 104][i % 4];
         for (const rarity of [
           "RARE",
           "ELITE",
@@ -197,6 +199,53 @@ test(
         sort: "name",
         cursor: first.next,
       });
+      const rankedView = new CommercialMemberView(
+        ledger,
+        d.user,
+        authorize,
+        true,
+        false,
+        () => scores,
+      );
+      const owned = [...first.cards, ...second.cards];
+      const expected = owned
+        .map((card) => scores[card.player_id] ?? null)
+        .sort((a, b) =>
+          a === null ? (b === null ? 0 : 1) : b === null ? -1 : b - a,
+        );
+      const rank = await rankedView.collection({
+        sport: "nfl",
+        sort: "average",
+      });
+      assert(rank.next);
+      const nextRank = await rankedView.collection({
+        sport: "nfl",
+        sort: "average",
+        cursor: rank.next,
+      });
+      const rankedCards = [...rank.cards, ...nextRank.cards];
+      assert.equal(
+        new Set(rankedCards.map((card) => card.id)).size,
+        owned.length,
+      );
+      assert.deepEqual(
+        rankedCards.map((card) => card.averageScore),
+        expected,
+      );
+      const top = await rankedView.collection({
+        sport: "nfl",
+        average: "75",
+        sort: "average",
+      });
+      assert.equal(
+        top.filtered,
+        expected.filter((score) => score !== null && score >= 75).length,
+      );
+      assert(top.cards.every((card) => (card.averageScore ?? 0) >= 75));
+      assert.equal(
+        (await current.collection({ sport: "nfl", average: "known" })).filtered,
+        0,
+      );
       assert.equal(second.cards.length, 9);
       assert.equal(second.next, null);
       const all = [...first.cards, ...second.cards];

@@ -1,3 +1,4 @@
+import { publishedAverages } from "@/server/published-player-averages";
 import { z } from "zod";
 import { commercialRuntime } from "@/server/commercial-runtime";
 import { requireIdentity, sameOrigin } from "@/server/auth";
@@ -73,6 +74,11 @@ async function team(req: Request, save: boolean) {
         console.warn("Personal team artwork unavailable");
       }
     }
+    const averages = publishedAverages(params.data.sport);
+    result.cards = result.cards.map((card: { player_id: string }) => ({
+      ...card,
+      averageScore: averages[card.player_id] ?? null,
+    }));
     return Response.json(result, { headers });
   } catch (error) {
     const msg = error instanceof Error ? error.message : "";

@@ -1,3 +1,4 @@
+import { publishedAverages } from "./published-player-averages";
 import { createHash } from "node:crypto";
 import type { Sql } from "postgres";
 import { z } from "zod";
@@ -28,6 +29,7 @@ export class CommercialMemberView {
     private authorize: () => Promise<void>,
     private includePreserved = false,
     private marketEnabled = false,
+    private averagesForSport = publishedAverages,
   ) {}
   async summary() {
     await this.authorize();
@@ -185,11 +187,26 @@ export class CommercialMemberView {
           transfers = this.marketEnabled && control.transfers_enabled === true;
         } catch {}
         const commercial = sql`select c.id::text id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot,(select max(e.created_at) from commercial_billing.ownership_events e where e.card=c.id and e.to_member=c.owner_id) acquired_at,null::jsonb preserved,c.locked from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.owner_id=${this.member} and d.sport=${q.sport} and p.opened_at is not null`;
-        const source = this.includePreserved
+        const inventory = this.includePreserved
           ? sql`${commercial} union all select p.id,null::uuid,p.serial,null::uuid,${q.sport}::text,p.rarity,null::integer,p.snapshot,p.acquired_at,p.preserved,true from commercial_billing.preserved_collection_rows(${this.member}::uuid,${q.sport}) p where not exists(select 1 from commercial_billing.cards c where c.id::text=p.id)`
           : commercial;
+        const averages = this.averagesForSport(q.sport);
+        const projection = Object.keys(averages).length
+          ? sql`(${sql.json(averages)}::jsonb ->> coalesce(player_id::text, preserved#>>'{card,canonical_player_id}', preserved#>>'{card,player_id}'))::float8`
+          : sql`null::float8`;
+        const source = sql`select inventory.*, ${projection} average_score from (${inventory}) inventory`;
+        const threshold =
+          q.average && q.average !== "any" && q.average !== "known"
+            ? Number(q.average)
+            : null;
+        const scoresMatch =
+          threshold !== null
+            ? sql`average_score >= ${threshold}`
+            : q.average === "known"
+              ? sql`average_score is not null`
+              : sql`true`;
         // Materialise the member-scoped projection once for all facets and counts.
-        const match = sql`(${q.rarity}='ALL' or rarity=${q.rarity}) and (${q.team}='' or snapshot->>'team'=${q.team}) and (${q.position}='' or snapshot->>'position'=${q.position}) and (${q.search}='' or strpos(lower((snapshot->>'name')||' '||(snapshot->>'team')||' '||serial::text),lower(${q.search}))>0)`;
+        const match = sql`${scoresMatch} and (${q.rarity}='ALL' or rarity=${q.rarity}) and (${q.team}='' or snapshot->>'team'=${q.team}) and (${q.position}='' or snapshot->>'position'=${q.position}) and (${q.search}='' or strpos(lower((snapshot->>'name')||' '||(snapshot->>'team')||' '||serial::text),lower(${q.search}))>0)`;
         const [summary] = await sql`with owned as materialized (${source})
           select md5(coalesce(string_agg(to_jsonb(owned)::text,',' order by id),'')) revision,
             array_agg(distinct snapshot->>'team') teams,array_agg(distinct snapshot->>'position') positions,
@@ -198,6 +215,7 @@ export class CommercialMemberView {
               (select rarity,count(*)::int n from owned group by rarity) tiers) counts from owned`;
         const filtered = sql`select * from (${source}) owned where ${match}`;
         const order = {
+          average: "average_score desc nulls last,lower(snapshot->>'name'),id",
           recent: "acquired_at desc,id desc",
           name: "lower(snapshot->>'name'),id",
           serial: "serial,id",
@@ -212,6 +230,7 @@ export class CommercialMemberView {
         return {
           member: this.member,
           sport: q.sport,
+          supportsAverages: true,
           total: summary.total,
           filtered: summary.filtered,
           counts: summary.counts,
@@ -224,7 +243,10 @@ export class CommercialMemberView {
               ? new Date(r.acquired_at).toISOString()
               : null;
             if (r.preserved)
-              return preservedCollectionCard(r.preserved, acquired);
+              return {
+                ...preservedCollectionCard(r.preserved, acquired),
+                averageScore: r.average_score ?? null,
+              };
             return {
               ...commercialCard(
                 {
@@ -233,6 +255,7 @@ export class CommercialMemberView {
                 } as Parameters<typeof commercialCard>[0],
                 transfers && !r.locked,
               ),
+              averageScore: r.average_score ?? null,
               inventory: "collectible",
               acquired_at: acquired,
             };

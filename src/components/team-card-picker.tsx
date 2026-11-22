@@ -1,5 +1,12 @@
 "use client";
 
+import { AverageScoreFilter } from "./average-score-filter";
+import {
+  compareHighestAverage,
+  matchesAverage,
+  averageLabel,
+  type AverageFilter,
+} from "@/core/average-score";
 import { useMemo, useState } from "react";
 import { rarities, rarityRule, type Rarity } from "@/core/card-rarity";
 import {
@@ -14,7 +21,8 @@ import type { LineupConfiguration } from "@/core/sport-configuration";
 import { CollectibleFace, type CollectibleIdentity } from "./collectible-face";
 import { FantasySheet } from "./fantasy-sheet";
 
-export type TeamCard = SevenCard & CollectibleIdentity & { serial: number };
+export type TeamCard = SevenCard &
+  CollectibleIdentity & { serial: number; averageScore?: number | null };
 type Props = {
   cards: TeamCard[];
   picks: SlotSelection[];
@@ -33,6 +41,7 @@ const money = new Intl.NumberFormat("en-AU", {
 const pageSize = 8;
 const sorts = {
   multiplier: "Highest multiplier",
+  average: "Highest average score",
   salary: "Lowest salary",
   name: "Player name (A–Z)",
   rarity: "Rarest first",
@@ -48,6 +57,7 @@ export function TeamCardPicker({
   onClose,
 }: Props) {
   const [sort, setSort] = useState<keyof typeof sorts>("multiplier");
+  const [average, setAverage] = useState<AverageFilter>("any");
   const [page, setPage] = useState(0);
   const [list, setList] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
@@ -74,7 +84,11 @@ export function TeamCardPicker({
     );
     const budget = base.remaining;
     const rows = cards
-      .filter((card) => fitsSlot(card, position.positions))
+      .filter(
+        (card) =>
+          fitsSlot(card, position.positions) &&
+          matchesAverage(card.averageScore, average),
+      )
       .map((card) => {
         const cost = salary(card.tier, configuration);
         const used = occupied.get(card.canonical_player_id ?? card.player_id);
@@ -97,6 +111,8 @@ export function TeamCardPicker({
       });
     rows.sort((a, b) => {
       let order = 0;
+      if (sort === "average")
+        order = compareHighestAverage(a.card.averageScore, b.card.averageScore);
       if (sort === "salary") order = a.cost - b.cost;
       if (sort === "multiplier")
         order = b.rule.multiplierTenths - a.rule.multiplierTenths;
@@ -112,7 +128,7 @@ export function TeamCardPicker({
       );
     });
     return { rows, current, currentId, budget };
-  }, [cards, picks, position, configuration, mode, sort]);
+  }, [cards, picks, position, configuration, mode, sort, average]);
   const chosen = rows.find(
     (row) => row.card.id === highlight && !row.reasons.length,
   );
@@ -178,6 +194,15 @@ export function TeamCardPicker({
       )}
       <div className="picker-tools">
         <strong>My cards ({rows.length})</strong>
+        <AverageScoreFilter
+          value={average}
+          onChange={(value) => {
+            setAverage(value);
+            if (value !== "any") setSort("average");
+            setPage(0);
+            setHighlight(null);
+          }}
+        />
         <label>
           Sort{" "}
           <select
@@ -196,7 +221,13 @@ export function TeamCardPicker({
           </select>
         </label>
       </div>
-      {rows.length === 0 && <p>You have no cards for this position.</p>}
+      {rows.length === 0 && (
+        <p>
+          {average === "any"
+            ? "You have no cards for this position."
+            : "No owned cards for this position match that average."}
+        </p>
+      )}
       <div className={list ? "team-picker-list" : "team-picker-grid"}>
         {visible.map(({ card, cost, reasons, rule }) => (
           <button
@@ -223,6 +254,9 @@ export function TeamCardPicker({
             <span className="picker-card-info">
               {list && <strong>{card.name}</strong>}
               <span>Salary {money.format(cost)}</span>
+              {(card.averageScore != null || sort === "average") && (
+                <span>{averageLabel(card.averageScore)}</span>
+              )}
               {reasons.map((reason) => (
                 <small key={reason}>{reason}</small>
               ))}

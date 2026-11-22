@@ -38,6 +38,8 @@ export async function ownedCollection(input: unknown): Promise<CollectionPage> {
   if (commercialSurfaceEnabled())
     return (await memberCommercial()).view.collection(input);
   const { cursor, ...query } = collectionQuery.parse(input);
+  if (query.sort === "average" || (query.average && query.average !== "any"))
+    throw Error("Sport unavailable");
   const who = await requireIdentity();
   if (process.env.DOCKED_BETA_STAGING !== "true") throw Error("Access denied");
   if (!(await rateLimit(`collection:${who.user.id}`, 120, 60)))

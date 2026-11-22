@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import assert from "node:assert/strict";
-import { chromium, expect } from "@playwright/test";
+import { chromium, expect, type Page } from "@playwright/test";
 import { bundleCommunityFixture } from "../tests/fixtures/bundle-community";
 import {
   collectionRarities,
@@ -17,8 +17,28 @@ import {
 } from "../tests/fixtures/marketplace-state";
 import { memberTestView } from "../src/core/member-test-wallet";
 import roster from "../public/data/rosters/wikimedia-roster-beta-2026-10-23-v1.json";
+async function checkAverageFilter(page: Page) {
+  const openFilters = page.getByRole("button", {
+    name: "Open collection filters",
+  });
+  await openFilters.click();
+  await page
+    .getByRole("combobox", { name: "Average score" })
+    .selectOption("50");
+  await page.getByRole("button", { name: "Show cards" }).click();
+  await expect(page.locator(".owned-tile").first()).toContainText("Avg 71");
+  await expect(page.locator(".owned-tile")).toHaveCount(17);
+  await openFilters.click();
+  await page
+    .getByRole("combobox", { name: "Average score" })
+    .selectOption("any");
+  await page.getByRole("combobox", { name: "Sort" }).selectOption("recent");
+  await page.getByRole("button", { name: "Show cards" }).click();
+  await expect(page.locator(".owned-tile")).toHaveCount(18);
+}
 async function main() {
-  const out = "docs/qa/owned-collection";
+  const out =
+    process.env.DOCKED_COLLECTION_EVIDENCE ?? "docs/qa/owned-collection";
   mkdirSync(out, { recursive: true });
   const script = await bundleCommunityFixture(
     "tests/fixtures/owned-collection.tsx",
@@ -48,6 +68,7 @@ async function main() {
           position: p?.position ?? "RB",
           sport,
           tier: collectionRarities[i % 6],
+          averageScore: i % 4 === 0 ? null : i,
           season: "ISOLATED TEST",
           serial: i + 1,
           max_supply: 500,
@@ -153,19 +174,25 @@ async function main() {
           (!search ||
             `${c.name} ${c.team} ${c.serial}`.toLowerCase().includes(search)) &&
           (!team || c.team === team) &&
-          (!position || c.position === position),
+          (!position || c.position === position) &&
+          (!url.searchParams.has("average") ||
+            (c.averageScore != null &&
+              (url.searchParams.get("average") === "known" ||
+                c.averageScore >= Number(url.searchParams.get("average"))))),
       );
       const sort = url.searchParams.get("sort");
       filtered.sort((a, b) =>
-        sort === "name"
-          ? a.name.localeCompare(b.name) || a.id.localeCompare(b.id)
-          : sort === "serial"
-            ? a.serial - b.serial
-            : sort === "rarity"
-              ? (collectionRarities as readonly string[]).indexOf(b.tier) -
-                  (collectionRarities as readonly string[]).indexOf(a.tier) ||
-                a.id.localeCompare(b.id)
-              : a.id.localeCompare(b.id),
+        sort === "average"
+          ? (b.averageScore ?? -Infinity) - (a.averageScore ?? -Infinity)
+          : sort === "name"
+            ? a.name.localeCompare(b.name) || a.id.localeCompare(b.id)
+            : sort === "serial"
+              ? a.serial - b.serial
+              : sort === "rarity"
+                ? (collectionRarities as readonly string[]).indexOf(b.tier) -
+                    (collectionRarities as readonly string[]).indexOf(a.tier) ||
+                  a.id.localeCompare(b.id)
+                : a.id.localeCompare(b.id),
       );
       const [offset = 0, oldRevision = revision] = (
         url.searchParams.get("cursor") ?? ""
@@ -176,6 +203,7 @@ async function main() {
       return json({
         member: "local-owner",
         sport,
+        supportsAverages: true,
         total: all.length,
         filtered: filtered.length,
         counts: Object.fromEntries(
@@ -195,6 +223,10 @@ async function main() {
             : null,
       });
     }
+    if (path === "/api/weekly-core")
+      return json({
+        state: { enabled: false, serverTime: Date.now(), packs: [] },
+      });
     if (path === "/api/test-wallet")
       return json({
         state: packs.get(
@@ -250,6 +282,22 @@ async function main() {
   const browser = await chromium.launch({ channel: "msedge" });
   const checks: unknown[] = [];
   try {
+    if (process.argv.includes("--averages")) {
+      for (const width of [360, 412, 1440]) {
+        const page = await browser.newPage({
+          viewport: { width, height: 915 },
+        });
+        await page.goto(origin + "/fantasy/cards?sport=afl");
+        await expect(page.locator(".owned-tile")).toHaveCount(18);
+        await checkAverageFilter(page);
+        console.log(
+          "PASS My Cards minimum average, highest first and reset at width",
+          width,
+        );
+        await page.close();
+      }
+      return;
+    }
     const baseline = await browser.newPage({
       viewport: { width: 412, height: 915 },
     });
@@ -273,7 +321,10 @@ async function main() {
     for (const width of [412, 1440]) {
       const page = await browser.newPage({ viewport: { width, height: 915 } }),
         errors: string[] = [];
-      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("pageerror", (e) => {
+        console.error(e);
+        errors.push(e.message);
+      });
       const session = await page.context().newCDPSession(page);
       if (width === 412)
         await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
@@ -319,6 +370,7 @@ async function main() {
         await expect(page.getByRole("dialog")).toBeVisible();
         await page.getByRole("button", { name: "Show cards" }).click();
         assert.equal(count(), before, "Opening filters must not refetch");
+        if (sport === "afl") await checkAverageFilter(page);
         const original = await page
           .locator(".owned-tile")
           .evaluateAll((n) => n.map((x) => x.getAttribute("data-card-id")));
@@ -429,10 +481,7 @@ async function main() {
     await expect(
       page.locator(`[data-card-id="${transferred.id}"]`),
     ).toHaveCount(0);
-    await page
-      .locator(".owned-sports")
-      .getByRole("button", { name: "NBA", exact: true })
-      .click();
+    await page.goto(origin + "/fantasy/cards?sport=afl");
     await expect(
       page.locator('.owned-grid .card-face[role="button"]'),
     ).toHaveCount(18);
@@ -444,15 +493,12 @@ async function main() {
       page.getByText("71 owned cards", { exact: true }),
     ).toBeVisible();
     const switchStart = Date.now();
-    await page
-      .locator(".owned-sports")
-      .getByRole("button", { name: "NBA", exact: true })
-      .click();
+    await page.goto(origin + "/fantasy/cards?sport=afl");
     await expect(
-      page.locator('[data-card-id^="local-basketball-"]').first(),
+      page.locator('[data-card-id^="local-afl-"]').first(),
     ).toBeVisible();
     checks.push({
-      cachedSportVisibleMs: Date.now() - switchStart,
+      navigatedSportVisibleMs: Date.now() - switchStart,
       transferredCardRemoved: true,
     });
     await expect(

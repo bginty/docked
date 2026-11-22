@@ -93,7 +93,7 @@ try {
         sport,
         tier: "ULTRA_RARE",
         serial: 3,
-        team: sport === "afl" ? "Gold Coast" : "Brisbane",
+        team: sport === "afl" ? "Western Bulldogs" : "Brisbane",
         position: formation.slots[0].positions[0],
       };
       let team = drafts.get(mode) ?? {
@@ -146,6 +146,7 @@ try {
           player_id: "player-" + i,
           tier,
           name: names[i],
+          averageScore: [null, 0, 88.25, -2, 101, 47, 50, 33, 10][i],
           team: "BUF",
           serial: i + 1,
         }));
@@ -257,6 +258,26 @@ try {
       );
       const tile = marker(slot.id);
       await tile.click();
+      if (sport === "afl") {
+        const bounds = await page
+          .locator(".picker-card")
+          .first()
+          .evaluate((el) => {
+            const text = (selector) => {
+              const element = el.querySelector(selector);
+              const range = document.createRange();
+              range.selectNodeContents(element);
+              return range.getBoundingClientRect();
+            };
+            return {
+              club: el.querySelector(".collectible-city").textContent,
+              bottom: text(".collectible-city").bottom,
+              top: text(".collectible-edition").top,
+            };
+          });
+        assert.match(bounds.club, /Western Bulldogs/i);
+        assert(bounds.bottom <= bounds.top, JSON.stringify(bounds));
+      }
       await choose(card.name);
       await tile.click();
       const dialog = page.getByRole("dialog");
@@ -355,6 +376,36 @@ try {
     );
     assert.equal(await tileByName("Avery Stone").isDisabled(), true);
     assert.equal(await picker.locator(".picker-card").count(), 8);
+    const scoreFilter = picker.getByRole("combobox", { name: "Average score" });
+    await scoreFilter.selectOption("50");
+    assert.equal(await picker.locator(".picker-card").count(), 3);
+    assert.equal(await order.inputValue(), "average");
+    assert.match(
+      await picker.locator(".picker-card").first().innerText(),
+      /101/,
+    );
+    await scoreFilter.selectOption("known");
+    assert.equal(await picker.locator(".picker-card").count(), 8);
+    const geometry = await picker
+      .locator(".picker-card")
+      .first()
+      .evaluate((el) => {
+        const rect = (sel) => el.querySelector(sel).getBoundingClientRect();
+        const city = rect(".collectible-city"),
+          edition = rect(".collectible-edition");
+        return {
+          width: el.clientWidth,
+          cityBottom: city.bottom,
+          editionTop: edition.top,
+          city: el.querySelector(".collectible-city").textContent,
+        };
+      });
+    assert.match(geometry.city, /Buffalo/i);
+    assert(
+      geometry.cityBottom <= geometry.editionTop,
+      JSON.stringify(geometry),
+    );
+    await scoreFilter.selectOption("any");
     await order.selectOption("name");
     assert.match(
       await picker.locator(".picker-card").first().getAttribute("aria-label"),
@@ -406,7 +457,7 @@ try {
     console.log(
       "PASS",
       width,
-      "owned position picker, cap and replacement, duplicate player, four sorts, pagination, explicit confirmation and uncapped All-Star",
+      "owned position picker, cap and replacement, duplicate player, score filters and five sorts, pagination, explicit confirmation and uncapped All-Star",
     );
     await page.close();
   }

@@ -8,6 +8,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { AverageScoreFilter } from "./average-score-filter";
+import { averageLabel, type AverageFilter } from "@/core/average-score";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSport } from "./sport-context";
@@ -44,10 +46,12 @@ const Tile = memo(function Tile({
   card,
   onOpen,
   disabled,
+  showAverage,
 }: {
   card: CollectionCard;
   onOpen: (card: CollectionCard) => void;
   disabled: boolean;
+  showAverage: boolean;
 }) {
   return (
     <div className="owned-tile" data-card-id={card.id}>
@@ -56,6 +60,9 @@ const Tile = memo(function Tile({
         faceOnly
         onInspect={disabled ? undefined : () => onOpen(card)}
       />
+      {showAverage && (
+        <span className="owned-kind">{averageLabel(card.averageScore)}</span>
+      )}
       <span className="owned-kind">
         {card.inventory === "beta" ? "Beta inventory" : "Collectible"}
       </span>
@@ -132,6 +139,7 @@ function CollectionInventory({
   const [search, setSearch] = useState(""),
     [debounced, setDebounced] = useState(""),
     [rarity, setRarity] = useState<CollectionQuery["rarity"]>("ALL");
+  const [average, setAverage] = useState<AverageFilter>("any");
   const [team, setTeam] = useState(""),
     [position, setPosition] = useState(""),
     [sort, setSort] = useState<CollectionQuery["sort"]>("recent");
@@ -147,6 +155,7 @@ function CollectionInventory({
     position,
     sort,
   });
+  if (average !== "any") query.set("average", average);
   const cursor = cursors.at(-1);
   if (cursor) query.set("cursor", cursor);
   const url = `/api/fantasy/collection?${query}`;
@@ -286,6 +295,7 @@ function CollectionInventory({
     setTeam("");
     setPosition("");
     setSort("recent");
+    setAverage("any");
     setCursors([undefined]);
   };
   const filtered = !!(
@@ -293,6 +303,7 @@ function CollectionInventory({
     team ||
     position ||
     rarity !== "ALL" ||
+    average !== "any" ||
     sort !== "recent"
   );
   const isVerified = verified === key && !error;
@@ -341,7 +352,10 @@ function CollectionInventory({
           onClick={() => setDrawer(true)}
           aria-label="Open collection filters"
         >
-          Filters{team || position || sort !== "recent" ? " •" : ""}
+          Filters
+          {team || position || average !== "any" || sort !== "recent"
+            ? " •"
+            : ""}
         </button>
       </div>
       {filtered && (
@@ -386,6 +400,16 @@ function CollectionInventory({
                 ))}
               </select>
             </label>
+            {summary?.supportsAverages && (
+              <AverageScoreFilter
+                value={average}
+                onChange={(value) => {
+                  setAverage(value);
+                  if (value !== "any") setSort("average");
+                  setCursors([undefined]);
+                }}
+              />
+            )}
             <label>
               Sort by
               <select
@@ -396,6 +420,9 @@ function CollectionInventory({
                 }}
               >
                 <option value="recent">Recently acquired</option>
+                {summary?.supportsAverages && (
+                  <option value="average">Highest average score</option>
+                )}
                 <option value="rarity">Highest rarity</option>
                 <option value="name">Player name</option>
                 <option value="serial">Serial number</option>
@@ -447,6 +474,7 @@ function CollectionInventory({
                   key={card.id}
                   card={card}
                   onOpen={open}
+                  showAverage={card.averageScore != null || sort === "average"}
                   disabled={!isVerified}
                 />
               ))}
@@ -460,7 +488,9 @@ function CollectionInventory({
               </h2>
               <p>
                 {page.total
-                  ? "Try another player, team or rarity."
+                  ? average !== "any"
+                    ? "No owned cards match that published average. Try a lower minimum or choose Any average."
+                    : "Try another player, team or rarity."
                   : "Open a pack to add cards to your collection and use them in Play."}
               </p>
               {page.total ? (
