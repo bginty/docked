@@ -110,8 +110,18 @@ test("email verification GET never consumes tokens; POST origin, shape and provi
   assert.equal(calls, 0);
   const result = await customerVerification(post(), deps);
   assert.equal(result.status, 303);
-  assert.equal(result.headers.get("Location"), origin + "/app");
+  assert.equal(result.headers.get("Location"), origin + "/app/verified");
   assert.equal(calls, 1);
+  for (const [agent, route] of [
+    ["Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile", "/app/email-confirmed"],
+    ["Mozilla/5.0 (Linux; Android 15; wv) Version/4.0 Chrome/140", "/app/verified"],
+  ]) {
+    const request = post();
+    request.headers.set("user-agent", agent);
+    const confirmed = await customerVerification(request, deps);
+    assert.equal(confirmed.status, 303);
+    assert.equal(confirmed.headers.get("location"), origin + route);
+  }
   assert.equal(
     (
       await customerVerification(post(), {

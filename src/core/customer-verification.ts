@@ -72,7 +72,11 @@ export async function customerVerification(
   if (result === "confirmed")
     return new Response(null, {
       status: 303,
-      headers: { ...headers, Location: deps.origin + "/app" },
+      headers: { ...headers, Location: deps.origin + (
+        /Android/i.test(request.headers.get("user-agent") ?? "") &&
+        !/; wv\)/i.test(request.headers.get("user-agent") ?? "")
+          ? "/app/email-confirmed" : "/app/verified"
+      ) },
     });
   return page(
     result === "invalid"

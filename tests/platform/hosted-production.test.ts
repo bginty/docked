@@ -1,3 +1,4 @@
+import { authenticationLink } from "../../supabase/functions/docked-auth-email/presentation.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, copyFile, writeFile, rm } from "node:fs/promises";
@@ -109,9 +110,7 @@ test("public signup and recovery emails open on the reviewed stable runtime with
         token_hash: "pkce_" + "e".repeat(64),
       },
     });
-    const link = message.body.content
-      .split("\n")
-      .find((line: string) => line.startsWith("https://"));
+    const link = authenticationLink(message.body);
     assert.ok(link);
     const request = new Request(link);
     assert.equal(new URL(request.url).origin, origin);

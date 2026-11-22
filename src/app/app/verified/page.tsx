@@ -1,18 +1,15 @@
-import Link from "next/link";
-import { appViewer } from "@/server/app-view";
 import { redirect } from "next/navigation";
-import { isEmailOwnershipVerified } from "@/core/auth-policy";
+import { onboardingIdentity } from "@/server/onboarding-identity";
+import { publicCustomersEnabled } from "@/core/public-customer";
+import { verifiedPhone } from "@/core/public-phone";
+
 export default async function AppVerified() {
-  const { who } = await appViewer();
-  if (!who) redirect("/app/link-expired");
-  if (!isEmailOwnershipVerified(who.user)) redirect("/app");
-  return (
-    <div className="app-auth-state">
-      <h1>Email verified</h1>
-      <p>You’re ready to continue setting up Docked.</p>
-      <Link className="button" href="/app">
-        Continue
-      </Link>
-    </div>
-  );
+  const who = await onboardingIdentity();
+  if (!who) redirect("/app/login");
+  if (who.mfaRequired && who.aal !== "aal2") redirect("/mfa?next=/app/verified");
+  if (publicCustomersEnabled()) {
+    if (!verifiedPhone(who.user)) redirect("/app/verify-phone");
+    if (!who.profile) redirect("/app/onboarding");
+  }
+  redirect("/app");
 }
