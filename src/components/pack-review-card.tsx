@@ -8,10 +8,12 @@ import { PackPullShare } from "./pack-pull-share";
 /** One receipt-backed presentation for every pull; never performs fulfilment. */
 export function PackReviewCard({
   card,
+  owned,
   bestPull = false,
   onView,
 }: {
   card: AwardedCard;
+  owned: boolean;
   bestPull?: boolean;
   onView: (card: AwardedCard) => void;
 }) {
@@ -39,7 +41,7 @@ export function PackReviewCard({
         </div>
       </div>
       <div className="pack-summary-card-actions">
-        <PackPullShare card={card} />
+        <PackPullShare card={card} owned={owned} />
         <button
           type="button"
           className="pack-control secondary pack-review-view"

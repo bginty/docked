@@ -29,10 +29,10 @@ const js = (
       contents: `
 import {createRoot} from 'react-dom/client';
 import {PersonalTeam} from './src/components/personal-team';
-import {PackPullShare} from './src/components/pack-pull-share';
+import {PackReviewCard} from './src/components/pack-review-card';
 import {EnvironmentProvider} from './src/components/environment-context';
 const card=${JSON.stringify(card)};
-createRoot(document.getElementById('root')).render(<EnvironmentProvider value={{publicCustomer:true,loungeAvailable:true}}><PersonalTeam sport="nfl"/><PackPullShare card={card} owned /></EnvironmentProvider>);`,
+createRoot(document.getElementById('root')).render(<EnvironmentProvider value={{publicCustomer:true,loungeAvailable:true}}><PersonalTeam sport="nfl"/><ul><PackReviewCard card={card} owned onView={()=>{}} /></ul></EnvironmentProvider>);`,
       resolveDir: process.cwd(),
       loader: "tsx",
     },

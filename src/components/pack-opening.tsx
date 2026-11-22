@@ -122,6 +122,7 @@ export default function PackOpening(props: PackOpeningProps) {
   const [haptics, setHaptics] = useState(false);
   const [simple, setSimple] = useState(false);
   const [replaying, setReplaying] = useState(Boolean(props.receipt));
+  const newlyOpened = Boolean(props.commercial) && !props.replay && !replaying;
   const [reduced, setReduced] = useState(true);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [inspected, setInspected] = useState<AwardedCard | null>(null);
@@ -1078,6 +1079,7 @@ export default function PackOpening(props: PackOpeningProps) {
                   <PackReviewCard
                     key={c.id}
                     card={c}
+                    owned={newlyOpened}
                     bestPull={
                       cinematicSummary &&
                       c.tier === bestTier &&
@@ -1209,7 +1211,7 @@ export default function PackOpening(props: PackOpeningProps) {
             ← Back to Pack
           </button>
           <Suspense fallback={<p role="status">Loading player details…</p>}>
-            <PackPlayerDetails key={inspected.id} card={inspected} />
+            <PackPlayerDetails key={inspected.id} card={inspected} owned={newlyOpened} />
           </Suspense>
         </FantasySheet>
       )}
