@@ -13,7 +13,7 @@ import {
 import { rarityRule } from "../../src/core/card-rarity";
 
 test(
-  "Commercial collection preserves historical custody beside paid cards, pagination, counts and permissions",
+  "Commercial collection excludes historical beta holdings and preserves commercial custody, pagination, counts and permissions",
   { skip: !process.env.AUSTRALIAN_SALARY_TEST_DB },
   async () => {
     const d = await multiSportDatabase();
@@ -142,24 +142,27 @@ test(
         authorize,
       );
       const p = commercialPack("nfl", "STANDARD", 9);
-      const bought = await ledger.buyPack(
-        d.user,
-        randomUUID(),
-        {
-          sport: "nfl",
-          family: "STANDARD",
-          size: 9,
-          configurationHash: p.configurationHash,
-          confirmed: true,
-        },
-        authorize,
-      );
-      await ledger.openPack(d.user, bought.id, authorize);
+      const buyNine = async () => {
+        const bought = await ledger.buyPack(
+          d.user,
+          randomUUID(),
+          {
+            sport: "nfl",
+            family: "STANDARD",
+            size: 9,
+            configurationHash: p.configurationHash,
+            confirmed: true,
+          },
+          authorize,
+        );
+        await ledger.openPack(d.user, bought.id, authorize);
+      };
+      for (let i = 0; i < 3; i++) await buyNine();
       await sql`update commercial_billing.control set sales_enabled=false,issuance_enabled=false`;
 
-      // Demonstrate the former omission against the exact same real database.
+      // Clean launch keeps historical beta allocations out of both commercial views.
       const old = new CommercialMemberView(ledger, d.user, authorize);
-      assert.equal((await old.collection({ sport: "nfl" })).total, 9);
+      assert.equal((await old.collection({ sport: "nfl" })).total, 27);
       const current = new CommercialMemberView(ledger, d.user, authorize, true);
       await d.pg.exec("set role docked_commercial_app");
       const first = await current.collection({ sport: "nfl", sort: "name" });
@@ -186,7 +189,7 @@ test(
         }
         console.log("COLLECTION_PROFILE", JSON.stringify(sample));
       }
-      assert.equal(first.total, 31);
+      assert.equal(first.total, 27);
       assert.equal(first.cards.length, 18);
       assert(first.next);
       const second = await current.collection({
@@ -194,11 +197,11 @@ test(
         sort: "name",
         cursor: first.next,
       });
-      assert.equal(second.cards.length, 13);
+      assert.equal(second.cards.length, 9);
       assert.equal(second.next, null);
       const all = [...first.cards, ...second.cards];
-      assert.equal(new Set(all.map((c) => c.id)).size, 31);
-      assert.equal(all.filter((c) => c.inventory === "beta").length, 22);
+      assert.equal(new Set(all.map((c) => c.id)).size, 27);
+      assert.equal(all.filter((c) => c.inventory === "beta").length, 0);
       assert(
         all
           .filter((c) => c.inventory === "beta")
@@ -217,7 +220,7 @@ test(
             team: "HOU",
           })
         ).filtered,
-        22,
+        0,
       );
       assert.equal((await current.collection({ sport: "afl" })).total, 0);
       assert.equal(
@@ -229,7 +232,7 @@ test(
             true,
           ).collection({ sport: "nfl" })
         ).total,
-        1,
+        0,
       );
       await assert.rejects(
         current.collection({ sport: "basketball" }),
@@ -251,13 +254,15 @@ test(
         )[0].h,
         before,
       );
+      await sql`insert into public.profiles(id,country,state,age_attested,accepted_version) values(${d.user},'AU','NSW',true,'synthetic-collection') on conflict(id) do nothing`;
+      await d.asUser(d.user);
       const record = (
         await d.q("select commercial_billing.member_record('nfl') r")
       )[0].r;
-      assert.equal(record.total, 31);
+      assert.equal(record.total, 27);
       assert.equal(
         Object.values<number>(record.counts).reduce((n, count) => n + count, 0),
-        31,
+        27,
       );
       for (const role of [
         "anon",
@@ -275,18 +280,9 @@ test(
           )[0].allowed,
           false,
         );
-      // Custody moves in the historical ledger are reflected; an old cursor cannot
-      // silently skip/duplicate cards. This test mutation never touches Production.
-      state.commerce.cards[legacyIds[0]].owner = d.other;
-      state.cards[legacyIds[0]].history.push({
-        to: d.other,
-        at: 1793877555000,
-      });
-      await d.pg.exec("alter table credits_sandbox.state disable trigger user");
-      await d.q("update credits_sandbox.state set document=$1 where id", [
-        state,
-      ]);
-      await d.pg.exec("alter table credits_sandbox.state enable trigger user");
+      // A later legitimate acquisition invalidates the old cursor without exposing beta assets.
+      await sql`update commercial_billing.control set sales_enabled=true,issuance_enabled=true`;
+      await buyNine();
       const stale = await current.collection({
         sport: "nfl",
         sort: "name",
@@ -294,7 +290,7 @@ test(
       });
       assert.equal(stale.changed, true);
       assert.deepEqual(stale.cards, []);
-      assert.equal((await current.collection({ sport: "nfl" })).total, 30);
+      assert.equal((await current.collection({ sport: "nfl" })).total, 36);
       assert.equal(
         (
           await new CommercialMemberView(
@@ -304,7 +300,7 @@ test(
             true,
           ).collection({ sport: "nfl" })
         ).total,
-        2,
+        0,
       );
     } finally {
       await d.pg.close();

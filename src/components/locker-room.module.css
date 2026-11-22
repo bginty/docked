@@ -106,21 +106,21 @@
   min-height: 6rem;
   scrollbar-gutter: stable;
 }
-.timeline article {
+.timeline > article {
   margin: 0 0 0.45rem;
   padding: 0.65rem 0.85rem;
   background: #132238;
   border: 1px solid #23354d;
   border-radius: 0.8rem;
 }
-.timeline article header {
+.timeline > article > header {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: 0.65rem;
   justify-content: space-between;
 }
-.timeline article strong {
+.timeline > article > header strong {
   color: #f8faff;
 }
 .timeline time,
@@ -128,34 +128,34 @@
   color: var(--muted);
   font-size: 0.8rem;
 }
-.timeline article p {
+.timeline > article > p {
   white-space: pre-wrap;
   margin: 0.35rem 0 0.6rem;
 }
-.timeline article small {
+.timeline > article > small {
   display: block;
   border-inline-start: 2px solid #617c9e;
   padding-inline-start: 0.45rem;
   margin: 0.3rem 0;
 }
-.timeline article footer {
+.timeline > article > footer {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.27rem;
   margin-top: 0.4rem;
 }
-.timeline footer button {
+.timeline > article > footer button {
   font-size: 0.85rem;
   min-height: 2rem;
   padding: 0.3rem 0.45rem;
   background: #102033;
 }
-.timeline footer button[aria-pressed="true"] {
+.timeline > article > footer button[aria-pressed="true"] {
   background: #20468a;
   border-color: #6f9ef2;
 }
-.timeline article[data-pull="true"] {
+.timeline > article[data-pull="true"] {
   border-inline-start: 3px solid #d3ae61;
   background: linear-gradient(110deg, #2d2931, #152236 60%);
 }
@@ -168,7 +168,7 @@
   text-align: start;
   background: #0d192b;
 }
-.card span {
+.card > span {
   color: #bed5ff;
   font-size: 0.85rem;
 }
@@ -228,7 +228,7 @@
   .lounge > header {
     padding: 0.55rem;
   }
-  .timeline article {
+  .timeline > article {
     padding: 0.6rem;
   }
   .share {
