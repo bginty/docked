@@ -141,7 +141,7 @@ export function FlippableCard({
                 onClick={(e) => e.stopPropagation()}
               >
                 {loading ? (
-                  <p role="status">Loading player scores…</p>
+                  <p role="status">Loading player scoresâ€¦</p>
                 ) : error ? (
                   <div role="alert">
                     <p>Scores unavailable.</p>
@@ -191,7 +191,7 @@ export function FlippableCard({
           aria-label={`${back ? "Back" : "Front"} of ${card.name} card. Show ${back ? "front" : "player statistics"}.`}
           aria-pressed={back}
         >
-          {back && <span>↻ Tap to flip</span>}
+          {back && <span>â†» Tap to flip</span>}
         </button>
         <span className="sr-only" role="status">
           {back ? "Card back: player statistics" : "Card front"}
@@ -199,13 +199,13 @@ export function FlippableCard({
       </div>
       {details && (
         <FantasySheet
-          title={`${card.name} · Game Log`}
+          title={`${card.name} Â· Game Log`}
           className="statistics-sheet"
           historyEntry
           onClose={() => setDetails(false)}
         >
           {loading ? (
-            <p role="status">Loading statistics…</p>
+            <p role="status">Loading statisticsâ€¦</p>
           ) : error ? (
             <p role="alert">Statistics unavailable. Retry from the card.</p>
           ) : (
@@ -231,6 +231,7 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
   const [refresh, setRefresh] = useState(0);
   const [eligibility, setEligibility] = useState<{
       allowed: boolean;
+      swap: boolean;
       reason: string;
     } | null>(null),
     id = useId();
@@ -250,7 +251,7 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
           card.tier === "CORE"
             ? "Core cards cannot be sold for credits."
             : !own
-              ? "Only the current owner can sell this card."
+              ? "This copy is unavailable for trading on your account."
               : own.listed
                 ? "Already listed. Manage it through My Listings."
                 : own.transferReason ||
@@ -260,12 +261,19 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
                       ? "Card sales are not enabled yet."
                       : "");
         if (!controller.signal.aborted)
-          setEligibility({ allowed: !reason, reason });
+          setEligibility({
+            allowed: !reason,
+            reason,
+            swap:
+              state.offersEnabled === true &&
+              state.swapCards?.some((c: { id: string }) => c.id === card.id),
+          });
       })
       .catch(() => {
         if (!controller.signal.aborted)
           setEligibility({
             allowed: false,
+            swap: false,
             reason: "Sale eligibility unavailable. Reopen the viewer to retry.",
           });
       });
@@ -280,6 +288,14 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
           onSaved={() => setRefresh((v) => v + 1)}
         />
       )}
+      {eligibility?.swap && (
+        <a
+          className="button"
+          href={`/fantasy/market?sport=${encodeURIComponent(card.sport)}&give=${encodeURIComponent(card.id)}`}
+        >
+          Offer this card in a swap
+        </a>
+      )}
       {eligibility?.allowed ? (
         <button className="button" onClick={() => setSelling(true)}>
           Sell card
@@ -290,7 +306,7 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
             Sell card
           </button>
           <p id={id} role="status">
-            {eligibility?.reason ?? "Checking sale eligibility…"}
+            {eligibility?.reason ?? "Checking sale eligibilityâ€¦"}
           </p>
         </>
       )}

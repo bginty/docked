@@ -78,13 +78,16 @@ export class CommercialMarketView {
           serial: integer(r.serial),
         });
         const choices =
-          trading && modes?.swaps && (q.tab === "swaps" || q.listing)
+          trading &&
+          modes?.swaps &&
+          (q.tab === "swaps" || q.listing || q.sell || q.give)
             ? await sql`select c.id,d.snapshot->>'name' name,d.rarity,c.serial
           from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack join commercial_billing.definitions d on d.id=c.definition
           where c.owner_id=${this.member} and not c.locked and d.sport in ('afl','nfl','nrl') and ${eligibleMarketPack(sql, this.ledger.environment)}
           and not exists(select 1 from commercial_billing.listings l where l.card=c.id and l.state='OPEN')
           and not exists(select 1 from commercial_billing.card_swaps s where s.offered=c.id and s.state='OPEN' and s.expires>clock_timestamp())
-          order by name,c.id limit 150`
+          and (${q.sell || ""} = '' or c.id::text=${q.sell || ""})
+          order by (c.id::text=${q.give || ""}) desc,name,c.id limit 150`
             : [];
         const swaps =
           q.tab === "swaps" && hasSwaps

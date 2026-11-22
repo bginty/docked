@@ -51,6 +51,14 @@ export async function commercialMarketBrowser(
       if (u.pathname === "/local-identity") return json({ member });
       if (u.pathname === "/api/sports-beta")
         return json({ allowed: ["afl", "nrl"] });
+      if (u.pathname === "/api/fantasy/collection") {
+        const view = new CommercialMemberView(ledger, member, async () => {
+          await ledger.sql.begin((raw) =>
+            access(member).actor(raw as unknown as Sql),
+          );
+        });
+        return json(await view.collection(Object.fromEntries(u.searchParams)));
+      }
       if (u.pathname === "/api/workspace-wallet")
         return json({
           state: await new CommercialMemberView(ledger, member, async () => {
@@ -231,7 +239,7 @@ export async function commercialMarketBrowser(
     );
     await expect(sellerPage.locator(".market-activity")).toContainText("1,140");
     assert.equal(await buyerPage.getByText("NBA", { exact: true }).count(), 0);
-    const desired = await ledger.command(
+    await ledger.command(
       seller,
       {
         request: crypto.randomUUID(),
@@ -244,11 +252,25 @@ export async function commercialMarketBrowser(
       },
       access(seller),
     );
-    await buyerPage.goto(
-      origin + "/fantasy/market?listing=" + desired.listing + "&sport=nfl",
-    );
+    const [purchased] =
+      await ledger.sql`select card from commercial_billing.listings where id=${listing}`;
+    await buyerPage.goto(origin + "/fantasy/cards?sport=nfl");
+    await buyerPage
+      .locator(`[data-card-id="${purchased.card}"]`)
+      .getByRole("button")
+      .click();
+    await buyerPage
+      .getByRole("link", { name: "Offer this card in a swap" })
+      .click();
+    await expect(
+      buyerPage.getByText("Choose the listed card you want in return."),
+    ).toBeVisible();
+    await buyerPage
+      .getByRole("button", { name: "Buy card", exact: true })
+      .first()
+      .click();
     await buyerPage.getByText("Offer a card swap", { exact: true }).click();
-    await buyerPage.getByLabel("You give").selectOption({ index: 1 });
+    await expect(buyerPage.getByLabel("You give")).toHaveValue(purchased.card);
     const makerBalance = (await ledger.wallet(buyer)).balance;
     await buyerPage.getByRole("button", { name: "Send swap offer" }).click();
     await expect(

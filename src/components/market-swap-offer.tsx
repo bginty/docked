@@ -7,6 +7,7 @@ export function MarketSwapOffer({
   requested,
   name,
   parent,
+  initialCard,
   busy,
   send,
 }: {
@@ -14,10 +15,13 @@ export function MarketSwapOffer({
   requested: string;
   name: string;
   parent?: string;
+  initialCard?: string;
   busy: boolean;
   send: (input: Record<string, unknown>) => void;
 }) {
-  const [give, setGive] = useState("");
+  const [give, setGive] = useState(
+    () => cards.find((c) => c.id === initialCard)?.id ?? "",
+  );
   return (
     <details>
       <summary>{parent ? "Make counteroffer" : "Offer a card swap"}</summary>

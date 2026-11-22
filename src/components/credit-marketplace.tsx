@@ -347,6 +347,13 @@ function MemberMarketplace({ member }: { member: string }) {
           </button>
         </section>
       )}
+      {tab === "browse" && params.has("give") && data && (
+        <p role="status">
+          {data.swapCards?.some((c) => c.id === params.get("give"))
+            ? "Choose the listed card you want in return."
+            : "The card you selected is unavailable for a swap."}
+        </p>
+      )}
       {tab === "browse" && (
         <form
           className="market-filters"
@@ -727,6 +734,8 @@ function MemberMarketplace({ member }: { member: string }) {
           {!selected.own && data?.offersEnabled && (
             <MarketSwapOffer
               cards={data.swapCards ?? []}
+              key={selected.card.id + (params.get("give") ?? "")}
+              initialCard={params.get("give") ?? undefined}
               requested={selected.card.id}
               name={selected.card.name}
               busy={busy}

@@ -20,6 +20,7 @@ export const marketQuery = z
     listing: z.string().max(100).default(""),
     sale: z.string().max(100).default(""),
     sell: z.string().max(100).default(""),
+    give: z.string().uuid().optional(),
     tab: z.enum(["browse", "listings", "activity", "swaps"]).default("browse"),
     q: z.string().max(100).default(""),
     team: z.string().max(100).default(""),
