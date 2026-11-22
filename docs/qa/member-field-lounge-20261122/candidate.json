@@ -1,0 +1,40 @@
+{
+  "source": "041946af2ba838e2f96b2da2207aeadd094edb28",
+  "candidate": "dpl_ELnvGUgg573qBEr7zMf9ckyd99Cb",
+  "prior": "dpl_BjhfbSBqp11Mpm2tktogb1Jhjf8F",
+  "project": "pojoymtniryarxxunyvz",
+  "files": [
+    {
+      "path": "supabase/migrations/20261122030100_locker_room.sql",
+      "sha256": "d8e04bb43e743156e970b2fb941a8b4729739d6a69ad1f805adaaadb21c21543"
+    },
+    {
+      "path": "supabase/migrations/20261122030101_locker_room_realtime.sql",
+      "sha256": "32a092e205cbb8c3022de4780f4f7223f9c918087e232a2ed1139c46a857f4b7"
+    },
+    {
+      "path": "supabase/migrations/20261122030102_locker_room_safety.sql",
+      "sha256": "e17949e9f60fa9e3332a91ff6d51e9636199ea34e417c1f1cf35e91aeb3f6780"
+    },
+    {
+      "path": "supabase/migrations/20261122030103_locker_room_pulls.sql",
+      "sha256": "558332e0e8361b9d44a0a0c66bbeae444534d957dd046dee937a10b22642e47d"
+    },
+    {
+      "path": "supabase/migrations/20261122030104_locker_room_reads.sql",
+      "sha256": "a4524256d7176ba175abe939e962557fd05c7237747904d9affa61ba991594e5"
+    },
+    {
+      "path": "supabase/migrations/20261122030105_locker_room_notifications.sql",
+      "sha256": "980e562b97329d5144e1db182e60c89919e152f80c9dcf5feec228ade0726410"
+    },
+    {
+      "path": "supabase/migrations/20261122030106_locker_room_member_access.sql",
+      "sha256": "4cdea94c0ffda84665e7786afa7e32edc85168ecbd21fb50666954d531b63a1d"
+    },
+    {
+      "path": "supabase/migrations/20261122170500_customer_team_drafts.sql",
+      "sha256": "2a265edf94511fed6c181d734aa904929c518bacc4998905b3a0f3304633f528"
+    }
+  ]
+}

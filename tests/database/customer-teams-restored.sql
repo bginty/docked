@@ -42,6 +42,7 @@ begin
  end loop;
 end$$;
 grant select on test_cards,test_members to docked_app;
+update private.lounge_release set members_enabled = true where singleton;
 set local role docked_app;
 do $$declare u record; c record; state jsonb; p jsonb; m text; other_card uuid;
 begin
@@ -49,7 +50,8 @@ begin
  for u in select * from test_members order by g loop
    perform set_config('request.jwt.claim.sub',u.id::text,true);
    perform set_config('request.jwt.claims',jsonb_build_object('sub',u.id,'session_id',u.session_id,'aal','aal1')::text,true);
-   perform private.community_actor(u.id,'community_social',true);
+   if private.enter_member_lounge(true) is null then raise exception 'Eligible synthetic member denied'; end if;
+   insert into private.lounge_preferences(profile_id,guidelines) values(private.lounge_actor(true),'locker-room-v1');
    for c in select * from test_cards where g=u.g loop
      foreach m in array array['SALARY_CAP','OPEN'] loop
        state:=public_gameplay.personal_team(c.sport,m,null,null);
@@ -78,14 +80,17 @@ begin
    perform set_config('request.jwt.claims',jsonb_build_object('sub',writer.id,'session_id',writer.session_id,'aal','aal1')::text,true);
    profile_id:=private.community_actor(writer.id,'community_social',true);
    if not exists(select 1 from private.sports where id=s) then raise exception 'Missing social sport'; end if;
-   select jsonb_build_array(c) into strict snap from jsonb_array_elements(commercial_billing.social_inventory(writer.id)) c where c->>'sport'=s;
-   insert into private.social_posts(author_id,kind,body,sport,claim_label,idempotency_key,card_snapshots)
-     values(profile_id,'celebration','My synthetic card',s,'social_only',gen_random_uuid(),snap) returning id into post_id;
+   select c into strict snap from jsonb_array_elements(commercial_billing.social_inventory(writer.id)) c where c->>'sport'=s;
+   insert into private.lounge_messages(author_id,channel,body,request_id,card)
+     values(profile_id,s,'My synthetic card',gen_random_uuid(),snap) returning id into post_id;
    perform set_config('request.jwt.claim.sub',reader.id::text,true);
    perform set_config('request.jwt.claims',jsonb_build_object('sub',reader.id,'session_id',reader.session_id,'aal','aal1')::text,true);
    profile_id:=private.community_actor(reader.id,'community_social',true);
-   if not private.community_post_allowed(reader.id,post_id) then raise exception 'Posted card unavailable to second member'; end if;
-   insert into private.social_comments(post_id,author_id,body,idempotency_key) values(post_id,profile_id,'Synthetic reply',gen_random_uuid());
+   if not exists(select 1 from private.lounge_messages where id=post_id and channel=s and card=snap) then
+     raise exception 'Shared card unavailable to second eligible member';
+   end if;
+   insert into private.lounge_messages(channel,author_id,body,request_id,reply_to)
+     values(s,profile_id,'Synthetic reply',gen_random_uuid(),post_id);
  end loop;
  perform set_config('request.jwt.claims','{}',true);
  begin perform public_gameplay.personal_team('nfl','OPEN',null,null); raise exception 'Expired session accepted';
