@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { memberMarketplace } from "@/server/marketplace";
+import { commercialSurfaceEnabled } from "@/core/commercial-presentation";
+import { memberCommercial } from "@/server/member-commercial";
 import { sameOrigin } from "@/server/auth";
 import { boundedCommunityBody } from "@/core/community-social";
 import { CreditsRejected } from "@/server/credits-sandbox-store";
@@ -9,6 +11,12 @@ export const runtime = "nodejs";
 const headers = { "Cache-Control": "private, no-store" };
 export async function GET(req: Request) {
   try {
+    const request = new URL(req.url).searchParams.get("request");
+    if (request && commercialSurfaceEnabled()) {
+      const member = await memberCommercial("read");
+      const result = await member.marketStatus(z.uuid().parse(request));
+      return NextResponse.json({ member: member.member, result }, { headers });
+    }
     return NextResponse.json(
       await memberMarketplace(new URL(req.url).searchParams),
       { headers },
@@ -57,6 +65,10 @@ export async function POST(req: Request) {
               "reprice-listing",
               "cancel-listing",
               "review-buy",
+              "offer-swap",
+              "accept-swap",
+              "decline-swap",
+              "cancel-swap",
               "buy",
             ]),
           })
@@ -64,6 +76,12 @@ export async function POST(req: Request) {
       })
       .strict()
       .parse(body);
+    const request = new URL(req.url).searchParams.get("request");
+    if (request && commercialSurfaceEnabled()) {
+      const member = await memberCommercial("read");
+      const result = await member.marketStatus(z.uuid().parse(request));
+      return NextResponse.json({ member: member.member, result }, { headers });
+    }
     return NextResponse.json(
       await memberMarketplace(new URL(req.url).searchParams, envelope),
       { headers },

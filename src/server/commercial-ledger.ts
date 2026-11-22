@@ -32,6 +32,8 @@ import {
 } from "../core/owner-pack-awards";
 type Authorize = (tx: Sql, member: string) => Promise<void>;
 type AuthorizeOwner = (tx: Sql) => Promise<void>;
+import { eligibleMarketLot, eligibleMarketPack } from "./market-funding";
+
 type Funding = { lot: string; receipt: string; amount: number }[];
 type PackProduct = ReturnType<typeof commercialPack>;
 type PackDefinition = {
@@ -104,7 +106,7 @@ export class CommercialLedger {
       await tx`select member_id from commercial_billing.accounts where member_id=${member} for update`;
     }
   }
-  private async journal(
+  protected async journal(
     tx: Sql,
     id: string,
     unit: "CREDITS" | "AUD_CENTS",
@@ -388,14 +390,15 @@ export class CommercialLedger {
       environment: this.environment,
     };
   }
-  private async spend(
+  protected async spend(
     tx: Sql,
     member: string,
     amount: number,
+    market = false,
   ): Promise<Funding> {
     await this.noHold(tx, member);
     const lots =
-      await tx`select * from commercial_billing.lots where member_id=${member} and remaining>0 order by created_at,id for update`;
+      await tx`select l.* from commercial_billing.lots l where l.member_id=${member} and l.remaining>0 and ((${!market} and l.source not like 'closed-loop-v1:%') or (${eligibleMarketLot(tx, this.environment)})) order by l.created_at,l.id for update of l`;
     if (lots.reduce((s, l) => s + integer(l.remaining), 0) < amount)
       throw Error("Insufficient Docked Credits");
     let remaining = amount;
@@ -821,7 +824,7 @@ export class CommercialLedger {
       await authorize(tx, member);
       await this.noHold(tx, member);
       const [c] =
-        await tx`select c.* from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack where c.id=${card} and c.owner_id=${member} and not c.locked and p.opened_at is not null for update of c`;
+        await tx`select c.* from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack where c.id=${card} and c.owner_id=${member} and not c.locked and ${eligibleMarketPack(tx, this.environment)} for update of c`;
       if (!c) throw Error("Owned, opened, unlocked card required");
       const [listing] =
         await tx`insert into commercial_billing.listings(card,seller,price) values(${card},${member},${price}) returning id`;
@@ -878,17 +881,17 @@ export class CommercialLedger {
     )
       throw Error("Listing changed; review again");
     const [card] =
-      await tx`select * from commercial_billing.cards where id=${l.card} and owner_id=${l.seller} and not locked for update`;
+      await tx`select c.id from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack where c.id=${l.card} and c.owner_id=${l.seller} and not c.locked and ${eligibleMarketPack(tx, this.environment)} for update of c`;
     if (!card) throw Error("Card unavailable");
     const quote = sellerQuote(price),
-      funding = await this.spend(tx, member, price);
+      funding = await this.spend(tx, member, price, true);
     let fee = quote.fee;
     for (const [n, part] of funding.entries()) {
       const removed = Math.min(fee, part.amount);
       fee -= removed;
       const amount = part.amount - removed;
       if (amount)
-        await tx`insert into commercial_billing.lots(member_id,receipt,source,original,remaining) values(${l.seller},${part.receipt},${`sale:${id}:${n}`},${amount},${amount})`;
+        await tx`insert into commercial_billing.lots(member_id,receipt,source,original,remaining) values(${l.seller},${part.receipt},${`closed-loop-v1:${id}:${n}`},${amount},${amount})`;
     }
     await this.journal(
       tx,

@@ -60,6 +60,35 @@ export function useMarketCommand(
     try {
       localStorage.setItem(key, JSON.stringify(envelope));
       setPending(envelope);
+      if (retry && pending) {
+        const status = await boundedFetch(
+          "/api/marketplace?request=" + encodeURIComponent(pending.request),
+          { cache: "no-store" },
+        );
+        if (!status.ok)
+          throw Error("Could not check the saved request. Try checking again.");
+        const saved = await status.json();
+        if ("result" in saved && saved.member === member) {
+          if (saved.result) {
+            const read = await boundedFetch("/api/marketplace", {
+              cache: "no-store",
+            });
+            if (!read.ok)
+              throw Error(
+                "Your receipt is saved. Check again to load your balance.",
+              );
+            const { state } = await read.json();
+            if (state?.member !== member) throw Error("Account changed.");
+            localStorage.removeItem(key);
+            if (alive.current) {
+              setPending(null);
+              success.current(saved.result, envelope.command, state);
+            }
+            marketChanged();
+            return;
+          }
+        }
+      }
       const r = await boundedFetch("/api/marketplace", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavigationShortcut } from "./navigation-shortcut";
+import { MarketSwapOffer } from "./market-swap-offer";
 import type { MarketplaceView } from "@/core/marketplace";
 import { boundedFetch } from "@/core/bounded-request";
 import { rarities, rarityLabel } from "@/core/card-rarity";
@@ -31,6 +32,7 @@ const tabs = [
   ["browse", "Browse"],
   ["listings", "My Listings"],
   ["activity", "Activity"],
+  ["swaps", "Trade inbox"],
 ] as const;
 export function Marketplace({ member }: { member: string }) {
   // An account change must clear every private result and nested view before
@@ -65,7 +67,7 @@ function MemberMarketplace({ member }: { member: string }) {
     activeRead.current?.abort();
     activeRead.current = null;
   }, []);
-  const tab = ["browse", "listings", "activity"].includes(
+  const tab = ["browse", "listings", "activity", "swaps"].includes(
     params.get("tab") ?? "",
   )
     ? params.get("tab")!
@@ -222,7 +224,9 @@ function MemberMarketplace({ member }: { member: string }) {
         <h1>Marketplace</h1>
         <p>
           {commercialSurface
-            ? "Docked Credits · No cash withdrawals."
+            ? data?.offersEnabled
+              ? "Buy, sell and swap cards using DOCKED credits. Credits can be used within DOCKED and cannot currently be withdrawn."
+              : "Buy and sell cards using Docked credits. Credits can be used within Docked and cannot currently be withdrawn."
             : "Docked Credits · Test credits have no cash value."}
         </p>
       </header>
@@ -230,27 +234,36 @@ function MemberMarketplace({ member }: { member: string }) {
         className="period-tabs market-tabs"
         aria-label="Marketplace sections"
       >
-        {tabs.map(([id, label]) => (
-          <button
-            className="button"
-            key={id}
-            aria-current={tab === id ? "page" : undefined}
-            onClick={() =>
-              navigate({
-                tab: id,
-                listing: "",
-                cursor: "",
-                q: "",
-                rarity: "",
-                position: "",
-                own: "",
-                status: "",
-              })
-            }
-          >
-            {label}
-          </button>
-        ))}
+        {tabs
+          .filter(
+            ([id]) =>
+              id !== "swaps" ||
+              (commercialSurface &&
+                (data?.offersEnabled ||
+                  tab === "swaps" ||
+                  data?.swaps?.length)),
+          )
+          .map(([id, label]) => (
+            <button
+              className="button"
+              key={id}
+              aria-current={tab === id ? "page" : undefined}
+              onClick={() =>
+                navigate({
+                  tab: id,
+                  listing: "",
+                  cursor: "",
+                  q: "",
+                  rarity: "",
+                  position: "",
+                  own: "",
+                  status: "",
+                })
+              }
+            >
+              {label}
+            </button>
+          ))}
       </nav>
       {error && (
         <div className="market-error" role="alert">
@@ -391,7 +404,71 @@ function MemberMarketplace({ member }: { member: string }) {
           Updating marketplace…
         </p>
       )}
-      {tab !== "activity" && data && (
+      {tab === "swaps" && data && (
+        <section aria-label="Trade inbox">
+          <h2>Trade inbox</h2>
+          {data.swaps?.length === 0 && <p>No incoming or outgoing offers.</p>}
+          {data.swaps?.map((s) => (
+            <article key={s.id} className="market-tile">
+              <h3>
+                {s.incoming ? "Incoming" : "Outgoing"} · {s.status}
+              </h3>
+              <p>
+                You give {s.given.name} #{s.given.serial}. You receive{" "}
+                {s.received.name} #{s.received.serial}.
+              </p>
+              <p>
+                {s.incoming ? "The other member pays" : "You pay"} {s.fee}{" "}
+                credits on completion.
+              </p>
+              {s.status === "OPEN" && (
+                <>
+                  <p>Expires {new Date(s.expires).toLocaleString()}</p>
+                  {s.incoming && data.offersEnabled && (
+                    <>
+                      <button
+                        className="button"
+                        disabled={busy}
+                        onClick={() =>
+                          void send({
+                            kind: "accept-swap",
+                            offer: s.id,
+                            fee: 50,
+                          })
+                        }
+                      >
+                        Accept this exchange
+                      </button>
+                      <MarketSwapOffer
+                        cards={data.swapCards ?? []}
+                        requested={s.received.id}
+                        name={s.received.name}
+                        parent={s.id}
+                        busy={busy}
+                        send={send}
+                      />
+                    </>
+                  )}
+                  <button
+                    className="button"
+                    disabled={busy}
+                    onClick={() =>
+                      void send({
+                        kind: s.incoming ? "decline-swap" : "cancel-swap",
+                        offer: s.id,
+                      })
+                    }
+                  >
+                    {s.incoming ? "Decline" : "Cancel offer"}
+                  </button>
+                </>
+              )}
+              {s.status === "COMPLETED" && <p>Receipt · swap:{s.id}</p>}
+            </article>
+          ))}
+        </section>
+      )}
+      {tab !== "activity" && tab !== "swaps" && data && (
         <section
           aria-label={tab === "listings" ? "My Listings" : "Browse listings"}
         >
@@ -427,6 +504,7 @@ function MemberMarketplace({ member }: { member: string }) {
                     <button
                       className="button"
                       onClick={() => {
+                        if (data.offersEnabled) navigate({ listing: l.id });
                         setDetail(l);
                         setReview(null);
                       }}
@@ -613,6 +691,16 @@ function MemberMarketplace({ member }: { member: string }) {
             {(review?.price ?? selected.price).toLocaleString()} Docked Credits
           </strong>
           <p>No buyer commission.</p>
+          {!selected.own && data?.offersEnabled && (
+            <MarketSwapOffer
+              cards={data.swapCards ?? []}
+              requested={selected.card.id}
+              name={selected.card.name}
+              busy={busy}
+              send={send}
+            />
+          )}
+
           {selected.own ? (
             <>
               <p>Your listing</p>
@@ -639,6 +727,15 @@ function MemberMarketplace({ member }: { member: string }) {
               ) : review ? (
                 <>
                   <p>You pay {review.price.toLocaleString()} credits.</p>
+                  {data && (
+                    <p>
+                      {data.wallet.spendable >= review.price
+                        ? (
+                            data.wallet.spendable - review.price
+                          ).toLocaleString() + " eligible credits remaining."
+                        : "Insufficient eligible credits."}
+                    </p>
+                  )}
                   <button
                     className="button primary"
                     disabled={busy}
@@ -662,7 +759,7 @@ function MemberMarketplace({ member }: { member: string }) {
                   disabled={
                     busy ||
                     !!selected.card.transferReason ||
-                    !data?.tradingEnabled
+                    !(data?.purchaseEnabled ?? data?.tradingEnabled)
                   }
                   onClick={() =>
                     void send({ kind: "review-buy", listing: selected.id })

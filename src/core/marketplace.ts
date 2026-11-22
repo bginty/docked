@@ -477,4 +477,23 @@ export function marketplaceView(
     rounds: context.rounds.map((r) => ({ id: r.id, name: r.name })),
   };
 }
-export type MarketplaceView = ReturnType<typeof marketplaceView>;
+export type SwapChoice = {
+  id: string;
+  name: string;
+  rarity: string;
+  serial: number;
+};
+export type MemberSwap = {
+  id: string;
+  incoming: boolean;
+  given: SwapChoice;
+  received: SwapChoice;
+  status: string;
+  expires: string;
+  fee: number;
+};
+export type MarketplaceView = ReturnType<typeof marketplaceView> & {
+  swapCards?: SwapChoice[];
+  swaps?: MemberSwap[];
+  purchaseEnabled?: boolean;
+};
