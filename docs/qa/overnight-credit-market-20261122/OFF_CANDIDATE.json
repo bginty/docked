@@ -1,0 +1,31 @@
+{
+  "files": {
+    "src/app/admin/marketplace/page.tsx": "7baa82750e3f016e1f95b06bbaef587866fec0727f4d5e2174a79ca2d639ebf5",
+    "src/app/api/marketplace/route.ts": "19fefcb7a1ccde55d44244324ee25a24865dc3ce300753714cff7f93141647e0",
+    "src/app/fantasy/[tab]/page.tsx": "6bf50d9028ef04a3c2de07dbf7a19f2053524cb53956c53991baab77e5d5d723",
+    "src/components/collectible-viewer.tsx": "b7c4fe94d288c209d5c29f8cc84943967bea4ba4c82c6d1672da80ea209220ae",
+    "src/components/credit-marketplace.tsx": "43ae0a49bc8ae2aac3dafc1777ef5874b46c6d727575770600832fa25872d2e5",
+    "src/components/market-listing-dialog.tsx": "2e96f33b348d55e84b81c30d2bdcae9ba95c21cc951351c5e16c1bb7050ff611",
+    "src/components/market-swap-offer.tsx": "769b4a45d90c040b971d21e2441598a1651085034cd16465b6b87215bd8568c7",
+    "src/core/commercial-market-command.ts": "82a3aed4d566b6470f48431b0ffe73e52d86973b097cccabeac72afd8b0a8d9f",
+    "src/core/marketplace.ts": "a885fd49f9b5b9c757db12e8ec231e871be0f8950a754d0dce28457bc08614f9",
+    "src/server/commercial-ledger.ts": "97bba7576d46807c423fe3009e7abceb4c7e31f6127e1f60c53e79bf361b920e",
+    "src/server/commercial-market-ledger.ts": "751c0b92364e37680041e1ed41242d344bd2dc3048681e445edf44efffc20b11",
+    "src/server/commercial-market-view.ts": "2fc85bca18ee88d35c4364ef7ef62e5b024f09a9b5394a2a3acec66a6c83b774",
+    "src/server/commercial-member-view.ts": "5f6c22acb8a80d3edd5f87db302276dac97c73570e79e169661b39e6290dd269",
+    "src/server/market-funding.ts": "c1f9f19124e95f11f4495d52c8483eee8d5f18dbf1aaaaa61df1ee1fad4adbb9",
+    "src/server/member-commercial.ts": "98f8439c0e1f36240861d5b660eaab9057404e2860eb76f5c9070683b7e6279d",
+    "supabase/migrations/20261122112000_closed_loop_card_swaps.sql": "409880d8817737c3e3bed98ea334e62be743430fdd11e1b20e7cdabae8ab79c4"
+  },
+  "hashMethod": "SHA-256 of exact Git blob bytes; application and migration deltas against webBaseline",
+  "requires": [
+    "two independently authenticated synthetic members on protected hosting",
+    "Play Console declaration and billing scope comparison",
+    "fresh release baseline, isolated restore and reconciliation",
+    "eligible verified credits and transferable cards for real settlement"
+  ],
+  "source": "bdba00143bc35357128a41e414eba331e07685da",
+  "sqlAppliedToProduction": false,
+  "status": "OFF candidate for isolated acceptance",
+  "webBaseline": "dd112b671c420760f73aab4b46b523aa06c2e6d2"
+}

@@ -1,0 +1,115 @@
+TAP version 13
+# Subtest: approved whole-credit rounding, no minimum and cap
+ok 1 - approved whole-credit rounding, no minimum and cap
+  ---
+  duration_ms: 17.7372
+  ...
+# Subtest: two members: shared feed, in-place versioned price, cancel/relist, sale journal, ownership, snapshots and replay
+ok 2 - two members: shared feed, in-place versioned price, cancel/relist, sale journal, ownership, snapshots and replay
+  ---
+  duration_ms: 571.9141
+  ...
+# Subtest: seller lists sale, swap or both without choosing a counterparty
+ok 3 - seller lists sale, swap or both without choosing a counterparty
+  ---
+  duration_ms: 533.9163
+  ...
+# Subtest: credit, card and combined offers settle exact assets once using existing wallet
+ok 4 - credit, card and combined offers settle exact assets once using existing wallet
+  ---
+  duration_ms: 644.9247
+  ...
+# Subtest: changing listing terms invalidates pending offers and retains original terms
+ok 5 - changing listing terms invalidates pending offers and retains original terms
+  ---
+  duration_ms: 176.6319
+  ...
+# Subtest: failed acceptance never mutates input or partially transfers
+ok 6 - failed acceptance never mutates input or partially transfers
+  ---
+  duration_ms: 966.0555
+  ...
+# Subtest: two offers cannot transfer the same requested card twice
+ok 7 - two offers cannot transfer the same requested card twice
+  ---
+  duration_ms: 192.67
+  ...
+# Subtest: no invented valuation, multiple cards or combined fee default
+ok 8 - no invented valuation, multiple cards or combined fee default
+  ---
+  duration_ms: 76.1152
+  ...
+# Subtest: hidden listings absent from browse and alternate wallet projections; owner retains access
+ok 9 - hidden listings absent from browse and alternate wallet projections; owner retains access
+  ---
+  duration_ms: 106.3425
+  ...
+# Subtest: combined fee is exactly higher of current seller fee and current swap floor
+ok 10 - combined fee is exactly higher of current seller fee and current swap floor
+  ---
+  duration_ms: 1.1155
+  ...
+# Subtest: one offered card cannot settle twice against two different sellers
+ok 11 - one offered card cannot settle twice against two different sellers
+  ---
+  duration_ms: 185.8013
+  ...
+# Subtest: listing cancellation and acceptance cannot both win
+ok 12 - listing cancellation and acceptance cannot both win
+  ---
+  duration_ms: 182.5257
+  ...
+# Subtest: market round labels use authoritative sport rather than the selected browse sport
+ok 13 - market round labels use authoritative sport rather than the selected browse sport
+  ---
+  duration_ms: 223.3248
+  ...
+# Subtest: local fixtures are generated for actual Auth identities without rewriting hashed journals
+ok 14 - local fixtures are generated for actual Auth identities without rewriting hashed journals
+  ---
+  duration_ms: 201.969
+  ...
+# Subtest: listing, fresh consent, exact 1000/950/50 receipt, ownership, replay and private history
+ok 15 - listing, fresh consent, exact 1000/950/50 receipt, ownership, replay and private history
+  ---
+  duration_ms: 204.3109
+  ...
+# Subtest: stale review, self purchase, forged amounts, insufficiency, two buyers and cancel versus buy are all or nothing
+ok 16 - stale review, self purchase, forged amounts, insufficiency, two buyers and cancel versus buy are all or nothing
+  ---
+  duration_ms: 279.8038
+  ...
+# Subtest: active swap reserves both cards; exact expiry releases effective claim, acceptance denied and no fee escalation
+ok 17 - active swap reserves both cards; exact expiry releases effective claim, acceptance denied and no fee escalation
+  ---
+  duration_ms: 170.8785
+  ...
+# Subtest: stable cursor pages, filters, own listings and private projections
+ok 18 - stable cursor pages, filters, own listings and private projections
+  ---
+  duration_ms: 252.979
+  ...
+# Subtest: commission half-up, Core restriction and economy isolation
+ok 19 - commission half-up, Core restriction and economy isolation
+  ---
+  duration_ms: 68.3936
+  ...
+# Subtest: owner-only reservation details, versioned salary, unavailable context and nonfinancial cancellation/swap activity
+ok 20 - owner-only reservation details, versioned salary, unavailable context and nonfinancial cancellation/swap activity
+  ---
+  duration_ms: 184.7803
+  ...
+# Subtest: fresh rejection distinguishes cancelled listing and exact credit shortfall without partial grant
+ok 21 - fresh rejection distinguishes cancelled listing and exact credit shortfall without partial grant
+  ---
+  duration_ms: 149.1315
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12257.0438
