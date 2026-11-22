@@ -1,6 +1,6 @@
 {
-  "source": "041946af2ba838e2f96b2da2207aeadd094edb28",
-  "candidate": "dpl_ELnvGUgg573qBEr7zMf9ckyd99Cb",
+  "source": "fa705ae94f2c8d6b0d2493417e4a490506e7124b",
+  "candidate": "dpl_4xA183x5TeKCATZteehTA3g5fXuG",
   "prior": "dpl_BjhfbSBqp11Mpm2tktogb1Jhjf8F",
   "project": "pojoymtniryarxxunyvz",
   "files": [
@@ -36,5 +36,6 @@
       "path": "supabase/migrations/20261122170500_customer_team_drafts.sql",
       "sha256": "2a265edf94511fed6c181d734aa904929c518bacc4998905b3a0f3304633f528"
     }
-  ]
+  ],
+  "priorReadCandidate": "dpl_ELnvGUgg573qBEr7zMf9ckyd99Cb"
 }
