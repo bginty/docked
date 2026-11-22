@@ -59,6 +59,7 @@ create table commercial_billing.market_outbox (
  reference text not null, recipient uuid not null, kind text not null check(kind in ('sale','offer','swap')),
  created_at timestamptz not null default clock_timestamp(), primary key(reference,recipient)
 );
+create index commercial_market_recipient_activity on commercial_billing.market_outbox(recipient,created_at desc,reference desc);
 alter table commercial_billing.market_outbox enable row level security;
 revoke all on commercial_billing.market_outbox from public,anon,authenticated,service_role,docked_commercial_app;
 grant select on commercial_billing.market_outbox to docked_commercial_app;

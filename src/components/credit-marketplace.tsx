@@ -116,6 +116,26 @@ function MemberMarketplace({ member }: { member: string }) {
         };
       });
     }
+    if (
+      typeof r.offer === "string" &&
+      typeof r.status === "string" &&
+      ["COMPLETED", "DECLINED", "CANCELLED"].includes(r.status)
+    ) {
+      const status = r.status;
+      setResponse(
+        (current) =>
+          current && {
+            ...current,
+            state: {
+              ...current.state,
+              wallet: confirmed.wallet,
+              swaps: current.state.swaps?.map((s) =>
+                s.id === r.offer ? { ...s, status } : s,
+              ),
+            },
+          },
+      );
+    }
     if (c.kind === "review-buy") setReview(r as Review);
     else {
       setAcquisition(completedAcquisition(r, c));
@@ -239,7 +259,8 @@ function MemberMarketplace({ member }: { member: string }) {
             ([id]) =>
               id !== "swaps" ||
               (commercialSurface &&
-                (data?.offersEnabled ||
+                (data?.swapInboxAvailable ||
+                  data?.offersEnabled ||
                   tab === "swaps" ||
                   data?.swaps?.length)),
           )
@@ -265,6 +286,18 @@ function MemberMarketplace({ member }: { member: string }) {
             </button>
           ))}
       </nav>
+      {data?.marketUpdate && (
+        <p role="status" className="market-private-update">
+          {data.marketUpdate.kind === "sale"
+            ? "Your sale or purchase receipt is available in Activity."
+            : data.marketUpdate.kind === "swap"
+              ? "Your completed exchange is available in the Trade inbox."
+              : "You have an offer update in the Trade inbox."}{" "}
+          <time dateTime={data.marketUpdate.at}>
+            {new Date(data.marketUpdate.at).toLocaleString("en-AU")}
+          </time>
+        </p>
+      )}
       {error && (
         <div className="market-error" role="alert">
           <p>{error}</p>

@@ -17,6 +17,7 @@ export async function commercialMarketBrowser(
   access: (member: string) => Parameters<CommercialMarketLedger["command"]>[2],
   version: string,
   listing: string,
+  swapTargetCard: string,
 ) {
   assert.equal(ledger.environment, "acceptance");
   assert.equal(
@@ -230,6 +231,53 @@ export async function commercialMarketBrowser(
     );
     await expect(sellerPage.locator(".market-activity")).toContainText("1,140");
     assert.equal(await buyerPage.getByText("NBA", { exact: true }).count(), 0);
+    const desired = await ledger.command(
+      seller,
+      {
+        request: crypto.randomUUID(),
+        command: {
+          kind: "list",
+          card: swapTargetCard,
+          price: 350,
+          preference: "sell",
+        },
+      },
+      access(seller),
+    );
+    await buyerPage.goto(
+      origin + "/fantasy/market?listing=" + desired.listing + "&sport=nfl",
+    );
+    await buyerPage.getByText("Offer a card swap", { exact: true }).click();
+    await buyerPage.getByLabel("You give").selectOption({ index: 1 });
+    const makerBalance = (await ledger.wallet(buyer)).balance;
+    await buyerPage.getByRole("button", { name: "Send swap offer" }).click();
+    await expect(
+      buyerPage.getByRole("heading", { name: "Request confirmed" }),
+    ).toBeVisible();
+    assert.equal((await ledger.wallet(buyer)).balance, makerBalance);
+    await sellerPage.goto(origin + "/fantasy/market?tab=swaps&sport=nfl");
+    const incoming = sellerPage
+      .getByRole("article")
+      .filter({ hasText: "Incoming · OPEN" });
+    await expect(incoming).toContainText(
+      "The other member pays 50 credits on completion",
+    );
+    await incoming
+      .getByRole("button", { name: "Accept this exchange" })
+      .click();
+    await expect(
+      sellerPage.getByRole("heading", { name: "Incoming · COMPLETED" }),
+    ).toBeVisible();
+    await buyerPage.goto(origin + "/fantasy/market?tab=swaps&sport=nfl");
+    const completed = buyerPage
+      .getByRole("article")
+      .filter({ hasText: "Outgoing · COMPLETED" });
+    await expect(completed).toContainText("Receipt · swap:");
+    assert.equal((await ledger.wallet(buyer)).balance, makerBalance - 50);
+    await buyerPage.screenshot({
+      path: output + "/market-swap-mobile.png",
+      fullPage: true,
+    });
     assert.deepEqual(errors, []);
     const sorted = timings.toSorted((a, b) => a - b);
     const report = {
@@ -251,6 +299,7 @@ export async function commercialMarketBrowser(
         "cancellation shown without invented payment",
         "transaction details target exact listing",
         "commercial wallet header loads",
+        "buyer proposes a swap on mobile, recipient accepts on desktop, and the maker recovers the receipt with one 50-credit fee",
         "NBA hidden",
         "zero browser runtime errors",
       ],
@@ -264,6 +313,15 @@ export async function commercialMarketBrowser(
     );
   } catch (e) {
     writeFileSync(output + "/browser-errors.json", JSON.stringify(errors));
+    // Synthetic loopback only. Preserve both views when an assertion fails.
+    for (const [i, context] of browser.contexts().entries()) {
+      const page = context.pages()[0];
+      if (page)
+        writeFileSync(
+          output + "/synthetic-failure-" + i + ".txt",
+          (await page.locator("body").innerText()).slice(-5000),
+        );
+    }
     await browser
       .contexts()
       .at(-1)

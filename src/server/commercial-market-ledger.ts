@@ -71,7 +71,7 @@ export class CommercialMarketLedger extends CommercialLedger {
         (offer.taker !== member || command.requested !== offer.offered)
       )
         throw new CommercialMarketRejected(
-          "Counteroffer must request the original maker’s card.",
+          "Counteroffer must request the original makerâ€™s card.",
         );
       const [target] = offer
         ? [{ seller: offer.maker }]
@@ -150,7 +150,7 @@ export class CommercialMarketLedger extends CommercialLedger {
     return { offer: offer.id, status: "COMPLETED", reference: ref, fee: 50 };
   }
 
-  async command(member: string, input: unknown, access: Access) {
+  async command(member: string, input: unknown, access: Access): Promise<Record<string, any>> {
     const parsed = swapEnvelope.safeParse(input);
     const envelope = parsed.success
       ? parsed.data

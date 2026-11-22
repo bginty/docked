@@ -390,6 +390,7 @@ test(
           access,
           version,
           browserListing.listing,
+          opened.cards[4].id,
         );
       }
       await native`update commercial_billing.control set transfers_enabled=true`;
@@ -477,6 +478,135 @@ test(
         sellerLot.length > 0 &&
           sellerLot.every((x) => !x.source.startsWith("sale:")),
       );
+      // Real independent transactions race on the same copy. The losing side
+      // must leave no fee, debit or second custody event behind.
+      const requesterCard = async () => {
+        const [row] =
+          await native`select c.id from commercial_billing.cards c where c.owner_id=${buyer}
+          and not c.locked and not exists(select 1 from commercial_billing.listings l where l.card=c.id and state='OPEN')
+          and not exists(select 1 from commercial_billing.card_swaps s where s.offered=c.id and state='OPEN')
+          order by c.id limit 1`;
+        assert(row);
+        return row.id;
+      };
+      const cancelTarget = opened.cards[5].id;
+      await command(d.user, { ...list, card: cancelTarget });
+      const cancelRace = await command(buyer, {
+        kind: "offer-swap",
+        offered: await requesterCard(),
+        requested: cancelTarget,
+        fee: 50,
+      });
+      const beforeCancel = (await ledger.wallet(buyer)).balance;
+      const resolutions = await Promise.allSettled([
+        command(d.user, {
+          kind: "accept-swap",
+          offer: cancelRace.offer,
+          fee: 50,
+        }),
+        command(buyer, { kind: "cancel-swap", offer: cancelRace.offer }),
+      ]);
+      assert.equal(
+        resolutions.filter((r) => r.status === "fulfilled").length,
+        1,
+      );
+      const accepted = resolutions[0].status === "fulfilled";
+      assert.equal(
+        (await ledger.wallet(buyer)).balance,
+        beforeCancel - (accepted ? 50 : 0),
+      );
+      assert.equal(
+        (
+          await native`select count(*)::int n from commercial_billing.ownership_events where reference=${"swap:" + cancelRace.offer}`
+        )[0].n,
+        accepted ? 2 : 0,
+      );
+      const contested = opened.cards[6].id;
+      const inSale = await command(d.user, {
+        ...list,
+        card: contested,
+        price: 200,
+      });
+      const bid = await command(buyer, {
+        kind: "offer-swap",
+        offered: await requesterCard(),
+        requested: contested,
+        fee: 50,
+      });
+      // A custody lock acquired after the proposal prevents completion.
+      await native`update commercial_billing.cards set locked=true where id=${contested}`;
+      await assert.rejects(
+        command(d.user, { kind: "accept-swap", offer: bid.offer, fee: 50 }),
+        /availability changed/,
+      );
+      await native`update commercial_billing.cards set locked=false where id=${contested}`;
+      const quote = await command(outsider, {
+        kind: "review-buy",
+        listing: inSale.listing,
+      });
+      const startingBuyer = (await ledger.wallet(outsider)).balance,
+        startingMaker = (await ledger.wallet(buyer)).balance;
+      const attempts = await Promise.allSettled([
+        command(outsider, buy(quote)),
+        command(d.user, { kind: "accept-swap", offer: bid.offer, fee: 50 }),
+      ]);
+      assert.equal(attempts.filter((r) => r.status === "fulfilled").length, 1);
+      const purchased = attempts[0].status === "fulfilled";
+      assert.equal(
+        (await ledger.wallet(outsider)).balance,
+        startingBuyer - (purchased ? 200 : 0),
+      );
+      assert.equal(
+        (await ledger.wallet(buyer)).balance,
+        startingMaker - (purchased ? 0 : 50),
+      );
+      assert.equal(
+        (
+          await native`select owner_id from commercial_billing.cards where id=${contested}`
+        )[0].owner_id,
+        purchased ? outsider : buyer,
+      );
+      assert.equal(
+        (
+          await native`select count(*)::int n from commercial_billing.ownership_events where reference=${"sale:" + inSale.listing}`
+        )[0].n,
+        purchased ? 1 : 0,
+      );
+      assert.equal(
+        (
+          await native`select count(*)::int n from commercial_billing.ownership_events where reference=${"swap:" + bid.offer}`
+        )[0].n,
+        purchased ? 0 : 2,
+      );
+      assert.equal(
+        (
+          await native`select count(*)::int n from(select journal from commercial_billing.lines group by journal having sum(amount)<>0)x`
+        )[0].n,
+        0,
+      );
+      await native`update commercial_billing.market_modes set purchases=false,swaps=false,listings=false`;
+      const pausedView = new CommercialMarketView(
+        ledger,
+        buyer,
+        access(buyer).actor,
+        { terms: version, privacy: version },
+        false,
+      );
+      const pausedHistory = await pausedView.read({
+        sport: "nfl",
+        tab: "swaps",
+      });
+      assert.equal(pausedHistory.offersEnabled, false);
+      assert(
+        pausedHistory.swaps?.some(
+          (s) => s.id === secondOffer.offer && s.status === "COMPLETED",
+        ),
+      );
+      assert(pausedHistory.marketUpdate);
+      const receipts =
+        await native`select recipient from commercial_billing.market_outbox where reference=${pausedHistory.marketUpdate.reference}`;
+      assert(receipts.some((r) => r.recipient === buyer));
+      await native`update commercial_billing.market_modes set purchases=true,swaps=true,listings=true`;
       const [source] =
         await native`select key from commercial_billing.receipts where member_id=${d.user}`;
       await native`update commercial_billing.receipts set state='REVIEW' where key=${source.key}`;

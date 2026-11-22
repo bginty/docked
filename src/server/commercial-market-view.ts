@@ -62,8 +62,14 @@ export class CommercialMarketView {
           );
           trading = this.tradingGate && control.transfers_enabled === true;
         } catch {}
-        const [modes] = trading
-          ? await sql`select listings,purchases,swaps from commercial_billing.market_modes where singleton`
+        const [{ hasSwaps }] =
+          await sql`select to_regclass('commercial_billing.card_swaps') is not null as "hasSwaps"`;
+        const [modes] =
+          trading && hasSwaps
+            ? await sql`select listings,purchases,swaps from commercial_billing.market_modes where singleton`
+            : [];
+        const [notice] = hasSwaps
+          ? await sql`select reference, kind, created_at from commercial_billing.market_outbox where recipient=${this.member} order by created_at desc, reference desc limit 1`
           : [];
         const choice = (r: Record<string, any>): SwapChoice => ({
           id: r.id,
@@ -81,7 +87,7 @@ export class CommercialMarketView {
           order by name,c.id limit 150`
             : [];
         const swaps =
-          q.tab === "swaps" && this.tradingGate
+          q.tab === "swaps" && hasSwaps
             ? await sql`select s.id,s.taker=${this.member} incoming,s.fee,s.expires,
           case when s.state='OPEN' and s.expires<=clock_timestamp() then 'EXPIRED' else s.state end status,
           jsonb_build_object('id',a.id,'name',da.snapshot->>'name','rarity',da.rarity,'serial',a.serial) a,
@@ -228,6 +234,14 @@ export class CommercialMarketView {
           tradingEnabled: trading && modes?.listings === true,
           purchaseEnabled: trading && modes?.purchases === true,
           offersEnabled: trading && modes?.swaps === true,
+          swapInboxAvailable: hasSwaps,
+          marketUpdate: notice
+            ? {
+                reference: notice.reference,
+                kind: notice.kind,
+                at: new Date(notice.created_at).toISOString(),
+              }
+            : null,
           swapCards: choices.map(choice),
           swaps: swaps.map((s) => ({
             id: s.id,
