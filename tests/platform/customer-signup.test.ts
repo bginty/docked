@@ -103,6 +103,19 @@ test("email verification GET never consumes tokens; POST origin, shape and provi
       },
       body: "type=signup&token_hash=" + input.invitation,
     });
+  const webView = { "user-agent": "Mozilla/5.0 (Linux; Android 15; wv) Chrome/140" };
+  const incomplete = await customerVerification(new Request(origin + "/auth/verify", { headers: webView }), deps);
+  assert.equal(incomplete.status, 303);
+  assert.equal(incomplete.headers.get("location"), origin + "/auth/email-link-status?reason=invalid");
+  assert.equal(calls, 0);
+  for (const failure of ["invalid", "unavailable"] as const) {
+    const req = post();
+    req.headers.set("user-agent", webView["user-agent"]);
+    const response = await customerVerification(req, { ...deps, verify: async () => failure });
+    assert.equal(response.status, 303);
+    assert.equal(response.headers.get("location"), origin + "/auth/email-link-status?reason=" + (failure === "invalid" ? "expired" : "unavailable"));
+    assert.equal(response.headers.get("cache-control"), "private, no-store");
+  }
   assert.equal(
     (await customerVerification(post("https://other.invalid"), deps)).status,
     403,

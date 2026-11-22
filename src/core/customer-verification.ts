@@ -23,8 +23,18 @@ export async function customerVerification(
         headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },
       },
     );
+  const webView = /Android/i.test(request.headers.get("user-agent") ?? "") &&
+    /; wv\)/i.test(request.headers.get("user-agent") ?? "");
+  // Capacitor replaces main-frame HTTP errors with its offline shell. Send
+  // this client to a token-free explanation after rejecting the request.
+  const failure = (reason: "invalid" | "expired" | "unavailable", message: string, status: number) =>
+    webView && new URL(request.url).origin === deps.origin
+      ? new Response(null, { status: 303, headers: {
+          ...headers, Location: deps.origin + "/auth/email-link-status?reason=" + reason,
+        } })
+      : page(message, status);
   if (!deps.enabled)
-    return page("Email verification is temporarily unavailable.", 503);
+    return failure("unavailable", "Email verification is temporarily unavailable.", 503);
   const url = new URL(request.url);
   if (url.origin !== deps.origin)
     return page("Open your link on the Docked website.", 403);
@@ -53,7 +63,7 @@ export async function customerVerification(
     !token ||
     !/^[a-zA-Z0-9_-]{20,256}$/.test(token)
   )
-    return page(
+    return failure("invalid",
       "This link is invalid. Request another verification email.",
       400,
     );
@@ -78,7 +88,7 @@ export async function customerVerification(
           ? "/app/email-confirmed" : "/app/verified"
       ) },
     });
-  return page(
+  return failure(result === "invalid" ? "expired" : "unavailable",
     result === "invalid"
       ? "This link has expired or was already used. Sign in to resume, or request another verification email."
       : "Verification could not be confirmed. Please retry.",
