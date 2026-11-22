@@ -176,7 +176,8 @@ export function nativeSessionDestination(
  * A denied gameplay admission is not a reason to interrupt an MFA challenge. */
 export function nativeAuthenticationScreen(pathname: string): boolean {
   return (
-    pathname === "/app" || pathname.startsWith("/app/") || pathname === "/mfa"
+    pathname === "/app" || pathname.startsWith("/app/") || pathname === "/mfa" ||
+    pathname === "/auth/verify" || pathname === "/auth/email-link-status"
   );
 }
 /** Initial network notifications are not reconnections. Authentication screens

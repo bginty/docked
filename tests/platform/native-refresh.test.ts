@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { nativeRefreshAllowed } from "../../src/core/native-navigation";
+import { nativeRefreshAllowed, nativeSessionDestination } from "../../src/core/native-navigation";
 
 test("initial and duplicate native connected notifications do not reload a page", () => {
   assert.equal(
@@ -37,4 +37,19 @@ test("native resume and reconnection preserve authentication forms and MFA", () 
       path,
     );
   }
+});
+
+test("email link screens wait for a member action even with an existing Owner session", () => {
+  for (const path of ["/auth/verify", "/auth/email-link-status"]) {
+    for (const session of [
+      { authenticated: true, ownerAccess: true },
+      { authenticated: true, onboardingRequired: true },
+      { authenticated: false },
+    ]) {
+      assert.equal(nativeSessionDestination(200, session, path), null);
+    }
+    assert.equal(nativeRefreshAllowed(path, "resume"), false);
+    assert.equal(nativeRefreshAllowed(path, "network", false, true), false);
+  }
+  assert.equal(nativeSessionDestination(200, { authenticated: true, ownerAccess: true }, "/home"), "/admin/operations");
 });
