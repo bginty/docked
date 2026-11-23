@@ -1,0 +1,166 @@
+{
+  "production": {
+    "id": "dpl_76Ms8e8TehN8gJzUqtp1V2wJMy9d",
+    "host": "docked-production-69f7ydmhk-briant-s-projects.vercel.app",
+    "source": "7afcd34a549e52984d0b09c825ab71c02fd4d0f5",
+    "prior": "dpl_GEaenhqAyieChSNFdiGP8GwtBiio"
+  },
+  "activation": {
+    "at": "2026-11-23T07:04:46.500Z",
+    "source": "7afcd34a549e52984d0b09c825ab71c02fd4d0f5",
+    "deployment": "dpl_76Ms8e8TehN8gJzUqtp1V2wJMy9d",
+    "before": {
+      "environment": "commercial",
+      "sales_enabled": true,
+      "issuance_enabled": true,
+      "transfers_enabled": false,
+      "listings": false,
+      "purchases": false,
+      "swaps": false,
+      "withdrawals": false,
+      "prizes": false,
+      "paid_entry": false,
+      "nba": false,
+      "expires": "2026-11-27T12:04:37.377Z",
+      "market_source": null,
+      "terms_version": "2026-11-17-commercial-paid-launch-v2",
+      "active_rounds": 0,
+      "migrations": 1,
+      "cards": 707,
+      "custody": 707,
+      "journals": 5,
+      "holds": 1,
+      "qualifying_members": 0,
+      "unbalanced_journals": 0
+    },
+    "after": {
+      "environment": "commercial",
+      "sales_enabled": true,
+      "issuance_enabled": true,
+      "transfers_enabled": true,
+      "listings": true,
+      "purchases": true,
+      "swaps": true,
+      "withdrawals": false,
+      "prizes": false,
+      "paid_entry": false,
+      "nba": false,
+      "expires": "2026-11-27T12:04:37.377Z",
+      "market_source": "7afcd34a549e52984d0b09c825ab71c02fd4d0f5",
+      "terms_version": "2026-11-23-commercial-purchaser-market-v3",
+      "active_rounds": 0,
+      "migrations": 1,
+      "cards": 707,
+      "custody": 707,
+      "journals": 5,
+      "holds": 1,
+      "qualifying_members": 0,
+      "unbalanced_journals": 0
+    }
+  },
+  "restoreAndRehearsal": {
+    "source": "7afcd34a549e52984d0b09c825ab71c02fd4d0f5",
+    "migrations": {
+      "20261123065500_purchaser_market_transfers.sql": "8821b7a7f157de763af77733c64e9cd528ba20f031e7ac514ce5b6d9472559cc"
+    },
+    "archiveSha256": "879aad0c601b6808c2431788b2f2a9c2f8a9298bbfb23a5067f1b12eab57b3e3",
+    "protectedTables": 603,
+    "migrationRehearsal": "passed and rolled back",
+    "network": "none",
+    "activationSha256": "6253537c61744f87737f2700650344a82c8aa089a333e5d42d9c66ccb143fe46"
+  },
+  "protectedHttp": {
+    "at": "2026-11-23T06:56:52.843Z",
+    "deployment": "dpl_76Ms8e8TehN8gJzUqtp1V2wJMy9d",
+    "checks": [
+      {
+        "path": "/app/login",
+        "status": 200
+      },
+      {
+        "path": "/commercial-policy",
+        "status": 200
+      },
+      {
+        "path": "/api/marketplace?sport=afl",
+        "status": 401
+      },
+      {
+        "path": "/api/marketplace?sport=nfl&tab=activity",
+        "status": 401
+      },
+      {
+        "path": "/api/marketplace?request=00000000-0000-4000-8000-000000000001",
+        "status": 401
+      }
+    ]
+  },
+  "liveHttp": {
+    "at": "2026-11-23T07:08:20.585380+00:00",
+    "checks": [
+      {
+        "path": "/app/login",
+        "status": 200,
+        "request": "syd1::syd1::jps42-1795417694046-f2c0ddcdb1bf"
+      },
+      {
+        "path": "/commercial-policy",
+        "status": 200,
+        "request": "syd1::syd1::vds85-1795417696675-48107c87cb46"
+      },
+      {
+        "path": "/api/marketplace?sport=afl",
+        "status": 401,
+        "request": "syd1::syd1::n7tcs-1795417696962-f31b982128b2"
+      },
+      {
+        "path": "/api/marketplace?sport=nfl&tab=activity",
+        "status": 401,
+        "request": "syd1::syd1::g747l-1795417698969-beaaa6c628ca"
+      },
+      {
+        "path": "/api/marketplace?request=00000000-0000-4000-8000-000000000001",
+        "status": 401,
+        "request": "syd1::syd1::6j5mc-1795417699475-bb59dad0e20a"
+      }
+    ]
+  },
+  "isolatedBrowser": {
+    "at": "2026-11-23T06:53:17.015Z",
+    "transport": "loopback fixture",
+    "database": "native isolated PostgreSQL",
+    "hostedAuth": false,
+    "genuineGooglePayment": false,
+    "syntheticMembers": 2,
+    "widths": [
+      390,
+      1440
+    ],
+    "checks": [
+      "commercial label",
+      "seller fee quote and reprice",
+      "buyer reviewed exact changed price",
+      "no debit before confirmation",
+      "one atomic debit and ownership receipt",
+      "mobile purchase celebration",
+      "buyer and seller activity",
+      "cancellation shown without invented payment",
+      "transaction details target exact listing",
+      "commercial wallet header loads",
+      "buyer proposes a swap on mobile, recipient accepts on desktop, and the maker recovers the receipt with one 50-credit fee",
+      "NBA hidden",
+      "zero browser runtime errors"
+    ],
+    "requests": 19,
+    "localRequestP95Ms": 232,
+    "productionWrites": 0
+  },
+  "playConsole": {
+    "change": "English (United States) default store listing full description only",
+    "observed": "Changes in review; running quick checks",
+    "managedPublishing": "on",
+    "separateProductionRollout": "33 (1.32) Android email verification remained ready to publish"
+  },
+  "firstCommercialMemberTransaction": "Unobserved. No qualifying Production purchaser at postflight.",
+  "withdrawals": "Off. Founder identified Google Drive as intended storage. Restricted evidence location, verified identity and bank-ownership records, and reconciled cash backing have not been verified."
+}
