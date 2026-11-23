@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import assert from "node:assert/strict";
 import { chromium, expect } from "@playwright/test";
@@ -17,6 +17,7 @@ export async function commercialMarketBrowser(
   access: (member: string) => Parameters<CommercialMarketLedger["command"]>[2],
   version: string,
   listing: string,
+  swapTargetCard: string,
 ) {
   assert.equal(ledger.environment, "acceptance");
   assert.equal(
@@ -50,6 +51,14 @@ export async function commercialMarketBrowser(
       if (u.pathname === "/local-identity") return json({ member });
       if (u.pathname === "/api/sports-beta")
         return json({ allowed: ["afl", "nrl"] });
+      if (u.pathname === "/api/fantasy/collection") {
+        const view = new CommercialMemberView(ledger, member, async () => {
+          await ledger.sql.begin((raw) =>
+            access(member).actor(raw as unknown as Sql),
+          );
+        });
+        return json(await view.collection(Object.fromEntries(u.searchParams)));
+      }
       if (u.pathname === "/api/workspace-wallet")
         return json({
           state: await new CommercialMemberView(ledger, member, async () => {
@@ -129,6 +138,10 @@ export async function commercialMarketBrowser(
   });
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   origin = "http://127.0.0.1:" + (server.address() as { port: number }).port;
+  const output =
+    process.env.DOCKED_MARKET_BROWSER_REPORT_DIR ??
+    "docs/qa/v31-revenue-launch-20261113";
+  mkdirSync(output, { recursive: true });
   const browser = await chromium.launch({ channel: "msedge" });
   const errors: string[] = [];
   try {
@@ -152,9 +165,9 @@ export async function commercialMarketBrowser(
     }
     await sellerPage.goto(origin + "/fantasy/market?tab=listings&sport=nfl");
     await expect(
-      sellerPage.getByText("Docked Credits · No cash withdrawals.", {
-        exact: true,
-      }),
+      sellerPage.getByText(
+        /Credits can be used within Docked and cannot currently be withdrawn\./i,
+      ),
     ).toBeVisible();
     await sellerPage
       .getByRole("button", { name: "Manage listing" })
@@ -194,7 +207,7 @@ export async function commercialMarketBrowser(
       buyerPage.getByRole("button", { name: "Buy card", exact: true }),
     ).toHaveCount(0, { timeout: 5000 });
     await buyerPage.screenshot({
-      path: "docs/qa/v31-revenue-launch-20261113/market-purchase-mobile.png",
+      path: output + "/market-purchase-mobile.png",
       fullPage: true,
     });
     await buyerPage
@@ -213,7 +226,7 @@ export async function commercialMarketBrowser(
       sellerPage.getByText("Balance refresh unavailable", { exact: false }),
     ).toHaveCount(0);
     await sellerPage.screenshot({
-      path: "docs/qa/v31-revenue-launch-20261113/market-sale-desktop.png",
+      path: output + "/market-sale-desktop.png",
       fullPage: true,
     });
     await sellerPage
@@ -226,6 +239,67 @@ export async function commercialMarketBrowser(
     );
     await expect(sellerPage.locator(".market-activity")).toContainText("1,140");
     assert.equal(await buyerPage.getByText("NBA", { exact: true }).count(), 0);
+    await ledger.command(
+      seller,
+      {
+        request: crypto.randomUUID(),
+        command: {
+          kind: "list",
+          card: swapTargetCard,
+          price: 350,
+          preference: "sell",
+        },
+      },
+      access(seller),
+    );
+    const [purchased] =
+      await ledger.sql`select card from commercial_billing.listings where id=${listing}`;
+    await buyerPage.goto(origin + "/fantasy/cards?sport=nfl");
+    await buyerPage
+      .locator(`[data-card-id="${purchased.card}"]`)
+      .getByRole("button")
+      .click();
+    await buyerPage
+      .getByRole("link", { name: "Offer this card in a swap" })
+      .click();
+    await expect(
+      buyerPage.getByText("Choose the listed card you want in return."),
+    ).toBeVisible();
+    await buyerPage
+      .getByRole("button", { name: "Buy card", exact: true })
+      .first()
+      .click();
+    await buyerPage.getByText("Offer a card swap", { exact: true }).click();
+    await expect(buyerPage.getByLabel("You give")).toHaveValue(purchased.card);
+    const makerBalance = (await ledger.wallet(buyer)).balance;
+    await buyerPage.getByRole("button", { name: "Send swap offer" }).click();
+    await expect(
+      buyerPage.getByRole("heading", { name: "Request confirmed" }),
+    ).toBeVisible();
+    assert.equal((await ledger.wallet(buyer)).balance, makerBalance);
+    await sellerPage.goto(origin + "/fantasy/market?tab=swaps&sport=nfl");
+    const incoming = sellerPage
+      .getByRole("article")
+      .filter({ hasText: "Incoming · OPEN" });
+    await expect(incoming).toContainText(
+      "The other member pays 50 credits on completion",
+    );
+    await incoming
+      .getByRole("button", { name: "Accept this exchange" })
+      .click();
+    await expect(
+      sellerPage.getByRole("heading", { name: "Incoming · COMPLETED" }),
+    ).toBeVisible();
+    await buyerPage.goto(origin + "/fantasy/market?tab=swaps&sport=nfl");
+    const completed = buyerPage
+      .getByRole("article")
+      .filter({ hasText: "Outgoing · COMPLETED" });
+    await expect(completed).toContainText("Receipt · swap:");
+    assert.equal((await ledger.wallet(buyer)).balance, makerBalance - 50);
+    await buyerPage.screenshot({
+      path: output + "/market-swap-mobile.png",
+      fullPage: true,
+    });
     assert.deepEqual(errors, []);
     const sorted = timings.toSorted((a, b) => a - b);
     const report = {
@@ -247,6 +321,7 @@ export async function commercialMarketBrowser(
         "cancellation shown without invented payment",
         "transaction details target exact listing",
         "commercial wallet header loads",
+        "buyer proposes a swap on mobile, recipient accepts on desktop, and the maker recovers the receipt with one 50-credit fee",
         "NBA hidden",
         "zero browser runtime errors",
       ],
@@ -255,14 +330,29 @@ export async function commercialMarketBrowser(
       productionWrites: 0,
     };
     writeFileSync(
-      "docs/qa/v31-revenue-launch-20261113/market-browser.json",
+      output + "/market-browser.json",
       JSON.stringify(report, null, 2) + "\n",
     );
   } catch (e) {
-    await browser.contexts().at(-1)?.pages().at(-1)?.screenshot({
-      path: "docs/qa/v31-revenue-launch-20261113/market-browser-failure.png",
-      fullPage: true,
-    });
+    writeFileSync(output + "/browser-errors.json", JSON.stringify(errors));
+    // Synthetic loopback only. Preserve both views when an assertion fails.
+    for (const [i, context] of browser.contexts().entries()) {
+      const page = context.pages()[0];
+      if (page)
+        writeFileSync(
+          output + "/synthetic-failure-" + i + ".txt",
+          (await page.locator("body").innerText()).slice(-5000),
+        );
+    }
+    await browser
+      .contexts()
+      .at(-1)
+      ?.pages()
+      .at(-1)
+      ?.screenshot({
+        path: output + "/market-browser-failure.png",
+        fullPage: true,
+      });
     throw e;
   } finally {
     await browser.close();

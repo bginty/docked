@@ -20,6 +20,7 @@ export const marketQuery = z
     listing: z.string().max(100).default(""),
     sale: z.string().max(100).default(""),
     sell: z.string().max(100).default(""),
+    give: z.string().uuid().optional(),
     tab: z.enum(["browse", "listings", "activity", "swaps"]).default("browse"),
     q: z.string().max(100).default(""),
     team: z.string().max(100).default(""),
@@ -477,4 +478,29 @@ export function marketplaceView(
     rounds: context.rounds.map((r) => ({ id: r.id, name: r.name })),
   };
 }
-export type MarketplaceView = ReturnType<typeof marketplaceView>;
+export type SwapChoice = {
+  id: string;
+  name: string;
+  rarity: string;
+  serial: number;
+};
+export type MemberSwap = {
+  id: string;
+  incoming: boolean;
+  given: SwapChoice;
+  received: SwapChoice;
+  status: string;
+  expires: string;
+  fee: number;
+};
+export type MarketplaceView = ReturnType<typeof marketplaceView> & {
+  swapCards?: SwapChoice[];
+  swaps?: MemberSwap[];
+  swapInboxAvailable?: boolean;
+  marketUpdate?: {
+    reference: string;
+    kind: "sale" | "swap" | "offer";
+    at: string;
+  } | null;
+  purchaseEnabled?: boolean;
+};

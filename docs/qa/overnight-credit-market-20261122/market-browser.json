@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-22T12:03:25.085Z",
+  "transport": "loopback fixture",
+  "database": "native isolated PostgreSQL",
+  "hostedAuth": false,
+  "genuineGooglePayment": false,
+  "syntheticMembers": 2,
+  "widths": [
+    390,
+    1440
+  ],
+  "checks": [
+    "commercial label",
+    "seller fee quote and reprice",
+    "buyer reviewed exact changed price",
+    "no debit before confirmation",
+    "one atomic debit and ownership receipt",
+    "mobile purchase celebration",
+    "buyer and seller activity",
+    "cancellation shown without invented payment",
+    "transaction details target exact listing",
+    "commercial wallet header loads",
+    "buyer proposes a swap on mobile, recipient accepts on desktop, and the maker recovers the receipt with one 50-credit fee",
+    "NBA hidden",
+    "zero browser runtime errors"
+  ],
+  "requests": 22,
+  "localRequestP95Ms": 301,
+  "productionWrites": 0
+}

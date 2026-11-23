@@ -1,0 +1,16 @@
+{
+  "source": "bdba00143bc35357128a41e414eba331e07685da",
+  "typecheckExit": 0,
+  "eslintExit": 0,
+  "optimizedBuildExit": 0,
+  "standaloneOutOfRootWarning": true,
+  "platformPassed": 21,
+  "platformFailed": 0,
+  "nativePostgresPassed": 1,
+  "nativeSkipped": 0,
+  "nativeBrowserRequests": 22,
+  "physicalAndroid": false,
+  "authTransport": "loopback synthetic identity boundary",
+  "protectedHostedSettlementPassed": false,
+  "migrationsAppliedToProduction": 0
+}

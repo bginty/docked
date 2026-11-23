@@ -259,6 +259,7 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
   const [refresh, setRefresh] = useState(0);
   const [eligibility, setEligibility] = useState<{
       allowed: boolean;
+      swap: boolean;
       reason: string;
     } | null>(null),
     id = useId();
@@ -278,7 +279,7 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
           card.tier === "CORE"
             ? "Core cards cannot be sold for credits."
             : !own
-              ? "Only the current owner can sell this card."
+              ? "This copy is unavailable for trading on your account."
               : own.listed
                 ? "Already listed. Manage it through My Listings."
                 : own.transferReason ||
@@ -288,12 +289,19 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
                       ? "Card sales are not enabled yet."
                       : "");
         if (!controller.signal.aborted)
-          setEligibility({ allowed: !reason, reason });
+          setEligibility({
+            allowed: !reason,
+            reason,
+            swap:
+              state.offersEnabled === true &&
+              state.swapCards?.some((c: { id: string }) => c.id === card.id),
+          });
       })
       .catch(() => {
         if (!controller.signal.aborted)
           setEligibility({
             allowed: false,
+            swap: false,
             reason: "Sale eligibility unavailable. Reopen the viewer to retry.",
           });
       });
@@ -307,6 +315,14 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
           onClose={() => setSelling(false)}
           onSaved={() => setRefresh((v) => v + 1)}
         />
+      )}
+      {eligibility?.swap && (
+        <a
+          className="button"
+          href={`/fantasy/market?sport=${encodeURIComponent(card.sport)}&give=${encodeURIComponent(card.id)}`}
+        >
+          Offer this card in a swap
+        </a>
       )}
       {eligibility?.allowed ? (
         <button className="button" onClick={() => setSelling(true)}>

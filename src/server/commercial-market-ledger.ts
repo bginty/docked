@@ -1,6 +1,11 @@
+import { eligibleMarketPack } from "./market-funding";
 import type { Sql } from "postgres";
 import { CommercialLedger } from "./commercial-ledger";
-import { commercialMarketEnvelope } from "../core/commercial-market-command";
+import {
+  commercialMarketEnvelope,
+  swapEnvelope,
+  type SwapEnvelope,
+} from "../core/commercial-market-command";
 import { commercialCard } from "../core/commercial-presentation";
 import { commercialSports, integer } from "../core/commercial-billing";
 import { sellerQuote, saleFeePolicy } from "../core/credits-policy";
@@ -18,8 +23,138 @@ export class CommercialMarketRejected extends Error {}
 /** Fixed-price operations share the existing ledger and refund provenance.
  * Every request, quote and settlement receipt is immutable and account-bound. */
 export class CommercialMarketLedger extends CommercialLedger {
-  async command(member: string, input: unknown, access: Access) {
-    const envelope = commercialMarketEnvelope.parse(input);
+  private async swap(
+    tx: Sql,
+    member: string,
+    command: SwapEnvelope["command"],
+    access: Access,
+  ) {
+    const release =
+      command.kind === "cancel-swap" || command.kind === "decline-swap";
+    await this.control(tx, release ? undefined : "transfers_enabled");
+    const [modes] =
+      await tx`select swaps from commercial_billing.market_modes where singleton`;
+    if (!release && (!access.tradingEnabled || !modes?.swaps))
+      throw new CommercialMarketRejected("Card swaps are paused.");
+    const lockCard = async (id: string, owner: string) => {
+      const [card] =
+        await tx`select c.id from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack
+        join commercial_billing.definitions d on d.id=c.definition where c.id=${id} and c.owner_id=${owner}
+        and not c.locked and d.sport in ('afl','nfl','nrl') and ${eligibleMarketPack(tx, this.environment)} for update of c`;
+      if (!card)
+        throw new CommercialMarketRejected(
+          "Card ownership, funding or availability changed.",
+        );
+    };
+    // All commercial settlements take this same transaction lock before touching wallets or cards.
+    await tx`update commercial_billing.card_swaps set state='EXPIRED' where state='OPEN' and expires<=clock_timestamp()`;
+    const prior =
+      command.kind === "offer-swap" ? command.parent : command.offer;
+    const [offer] = prior
+      ? await tx`select * from commercial_billing.card_swaps where id=${prior}
+      and (maker=${member} or taker=${member}) for update`
+      : [];
+    if (prior && (!offer || offer.state !== "OPEN"))
+      throw new CommercialMarketRejected("Offer is no longer open.");
+    if (release) {
+      if (
+        (command.kind === "cancel-swap" ? offer.maker : offer.taker) !== member
+      )
+        throw new CommercialMarketRejected("Offer unavailable.");
+      const status = command.kind === "cancel-swap" ? "CANCELLED" : "DECLINED";
+      await tx`update commercial_billing.card_swaps set state=${status} where id=${offer.id}`;
+      return { offer: offer.id, status };
+    }
+    if (command.kind === "offer-swap") {
+      if (
+        offer &&
+        (offer.taker !== member || command.requested !== offer.offered)
+      )
+        throw new CommercialMarketRejected(
+          "Counteroffer must request the original makerâ€™s card.",
+        );
+      const [target] = offer
+        ? [{ seller: offer.maker }]
+        : await tx`select seller from commercial_billing.listings where card=${command.requested} and state='OPEN' for update`;
+      if (!target || target.seller === member)
+        throw new CommercialMarketRejected(
+          "A current counterparty listing is required.",
+        );
+      await this.accounts(tx, [member, target.seller]);
+      for (const party of [member, target.seller]) {
+        await access.party(tx, party);
+        await this.noHold(tx, party);
+      }
+      await lockCard(command.offered, member);
+      await lockCard(command.requested, target.seller);
+      if (offer)
+        await tx`update commercial_billing.card_swaps set state='COUNTERED' where id=${offer.id}`;
+      const [result] =
+        await tx`insert into commercial_billing.card_swaps(parent,maker,taker,offered,requested)
+        values(${prior ?? null},${member},${target.seller},${command.offered},${command.requested}) returning id,expires`;
+      return {
+        offer: result.id,
+        expires: result.expires,
+        status: "OPEN",
+        fee: 50,
+      };
+    }
+    if (!offer || offer.taker !== member)
+      throw new CommercialMarketRejected("Only the recipient may accept.");
+    await this.accounts(tx, [offer.maker, offer.taker]);
+    for (const party of [offer.maker, offer.taker]) {
+      await access.party(tx, party);
+      await this.noHold(tx, party);
+    }
+    await lockCard(offer.offered, offer.maker);
+    await lockCard(offer.requested, offer.taker);
+    const [other] =
+      await tx`select 1 from commercial_billing.card_swaps where offered=${offer.requested} and state='OPEN' and id<>${offer.id}`;
+    if (other)
+      throw new CommercialMarketRejected(
+        "Requested card reserved for another offer.",
+      );
+    const ref = "swap:" + offer.id;
+    const funding = await this.spend(tx, offer.maker, 50, true);
+    await this.journal(
+      tx,
+      ref,
+      "CREDITS",
+      offer.maker,
+      "Completed card swap fee",
+      null,
+      [
+        [`member:${offer.maker}`, -50],
+        ["system:swap-fees", 50],
+      ],
+    );
+    const [done] =
+      await tx`update commercial_billing.card_swaps set state='COMPLETED' where id=${offer.id} and state='OPEN' and expires>clock_timestamp() returning id`;
+    if (!done) throw new CommercialMarketRejected("Offer expired.");
+    for (const [card, from, to] of [
+      [offer.offered, offer.maker, offer.taker],
+      [offer.requested, offer.taker, offer.maker],
+    ]) {
+      await tx`update commercial_billing.listings set state='CANCELLED' where card=${card} and state='OPEN'`;
+      await tx`update commercial_billing.card_swaps set state='UNAVAILABLE' where requested=${card} and state='OPEN'`;
+      await tx`update commercial_billing.cards set owner_id=${to} where id=${card} and owner_id=${from}`;
+      await tx`insert into commercial_billing.ownership_events(card,from_member,to_member,reference) values(${card},${from},${to},${ref})`;
+    }
+    await this.audit(tx, member, "completed-swap", ref, {
+      fee: 50,
+      payer: offer.maker,
+      funding,
+      offered: offer.offered,
+      requested: offer.requested,
+    });
+    return { offer: offer.id, status: "COMPLETED", reference: ref, fee: 50 };
+  }
+
+  async command(member: string, input: unknown, access: Access): Promise<Record<string, any>> {
+    const parsed = swapEnvelope.safeParse(input);
+    const envelope = parsed.success
+      ? parsed.data
+      : commercialMarketEnvelope.parse(input);
     const command = envelope.command,
       reference = `market:${envelope.request}`,
       commandDigest = digest(command);
@@ -35,6 +170,33 @@ export class CommercialMarketLedger extends CommercialLedger {
             "This request was already used for different listing details.",
           );
         return prior.details.result as Record<string, any>;
+      }
+      if (parsed.success) {
+        await access.party(tx, member);
+        const result = await this.swap(tx, member, parsed.data.command, access);
+        await this.audit(tx, member, "market-request", reference, {
+          kind: command.kind,
+          commandDigest,
+          result,
+        });
+        return result;
+      }
+      if (
+        command.kind === "offer-swap" ||
+        command.kind === "accept-swap" ||
+        command.kind === "decline-swap" ||
+        command.kind === "cancel-swap"
+      )
+        throw Error("Invalid swap");
+      if (command.kind !== "cancel-listing") {
+        const [modes] =
+          await tx`select listings,purchases from commercial_billing.market_modes where singleton`;
+        if (
+          !(command.kind === "buy" || command.kind === "review-buy"
+            ? modes?.purchases
+            : modes?.listings)
+        )
+          throw new CommercialMarketRejected("Marketplace mode is paused.");
       }
       // Owner cancellations and confirmed receipts remain possible after an
       // emergency sales stop. No new purchase/listing/price change is admitted.
@@ -52,7 +214,7 @@ export class CommercialMarketLedger extends CommercialLedger {
       if (command.kind === "list") {
         await this.accounts(tx, [member]);
         const [card] =
-          await tx`select c.id,d.sport from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id=${command.card} and c.owner_id=${member} and not c.locked and p.opened_at is not null for update of c`;
+          await tx`select c.id,d.sport from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id=${command.card} and c.owner_id=${member} and not c.locked and ${eligibleMarketPack(tx, this.environment)} for update of c`;
         if (!card || !commercialSports.includes(card.sport))
           throw new CommercialMarketRejected(
             "Only an owned, opened commercial card can be listed.",
@@ -122,7 +284,7 @@ export class CommercialMarketLedger extends CommercialLedger {
           await access.party(tx, listing.seller);
           await this.noHold(tx, listing.seller);
           const [card] =
-            await tx`select c.id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id=${listing.card} and c.owner_id=${listing.seller} and not c.locked and p.opened_at is not null for update of c`;
+            await tx`select c.id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id=${listing.card} and c.owner_id=${listing.seller} and not c.locked and ${eligibleMarketPack(tx, this.environment)} for update of c`;
           if (!card || !commercialSports.includes(card.sport))
             throw new CommercialMarketRejected("Card unavailable.");
           const snapshot = commercialCard(

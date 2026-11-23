@@ -43,4 +43,24 @@ export const commercialMarketCommand = z.discriminatedUnion("kind", [
 export const commercialMarketEnvelope = z
   .object({ request: id, command: commercialMarketCommand })
   .strict();
+export const swapEnvelope = z.strictObject({
+  request: id,
+  command: z.discriminatedUnion("kind", [
+    z.strictObject({
+      kind: z.literal("offer-swap"),
+      offered: id,
+      requested: id,
+      parent: id.optional(),
+      fee: z.literal(50),
+    }),
+    z.strictObject({
+      kind: z.literal("accept-swap"),
+      offer: id,
+      fee: z.literal(50),
+    }),
+    z.strictObject({ kind: z.literal("cancel-swap"), offer: id }),
+    z.strictObject({ kind: z.literal("decline-swap"), offer: id }),
+  ]),
+});
+export type SwapEnvelope = z.infer<typeof swapEnvelope>;
 export type CommercialMarketEnvelope = z.infer<typeof commercialMarketEnvelope>;

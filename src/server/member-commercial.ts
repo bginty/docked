@@ -109,6 +109,14 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
       versions,
       marketEnabled,
     ),
+    marketStatus: async (request: string) =>
+      ledger.sql.begin("read only", async (raw) => {
+        const tx = raw as unknown as Sql;
+        await marketActor(tx);
+        const [row] =
+          await tx`select details from commercial_billing.audit where actor=${who.user.id} and action='market-request' and reference=${"market:" + request}`;
+        return row?.details.result ?? null;
+      }),
     market: async (body: unknown) => {
       assertTransactionIdentity();
       return ledger.command(who.user.id, body, {

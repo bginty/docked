@@ -1,3 +1,4 @@
+import { eligibleMarketLot, eligibleMarketPack } from "./market-funding";
 import type { Sql } from "postgres";
 import { z } from "zod";
 import { createHash } from "node:crypto";
@@ -8,7 +9,11 @@ import {
   integer,
 } from "../core/commercial-billing";
 import { sellerQuote, saleFeePolicy } from "../core/credits-policy";
-import { marketQuery, type MarketplaceView } from "../core/marketplace";
+import {
+  marketQuery,
+  type MarketplaceView,
+  type SwapChoice,
+} from "../core/marketplace";
 import type { CommercialLedger } from "./commercial-ledger";
 
 /** Bounded commercial-only projection. No synthetic aggregate/wallet conversion,
@@ -24,10 +29,7 @@ export class CommercialMarketView {
   async read(input: unknown): Promise<MarketplaceView> {
     const q = marketQuery.parse(input);
     if (
-      !commercialSports.includes(
-        q.sport as (typeof commercialSports)[number],
-      ) ||
-      q.tab === "swaps"
+      !commercialSports.includes(q.sport as (typeof commercialSports)[number])
     )
       throw Error("Marketplace sport or feature unavailable");
     const scope = createHash("sha256")
@@ -60,6 +62,43 @@ export class CommercialMarketView {
           );
           trading = this.tradingGate && control.transfers_enabled === true;
         } catch {}
+        const [{ hasSwaps }] =
+          await sql`select to_regclass('commercial_billing.card_swaps') is not null as "hasSwaps"`;
+        const [modes] =
+          trading && hasSwaps
+            ? await sql`select listings,purchases,swaps from commercial_billing.market_modes where singleton`
+            : [];
+        const [notice] = hasSwaps
+          ? await sql`select reference, kind, created_at from commercial_billing.market_outbox where recipient=${this.member} order by created_at desc, reference desc limit 1`
+          : [];
+        const choice = (r: Record<string, any>): SwapChoice => ({
+          id: r.id,
+          name: r.name,
+          rarity: r.rarity,
+          serial: integer(r.serial),
+        });
+        const choices =
+          trading &&
+          modes?.swaps &&
+          (q.tab === "swaps" || q.listing || q.sell || q.give)
+            ? await sql`select c.id,d.snapshot->>'name' name,d.rarity,c.serial
+          from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack join commercial_billing.definitions d on d.id=c.definition
+          where c.owner_id=${this.member} and not c.locked and d.sport in ('afl','nfl','nrl') and ${eligibleMarketPack(sql, this.ledger.environment)}
+          and not exists(select 1 from commercial_billing.listings l where l.card=c.id and l.state='OPEN')
+          and not exists(select 1 from commercial_billing.card_swaps s where s.offered=c.id and s.state='OPEN' and s.expires>clock_timestamp())
+          and (${q.sell || ""} = '' or c.id::text=${q.sell || ""})
+          order by (c.id::text=${q.give || ""}) desc,name,c.id limit 150`
+            : [];
+        const swaps =
+          q.tab === "swaps" && hasSwaps
+            ? await sql`select s.id,s.taker=${this.member} incoming,s.fee,s.expires,
+          case when s.state='OPEN' and s.expires<=clock_timestamp() then 'EXPIRED' else s.state end status,
+          jsonb_build_object('id',a.id,'name',da.snapshot->>'name','rarity',da.rarity,'serial',a.serial) a,
+          jsonb_build_object('id',b.id,'name',db.snapshot->>'name','rarity',db.rarity,'serial',b.serial) b
+          from commercial_billing.card_swaps s join commercial_billing.cards a on a.id=s.offered join commercial_billing.cards b on b.id=s.requested
+          join commercial_billing.definitions da on da.id=a.definition join commercial_billing.definitions db on db.id=b.definition
+          where s.maker=${this.member} or s.taker=${this.member} order by s.created_at desc,s.id limit 100`
+            : [];
         const base = sql`select l.id,l.card,l.seller,l.buyer,l.price,l.revision,l.state,l.fee,l.net,l.sold_at,
     c.definition,c.serial,c.owner_id,c.locked,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot,
     coalesce((select min(a.created_at) from commercial_billing.audit a where a.action='market-request' and a.details->'result'->>'listing'=l.id::text and a.details->>'kind'='list'),p.created_at) created_at,
@@ -69,7 +108,7 @@ export class CommercialMarketView {
     where d.sport=${q.sport} and p.opened_at is not null and (
      (${q.tab}='activity' and ((l.state='SOLD' and (l.seller=${this.member} or l.buyer=${this.member})) or (l.state='CANCELLED' and l.seller=${this.member})))
      or (${q.tab}='listings' and l.seller=${this.member} and l.state='OPEN')
-     or (${q.tab}='browse' and l.state='OPEN' and not c.locked and c.owner_id=l.seller and commercial_billing.market_party_allowed(${this.member}::uuid,l.seller,${this.versions.terms},${this.versions.privacy})))`;
+     or (${q.tab}='browse' and l.state='OPEN' and not c.locked and c.owner_id=l.seller and ${eligibleMarketPack(sql, this.ledger.environment)} and commercial_billing.market_party_allowed(${this.member}::uuid,l.seller,${this.versions.terms},${this.versions.privacy})))`;
         const filtered = sql`select * from (${base}) r where
     (${q.listing}='' or id::text=${q.listing}) and (${q.sale}='' or id::text=${q.sale})
     and (${q.q}='' or strpos(lower(snapshot->>'name'),lower(${q.q}))>0)
@@ -98,7 +137,7 @@ export class CommercialMarketView {
         const [facets] =
           await sql`select coalesce(jsonb_agg(distinct snapshot->>'team'),'[]') teams,coalesce(jsonb_agg(distinct snapshot->>'position'),'[]') positions from (${base}) f`;
         const [balance] =
-          await sql`select coalesce(sum(remaining),0)::text amount,exists(select 1 from commercial_billing.recovery_cases where member_id=${this.member} and state='OPEN') held from commercial_billing.lots where member_id=${this.member}`;
+          await sql`select coalesce(sum(remaining),0)::text amount,exists(select 1 from commercial_billing.recovery_cases where member_id=${this.member} and state='OPEN') held from commercial_billing.lots l where member_id=${this.member} and ${eligibleMarketLot(sql, this.ledger.environment)}`;
         const amount = integer(balance.amount);
         const decorate = (r: any): MarketplaceView["rows"][number]["card"] => ({
           ...commercialCard(
@@ -149,7 +188,7 @@ export class CommercialMarketView {
         const inventory: MarketplaceView["inventory"] = [];
         if (q.sell) {
           const [r] =
-            await sql`select c.id,c.definition,c.serial,c.owner_id,c.locked,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot,(select id from commercial_billing.listings where card=c.id and state='OPEN') listing_id from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id::text=${q.sell} and c.owner_id=${this.member} and d.sport=${q.sport} and p.opened_at is not null`;
+            await sql`select c.id,c.definition,c.serial,c.owner_id,c.locked,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot,(select id from commercial_billing.listings where card=c.id and state='OPEN') listing_id from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id::text=${q.sell} and c.owner_id=${this.member} and d.sport=${q.sport} and ${eligibleMarketPack(sql, this.ledger.environment)}`;
           if (r)
             inventory.push({
               ...decorate(r),
@@ -195,8 +234,27 @@ export class CommercialMarketView {
             : [];
         return {
           member: this.member,
-          tradingEnabled: trading,
-          offersEnabled: false,
+          tradingEnabled: trading && modes?.listings === true,
+          purchaseEnabled: trading && modes?.purchases === true,
+          offersEnabled: trading && modes?.swaps === true,
+          swapInboxAvailable: hasSwaps,
+          marketUpdate: notice
+            ? {
+                reference: notice.reference,
+                kind: notice.kind,
+                at: new Date(notice.created_at).toISOString(),
+              }
+            : null,
+          swapCards: choices.map(choice),
+          swaps: swaps.map((s) => ({
+            id: s.id,
+            incoming: s.incoming,
+            status: s.status,
+            fee: s.fee,
+            expires: new Date(s.expires).toISOString(),
+            given: choice(s.incoming ? s.b : s.a),
+            received: choice(s.incoming ? s.a : s.b),
+          })),
           activity,
           activityTotal: q.tab === "activity" ? summary.total : 0,
           activityNext: q.tab === "activity" ? next : null,
