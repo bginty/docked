@@ -1,0 +1,126 @@
+{
+  "production": {
+    "at": "2026-11-23T01:35:58.186Z",
+    "id": "dpl_5Xf6J8KrzWBsdhvuNNLxyMn5d65T",
+    "host": "docked-production-fj2fh0wlz-briant-s-projects.vercel.app",
+    "source": "d4a145dfe0661e117e1592fef88d16a16442d43f",
+    "prior": "dpl_FRdwn9sKY2R8VqfA1xdQEoUcbP4f",
+    "checks": [
+      {
+        "path": "/app/login",
+        "status": 200,
+        "requestId": "syd1::syd1::45lgc-1795397753405-7be14e52d749"
+      },
+      {
+        "path": "/roster-sources",
+        "status": 200,
+        "requestId": "syd1::syd1::x8tqm-1795397755630-22aebc1111eb"
+      },
+      {
+        "path": "/api/fantasy/season-summary?sport=afl&player=339218cb-11f0-4d8b-a7d9-d7bcd04e2a8c",
+        "status": 401,
+        "requestId": "syd1::syd1::qgl7p-1795397755774-5c9b4235daf2"
+      },
+      {
+        "path": "/api/fantasy/season-summary?sport=other&player=invalid",
+        "status": 400,
+        "requestId": "syd1::syd1::jfxfq-1795397757209-20ddd771031a"
+      },
+      {
+        "path": "/api/locker-room?channel=afl",
+        "status": 401,
+        "requestId": "syd1::syd1::lppc6-1795397757305-1e56393ea8be"
+      },
+      {
+        "path": "/api/locker-room?channel=afl&scope=unread",
+        "status": 401,
+        "requestId": "syd1::syd1::qdq7z-1795397757654-c9a231f5325b"
+      },
+      {
+        "path": "/api/personal-team?sport=afl&mode=OPEN",
+        "status": 401,
+        "requestId": "syd1::syd1::75jx2-1795397757775-dee3b162d93a"
+      },
+      {
+        "path": "/api/marketplace?sport=afl",
+        "status": 401,
+        "requestId": "syd1::syd1::5bxmr-1795397757880-ca510d02c784"
+      },
+      {
+        "path": "/api/fantasy/collection?sport=nfl&sort=average",
+        "status": 401,
+        "requestId": "syd1::syd1::tprwg-1795397757979-c65cf26e9954"
+      }
+    ]
+  },
+  "protectedHttp": {
+    "at": "2026-11-23T01:18:33.640Z",
+    "deployment": "dpl_5Xf6J8KrzWBsdhvuNNLxyMn5d65T",
+    "checks": [
+      {
+        "path": "/app/login",
+        "status": 200
+      },
+      {
+        "path": "/roster-sources",
+        "status": 200
+      },
+      {
+        "path": "/api/fantasy/season-summary?sport=afl&player=339218cb-11f0-4d8b-a7d9-d7bcd04e2a8c",
+        "status": 401
+      },
+      {
+        "path": "/api/fantasy/season-summary?sport=other&player=invalid",
+        "status": 400
+      },
+      {
+        "path": "/api/locker-room?channel=afl",
+        "status": 401
+      },
+      {
+        "path": "/api/locker-room?channel=afl&scope=unread",
+        "status": 401
+      },
+      {
+        "path": "/api/personal-team?sport=afl&mode=OPEN",
+        "status": 401
+      },
+      {
+        "path": "/api/marketplace?sport=afl",
+        "status": 401
+      },
+      {
+        "path": "/api/fantasy/collection?sport=nfl&sort=average",
+        "status": 401
+      }
+    ]
+  },
+  "verifiedSourceDataDownload": true,
+  "verifiedSeasonCardStyles": true,
+  "verifiedSourceNotes": true,
+  "verifiedRestoreTables": 600,
+  "protectedTablesCompared": 22,
+  "financialAndCustody": {
+    "scored": 0,
+    "transfers": false,
+    "lounge": true,
+    "holds": 1,
+    "journal_errors": 0,
+    "supply_errors": 0,
+    "ownership_errors": 0
+  },
+  "migrationsApplied": 0,
+  "counts": {
+    "afl": 463,
+    "nrl": 286,
+    "nfl": 374,
+    "unavailable": 243
+  },
+  "mobileBrowserWidths": [
+    360,
+    412
+  ],
+  "targetedTestsPassed": 12,
+  "liveSignedInCardFlipVerified": false,
+  "physicalAndroidVerified": false
+}
