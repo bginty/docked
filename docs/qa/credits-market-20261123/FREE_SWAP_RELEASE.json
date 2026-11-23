@@ -1,0 +1,110 @@
+{
+  "source": "10721930695e4e7817f49a013be6a74bd91b9326",
+  "protectedDeployment": "dpl_7eKHhyfwYiUkS6AoB29HxNPDHt6a",
+  "observedLiveDeployment": "dpl_GEaenhqAyieChSNFdiGP8GwtBiio",
+  "termsVersion": "2026-11-23-commercial-free-swaps-v2",
+  "decision": {
+    "cardForCard": "Neither member pays a fee or needs a credit balance.",
+    "fixedPriceSale": "5% seller fee rounded half-up, capped at 2,000 credits.",
+    "withdrawals": false,
+    "hostedTwoMemberTransactions": "Founder waived. No hosted settlement claimed."
+  },
+  "isolatedPostgres": {
+    "testsPassed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "twoUnfundedMembers": "Exchanged opened promotional cards. Both balances remained zero, two custody events and zero credit journals.",
+    "oldFee": "Old 50-credit request rejected and database constraint rejects a stale swap charge.",
+    "fixedPriceSale": "100-credit sale yielded 95 seller credits, fee 5."
+  },
+  "isolatedBrowser": {
+    "at": "2026-11-23T06:33:50.617Z",
+    "transport": "loopback fixture",
+    "database": "native isolated PostgreSQL",
+    "hostedAuth": false,
+    "genuineGooglePayment": false,
+    "syntheticMembers": 2,
+    "widths": [
+      390,
+      1440
+    ],
+    "checks": [
+      "commercial label",
+      "seller fee quote and reprice",
+      "buyer reviewed exact changed price",
+      "no debit before confirmation",
+      "one atomic debit and ownership receipt",
+      "mobile purchase celebration",
+      "buyer and seller activity",
+      "cancellation shown without invented payment",
+      "transaction details target exact listing",
+      "commercial wallet header loads",
+      "buyer proposes a swap on mobile, recipient accepts on desktop, and the maker recovers the receipt with no credit movement",
+      "NBA hidden",
+      "zero browser runtime errors"
+    ],
+    "requests": 18,
+    "localRequestP95Ms": 361,
+    "productionWrites": 0
+  },
+  "protectedHttp": {
+    "at": "2026-11-23T06:33:30.198Z",
+    "deployment": "dpl_7eKHhyfwYiUkS6AoB29HxNPDHt6a",
+    "checks": [
+      {
+        "path": "/app/login",
+        "status": 200
+      },
+      {
+        "path": "/commercial-policy",
+        "status": 200
+      },
+      {
+        "path": "/api/marketplace?sport=afl",
+        "status": 401
+      },
+      {
+        "path": "/api/marketplace?sport=nfl&tab=activity",
+        "status": 401
+      },
+      {
+        "path": "/api/marketplace?request=00000000-0000-4000-8000-000000000001",
+        "status": 401
+      }
+    ]
+  },
+  "productionActivation": "held",
+  "scopeRecord": "The current regional records explicitly exclude transfers and swaps. The commercial approval specifically covers paid packs. The dated assessment calls for review of paid-pack resale value and paying other members using purchased credits. The approved Marketplace notices and the store declaration review are recorded separately.",
+  "emergencyStop": "Pause transfers and all three market modes under the settlement lock. Preserve completed swaps, custody records and receipts, then reconcile before any application rollback.",
+  "productionSchema": {
+    "at": "2026-11-23T06:37:35.665Z",
+    "versions": [
+      "20261122112000",
+      "20261123062500"
+    ],
+    "hashes": {
+      "20261122112000_closed_loop_card_swaps.sql": "409880d8817737c3e3bed98ea334e62be743430fdd11e1b20e7cdabae8ab79c4",
+      "20261123062500_free_member_card_swaps.sql": "16210c38a3308423f5300dc2660578c1322c44eeb923b5bbc4e0bfeacea936ae"
+    },
+    "encryptedBackup": "c0d2ebbad4ea2df9b8c4790cc794710b4eab62858bb48e3732c9e0bd4f9d9883",
+    "isolatedRestoreProtectedTables": 600,
+    "offlineMigrationRehearsal": "passed and rolled back",
+    "protectedTablesComparedBeforeAndAfter": 20,
+    "ordinaryPackOpeningsSinceCapture": 11,
+    "driftVerification": "Restoring only those opened_at values to null in a read-only hash projection exactly reproduced the original pack-table digest. The deployment wrote no pack rows."
+  },
+  "productionPostflight": {
+    "creditsales": true,
+    "issuance": true,
+    "transfers": false,
+    "listings": false,
+    "purchases": false,
+    "swaps": false,
+    "withdrawals": false,
+    "offers": 0,
+    "cards": 707,
+    "custody": 707,
+    "unbalanced": 0,
+    "installed": 2
+  }
+}
