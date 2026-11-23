@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { boundedCommunityBody } from "../core/community-social";
+import { topupTestConfig } from "./topup-test-entry";
 
 const cookie = "__Host-docked-v30-acceptance";
 const entry = "/profile/qa_billing";
@@ -174,14 +175,15 @@ export async function isolatedV30Transport(
         ? 200
         : 503,
     );
+  const topup = session?.startsWith("topup.") === true;
   let c;
   try {
-    c = v30TransportConfig(env, now);
+    c = topup ? topupTestConfig(env, now) : v30TransportConfig(env, now);
   } catch {
     return fail();
   }
   if (!c || u.origin !== "https://docked.com.au") return fail();
-  if (u.pathname === entry) {
+  if (u.pathname === entry && c && "key" in c) {
     if (request.method === "GET")
       return html(
         `<p>Authorised no-charge testing only. This connects to isolated Preview accounts and inventory. Never use a real payment method.</p><form method="post"><label>Operator access code <input name="code" type="password" autocomplete="off" required maxlength="64"></label><button>Connect to TEST</button></form>`,
@@ -215,6 +217,16 @@ export async function isolatedV30Transport(
     });
   }
   if (!same(session!, c.session)) return fail();
+  if (
+    topup &&
+    (u.pathname === entry ||
+      u.pathname === "/profile/qa_topups" ||
+      u.pathname === "/api/store/google/notifications" ||
+      u.pathname.startsWith("/api/store/google/commercial/") ||
+      (request.method === "POST" &&
+        !["/api/auth", "/api/store/google/commercial"].includes(u.pathname)))
+  )
+    return html("<p>This action is outside the top-up test.</p>", 403);
   if (
     /^\/(?:admin|api\/(?:admin|internal))(?:\/|$)/.test(u.pathname) ||
     !["GET", "HEAD", "POST"].includes(request.method)
@@ -252,6 +264,11 @@ export async function isolatedV30Transport(
       request.method === "POST"
         ? Buffer.from(await boundedCommunityBody(request, 65536))
         : undefined;
+    if (topup && request.method === "POST" && u.pathname === "/api/auth") {
+      const auth = JSON.parse(body!.toString("utf8"));
+      if (!("email" in c) || auth.action !== "login" || auth.email !== c.email)
+        return html("<p>Use the assigned isolated test account.</p>", 403);
+    }
     const r = await transport(c.target + u.pathname + u.search, {
       method: request.method,
       headers: outgoing,
