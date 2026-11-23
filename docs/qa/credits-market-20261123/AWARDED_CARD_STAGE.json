@@ -1,0 +1,106 @@
+{
+  "source": "800225b3b020c15487ad0c7371800a75369d8650",
+  "parent": "006e7ced22cef63a529c15c557d1afed5d1a84ca",
+  "sha256ByChangedFile": {
+    "src/server/market-funding.ts": "a7ccae13b8d2ad05b6df7ee8b6813a741cdbad9681a69740df54a25a00a63264",
+    "tests/database/commercial-marketplace.test.ts": "ffb34437c4113f5d5a93a854d6a415b7430b8cb90d485d8843afe7a4dc29f3be",
+    "docs/qa/credits-market-20261123/RELEASE_WORDING.md": "9a8da96c810fc9d6a79f68daf7f5c0be47907c20abb145ca30e9231e64b32f70"
+  },
+  "stage": {
+    "id": "dpl_3erZVir2iEg32atqwdFjjcvKCotv",
+    "promoted": false,
+    "tradingEnabled": false,
+    "ready": true,
+    "publicDeployment": "dpl_GEaenhqAyieChSNFdiGP8GwtBiio",
+    "http": {
+      "at": "2026-11-23T05:29:23.178Z",
+      "deployment": "dpl_3erZVir2iEg32atqwdFjjcvKCotv",
+      "checks": [
+        {
+          "path": "/app/login",
+          "status": 200
+        },
+        {
+          "path": "/api/marketplace?sport=afl",
+          "status": 401
+        },
+        {
+          "path": "/api/marketplace?sport=nfl&tab=activity",
+          "status": 401
+        },
+        {
+          "path": "/api/marketplace?request=00000000-0000-4000-8000-000000000001",
+          "status": 401
+        }
+      ]
+    }
+  },
+  "local": {
+    "nativePostgresWithBrowser": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "runtimeTypecheck": true,
+    "targetedLint": true,
+    "browser": {
+      "at": "2026-11-23T05:25:48.874Z",
+      "transport": "loopback fixture",
+      "database": "native isolated PostgreSQL",
+      "hostedAuth": false,
+      "genuineGooglePayment": false,
+      "syntheticMembers": 2,
+      "widths": [
+        390,
+        1440
+      ],
+      "checks": [
+        "commercial label",
+        "seller fee quote and reprice",
+        "buyer reviewed exact changed price",
+        "no debit before confirmation",
+        "one atomic debit and ownership receipt",
+        "mobile purchase celebration",
+        "buyer and seller activity",
+        "cancellation shown without invented payment",
+        "transaction details target exact listing",
+        "commercial wallet header loads",
+        "buyer proposes a swap on mobile, recipient accepts on desktop, and the maker recovers the receipt with one 50-credit fee",
+        "NBA hidden",
+        "zero browser runtime errors"
+      ],
+      "requests": 19,
+      "localRequestP95Ms": 277,
+      "productionWrites": 0
+    },
+    "awardRegression": [
+      "Rejected sealed copy and nonowner listing",
+      "No wallet credit at award or opening",
+      "Sale of original copy for 100, buyer -100, seller +95 in buyer-receipt-backed lots",
+      "Swap completed for one 50-credit maker fee; same copies, definitions and serials"
+    ]
+  },
+  "readOnlyProductionProjection": {
+    "date": "2026-11-23",
+    "copies": 707,
+    "awarded": 692,
+    "sealedAwardCopies": 378,
+    "meetingCardRules": 314,
+    "marketSpendableCredits": 0,
+    "transfersEnabled": false
+  },
+  "preview": {
+    "legacyPaidPackProjectionExecuted": true,
+    "copies": 18,
+    "eligible": 0,
+    "awardSchemaInstalled": false,
+    "hostedSale": false,
+    "hostedSwap": false
+  },
+  "withdrawals": {
+    "activated": false,
+    "marketplaceProceeds": "closed-loop-v1",
+    "futureRequirement": "Reconcile genuine buyer payment, settled available bank cash, refund holds, and outstanding reservations. Current spend-only sale lots are excluded from the separate withdrawal candidate. Any future eligibility change requires an explicit versioned policy and reconciliation."
+  },
+  "remaining": "Hosted sale and swap by two synthetic members, with a scoped current eligibility fixture and genuine award provenance in the fixture. Resolve the Play treatment and customer disclosures for member sales before activation."
+}
