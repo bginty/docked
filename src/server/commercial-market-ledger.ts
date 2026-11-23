@@ -91,12 +91,12 @@ export class CommercialMarketLedger extends CommercialLedger {
         await tx`update commercial_billing.card_swaps set state='COUNTERED' where id=${offer.id}`;
       const [result] =
         await tx`insert into commercial_billing.card_swaps(parent,maker,taker,offered,requested,fee)
-        values(${prior ?? null},${member},${target.seller},${command.offered},${command.requested},0) returning id,expires`;
+        values(${prior ?? null},${member},${target.seller},${command.offered},${command.requested},${command.fee}) returning id,expires`;
       return {
         offer: result.id,
         expires: result.expires,
         status: "OPEN",
-        fee: 0,
+        fee: 50,
       };
     }
     if (!offer || offer.taker !== member)
@@ -114,9 +114,21 @@ export class CommercialMarketLedger extends CommercialLedger {
       throw new CommercialMarketRejected(
         "Requested card reserved for another offer.",
       );
+    if (offer.fee !== command.fee) throw new CommercialMarketRejected("The swap fee changed. Review a new offer.");
     const ref = "swap:" + offer.id;
-    if (offer.fee !== 0)
-      throw new CommercialMarketRejected("Create a new fee-free swap offer.");
+    const funding = await this.spend(tx, offer.maker, 50, true);
+    await this.journal(
+      tx,
+      ref,
+      "CREDITS",
+      offer.maker,
+      "Completed card swap fee",
+      null,
+      [
+        [`member:${offer.maker}`, -50],
+        ["system:swap-fees", 50],
+      ],
+    );
     const [done] =
       await tx`update commercial_billing.card_swaps set state='COMPLETED' where id=${offer.id} and state='OPEN' and expires>clock_timestamp() returning id`;
     if (!done) throw new CommercialMarketRejected("Offer expired.");
@@ -130,11 +142,13 @@ export class CommercialMarketLedger extends CommercialLedger {
       await tx`insert into commercial_billing.ownership_events(card,from_member,to_member,reference) values(${card},${from},${to},${ref})`;
     }
     await this.audit(tx, member, "completed-swap", ref, {
-      fee: 0,
+      fee: 50,
+      payer: offer.maker,
+      funding,
       offered: offer.offered,
       requested: offer.requested,
     });
-    return { offer: offer.id, status: "COMPLETED", reference: ref, fee: 0 };
+    return { offer: offer.id, status: "COMPLETED", reference: ref, fee: 50 };
   }
 
   async command(member: string, input: unknown, access: Access): Promise<Record<string, any>> {
@@ -343,6 +357,10 @@ export class CommercialMarketLedger extends CommercialLedger {
         policy: saleFeePolicy,
       });
       return result;
+    }).catch((error: unknown) => {
+      if (error instanceof Error && error.message === "Verified in-app credit purchase required for each trading member")
+        throw new CommercialMarketRejected("Both members need a verified in-app credit purchase to trade.");
+      throw error;
     });
   }
 }

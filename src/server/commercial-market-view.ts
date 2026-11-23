@@ -62,6 +62,8 @@ export class CommercialMarketView {
           );
           trading = this.tradingGate && control.transfers_enabled === true;
         } catch {}
+        const purchaseRequired = trading && !(await sql`select commercial_billing.market_purchaser(${this.member}::uuid) ok`)[0].ok;
+        trading = trading && !purchaseRequired;
         const [{ hasSwaps }] =
           await sql`select to_regclass('commercial_billing.card_swaps') is not null as "hasSwaps"`;
         const [modes] =
@@ -234,6 +236,7 @@ export class CommercialMarketView {
             : [];
         return {
           member: this.member,
+          purchaseRequired,
           tradingEnabled: trading && modes?.listings === true,
           purchaseEnabled: trading && modes?.purchases === true,
           offersEnabled: trading && modes?.swaps === true,

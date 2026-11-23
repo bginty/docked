@@ -101,8 +101,8 @@ test(
           { terms: version, privacy: version },
           true,
         );
-      for (const u of members) {
-        const token = "isolated-market-" + u,
+      const fundMember = async (u: string, suffix = "") => {
+        const token = "isolated-market-" + u + suffix,
           p = commercialProducts[0];
         await ledger.accept(
           {
@@ -115,7 +115,7 @@ test(
             state: "PURCHASED",
             paid: true,
             consumed: false,
-            orderId: "GPA.ISOLATED." + u,
+            orderId: "GPA.ISOLATED." + u + suffix,
             grossCents: p.audCents,
             taxCents: null,
             refundedCents: 0,
@@ -126,6 +126,7 @@ test(
           async () => {},
         );
       }
+      for (const u of members) await fundMember(u);
       const offer = commercialPack("nfl", "STANDARD", 9),
         pack = await ledger.buyPack(
           d.user,
@@ -410,7 +411,7 @@ test(
         kind: "offer-swap",
         offered: opened.cards[0].id,
         requested: opened.cards[8].id,
-        fee: 0,
+        fee: 50,
       };
       const first = await command(buyer, proposal);
       await assert.rejects(
@@ -431,29 +432,29 @@ test(
         parent: seed.offer,
         offered: opened.cards[7].id,
         requested: opened.cards[0].id,
-        fee: 0,
+        fee: 50,
       });
       await assert.rejects(
-        command(d.user, { kind: "accept-swap", offer: seed.offer, fee: 0 }),
+        command(d.user, { kind: "accept-swap", offer: seed.offer, fee: 50 }),
         /no longer open/,
       );
       await command(d.user, { kind: "cancel-swap", offer: counter.offer });
       const [expired] =
         await native`insert into commercial_billing.card_swaps(maker,taker,offered,requested,expires) values(${buyer},${d.user},${opened.cards[0].id},${opened.cards[8].id},now()-interval '1 second') returning id`;
       await assert.rejects(
-        command(d.user, { kind: "accept-swap", offer: expired.id, fee: 0 }),
+        command(d.user, { kind: "accept-swap", offer: expired.id, fee: 50 }),
         /no longer open/,
       );
       assert.equal((await ledger.wallet(buyer)).balance, before);
       const secondOffer = await command(buyer, proposal);
-      const accept = { kind: "accept-swap", offer: secondOffer.offer, fee: 0 },
+      const accept = { kind: "accept-swap", offer: secondOffer.offer, fee: 50 },
         same = randomUUID();
       const both = await Promise.all([
         command(d.user, accept, same),
         command(d.user, accept, same),
       ]);
       assert.deepEqual(both[0], both[1]);
-      assert.equal((await ledger.wallet(buyer)).balance, before);
+      assert.equal((await ledger.wallet(buyer)).balance, before - 50);
       assert.equal(
         (
           await native`select count(*)::int n from commercial_billing.ownership_events where reference=${"swap:" + secondOffer.offer}`
@@ -472,8 +473,8 @@ test(
         9,
       );
       const [fees] =
-        await native`select count(*)::int n from commercial_billing.journals where id=${"swap:" + secondOffer.offer}`;
-      assert.equal(fees.n, 0);
+        await native`select count(*)::int n from commercial_billing.lines where journal=${"swap:" + secondOffer.offer} and account='system:swap-fees' and amount=50`;
+      assert.equal(fees.n, 1);
       assert.equal(
         (
           await native`select count(*)::int n from commercial_billing.market_outbox where reference=${"swap:" + secondOffer.offer + ":COMPLETED"}`
@@ -503,14 +504,14 @@ test(
         kind: "offer-swap",
         offered: await requesterCard(),
         requested: cancelTarget,
-        fee: 0,
+        fee: 50,
       });
       const beforeCancel = (await ledger.wallet(buyer)).balance;
       const resolutions = await Promise.allSettled([
         command(d.user, {
           kind: "accept-swap",
           offer: cancelRace.offer,
-          fee: 0,
+          fee: 50,
         }),
         command(buyer, { kind: "cancel-swap", offer: cancelRace.offer }),
       ]);
@@ -521,7 +522,7 @@ test(
       const accepted = resolutions[0].status === "fulfilled";
       assert.equal(
         (await ledger.wallet(buyer)).balance,
-        beforeCancel,
+        beforeCancel - (accepted ? 50 : 0),
       );
       assert.equal(
         (
@@ -539,12 +540,12 @@ test(
         kind: "offer-swap",
         offered: await requesterCard(),
         requested: contested,
-        fee: 0,
+        fee: 50,
       });
       // A custody lock acquired after the proposal prevents completion.
       await native`update commercial_billing.cards set locked=true where id=${contested}`;
       await assert.rejects(
-        command(d.user, { kind: "accept-swap", offer: bid.offer, fee: 0 }),
+        command(d.user, { kind: "accept-swap", offer: bid.offer, fee: 50 }),
         /availability changed/,
       );
       await native`update commercial_billing.cards set locked=false where id=${contested}`;
@@ -556,7 +557,7 @@ test(
         startingMaker = (await ledger.wallet(buyer)).balance;
       const attempts = await Promise.allSettled([
         command(outsider, buy(quote)),
-        command(d.user, { kind: "accept-swap", offer: bid.offer, fee: 0 }),
+        command(d.user, { kind: "accept-swap", offer: bid.offer, fee: 50 }),
       ]);
       assert.equal(attempts.filter((r) => r.status === "fulfilled").length, 1);
       const purchased = attempts[0].status === "fulfilled";
@@ -566,7 +567,7 @@ test(
       );
       assert.equal(
         (await ledger.wallet(buyer)).balance,
-        startingMaker,
+        startingMaker - (purchased ? 0 : 50),
       );
       assert.equal(
         (
@@ -636,6 +637,7 @@ test(
           await native`insert into auth.sessions(id,user_id) values(${session},${owner})`;
           await native`insert into public.profiles(id,country,state,age_attested,accepted_version) values(${owner},'AU','NSW',true,${version})`;
           await native`insert into private.roles(user_id,role) values(${owner},'owner')`;
+          await fundMember(d.user, "-new");
           const sellerStart = (await ledger.wallet(d.user)).balance;
           const buyerStart = (await ledger.wallet(buyer)).balance;
           const product = commercialPack("nfl", "STANDARD", 3);
@@ -663,35 +665,11 @@ test(
             },
             { terms: version, privacy: version },
           );
-          // Both members own a promotional card and have never purchased credits.
-          const freeCards: string[] = [];
-          for (const member of unfunded) {
-            const freeAward = await awardFor(member);
-            const opened = await ledger.openPack(member, freeAward.packs[0].id, async () => {});
-            freeCards.push(opened.cards[0].id);
-            assert.equal((await ledger.wallet(member)).balance, 0);
-          }
-          const [maker, recipient] = unfunded;
-          await command(recipient, { ...list, card: freeCards[1], price: 100 });
-          const proposal = { kind: "offer-swap", offered: freeCards[0], requested: freeCards[1], fee: 0 };
-          await assert.rejects(command(maker, { ...proposal, fee: 50 }));
-          await assert.rejects(
-            native`insert into commercial_billing.journals(id,unit,actor,reason)
-              values(${"swap:" + randomUUID()},'CREDITS',${maker},'Obsolete fee request')`,
-            (error: { constraint_name?: string }) => error.constraint_name === "no_new_swap_charge",
-          );
-          const freeOffer = await command(maker, proposal);
-          const exchange = await command(recipient, { kind: "accept-swap", offer: freeOffer.offer, fee: 0 });
-          assert.equal(exchange.fee, 0);
-          assert.equal(exchange.status, "COMPLETED");
-          for (const member of unfunded) assert.equal((await ledger.wallet(member)).balance, 0);
-          const [freeReceipt] = await native`select
-            (select count(*)::int from commercial_billing.journals where id=${exchange.reference}) journals,
-            (select count(*)::int from commercial_billing.ownership_events where reference=${exchange.reference}) transfers,
-            (select owner_id from commercial_billing.cards where id=${freeCards[0]}) first_owner,
-            (select owner_id from commercial_billing.cards where id=${freeCards[1]}) second_owner`;
-          assert.deepEqual({ ...freeReceipt }, { journals: 0, transfers: 2, first_owner: recipient, second_owner: maker });
-
+          const freeAward = await awardFor(unfunded[0]);
+          const freePack = await ledger.openPack(unfunded[0], freeAward.packs[0].id, async () => {});
+          assert.equal((await view(unfunded[0]).read({sport: "nfl"})).purchaseRequired, true);
+          await assert.rejects(command(unfunded[0], { ...list, card: freePack.cards[0].id }), /verified in-app credit purchase/i);
+          await assert.rejects(command(unfunded[0], { kind: "offer-swap", offered: freePack.cards[0].id, requested: opened.cards[0].id, fee: 0 }));
           const award = await awardFor(d.user);
           const packId = award.packs[0].id;
           const copies = () =>
@@ -739,14 +717,14 @@ test(
             kind: "offer-swap",
             offered: sold.id,
             requested: exchanged.id,
-            fee: 0,
+            fee: 50,
           });
           await command(d.user, {
             kind: "accept-swap",
             offer: swap.offer,
-            fee: 0,
+            fee: 50,
           });
-          assert.equal((await ledger.wallet(buyer)).balance, buyerStart - 100);
+          assert.equal((await ledger.wallet(buyer)).balance, buyerStart - 150);
           assert.equal((await ledger.wallet(d.user)).balance, sellerStart + 95);
           const owners =
             await native`select id,owner_id from commercial_billing.cards where pack=${packId}`;

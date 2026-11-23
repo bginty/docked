@@ -282,7 +282,7 @@ export async function commercialMarketBrowser(
       .getByRole("article")
       .filter({ hasText: "Incoming · OPEN" });
     await expect(incoming).toContainText(
-      "Free card swap for both members.",
+      "The other member pays 50 credits on completion",
     );
     await incoming
       .getByRole("button", { name: "Accept this exchange" })
@@ -295,7 +295,7 @@ export async function commercialMarketBrowser(
       .getByRole("article")
       .filter({ hasText: "Outgoing · COMPLETED" });
     await expect(completed).toContainText("Receipt · swap:");
-    assert.equal((await ledger.wallet(buyer)).balance, makerBalance);
+    assert.equal((await ledger.wallet(buyer)).balance, makerBalance - 50);
     await buyerPage.screenshot({
       path: output + "/market-swap-mobile.png",
       fullPage: true,
@@ -321,7 +321,7 @@ export async function commercialMarketBrowser(
         "cancellation shown without invented payment",
         "transaction details target exact listing",
         "commercial wallet header loads",
-        "buyer proposes a swap on mobile, recipient accepts on desktop, and the maker recovers the receipt with no credit movement",
+        "buyer proposes a swap on mobile, recipient accepts on desktop, and the maker recovers the receipt with one 50-credit fee",
         "NBA hidden",
         "zero browser runtime errors",
       ],

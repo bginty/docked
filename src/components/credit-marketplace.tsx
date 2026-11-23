@@ -250,6 +250,7 @@ function MemberMarketplace({ member }: { member: string }) {
             : "Docked Credits · Test credits have no cash value."}
         </p>
       </header>
+      {data?.purchaseRequired && <p role="status">To sell or trade cards, first buy Docked Credits in the app. Both members need a verified purchase. A completed swap costs the proposer 50 credits.</p>}
       <nav
         className="period-tabs market-tabs"
         aria-label="Marketplace sections"
@@ -458,7 +459,7 @@ function MemberMarketplace({ member }: { member: string }) {
                 {s.received.name} #{s.received.serial}.
               </p>
               <p>
-                {s.fee === 0 ? "Free card swap for both members." : `Recorded proposer fee: ${s.fee} credits.`}
+                {s.fee === 0 ? "No swap fee." : `${s.incoming ? "The other member pays" : "You pay"} ${s.fee} credits on completion.`}
               </p>
               {s.status === "OPEN" && (
                 <>
@@ -472,7 +473,7 @@ function MemberMarketplace({ member }: { member: string }) {
                           void send({
                             kind: "accept-swap",
                             offer: s.id,
-                            fee: 0,
+                            fee: 50,
                           })
                         }
                       >

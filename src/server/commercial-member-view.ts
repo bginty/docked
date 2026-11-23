@@ -184,7 +184,8 @@ export class CommercialMemberView {
             control as Parameters<typeof assertCommercialApproval>[0],
             this.ledger.environment,
           );
-          transfers = this.marketEnabled && control.transfers_enabled === true;
+          transfers = this.marketEnabled && control.transfers_enabled === true &&
+            (await sql`select commercial_billing.market_purchaser(${this.member}::uuid) ok`)[0].ok === true;
         } catch {}
         const commercial = sql`select c.id::text id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot,(select max(e.created_at) from commercial_billing.ownership_events e where e.card=c.id and e.to_member=c.owner_id) acquired_at,null::jsonb preserved,(c.locked or not (${transfers ? eligibleMarketPack(sql, this.ledger.environment) : sql`true`})) locked from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.owner_id=${this.member} and d.sport=${q.sport} and p.opened_at is not null`;
         const inventory = this.includePreserved
