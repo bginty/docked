@@ -14,7 +14,8 @@ import { RarityBadge } from "./rarity-badge";
 import { FantasyCardArtwork } from "./fantasy-card-artwork";
 import { FantasySheet } from "./fantasy-sheet";
 
-import { averageLabel } from "@/core/average-score";
+import { SeasonAverageBack } from "./season-average-back";
+import { useEnvironmentPresentation } from "./environment-context";
 export type ViewerCard = AwardedCard & {
   canonical_player_id?: string;
   averageScore?: number | null;
@@ -30,6 +31,13 @@ export function FlippableCard({
   /** Read-only snapshots for protected visual previews; never used as awards. */
   historySnapshot?: PlayerHistory;
 }) {
+  const { commercialSurface } = useEnvironmentPresentation();
+  const publishedSport =
+    commercialSurface &&
+    !historySnapshot &&
+    (card.sport === "afl" || card.sport === "nrl" || card.sport === "nfl")
+      ? card.sport
+      : null;
   const [back, setBack] = useState(false),
     [history, setHistory] = useState<PlayerHistory | null>(
       historySnapshot ?? null,
@@ -45,7 +53,7 @@ export function FlippableCard({
     p = collectiblePresentation(card),
     player = card.canonical_player_id ?? card.player_id;
   useEffect(() => {
-    if (historySnapshot || !back) return;
+    if (publishedSport || historySnapshot || !back) return;
     const controller = new AbortController();
     let inFlight = false;
     async function refresh() {
@@ -88,7 +96,15 @@ export function FlippableCard({
       window.removeEventListener("focus", onFocus);
       window.clearInterval(timer);
     };
-  }, [player, card.sport, season, retry, historySnapshot, back]);
+  }, [
+    player,
+    card.sport,
+    season,
+    retry,
+    historySnapshot,
+    back,
+    publishedSport,
+  ]);
   const changeSeason = (value: string) => {
     const cached = seasonCache.current.get(value);
     setHistory(cached ?? null);
@@ -144,7 +160,15 @@ export function FlippableCard({
                 className="collectible-back-history"
                 onClick={(e) => e.stopPropagation()}
               >
-                {loading ? (
+                {publishedSport ? (
+                  <SeasonAverageBack
+                    key={publishedSport + ":" + player}
+                    sport={publishedSport}
+                    player={player}
+                    position={card.position}
+                    active={back}
+                  />
+                ) : loading ? (
                   <p role="status">Loading player scores…</p>
                 ) : error ? (
                   <div role="alert">
@@ -349,9 +373,6 @@ export function CollectibleCardDetails({
         card={card}
         appliedMultiplier={appliedMultiplier}
       />
-      {card.averageScore !== undefined && (
-        <p>{averageLabel(card.averageScore)}</p>
-      )}
       <div className="card-detail-share">
         <PackPullShare key={card.id} card={card} owned={owned} />
       </div>

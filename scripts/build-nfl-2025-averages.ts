@@ -7,6 +7,13 @@ import {
   nflverseFields,
 } from "../src/core/postgame-nflverse";
 import { nflPostgameWeights } from "../src/core/nfl-postgame-policy";
+const statFields = {
+  passing_attempts: "attempts",
+  passing_completions: "completions",
+  rushing_attempts: "carries",
+  ...nflverseFields,
+  receiving_targets: "targets",
+};
 const [dir] = process.argv.slice(2);
 assert(dir, "Pass the directory containing the reconciled 2025 inputs");
 const read = (name: string) => readFileSync(join(dir, name), "utf8");
@@ -17,7 +24,7 @@ const csv = (name: string) =>
       "season",
       "season_type",
       ...(name.includes("_week_") ? ["game_id"] : []),
-      ...Object.values(nflverseFields),
+      ...Object.values(statFields),
     ],
     maxChars: 20_000_000,
     maxRows: 50_000,
@@ -59,9 +66,35 @@ const eligible = new Map(
 );
 const players: Record<
   string,
-  { baseCentipoints: number; finalAppearances: number }
+  {
+    baseCentipoints: number;
+    finalAppearances: number;
+    stats: Record<string, number>;
+  }
 > = {};
-const lines = ["gsis_id,season,regular_season_appearances,base_centipoints"];
+const statKeys = [
+  "passing_yards",
+  "passing_attempts",
+  "passing_completions",
+  "rushing_attempts",
+  "passing_touchdowns",
+  "interceptions_thrown",
+  "rushing_yards",
+  "rushing_touchdowns",
+  "receptions",
+  "receiving_targets",
+  "receiving_yards",
+  "receiving_touchdowns",
+] as const;
+const lines = [
+  [
+    "gsis_id",
+    "season",
+    "regular_season_appearances",
+    "base_centipoints",
+    ...statKeys.map((k) => "avg_" + k),
+  ].join(","),
+];
 for (const r of csv("stats_player_reg_2025.csv").filter(
   (r) => r.season_type === "REG",
 )) {
@@ -79,8 +112,26 @@ for (const r of csv("stats_player_reg_2025.csv").filter(
     total,
     [...w.values()].reduce((a, b) => a + b, 0),
   );
-  players[id] = { baseCentipoints: total, finalAppearances: appeared.length };
-  lines.push([r.player_id, "2025", appeared.length, total].join(","));
+  const stats = Object.fromEntries(
+    statKeys.map((key) => [
+      key,
+      Math.round((integer(r[statFields[key]]) * 100) / appeared.length) / 100,
+    ]),
+  );
+  players[id] = {
+    baseCentipoints: total,
+    finalAppearances: appeared.length,
+    stats,
+  };
+  lines.push(
+    [
+      r.player_id,
+      "2025",
+      appeared.length,
+      total,
+      ...statKeys.map((k) => stats[k]),
+    ].join(","),
+  );
 }
 assert(Object.keys(players).length > 0);
 mkdirSync("public/data/season-averages", { recursive: true });
@@ -93,6 +144,9 @@ writeFileSync(
   JSON.stringify(
     {
       datasets: [
+        ...JSON.parse(
+          readFileSync("config/public-player-averages.json", "utf8"),
+        ).datasets.filter((d: { sport: string }) => d.sport !== "nfl"),
         {
           sport: "nfl",
           season: 2025,

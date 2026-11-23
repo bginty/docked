@@ -456,3 +456,14 @@
       max(32px, env(safe-area-inset-bottom));
   }
 }
+
+.collectible-back .season-card-summary { font-variant-numeric: tabular-nums; color:#f4f7ff; }
+.collectible-back .season-card-summary h3, .collectible-back .season-card-summary h4 { font-size:clamp(10px,3.3cqi,14px); margin:2cqi 0; color:#bad0e4; font-weight:600; }
+.season-card-score { display:grid; grid-template-columns:1fr auto; align-items:center; gap:1cqi 2cqi; padding:3cqi; border:1px solid #3c7184; border-radius:2cqi; background:#0e2432; }
+.season-card-score span {font-size:clamp(12px,4.1cqi,17px);font-weight:650;}
+.season-card-score strong {font-size:clamp(21px,7.6cqi,32px);line-height:1;color:#77edf0;}
+.season-card-score small {grid-column:1/-1; color:#c1d2df; font-size:clamp(9px,3cqi,13px);}
+.season-card-summary dl {display:grid;grid-template-columns:1fr 1fr;gap:1.5cqi 3cqi;margin:0;}
+.season-card-summary dl div {min-width:0;border-top:1px solid #7596ab66;padding-top:2cqi;}
+.season-card-summary dt {font-size:clamp(11px,3.6cqi,15px);color:#bccddd;}
+.season-card-summary dd {font-size:clamp(15px,5.3cqi,22px);font-weight:700;margin:0;}

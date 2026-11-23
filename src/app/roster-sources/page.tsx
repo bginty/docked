@@ -37,6 +37,35 @@ export default function RosterSources() {
           .
         </p>
       </section>
+      <section>
+        <h2>2025 AFL and NRL season averages</h2>
+        <p>
+          AFL cards show Docked base points per home-and-away appearance. Docked
+          applies its event weights to season totals after subtracting finals.
+          <a href="https://afltables.com/afl/stats/2025a.html">
+            {" "}
+            AFL Tables player totals
+          </a>
+        </p>
+        <p>
+          NRL cards show NRL Fantasy points per regular-season appearance in
+          rounds 1–27. Per-game statistics use the same appearances.
+          <a href="https://fantasy.nrl.com/help/guidelines">
+            {" "}
+            NRL Fantasy scoring
+          </a>
+          {" · "}
+          <a href="https://github.com/tspen/nrl-fantasy-player-data/tree/fae5a0b34f9edd6cf046cd79ca7e0ec8d3e2e375">
+            2025 score archive
+          </a>
+          {" · "}
+          <a href="https://github.com/DanielTomaro13/NRL-Modelling/tree/ed2ebbfb63a8bae133f62aa5840b2c92bed5f98b">
+            Match statistics archive
+          </a>
+          {" · "}
+          <a href="https://footystatistics.com/">Footy Statistics</a>
+        </p>
+      </section>
       <h2>Real-player beta rosters</h2>
       <p>
         NBA, AFL and NRL beta cards use real player names, teams and positions

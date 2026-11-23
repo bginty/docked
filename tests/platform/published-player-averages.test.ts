@@ -5,7 +5,11 @@ import {
   matchesAverage,
   averageLabel,
 } from "../../src/core/average-score";
-import { indexPublishedAverages } from "../../src/server/published-player-averages";
+import {
+  indexPublishedAverages,
+  indexSeasonSummaries,
+  publishedCardSummary,
+} from "../../src/server/published-player-averages";
 const player = "5dc80b3e-f803-4da1-9238-a595d3941402";
 const data = {
   sport: "afl",
@@ -46,4 +50,61 @@ test("invalid appearances and conflicting sport publications fail validation", (
       ],
     }),
   );
+});
+
+test("a single season file accepts precomputed AFL and NRL averages without inventing games or missing stats", () => {
+  const datasets = [
+    {
+      ...data,
+      players: {
+        [player]: { averageScore: 0, stats: { kicks: 10.5, tackles: 0 } },
+      },
+    },
+    {
+      ...data,
+      sport: "nrl",
+      players: {
+        [player]: {
+          averageScore: 43.7,
+          finalAppearances: 21,
+          stats: { runMetres: 120.5 },
+        },
+      },
+    },
+  ];
+  const indexed = indexSeasonSummaries({ datasets });
+  assert.deepEqual(indexed.get("afl")?.[player], {
+    season: data.season,
+    averageScore: 0,
+    games: null,
+    stats: { kicks: 10.5, tackles: 0 },
+  });
+  assert.equal(indexPublishedAverages({ datasets }).get("nrl")?.[player], 43.7);
+  assert.throws(() =>
+    indexSeasonSummaries({
+      datasets: [
+        {
+          ...data,
+          players: {
+            [player]: { averageScore: 0, stats: { passing_yards: 3 } },
+          },
+        },
+      ],
+    }),
+  );
+});
+
+test("historical summaries distinguish same-name AFL players and reject inherited keys", () => {
+  const bulldogs = publishedCardSummary(
+    "afl",
+    "4e49fc5a-989d-4b26-a4be-7ae66990459b",
+  );
+  const eagles = publishedCardSummary(
+    "afl",
+    "bc58874f-7139-4be3-a3f1-349383c0fcc4",
+  );
+  assert.equal(bulldogs?.games, 23);
+  assert.equal(eagles?.games, 16);
+  assert.notEqual(bulldogs?.averageScore, eagles?.averageScore);
+  assert.equal(publishedCardSummary("afl", "__proto__"), null);
 });
