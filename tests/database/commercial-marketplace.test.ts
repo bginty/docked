@@ -619,6 +619,110 @@ test(
           .n,
         9,
       );
+      await t.test(
+        "opened promotional cards sell and swap without creating credits or copies",
+        async () => {
+          const owner = randomUUID(),
+            session = randomUUID();
+          await native`insert into auth.users(id,email_confirmed_at) values(${owner},now())`;
+          await native`insert into auth.sessions(id,user_id) values(${session},${owner})`;
+          await native`insert into public.profiles(id,country,state,age_attested,accepted_version) values(${owner},'AU','NSW',true,${version})`;
+          await native`insert into private.roles(user_id,role) values(${owner},'owner')`;
+          const sellerStart = (await ledger.wallet(d.user)).balance;
+          const buyerStart = (await ledger.wallet(buyer)).balance;
+          const product = commercialPack("nfl", "STANDARD", 3);
+          const award = await ledger.awardPacks(
+            owner,
+            {
+              request: randomUUID(),
+              member: d.user,
+              reason: "PROMOTION",
+              reference: "Synthetic launch promotion",
+              confirmed: true,
+              lines: [
+                {
+                  sport: "nfl",
+                  family: "STANDARD",
+                  size: 3,
+                  quantity: 1,
+                  configurationHash: product.configurationHash,
+                },
+              ],
+            },
+            async (tx) => {
+              await tx`set local role docked_commercial_app`;
+              await tx`select set_config('request.jwt.claim.sub',${owner},true),set_config('request.jwt.claims',${JSON.stringify({ sub: owner, session_id: session, aal: "aal2" })},true)`;
+            },
+            { terms: version, privacy: version },
+          );
+          const packId = award.packs[0].id;
+          const copies = () =>
+            native`select id,definition,serial from commercial_billing.cards where pack=${packId} order by id`;
+          const original = await copies();
+          assert.equal(original.length, 3);
+          const [sold, exchanged] = original;
+          const listingCommand = {
+            kind: "list",
+            card: sold.id,
+            price: 100,
+            preference: "sell",
+          };
+          await assert.rejects(
+            command(d.user, listingCommand),
+            /owned, opened/,
+          );
+          await ledger.openPack(d.user, packId, async () => {});
+          assert.equal((await ledger.wallet(d.user)).balance, sellerStart);
+          await assert.rejects(command(buyer, listingCommand), /owned, opened/);
+          const promo = await command(d.user, listingCommand);
+          const review = await command(buyer, {
+            kind: "review-buy",
+            listing: promo.listing,
+          });
+          const sale = await command(buyer, {
+            ...buy(review),
+            listing: promo.listing,
+          });
+          assert.equal(sale.receipt.fee, 5);
+          assert.equal(sale.receipt.net, 95);
+          assert.equal((await ledger.wallet(buyer)).balance, buyerStart - 100);
+          assert.equal((await ledger.wallet(d.user)).balance, sellerStart + 95);
+          const proceeds =
+            await native`select l.remaining::int credits,r.member_id payer
+          from commercial_billing.lots l join commercial_billing.receipts r on r.key=l.receipt
+          where l.member_id=${d.user} and l.source like ${"closed-loop-v1:" + promo.listing + ":%"}`;
+          assert.equal(
+            proceeds.reduce((total, lot) => total + lot.credits, 0),
+            95,
+          );
+          assert(proceeds.every((lot) => lot.payer === buyer));
+          await command(d.user, { ...listingCommand, card: exchanged.id });
+          const swap = await command(buyer, {
+            kind: "offer-swap",
+            offered: sold.id,
+            requested: exchanged.id,
+            fee: 50,
+          });
+          await command(d.user, {
+            kind: "accept-swap",
+            offer: swap.offer,
+            fee: 50,
+          });
+          assert.equal((await ledger.wallet(buyer)).balance, buyerStart - 150);
+          assert.equal((await ledger.wallet(d.user)).balance, sellerStart + 95);
+          const owners =
+            await native`select id,owner_id from commercial_billing.cards where pack=${packId}`;
+          assert.equal(
+            owners.find((card) => card.id === sold.id)?.owner_id,
+            d.user,
+          );
+          assert.equal(
+            owners.find((card) => card.id === exchanged.id)?.owner_id,
+            buyer,
+          );
+          assert.deepEqual(await copies(), original);
+        },
+      );
       await native`update auth.sessions set not_after=now()-interval '1 second' where id=${sessions[d.user]}`;
       await sql.begin(async (raw) => {
         const tx = raw as unknown as Sql;
