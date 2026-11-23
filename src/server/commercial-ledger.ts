@@ -32,7 +32,7 @@ import {
 } from "../core/owner-pack-awards";
 type Authorize = (tx: Sql, member: string) => Promise<void>;
 type AuthorizeOwner = (tx: Sql) => Promise<void>;
-import { eligibleMarketLot, eligibleMarketPack } from "./market-funding";
+import { eligibleMarketPack, spendableCreditLot } from "./market-funding";
 
 type Funding = { lot: string; receipt: string; amount: number }[];
 type PackProduct = ReturnType<typeof commercialPack>;
@@ -376,15 +376,18 @@ export class CommercialLedger {
         }
       : null;
   }
-  async wallet(member: string) {
+  async wallet(member: string, sql: Sql = this.sql) {
     uuid.parse(member);
-    const [r] = await this
-      .sql`select coalesce(sum(remaining),0)::text available,exists(select 1 from commercial_billing.recovery_cases where member_id=${member} and state='OPEN') held from commercial_billing.lots where member_id=${member}`;
-    const balance = integer(r.available);
+    const [r] = await sql`select coalesce(sum(l.remaining),0)::text balance,
+      coalesce(sum(l.remaining) filter(where ${spendableCreditLot(sql, this.environment, false)}),0)::text available,
+      exists(select 1 from commercial_billing.recovery_cases where member_id=${member} and state='OPEN') held
+      from commercial_billing.lots l where l.member_id=${member} and l.remaining>0`;
+    const balance = integer(r.balance);
+    const spendable = r.held ? 0 : integer(r.available);
     return {
       balance,
-      spendable: r.held ? 0 : balance,
-      held: r.held ? balance : 0,
+      spendable,
+      held: balance - spendable,
       reviewRequired: r.held === true,
       withdrawable: 0,
       environment: this.environment,
@@ -398,7 +401,7 @@ export class CommercialLedger {
   ): Promise<Funding> {
     await this.noHold(tx, member);
     const lots =
-      await tx`select l.* from commercial_billing.lots l where l.member_id=${member} and l.remaining>0 and ((${!market} and l.source not like 'closed-loop-v1:%') or (${eligibleMarketLot(tx, this.environment)})) order by l.created_at,l.id for update of l`;
+      await tx`select l.* from commercial_billing.lots l where l.member_id=${member} and l.remaining>0 and ${spendableCreditLot(tx, this.environment, market)} order by l.created_at,l.id for update of l`;
     if (lots.reduce((s, l) => s + integer(l.remaining), 0) < amount)
       throw Error("Insufficient Docked Credits");
     let remaining = amount;

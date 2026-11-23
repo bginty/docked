@@ -117,13 +117,12 @@ export class CommercialMemberView {
           await sql`select p.id,p.product,p.price,p.created_at,p.opened_at,a.id award_id,a.reason award_reason from commercial_billing.packs p left join commercial_billing.pack_awards a on a.id=p.award_id where p.member_id=${this.member} order by p.created_at desc,p.id desc limit 51 offset ${offset}`;
         const history =
           await sql`select j.id,j.created_at,j.reason,sum(l.amount)::text amount from commercial_billing.lines l join commercial_billing.journals j on j.id=l.journal where l.account=${"member:" + this.member} and j.unit='CREDITS' group by j.id order by j.created_at desc,j.id desc limit 50`;
-        const [balance] =
-          await sql`select coalesce(sum(remaining),0)::text balance,exists(select 1 from commercial_billing.recovery_cases where member_id=${this.member} and state='OPEN') held from commercial_billing.lots where member_id=${this.member}`;
+        const wallet = await this.ledger.wallet(this.member, sql);
         return {
           member: this.member,
           environment: "commercial",
           economyEnabled: true,
-          wallet: { spendable: balance.held ? 0 : Number(balance.balance) },
+          wallet: { spendable: wallet.spendable },
           products,
           packs: rows.slice(0, 50).map((r) => ({
             id: r.id,

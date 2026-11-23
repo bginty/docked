@@ -1,0 +1,48 @@
+{
+  "observedAt": "2026-11-23T05:58:44.207Z",
+  "production": {
+    "deployment": "dpl_GEaenhqAyieChSNFdiGP8GwtBiio",
+    "transfers": false,
+    "swapMigrationApplications": 0,
+    "openListings": 0,
+    "cardCopies": 707,
+    "custodyEvents": 707,
+    "eligibleCopies": 314,
+    "marketSpendableCredits": 0,
+    "unbalancedJournals": 0,
+    "openRecoveryHolds": 1
+  },
+  "preview": {
+    "project": "existing protected acceptance",
+    "receiptStates": {
+      "REVOKED": 3
+    },
+    "historicalPacks": 2,
+    "openedCards": 18,
+    "heldCases": 1,
+    "regionTrial": {
+      "committed": false,
+      "independentPasswordSessions": 2,
+      "bilateralAdmissionChecksPassed": 2,
+      "thirdProfileExcluded": true,
+      "originalNSWProfilesRestored": 2,
+      "temporaryConstraintAndRuleAbsentAfterRollback": true
+    },
+    "missing": [
+      "commercial_billing.pack_awards",
+      "private.public_owner_actor()",
+      "launch_transition.identity_allowed(uuid)",
+      "launch_transition.accounts"
+    ],
+    "activeOwners": 0,
+    "verifiedMfaOwners": 0,
+    "marketWindowKeyEnforcedInDatabaseFunctionsOrMarketPolicies": false,
+    "hostedSalesCompleted": 0,
+    "hostedSwapsCompleted": 0
+  },
+  "approval": {
+    "customerAndStoreWording": "approved by founder",
+    "scope": "Spend-only credits; withdrawals disabled"
+  },
+  "next": "Use a disposable test ledger with an audited synthetic pack award and a separately isolated synthetic funding source. Complete a protected sale and swap between the two verified members, check both receipts, fees, unchanged serials, balance conservation, duplicate handling and closure. Keep comparable tests out of the existing provider reconciliation queue."
+}

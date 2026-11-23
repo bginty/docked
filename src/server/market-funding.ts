@@ -20,3 +20,13 @@ export function eligibleMarketPack(sql: Sql, environment: BillingEnvironment) {
       select 1 from commercial_billing.lots l where l.id::text=f->>'lot'
         and l.receipt=f->>'receipt' and l.member_id=p.member_id and ${eligibleMarketLot(sql, environment)}))))`;
 }
+
+export function spendableCreditLot(
+  sql: Sql,
+  environment: BillingEnvironment,
+  marketOnly: boolean,
+) {
+  const marketLot = eligibleMarketLot(sql, environment);
+  if (marketOnly) return marketLot;
+  return sql`(l.source not like 'closed-loop-v1:%' or ${marketLot})`;
+}

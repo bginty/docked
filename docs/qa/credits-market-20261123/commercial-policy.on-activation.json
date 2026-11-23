@@ -1,0 +1,33 @@
+{
+  "id": "commercial-policy",
+  "title": "Service and commercial release policy",
+  "status": "Australian adult release with paid card packs, fixed-price card sales and one-for-one card swaps using Docked Credits. Competitions, prizes and withdrawals remain unavailable.",
+  "sections": [
+    {
+      "title": "Service scope",
+      "text": "Docked offers NFL, AFL and NRL digital collectible cards to Australian members aged 18 or over. Public accounts require verified email and an Australian mobile number, with one verified phone number linked to one Docked account. Phone verification establishes control of the number; it does not prove residency or that a person owns only one number. NBA is unavailable. Docked Credits have no cash withdrawal facility. Paid competition entry, prizes and withdrawals are unavailable."
+    },
+    {
+      "title": "Gameplay and collections",
+      "text": "The six competition entries are labelled Practice and remain disabled. Real scored competitions and associated statistics are not enabled until their permissions and release checks are complete. Card ownership does not activate a competition or guarantee any game result. Commercial collections display cards legitimately acquired through the commercial service. Historical beta cards, credits, packs, teams and rankings do not carry into commercial participation. Their original issuance, serials, custody and financial history remain protected historical records; permanent supply is never replenished by retirement."
+    },
+    {
+      "title": "Packs and marketplace",
+      "text": "Standard and Premium packs follow the prices, contents and rarity probabilities shown before purchase and in the Purchases and refunds notice. Successful fulfilment records all cards and their serials atomically. Opening the reveal displays cards already allocated to the account; a retry does not create extra copies.\n\nEligible members can list an owned, transferable card at a fixed price in Docked Credits or propose a one-for-one card swap. Both parties can review the exact copies and charges before confirming. A sale transfers the issued card to the buyer. The buyer pays the listed price. Docked deducts a 5% seller fee, rounded half-up to a whole credit and capped at 2,000 credits. Selling for 1,000 credits leaves 950 credits for the seller.\n\nThe creator of a swap proposal pays 50 eligible credits when the exchange completes. A counteroffer is a new proposal. Declined, cancelled or expired offers carry no fee. Eligible credits and sale proceeds can be spent inside Docked. They cannot currently be withdrawn. Existing refund rights and recovery protections continue to apply.\n\nYou can list or swap an unlocked card from an opened commercial pack, including a free promotional or other Owner-awarded pack. For paid packs, the original funding must remain eligible. Historical beta cards, test-funded cards and copies under a recovery lock remain ineligible. A transfer moves the existing copy and its serial. Receiving a promotional card adds zero credits to your wallet. If another member buys it, their eligible credits fund your sale proceeds. Docked does not guarantee resale or future value. Marketplace receipts are available in transaction activity. Contact support@docked.com.au about a purchase, refund or ownership dispute."
+    },
+    {
+      "title": "Account and community rules",
+      "text": "Use your own account, accurate eligibility information and the normal confirmation/security procedures. Do not evade access restrictions, impersonate others, exploit purchases or harass members. Existing reporting, blocking and moderation controls apply. No new privacy consent or previously accepted policy is silently replaced by this publication."
+    },
+    {
+      "title": "Rights and service restrictions",
+      "text": "Docked uses verified player identities and original generic card artwork. No affiliation or endorsement by players, clubs or leagues is implied. Professional names do not confer rights to official photographs, logos, protected artwork or proprietary statistics. Required source acknowledgements are provided through the source notices. NBA, real scored competitions, paid entry, prizes and withdrawals remain unavailable unless separately reviewed and released. Customer support is available at support@docked.com.au."
+    },
+    {
+      "title": "Clean commercial starting position",
+      "text": "Beta credits and card allocations are historical testing records. They do not become commercial balances, usable commercial cards, paid packs, active teams, rankings or marketplace assets. Ordinary beta customers re-register themselves; retained Owners also start commercial participation at zero. Historical card issuance remains permanently counted against each player’s rarity limit. A protected entitlement raised before retirement is reviewed individually; the transition does not waive statutory rights or automatically clear a refund or recovery hold."
+    }
+  ],
+  "version": "2026-11-23-commercial-spend-only-market-v1",
+  "date": "On publication"
+}

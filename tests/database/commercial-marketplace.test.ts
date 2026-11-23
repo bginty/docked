@@ -5,6 +5,7 @@ import postgres, { type Sql } from "postgres";
 import { multiSportDatabase } from "../fixtures/multi-sport-db";
 import { CommercialMarketLedger } from "../../src/server/commercial-market-ledger";
 import { CommercialMarketView } from "../../src/server/commercial-market-view";
+import { CommercialMemberView } from "../../src/server/commercial-member-view";
 import {
   commercialPack,
   commercialProducts,
@@ -720,6 +721,29 @@ test(
             owners.find((card) => card.id === exchanged.id)?.owner_id,
             buyer,
           );
+          assert.deepEqual(await copies(), original);
+          const sellerWallet = await ledger.wallet(d.user);
+          const [backing] = await native`select r.key, sum(l.remaining)::int proceeds
+            from commercial_billing.lots l join commercial_billing.receipts r on r.key=l.receipt
+            where l.member_id=${d.user} and r.member_id=${buyer}
+              and l.source like 'closed-loop-v1:%' and r.state='PURCHASED'
+            group by r.key`;
+          assert(backing.proceeds >= 95);
+          const productBought = commercialProducts[0];
+          const token = "isolated-market-" + buyer;
+          await ledger.accept({
+            key: backing.key, account: "a".repeat(64), environment: "acceptance",
+            product: productBought, state: "REVOKED", paid: true, consumed: true,
+            orderId: "GPA.ISOLATED." + buyer, grossCents: productBought.audCents,
+            taxCents: null, refundedCents: productBought.audCents,
+            providerAt: new Date().toISOString(),
+          }, buyer, token, async () => {});
+          const afterRefund = await ledger.wallet(d.user);
+          assert.equal(afterRefund.balance, sellerWallet.balance);
+          assert.equal(afterRefund.spendable, sellerWallet.spendable - backing.proceeds);
+          assert.equal(afterRefund.held, sellerWallet.held + backing.proceeds);
+          const shop = new CommercialMemberView(ledger, d.user, async () => {});
+          assert.equal((await shop.packs()).wallet.spendable, afterRefund.spendable);
           assert.deepEqual(await copies(), original);
         },
       );

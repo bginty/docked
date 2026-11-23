@@ -1,4 +1,6 @@
-# Marketplace release wording for review
+# Approved Marketplace release wording
+
+On 23 November 2026 the founder approved the customer wording and Play listing addition below for the spend-only Marketplace release. Publication is pending activation. The protected hosted sale and swap still require settlement receipts.
 
 Production currently serves commercial policy version 2026-11-17-commercial-paid-launch-v2. Replace its Marketplace-disabled status and the matching statements in “Packs and marketplace” and the sports/source section at activation. Retain the exclusions for historical assets. Use the real publication date and record the approved version before opening settlement.
 
@@ -18,4 +20,14 @@ Eligible members can buy and sell existing digital cards for Docked Credits or p
 
 Google Play Billing handles credit purchases. The separate member sale moves one existing digital collectible for a fixed number of Docked Credits. The seller receives spend-only credits after the published fee. The swap moves two existing cards and charges the proposal creator a fixed 50-credit completion fee. The app has no cash payouts, external checkout, direct credit gifts, auctions, wagering or prizes.
 
-The content-rating summary reviewed on 23 November shows Australian Mature, digital purchases, random items, user interaction and moderated chat. The public Australian listing describes packs and the spend-only currency. Neither record establishes how Payments policy treats the separate member-to-member sale. Resolve that model-specific question using applicable advice or Play guidance and update the store submission where required. The current application changes are web code.
+## Play Console readback on 23 November 2026
+
+For the spend-only release, the review identified no changed answer in these three declarations. No form was resubmitted and no support inquiry was sent.
+
+- **Content ratings.** The current IARC certificate shows Australian Mature, online interaction and chat, and chance-based in-game purchases. Buyers select the exact existing card in a listing or swap. Paid randomized packs retain their existing disclosure.
+- **Data safety.** The store listing preview shows Purchase history under Data collected. App interactions and Other user-generated content are selected in the declaration. The reviewed marketplace retains account-bound transaction history. This assessment covers the existing data flows for trading with credits inside Docked. Bank details, payout identity checks and external payout providers require their own review before introduction.
+- **Financial features.** The saved answer is “My app doesn’t provide any financial features.” The form has no dedicated option for exchanges of ordinary in-game cards. The reviewed release provides no bank transfers, redemption, cryptocurrency or NFTs.
+
+Google requires Play Billing for digital currency, limits its use to the same title and excludes peer-to-peer payments from Play Billing. The fixed-price sale always conveys a specific collectible. Seller proceeds are spendable only inside Docked. This supports treating the sale as an in-game goods purchase. Google’s published text does not explicitly adjudicate that particular resale model. No published requirement for a support ticket was identified. A later promise or mechanism for converting these proceeds into AUD changes the facts, even if a human processes the transfer. [Google Play Payments policy](https://support.google.com/googleplay/android-developer/answer/9858738?hl=en)
+
+GameDay Squad’s public listing describes its transfer market and auctions. Its private questionnaire and any advice it received are unavailable from that listing. Use Docked’s own wording above at activation and submit listing edits through the usual Play Console review. The candidate changes are web code. [GameDay Squad on Google Play](https://play.google.com/store/apps/details?id=com.gds.gdsmobile&gl=AU)
