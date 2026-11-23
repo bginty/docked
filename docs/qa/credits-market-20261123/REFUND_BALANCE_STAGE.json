@@ -1,0 +1,41 @@
+{
+  "source": "752b99173b0c727a77979f566067d826bb0620ae",
+  "protectedDeployment": "dpl_BYJ8Lwgd9GFzrEhr2JhDvc1vKAeZ",
+  "production": "dpl_GEaenhqAyieChSNFdiGP8GwtBiio",
+  "tradingEnabled": false,
+  "promoted": false,
+  "nativeMarketplaceTests": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "refundRegression": "After a simulated revocation, seller wallet and pack shop exclude affected proceeds from spendable credits and preserve booked balances and card serials."
+  },
+  "targetedRuntimeTypecheck": "passed with repository Node types",
+  "targetedLint": "passed",
+  "hosted": {
+    "at": "2026-11-23T06:11:26.518Z",
+    "deployment": "dpl_BYJ8Lwgd9GFzrEhr2JhDvc1vKAeZ",
+    "checks": [
+      {
+        "path": "/app/login",
+        "status": 200
+      },
+      {
+        "path": "/api/marketplace?sport=afl",
+        "status": 401
+      },
+      {
+        "path": "/api/marketplace?sport=nfl&tab=activity",
+        "status": 401
+      },
+      {
+        "path": "/api/marketplace?request=00000000-0000-4000-8000-000000000001",
+        "status": 401
+      }
+    ]
+  },
+  "hostedSettlements": {
+    "sales": 0,
+    "swaps": 0
+  }
+}
