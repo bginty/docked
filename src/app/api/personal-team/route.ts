@@ -82,6 +82,11 @@ async function team(req: Request, save: boolean) {
     return Response.json(result, { headers });
   } catch (error) {
     const msg = error instanceof Error ? error.message : "";
+    if (msg === "Copy used in other lineup")
+      return Response.json(
+        { code: "COPY_IN_OTHER_LINEUP" },
+        { status: 409, headers },
+      );
     const status =
       error instanceof z.ZodError || error instanceof SyntaxError
         ? 400

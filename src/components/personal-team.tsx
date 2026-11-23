@@ -91,6 +91,9 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
     );
   const { cards, configuration } = team;
   const check = sevenIssues(mode, picks, cards, false, configuration);
+  const occupiedCopies = cards.filter(
+    (card) => card.usedInMode && picks.some((pick) => pick.card === card.id),
+  );
   const position = configuration.slots.find((slot) => slot.id === activeSlot);
   function changePlayer(id?: string) {
     if (!position) return;
@@ -112,10 +115,15 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
         body: JSON.stringify({ revision: team.revision, selections: picks }),
       });
       if (!res.ok) {
+        const conflict =
+          res.status === 409 &&
+          (await res.json().catch(() => null))?.code === "COPY_IN_OTHER_LINEUP";
         setMessage(
-          res.status === 409
-            ? "This team changed on another device. Reload to see the saved team."
-            : "Could not confirm your save. Reload to check your team.",
+          conflict
+            ? "A selected copy is saved in your other team. Reload to see which copy, or remove it from the other team and save there first."
+            : res.status === 409
+              ? "This team changed on another device. Reload to see the saved team."
+              : "Could not confirm your save. Reload to check your team.",
         );
         return;
       }
@@ -262,12 +270,25 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
           {error}
         </p>
       ))}
+      {occupiedCopies.length > 0 && (
+        <p role="alert">
+          Both teams contain{" "}
+          {occupiedCopies
+            .map((card) => card.name + " #" + card.serial)
+            .join(", ")}
+          . Remove each shared copy from one team and save.
+        </p>
+      )}
       <div className="team-actions">
         <button
-          disabled={!cards.length || !!check.errors.length}
+          disabled={
+            !cards.length || !!check.errors.length || !!occupiedCopies.length
+          }
           onClick={() => {
             const result = autoSelect(
-              cards.map((c) => ({ ...c, value: null })),
+              cards
+                .filter((c) => !c.usedInMode)
+                .map((c) => ({ ...c, value: null })),
               mode,
               picks,
               configuration,
@@ -291,7 +312,7 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
         </button>
         <button
           className="team-save"
-          disabled={!!check.errors.length}
+          disabled={!!check.errors.length || !!occupiedCopies.length}
           onClick={() => void save()}
         >
           Save team

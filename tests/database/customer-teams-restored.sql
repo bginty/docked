@@ -23,7 +23,7 @@ insert into auth.sessions(id,user_id,created_at,updated_at) select session_id,id
 insert into private.social_profiles(user_id,handle,display_name)
  select id,'teamqa'||left(replace(id::text,'-',''),10),'Synthetic member' from test_members;
 insert into commercial_billing.accounts(member_id) select id from test_members;
-create temp table test_cards(g int,sport text,card uuid,slot text);
+create temp table test_cards(g int,sport text,card uuid,slot text,spare uuid);
 do $$declare s text; def commercial_billing.definitions; u record; pk uuid; c uuid; target_slot text; pos text;
 begin
  foreach s in array array['nfl','afl','nrl'] loop
@@ -35,9 +35,15 @@ begin
      pk:=gen_random_uuid();c:=gen_random_uuid();
      insert into commercial_billing.packs(id,member_id,request,product,price,funding,draw_evidence,policy_version)
        values(pk,u.id,gen_random_uuid(),jsonb_build_object('sport',s,'cards',1),100,'[]','[{"rarity":"RARE"}]','synthetic restore exercise');
-     insert into commercial_billing.cards(id,definition,serial,owner_id,pack,slot) values(c,def.id,def.issued+1,u.id,pk,0);
+     insert into commercial_billing.cards(id,definition,serial,owner_id,pack,slot) values(c,def.id,(select greatest(def.issued,coalesce(max(serial),0))+1 from commercial_billing.cards where definition=def.id),u.id,pk,0);
      update commercial_billing.packs set opened_at=now() where id=pk;
-     insert into test_cards values(u.g,s,c,target_slot);
+     pk:=gen_random_uuid();
+     insert into commercial_billing.packs(id,member_id,request,product,price,funding,draw_evidence,policy_version)
+       values(pk,u.id,gen_random_uuid(),jsonb_build_object('sport',s,'cards',1),100,'[]','[{"rarity":"RARE"}]','synthetic second copy');
+     insert into commercial_billing.cards(id,definition,serial,owner_id,pack,slot)
+       select gen_random_uuid(),def.id,coalesce(max(serial),0)+1,u.id,pk,0 from commercial_billing.cards where definition=def.id;
+     update commercial_billing.packs set opened_at=now() where id=pk;
+     insert into test_cards select u.g,s,c,target_slot,id from commercial_billing.cards where pack=pk;
    end loop;
  end loop;
 end$$;
@@ -55,8 +61,14 @@ begin
    for c in select * from test_cards where g=u.g loop
      foreach m in array array['SALARY_CAP','OPEN'] loop
        state:=public_gameplay.personal_team(c.sport,m,null,null);
-       if jsonb_array_length(state->'cards')<>1 or state->>'revision'<>'0' then raise exception 'Expected clean session-scoped draft'; end if;
+       if jsonb_array_length(state->'cards')<>2 or state->>'revision'<>'0' then raise exception 'Expected clean session-scoped draft'; end if;
        p:=jsonb_build_array(jsonb_build_object('slot',c.slot,'card',c.card));
+       if m='OPEN' then
+         if not exists(select 1 from jsonb_array_elements(state->'cards') x where x->>'id'=c.card::text and x->>'usedInMode'='SALARY_CAP') then raise exception 'Missing other-team reservation'; end if;
+         begin perform public_gameplay.personal_team(c.sport,m,0,p); raise exception 'Shared copy accepted';
+         exception when raise_exception then if sqlerrm<>'Copy used in other lineup' then raise; end if; end;
+         p:=jsonb_build_array(jsonb_build_object('slot',c.slot,'card',c.spare));
+       end if;
        state:=public_gameplay.personal_team(c.sport,m,0,p);
        if state->'selections'<>p or state->>'revision'<>'1' or public_gameplay.personal_team(c.sport,m,null,null)->'selections'<>p then raise exception 'Persistence failed'; end if;
        begin perform public_gameplay.personal_team(c.sport,m,0,'[]'); raise exception 'Stale writer accepted';
@@ -67,8 +79,10 @@ begin
        begin perform public_gameplay.personal_team(c.sport,m,1,p||p); raise exception 'Duplicate accepted';
        exception when raise_exception then if sqlerrm<>'Invalid cards, positions or salary' then raise; end if; end;
      end loop;
+     perform public_gameplay.personal_team(c.sport,'SALARY_CAP',1,'[]');
+     perform public_gameplay.personal_team(c.sport,'OPEN',1,jsonb_build_array(jsonb_build_object('slot',c.slot,'card',c.card)));
    end loop;
-   if jsonb_array_length(commercial_billing.social_inventory(u.id))<>3 then raise exception 'Own opened social cards missing'; end if;
+   if jsonb_array_length(commercial_billing.social_inventory(u.id))<>6 then raise exception 'Own opened social cards missing'; end if;
  end loop;
 end$$;
 do $$declare writer record; reader record; post_id uuid; profile_id uuid; snap jsonb; s text;
@@ -80,7 +94,7 @@ begin
    perform set_config('request.jwt.claims',jsonb_build_object('sub',writer.id,'session_id',writer.session_id,'aal','aal1')::text,true);
    profile_id:=private.community_actor(writer.id,'community_social',true);
    if not exists(select 1 from private.sports where id=s) then raise exception 'Missing social sport'; end if;
-   select c into strict snap from jsonb_array_elements(commercial_billing.social_inventory(writer.id)) c where c->>'sport'=s;
+   select c into strict snap from jsonb_array_elements(commercial_billing.social_inventory(writer.id)) c where c->>'sport'=s order by c->>'id' limit 1;
    insert into private.lounge_messages(author_id,channel,body,request_id,card)
      values(profile_id,s,'My synthetic card',gen_random_uuid(),snap) returning id into post_id;
    perform set_config('request.jwt.claim.sub',reader.id::text,true);
@@ -97,7 +111,7 @@ begin
  exception when raise_exception then if sqlerrm not like '%session required%' then raise; end if; end;
 end$$;
 reset role;
-update commercial_billing.cards set locked=true where id in(select card from test_cards where g=1);
+update commercial_billing.cards set locked=true where id in(select card from test_cards where g=1 union all select spare from test_cards where g=1);
 set local role docked_app;
 do $$declare u record; result jsonb;begin
  select * into strict u from test_members where g=1;
