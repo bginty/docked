@@ -8,7 +8,26 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
   context,
 }) => {
   const script = await bundleCommunityFixture("tests/fixtures/locker-room.tsx");
-  const rows: LoungeMessage[] = [];
+  const now = new Date("2026-11-23T02:00:00Z");
+  await page.clock.setFixedTime(now);
+  const rows: LoungeMessage[] = [864000, 86400, 1800, 10].map((seconds, i) => ({
+    id: crypto.randomUUID(),
+    announcement: false,
+    channel: "main",
+    displayName: ["Mika", "River", "Scout", "River"][i],
+    profileId: ["member-a", "second", "member-c", "second"][i],
+    created: new Date(+now - seconds * 1000).toISOString(),
+    body: [
+      "Ready for the draft?",
+      "Team saved.",
+      "Anyone pulled a ruck?",
+      "Great card!",
+    ][i],
+    replyTo: null,
+    card: null,
+    reactions: [],
+  }));
+  const safetyActions: string[] = [];
   const prefs = {
     guidelines: "locker-room-v1",
     announcement: "anonymous",
@@ -19,6 +38,13 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
   await page.route("https://fixture.invalid/**", async (route) => {
     const req = route.request(),
       url = new URL(req.url());
+    if (
+      url.pathname === "/brand/docked/logos/docked-wordmark-compact-400w.webp"
+    )
+      return route.fulfill({
+        path: "public" + url.pathname,
+        contentType: "image/webp",
+      });
     if (url.pathname === "/api/locker-room/events")
       return route.fulfill({
         contentType: "text/event-stream",
@@ -34,14 +60,17 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
             channel: "main",
             displayName: "Tester",
             profileId: "fixture",
-            created: new Date().toISOString(),
+            created: now.toISOString(),
             body: input.body,
             replyTo: null,
             card: null,
             reactions: [],
           });
         if (action === "reaction")
-          rows[0].reactions = [{ emoji: input.emoji, total: 1, mine: true }];
+          rows.find((r) => r.id === input.messageId)!.reactions = input.selected
+            ? [{ emoji: input.emoji, total: 1, mine: true }]
+            : [];
+        if (action === "safety") safetyActions.push(input.action);
         return route.fulfill({ json: { ok: true } });
       }
       return route.fulfill({
@@ -56,14 +85,23 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
     }
     return route.fulfill({
       contentType: "text/html",
-      body: '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="fixture-root"></div>',
+      body: '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><body class="fantasy-mode" style="background:#0a1322;margin:0"><div id="fixture-root"></div></body>',
     });
   });
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("https://fixture.invalid/fantasy/social");
-  await page.addStyleTag({
-    content: await readFile("src/components/locker-room.module.css", "utf8"),
-  });
+  const layout = await readFile("src/app/layout.tsx", "utf8");
+  const styles = [...layout.matchAll(/import "\.\/([^"\n]+\.css)"/g)].map(
+    (m) => "src/app/" + m[1],
+  );
+  for (const file of [...styles, "src/components/locker-room.module.css"]) {
+    await page.addStyleTag({
+      content: (await readFile(file, "utf8")).replace(
+        /:global\(([^)]+)\)/g,
+        "$1",
+      ),
+    });
+  }
   await page.addScriptTag({ content: script });
   await expect(
     page.getByRole("heading", { name: "The Locker Room", exact: true }),
@@ -72,18 +110,65 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
   await expect(page.getByRole("link", { name: /NBA/ })).toHaveCount(0);
   await page.getByRole("textbox").fill("First pull!");
   await page.getByRole("button", { name: "Send", exact: true }).click();
-  await expect(page.locator("article")).toContainText("First pull!");
-  expect(rows).toHaveLength(1);
-  await page.getByRole("button", { name: "🔥" }).click();
-  await expect(page.getByRole("button", { name: /🔥 1/ })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await page.getByRole("button", { name: "Report or block" }).click();
+  await expect(page.locator("article").last()).toContainText("First pull!");
+  expect(rows).toHaveLength(5);
+  for (const value of ["10d", "1d", "30m", "10s"])
+    await expect(
+      page.locator("time").getByText(value, { exact: true }),
+    ).toBeVisible();
+  await page.clock.setFixedTime(new Date(+now + 1000));
   await expect(
-    page.getByRole("button", { name: "Report message", exact: true }),
+    page.locator("time").getByText("11s", { exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Cancel" }).click();
+  const own = page.getByRole("button", { name: "First pull!", exact: true });
+  const other = page.getByRole("button", { name: "Great card!", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Message actions" });
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "🔥", exact: true }),
+  ).toHaveCount(0);
+  await own.click();
+  await expect(
+    dialog.getByRole("button", { name: "Block member" }),
+  ).toHaveCount(0);
+  await dialog.getByRole("button", { name: "🔥", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  const badge = page.getByRole("button", { name: "🔥 1, message actions" });
+  await expect(badge).toBeVisible();
+  if (process.env.DOCKED_CHAT_PREVIEW)
+    await page.screenshot({ path: process.env.DOCKED_CHAT_PREVIEW });
+  await badge.click();
+  await expect(
+    dialog.getByRole("button", { name: "🔥", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await dialog.getByRole("button", { name: "🔥", exact: true }).click();
+  await expect(badge).toHaveCount(0);
+  await other.focus();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeVisible();
+  if (process.env.DOCKED_CHAT_PREVIEW)
+    await page.screenshot({
+      path: process.env.DOCKED_CHAT_PREVIEW.replace(/\.png$/, "-actions.png"),
+    });
+  await page.keyboard.press("Escape");
+  await expect(other).toBeFocused();
+  await other.click();
+  await dialog.getByRole("button", { name: "Report message" }).click();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  expect(safetyActions).toEqual([]);
+  await other.click();
+  await dialog.getByRole("button", { name: "Report message" }).click();
+  await dialog.getByRole("combobox").selectOption("spam");
+  await dialog.getByRole("button", { name: "Send report" }).click();
+  await other.click();
+  await dialog.getByRole("button", { name: "Block member" }).click();
+  await dialog.getByRole("button", { name: "Confirm block" }).click();
+  expect(safetyActions).toEqual(["report-message", "block"]);
+  await other.click();
+  await dialog.getByRole("button", { name: "Reply", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: /Reply to River/ }),
+  ).toBeVisible();
   await page.getByRole("textbox").focus();
   await page.setViewportSize({ width: 360, height: 420 });
   await expect(page.getByRole("textbox")).toBeInViewport();

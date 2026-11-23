@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   channels,
   emojis,
@@ -9,6 +9,7 @@ import {
   type LoungeMessage,
 } from "@/core/locker-room";
 import type { AwardedCard } from "@/core/pack-opening";
+import { AppIcon } from "./app-icon";
 import { CollectibleViewer } from "./collectible-viewer";
 import { FantasyCardArtwork } from "./fantasy-card-artwork";
 import styles from "./locker-room.module.css";
@@ -18,11 +19,92 @@ import styles from "./locker-room.module.css";
 let draftOwner = "";
 const channelDrafts = new Map<LoungeChannel, string>();
 const clock = new Intl.DateTimeFormat("en-AU", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
   hour: "2-digit",
   minute: "2-digit",
   timeZone: "Australia/Sydney",
   timeZoneName: "short",
 });
+// One shared clock. A time label only rerenders when its displayed age changes.
+const listeners = new Set<() => void>();
+let tick: ReturnType<typeof setInterval> | undefined;
+function subscribeClock(listener: () => void) {
+  listeners.add(listener);
+  if (!tick)
+    tick = setInterval(() => {
+      if (!document.hidden) listeners.forEach((notify) => notify());
+    }, 1000);
+  return () => {
+    listeners.delete(listener);
+    if (!listeners.size) {
+      clearInterval(tick);
+      tick = undefined;
+    }
+  };
+}
+function MessageAge({ created }: { created: string }) {
+  const stamp = Date.parse(created);
+  const exact = clock.format(stamp);
+  const label = useSyncExternalStore(
+    subscribeClock,
+    () => {
+      const seconds = Math.max(0, Math.floor((Date.now() - stamp) / 1000));
+      if (seconds < 60) return seconds + "s";
+      if (seconds < 3600) return Math.floor(seconds / 60) + "m";
+      if (seconds < 86400) return Math.floor(seconds / 3600) + "h";
+      return Math.floor(seconds / 86400) + "d";
+    },
+    () => exact,
+  );
+  return (
+    <time dateTime={created} title={exact} aria-label={exact}>
+      {label}
+    </time>
+  );
+}
+const shortTime = new Intl.DateTimeFormat("en-AU", {
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "Australia/Sydney",
+});
+const chatDate = new Intl.DateTimeFormat("en-AU", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Australia/Sydney",
+});
+
+function ChatWallpaper() {
+  const logo = "/brand/docked/logos/docked-wordmark-compact-400w.webp";
+  return (
+    <svg className={styles.wallpaper} aria-hidden="true" focusable="false">
+      <defs>
+        <pattern
+          id="lounge-marks"
+          width="174"
+          height="76"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(-14)"
+        >
+          <image href={logo} x="4" y="13" width="65" height="11" />
+          <svg
+            x="105"
+            y="47"
+            width="24"
+            height="18"
+            viewBox="0 0 80 63"
+            overflow="hidden"
+          >
+            <image href={logo} width="400" height="63" />
+          </svg>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#lounge-marks)" />
+    </svg>
+  );
+}
 type Preferences = {
   guidelines: string;
   announcement: "anonymous" | "off" | "named";
@@ -69,7 +151,10 @@ export function LockerRoom({
   const [unread, setUnread] = useState(initial.unread);
   const pageAnchor = useRef(focus ? "&focus=" + encodeURIComponent(focus) : "");
   const acknowledged = useRef("");
-  const [safety, setSafety] = useState<LoungeMessage | null>(null),
+  const [selectedId, setSelectedId] = useState<string | null>(null),
+    [action, setAction] = useState<
+      "report-message" | "report-member" | "block" | null
+    >(null),
     [reason, setReason] = useState("spam"),
     [warning, setWarning] = useState(initial.warning);
   const [viewer, setViewer] = useState<AwardedCard | null>(null),
@@ -83,6 +168,19 @@ export function LockerRoom({
   const [announcement, setAnnouncement] = useState<Preferences["announcement"]>(
     initial.preferences?.announcement ?? "anonymous",
   );
+  const selected = rows.find((m) => m.id === selectedId);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (selected && !sheet.current?.open) sheet.current?.showModal();
+    if (!selected && sheet.current?.open) sheet.current.close();
+  }, [selected]);
+  const openActions = (id: string) => {
+    setAction(null);
+    setReason("spam");
+    setSelectedId(id);
+  };
+  const dismiss = () => sheet.current?.close();
   const box = useRef<HTMLDivElement>(null),
     key = useRef<string | null>(null),
     latest = useRef(rows.at(-1)?.id),
@@ -128,7 +226,7 @@ export function LockerRoom({
             channelDrafts.clear();
             setBody("");
             setCardId(undefined);
-            setSafety(null);
+            setSelectedId(null);
             setUnread([]);
           }
           throw Error("Lounge access unavailable.");
@@ -254,12 +352,19 @@ export function LockerRoom({
   }
   return (
     <main className={styles.lounge}>
-      <header>
-        <h1>The Locker Room</h1>
+      <div className={styles.heading}>
+        <span className={styles.roomIcon} aria-hidden="true">
+          <AppIcon name="community" />
+        </span>
+        <div className={styles.roomTitle}>
+          <h1>The Locker Room</h1>
+          <span>{channels[channel]}</span>
+        </div>
         <button onClick={() => setOptions((v) => !v)} aria-expanded={options}>
-          Preferences
+          <AppIcon name="settings" />
+          <span className={styles.srOnly}>Preferences</span>
         </button>
-      </header>
+      </div>
       <nav aria-label="Lounge channels">
         {Object.entries(channels).map(([id, name]) => (
           <Link
@@ -282,49 +387,6 @@ export function LockerRoom({
         ))}
       </nav>
       {warning && <p role="status">Message from a moderator: {warning}</p>}
-      {safety && (
-        <section className={styles.options} aria-label="Message safety">
-          <h2>Report or block</h2>
-          <label>
-            Reason{" "}
-            <select value={reason} onChange={(e) => setReason(e.target.value)}>
-              {["spam", "harassment", "scam", "privacy", "other"].map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-          </label>
-          {(["report-message", "report-member", "block"] as const)
-            .filter(
-              (a) =>
-                a === "report-message" ||
-                safety.profileId !== "00000000-0000-4000-8000-000000000001",
-            )
-            .map((a) => (
-              <button
-                key={a}
-                disabled={pending}
-                onClick={() =>
-                  void run(async () => {
-                    await command("safety", {
-                      message: safety.id,
-                      action: a,
-                      reason,
-                    });
-                    setSafety(null);
-                    refresh.current();
-                  })
-                }
-              >
-                {a === "block"
-                  ? "Block member"
-                  : a === "report-message"
-                    ? "Report message"
-                    : "Report member"}
-              </button>
-            ))}
-          <button onClick={() => setSafety(null)}>Cancel</button>
-        </section>
-      )}
       {options && (
         <form
           className={styles.options}
@@ -372,77 +434,241 @@ export function LockerRoom({
           <button disabled={pending || !agreed}>Save preferences</button>
         </form>
       )}
-      <div
-        className={styles.timeline}
-        ref={box}
-        onScroll={() => {
-          const n = box.current;
-          if (n) {
-            bottom.current = n.scrollHeight - n.scrollTop - n.clientHeight < 80;
-            if (!bottom.current && !pageAnchor.current && latest.current)
-              pageAnchor.current =
-                "&focus=" + encodeURIComponent(latest.current);
-            if (bottom.current) setNew(false);
+      <div className={styles.transcript}>
+        <ChatWallpaper />
+        <div
+          className={styles.timeline}
+          ref={box}
+          onScroll={() => {
+            const n = box.current;
+            if (n) {
+              bottom.current =
+                n.scrollHeight - n.scrollTop - n.clientHeight < 80;
+              if (!bottom.current && !pageAnchor.current && latest.current)
+                pageAnchor.current =
+                  "&focus=" + encodeURIComponent(latest.current);
+              if (bottom.current) setNew(false);
+            }
+          }}
+        >
+          {more && (
+            <button disabled={pending} onClick={() => void run(older)}>
+              Older messages
+            </button>
+          )}
+          {!rows.length && <p>No messages yet in {channels[channel]}.</p>}
+          {rows.map((m, index) => {
+            const day = chatDate.format(Date.parse(m.created));
+            const startsDay =
+              !index ||
+              day !== chatDate.format(Date.parse(rows[index - 1].created));
+            const parent = m.replyTo
+              ? rows.find((r) => r.id === m.replyTo)
+              : undefined;
+            return (
+              <article
+                data-pull={m.announcement || undefined}
+                data-own={m.profileId === initial.viewer || undefined}
+                id={"message-" + m.id}
+                key={m.id}
+              >
+                {startsDay && <span className={styles.dateLabel}>{day}</span>}
+                <div className={styles.messageRow}>
+                  {m.profileId !== initial.viewer && (
+                    <span className={styles.avatar} aria-hidden="true">
+                      {m.displayName.trim().slice(0, 2).toLocaleUpperCase()}
+                    </span>
+                  )}
+                  <div className={styles.messageContent}>
+                    <div className={styles.byline}>
+                      <strong>
+                        {m.important ? "Community announcement" : m.displayName}
+                      </strong>
+                      <span aria-hidden="true">·</span>
+                      <MessageAge created={m.created} />
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.bubble}
+                      aria-haspopup="dialog"
+                      onClick={() => openActions(m.id)}
+                    >
+                      {m.replyTo && (
+                        <span className={styles.quote}>
+                          <strong>
+                            ↳ {parent?.displayName ?? "Earlier message"}
+                          </strong>
+                          {parent?.body && <span>{parent.body}</span>}
+                        </span>
+                      )}
+                      {m.body || (m.card ? "Shared a card" : "Message actions")}
+                      <span aria-hidden="true" className={styles.sentTime}>
+                        {shortTime.format(Date.parse(m.created))}
+                      </span>
+                    </button>
+                    {m.card && <SharedCard card={m.card} onView={setViewer} />}
+                    {m.reactions.some((r) => r.total > 0) && (
+                      <div className={styles.counts}>
+                        {m.reactions
+                          .filter((r) => r.total > 0)
+                          .map((r) => (
+                            <button
+                              key={r.emoji}
+                              data-mine={r.mine || undefined}
+                              aria-label={
+                                r.emoji + " " + r.total + ", message actions"
+                              }
+                              aria-haspopup="dialog"
+                              onClick={() => openActions(m.id)}
+                            >
+                              {r.emoji} {r.total}
+                            </button>
+                          ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+      <dialog
+        ref={sheet}
+        className={styles.sheet}
+        aria-label="Message actions"
+        onClose={() => {
+          setSelectedId(null);
+          setAction(null);
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            if (
+              e.clientX < rect.left ||
+              e.clientX > rect.right ||
+              e.clientY < rect.top ||
+              e.clientY > rect.bottom
+            )
+              dismiss();
           }
         }}
       >
-        {more && (
-          <button disabled={pending} onClick={() => void run(older)}>
-            Older messages
-          </button>
-        )}
-        {!rows.length && <p>No messages yet in {channels[channel]}.</p>}
-        {rows.map((m) => (
-          <article
-            data-pull={m.announcement || undefined}
-            id={"message-" + m.id}
-            key={m.id}
-          >
-            <MessageContent
-              m={m}
-              replyName={
-                m.replyTo
-                  ? rows.find((r) => r.id === m.replyTo)?.displayName
-                  : undefined
-              }
-              onView={setViewer}
-            />
-            <footer>
-              <button onClick={() => setSafety(m)}>Report or block</button>
-              <button
-                onClick={() => {
-                  setReply(m);
-                  clearDraftKey();
-                }}
-              >
-                Reply
+        {selected && (
+          <>
+            <div className={styles.sheetHead}>
+              <strong>{selected.displayName}</strong>
+              <button aria-label="Close message actions" onClick={dismiss}>
+                ×
               </button>
-              {emojis.map((emoji) => {
-                const r = m.reactions.find((v) => v.emoji === emoji);
-                return (
+            </div>
+            <p className={styles.excerpt}>
+              {selected.body || selected.card?.name}
+            </p>
+            {action ? (
+              <>
+                {action === "block" ? (
+                  <p>Hide messages from {selected.displayName}?</p>
+                ) : (
+                  <label>
+                    Reason{" "}
+                    <select
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                    >
+                      {["spam", "harassment", "scam", "privacy", "other"].map(
+                        (r) => (
+                          <option key={r}>{r}</option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                )}
+                <div className={styles.actions}>
+                  <button onClick={dismiss}>Cancel</button>
                   <button
-                    key={emoji}
-                    disabled={pending || !prefs}
-                    aria-pressed={!!r?.mine}
+                    disabled={pending}
                     onClick={() =>
                       void run(async () => {
-                        await command("reaction", {
-                          messageId: m.id,
-                          emoji,
-                          selected: !r?.mine,
+                        await command("safety", {
+                          message: selected.id,
+                          action,
+                          reason,
                         });
+                        dismiss();
                         refresh.current();
                       })
                     }
                   >
-                    {emoji} {r?.total || ""}
+                    {action === "block" ? "Confirm block" : "Send report"}
                   </button>
-                );
-              })}
-            </footer>
-          </article>
-        ))}
-      </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className={styles.emojis} aria-label="Reactions">
+                  {emojis.map((emoji) => {
+                    const mine = !!selected.reactions.find(
+                      (r) => r.emoji === emoji,
+                    )?.mine;
+                    return (
+                      <button
+                        key={emoji}
+                        aria-pressed={mine}
+                        disabled={pending || !prefs}
+                        onClick={() =>
+                          void run(async () => {
+                            await command("reaction", {
+                              messageId: selected.id,
+                              emoji,
+                              selected: !mine,
+                            });
+                            dismiss();
+                            refresh.current();
+                          })
+                        }
+                      >
+                        {emoji}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className={styles.actions}>
+                  <button
+                    onClick={() => {
+                      setReply(selected);
+                      clearDraftKey();
+                      dismiss();
+                      requestAnimationFrame(() => composer.current?.focus());
+                    }}
+                  >
+                    Reply
+                  </button>
+                  {selected.profileId !== initial.viewer && (
+                    <>
+                      <button onClick={() => setAction("report-message")}>
+                        Report message
+                      </button>
+                      {selected.profileId !==
+                        "00000000-0000-4000-8000-000000000001" && (
+                        <>
+                          <button onClick={() => setAction("report-member")}>
+                            Report member
+                          </button>
+                          <button onClick={() => setAction("block")}>
+                            Block member
+                          </button>
+                        </>
+                      )}
+                    </>
+                  )}
+                </div>
+              </>
+            )}
+            {error && <p role="alert">{error}</p>}
+          </>
+        )}
+      </dialog>
       {(newMessages || pageAnchor.current) && (
         <button
           onClick={() => {
@@ -542,12 +768,15 @@ export function LockerRoom({
             "/fantasy/cards" + (channel === "main" ? "" : "?sport=" + channel)
           }
         >
-          Share an owned card
+          <span aria-hidden="true">＋</span>
+          <span className={styles.srOnly}>Share an owned card</span>
         </Link>
         <label>
-          Message {channels[channel]}
+          <span className={styles.srOnly}>Message {channels[channel]}</span>
           <textarea
-            rows={2}
+            ref={composer}
+            placeholder="Type a message…"
+            rows={1}
             value={body}
             maxLength={500}
             onChange={(e) => {
@@ -558,11 +787,12 @@ export function LockerRoom({
           />
         </label>
         <button disabled={pending || !prefs || !(body.trim() || cardId)}>
-          Send
+          <AppIcon name="arrow" />
+          <span className={styles.srOnly}>Send</span>
         </button>
       </form>
       {!connected && <small role="status">Connecting to live messages…</small>}
-      {error && <p role="alert">{error}</p>}
+      {error && !selected && <p role="alert">{error}</p>}
       {viewer && (
         <CollectibleViewer
           card={viewer}
@@ -574,37 +804,21 @@ export function LockerRoom({
   );
 }
 
-const MessageContent = memo(function MessageContent({
-  m,
-  replyName,
+const SharedCard = memo(function SharedCard({
+  card,
   onView,
 }: {
-  m: LoungeMessage;
-  replyName?: string;
-  onView: (card: AwardedCard | null) => void;
+  card: AwardedCard;
+  onView: (card: AwardedCard) => void;
 }) {
   return (
-    <>
-      <header>
-        <strong>
-          {m.important ? "Community announcement · " : ""}
-          {m.displayName}
-        </strong>
-        <time dateTime={m.created}>{clock.format(new Date(m.created))}</time>
-      </header>
-      {m.replyTo && <small>Reply to {replyName ?? "an earlier message"}</small>}
-      {m.body && <p>{m.body}</p>}
-      {m.card && (
-        <button
-          className={styles.card}
-          aria-label={"Open shared " + m.card.name}
-          onClick={() => onView(m.card)}
-        >
-          <FantasyCardArtwork card={m.card} faceOnly />
-          <strong>{m.card.name}</strong>
-          <span>{m.card.tier.replaceAll("_", " ")} · View card</span>
-        </button>
-      )}
-    </>
+    <button
+      className={styles.card}
+      aria-label={"Open shared " + card.name}
+      onClick={() => onView(card)}
+    >
+      <FantasyCardArtwork card={card} faceOnly />
+      <span>{card.tier.replaceAll("_", " ")} · View card</span>
+    </button>
   );
 });
