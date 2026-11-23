@@ -1,0 +1,97 @@
+{
+  "production": {
+    "at": "2026-11-23T00:09:59.531Z",
+    "id": "dpl_FRdwn9sKY2R8VqfA1xdQEoUcbP4f",
+    "host": "docked-production-mlb9e2kci-briant-s-projects.vercel.app",
+    "source": "b85d18a34b43047d7b6acd14cd560ad68115fe03",
+    "prior": "dpl_2m65qA45qfr7hX2fp1GBYobvvDAD",
+    "checks": [
+      {
+        "path": "/app/login",
+        "status": 200,
+        "requestId": "syd1::syd1::qgl7p-1795392595292-491949470a60"
+      },
+      {
+        "path": "/api/locker-room?channel=afl",
+        "status": 401,
+        "requestId": "syd1::syd1::f5wcp-1795392596278-baa1ed1c2462"
+      },
+      {
+        "path": "/api/locker-room?channel=afl&scope=unread",
+        "status": 401,
+        "requestId": "syd1::syd1::tgpf4-1795392597672-ab139212da2e"
+      },
+      {
+        "path": "/api/personal-team?sport=afl&mode=OPEN",
+        "status": 401,
+        "requestId": "syd1::syd1::frfww-1795392597751-9e453432f17d"
+      },
+      {
+        "path": "/api/marketplace?sport=afl",
+        "status": 401,
+        "requestId": "syd1::syd1::cf77z-1795392597857-8e621a6f5188"
+      },
+      {
+        "path": "/api/fantasy/collection?sport=nfl&sort=average",
+        "status": 401,
+        "requestId": "syd1::syd1::45lgc-1795392598117-44325d8eb8c5"
+      }
+    ]
+  },
+  "staging": {
+    "at": "2026-11-23T00:01:34.899Z",
+    "deployment": "dpl_FRdwn9sKY2R8VqfA1xdQEoUcbP4f",
+    "checks": [
+      {
+        "path": "/app/login",
+        "status": 200
+      },
+      {
+        "path": "/api/locker-room?channel=afl",
+        "status": 401
+      },
+      {
+        "path": "/api/locker-room?channel=afl&scope=unread",
+        "status": 401
+      },
+      {
+        "path": "/api/personal-team?sport=afl&mode=OPEN",
+        "status": 401
+      },
+      {
+        "path": "/api/marketplace?sport=afl",
+        "status": 401
+      },
+      {
+        "path": "/api/fantasy/collection?sport=nfl&sort=average",
+        "status": 401
+      }
+    ]
+  },
+  "assetVerification": {
+    "at": "2026-11-23T00:09:57.702Z",
+    "id": "dpl_FRdwn9sKY2R8VqfA1xdQEoUcbP4f",
+    "host": "docked.com.au",
+    "stylesheetCount": 4,
+    "compactField": true,
+    "cardPicker": true
+  },
+  "downloadComparedWithSource": true,
+  "sourceNoticeVerified": true,
+  "restoredTables": 599,
+  "protectedRecordsUnchanged": true,
+  "matchedTables": 22,
+  "integrity": {
+    "scored": 0,
+    "transfers": false,
+    "lounge": true,
+    "holds": 1,
+    "journal_errors": 0,
+    "supply_errors": 0,
+    "ownership_errors": 0
+  },
+  "migrationsApplied": 0,
+  "physicalAndroidTest": false,
+  "nflPublished": 374,
+  "season": 2025
+}
