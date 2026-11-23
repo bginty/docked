@@ -6,7 +6,7 @@ export function OwnerViewSwitch({ customer = false }: { customer?: boolean }) {
       method="post"
       action={"/api/owner-view?mode=" + (customer ? "owner" : "customer")}
     >
-      <button className="button secondary" type="submit">
+      <button className="pack-control primary" type="submit">
         {customer ? "Return to Owner Dashboard" : "View as Customer"}
       </button>
     </form>
@@ -73,7 +73,7 @@ export function LogoutControls({
   return (
     <div className="actions">
       <button
-        className="button secondary"
+        className="pack-control primary"
         disabled={busy}
         onClick={() => void logout(false)}
       >
@@ -81,7 +81,7 @@ export function LogoutControls({
       </button>
       {allDevices && (
         <button
-          className="button secondary"
+          className="pack-control primary"
           disabled={busy}
           onClick={() => void logout(true)}
         >

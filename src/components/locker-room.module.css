@@ -413,6 +413,11 @@
   text-align: start;
 }
 @media (max-width: 760px) {
+  .lounge .bubble {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    padding: 0.4rem 0.65rem;
+  }
   .lounge {
     block-size: calc(100dvh - 8rem);
     min-block-size: 12rem;
