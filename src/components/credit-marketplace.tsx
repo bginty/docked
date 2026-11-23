@@ -458,8 +458,7 @@ function MemberMarketplace({ member }: { member: string }) {
                 {s.received.name} #{s.received.serial}.
               </p>
               <p>
-                {s.incoming ? "The other member pays" : "You pay"} {s.fee}{" "}
-                credits on completion.
+                {s.fee === 0 ? "Free card swap for both members." : `Recorded proposer fee: ${s.fee} credits.`}
               </p>
               {s.status === "OPEN" && (
                 <>
@@ -473,7 +472,7 @@ function MemberMarketplace({ member }: { member: string }) {
                           void send({
                             kind: "accept-swap",
                             offer: s.id,
-                            fee: 50,
+                            fee: 0,
                           })
                         }
                       >

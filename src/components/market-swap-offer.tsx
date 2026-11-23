@@ -26,7 +26,7 @@ export function MarketSwapOffer({
     <details>
       <summary>{parent ? "Make counteroffer" : "Offer a card swap"}</summary>
       <p>
-        You receive {name}. You pay 50 credits only if the other member accepts.
+        You receive {name}. Neither member pays a fee.
       </p>
       <label>
         You give{" "}
@@ -48,7 +48,7 @@ export function MarketSwapOffer({
             kind: "offer-swap",
             offered: give,
             requested,
-            fee: 50,
+            fee: 0,
             ...(parent ? { parent } : {}),
           })
         }
