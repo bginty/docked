@@ -62,7 +62,9 @@ try {
   const incidents =
     process.argv.includes("--incidents") ||
     process.argv.includes("--final-controls");
+  const affordable = process.argv.includes("--affordable");
   const gameplay =
+    affordable ||
     process.argv.includes("--gameplay") ||
     collection ||
     market ||
@@ -80,20 +82,22 @@ try {
       ...(gameplay
         ? [
             "--test",
-            `--test-name-pattern=${market ? "Commercial marketplace" : collection ? "Commercial collection" : incidents ? "Operational incidents" : social ? "Commercial social" : publicGameplay ? `${process.argv.includes("--nfl") ? "NFL" : process.argv.includes("--nrl") ? "NRL" : "AFL"} public member` : process.argv.includes("--nrl") ? "NRL" : "AFL"}`,
-            market
-              ? "tests/database/commercial-marketplace.test.ts"
-              : collection
-                ? "tests/database/commercial-preserved-collection.test.ts"
-                : incidents
-                  ? process.argv.includes("--final-controls")
-                    ? "tests/database/operational-final.test.ts"
-                    : "tests/database/operational-incidents.test.ts"
-                  : social
-                    ? "tests/database/commercial-social.test.ts"
-                    : publicGameplay
-                      ? "tests/database/public-customer.test.ts"
-                      : "tests/database/commercial-lineup.test.ts",
+            `--test-name-pattern=${affordable ? "Affordable credit receipts" : market ? "Commercial marketplace" : collection ? "Commercial collection" : incidents ? "Operational incidents" : social ? "Commercial social" : publicGameplay ? `${process.argv.includes("--nfl") ? "NFL" : process.argv.includes("--nrl") ? "NRL" : "AFL"} public member` : process.argv.includes("--nrl") ? "NRL" : "AFL"}`,
+            affordable
+              ? "tests/database/affordable-credit-products.test.ts"
+              : market
+                ? "tests/database/commercial-marketplace.test.ts"
+                : collection
+                  ? "tests/database/commercial-preserved-collection.test.ts"
+                  : incidents
+                    ? process.argv.includes("--final-controls")
+                      ? "tests/database/operational-final.test.ts"
+                      : "tests/database/operational-incidents.test.ts"
+                    : social
+                      ? "tests/database/commercial-social.test.ts"
+                      : publicGameplay
+                        ? "tests/database/public-customer.test.ts"
+                        : "tests/database/commercial-lineup.test.ts",
           ]
         : [
             process.argv.includes("--lifetime-import")
