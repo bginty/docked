@@ -281,7 +281,9 @@ export function AppShell({
           </header>
           <PwaStatus allowInstall={destination === "/fantasy/profile"} />
           <div className="app-content">
-            {customerView && <CustomerViewBanner />}
+            {customerView && path === "/fantasy/profile" && (
+              <CustomerViewBanner />
+            )}
             {!browseOnly &&
             [
               "/fantasy/play",

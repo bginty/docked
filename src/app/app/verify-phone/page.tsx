@@ -1,4 +1,4 @@
-import { CustomerViewBanner } from "@/components/account-navigation";
+import Link from "next/link";
 import { identity } from "@/server/auth";
 import { redirect } from "next/navigation";
 import { onboardingIdentity } from "@/server/onboarding-identity";
@@ -12,7 +12,9 @@ export default async function VerifyPhone() {
   if (who.mfaRequired && who.aal !== "aal2")
     redirect("/mfa?next=/app/verify-phone");
   if (verifiedPhone(who.user)) redirect("/app/onboarding");
-  const navigation = (await identity())?.customerView && <CustomerViewBanner />;
+  const navigation = (await identity())?.customerView && (
+    <Link href="/fantasy/profile">Back to Profile</Link>
+  );
   if (!phoneDeliveryReady())
     return (
       <section>

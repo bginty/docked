@@ -1,7 +1,4 @@
-import {
-  LogoutControls,
-  CustomerViewBanner,
-} from "@/components/account-navigation";
+import { LogoutControls } from "@/components/account-navigation";
 import Link from "next/link";
 import { identity } from "@/server/auth";
 import { config } from "@/server/config";
@@ -24,7 +21,6 @@ export default async function Dashboard() {
           <AccessGate configured={settings.database && settings.auth} />
         ) : (
           <>
-            {who.customerView && <CustomerViewBanner />}
             <nav className="tab-nav" aria-label="Account settings">
               <Link href="/fantasy/profile">My profile</Link>
               <Link href="/profile#edit">Community profile</Link>

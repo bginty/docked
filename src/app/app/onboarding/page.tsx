@@ -1,4 +1,4 @@
-import { CustomerViewBanner } from "@/components/account-navigation";
+import Link from "next/link";
 import { identity } from "@/server/auth";
 import { redirect } from "next/navigation";
 import { onboardingIdentity } from "@/server/onboarding-identity";
@@ -16,9 +16,15 @@ export default async function AppOnboarding() {
   if (publicCustomersEnabled() && !verifiedPhone(who.user))
     redirect("/app/verify-phone");
   const state = await appOnboardingState(who.user.id);
+  if (!state.configurationPending && state.completed && !state.legalRequired)
+    redirect("/fantasy/play");
+  const navigation = (await identity())?.customerView && (
+    <Link href="/fantasy/profile">Back to Profile</Link>
+  );
   if (state.configurationPending)
     return (
       <>
+        {navigation}
         <h1>Account setup pending</h1>
         <p>
           Australian account setup is awaiting its regional configuration. Your
@@ -30,10 +36,14 @@ export default async function AppOnboarding() {
         </p>
       </>
     );
-  if (state.completed && !state.legalRequired) redirect("/fantasy/play");
   return (
     <>
-      {(await identity())?.customerView && <CustomerViewBanner resume />}
+      {navigation && (
+        <nav className="actions" aria-label="Customer navigation">
+          {navigation}
+          <Link className="button secondary" href="/fantasy/play">Continue browsing</Link>
+        </nav>
+      )}
       <AppOnboardingForm
         legalRequired={state.legalRequired}
         usernameRequired={state.usernameRequired}

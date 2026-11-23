@@ -98,8 +98,10 @@ export default async function FantasyPage({
   // Account presentation must not depend on the private-beta gameplay reader.
   // Collection/entry aggregates still come from the authenticated summary API.
   if (publicCustomersEnabled() && ["profile", "market"].includes(tab)) {
+    let ownerProfile = false;
     try {
       const who = await boundedRead(requireIdentity());
+      ownerProfile = tab === "profile" && who.customerView === true;
       const selectedSport = workspaceSport(
         (await searchParams).sport,
         (await cookies()).get(activeSportCookie)?.value,
@@ -137,7 +139,7 @@ export default async function FantasyPage({
       const account = privateAccountSummary(who.user);
       const social = await boundedRead(ownProfileIdentity()).catch(() => ({}));
       return (
-        <AppShell authenticated>
+        <AppShell authenticated customerView={ownerProfile}>
           <LogoutControls allDevices />
           <ProfileOverview
             data={{
@@ -151,6 +153,12 @@ export default async function FantasyPage({
       );
     } catch (error) {
       const kind = memberAccessFailure(error);
+      if (ownerProfile && kind === "service")
+        return (
+          <AppShell authenticated customerView>
+            <FantasyLoadError compact />
+          </AppShell>
+        );
       return (
         <FantasyLoadError
           authRequired={kind === "authentication"}
