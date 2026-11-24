@@ -18,6 +18,7 @@ import {
 import { limitedRarities, rarityRule } from "../src/core/card-rarity";
 import type { OwnerPackAwardCommand } from "../src/core/owner-pack-awards";
 import { currentRosterPostgresChecks } from "./current-rosters-postgres-checks";
+import { checkApplePackJourney } from "./apple-pack-review-checks";
 
 const url = new URL(process.env.COMMERCIAL_ACCEPTANCE_DB ?? "");
 assert.equal(url.hostname, "127.0.0.1");
@@ -214,6 +215,7 @@ async function bootstrap() {
   await admin.unsafe(
     source("supabase/migrations/20261101120754_commercial_google_ledger.sql"),
   );
+  await admin.unsafe(source("supabase/migrations/20261124150000_apple_commercial_receipts.sql"));
   await admin.unsafe(
     actualFunction(
       "supabase/migrations/20261109232124_operational_incident_review.sql",
@@ -339,6 +341,10 @@ async function bootstrap() {
 
 async function main() {
   await bootstrap();
+  if (process.argv.includes("--apple-packs")) {
+    await checkApplePackJourney(admin, ledger, recipient, other);
+    return;
+  }
   let first: Awaited<ReturnType<typeof award>>;
   await check(
     "exact mixed award creates two sealed packs and ten permanent cards without monetary mutation",

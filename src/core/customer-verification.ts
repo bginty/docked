@@ -23,8 +23,10 @@ export async function customerVerification(
         headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },
       },
     );
-  const webView = /Android/i.test(request.headers.get("user-agent") ?? "") &&
-    /; wv\)/i.test(request.headers.get("user-agent") ?? "");
+  const agent = request.headers.get("user-agent") ?? "";
+  // This marker only chooses the error presentation. Admission and token
+  // verification use the same checks on every client.
+  const webView = /\bDockedIOS\b/.test(agent) || (/Android/i.test(agent) && /; wv\)/i.test(agent));
   // Capacitor replaces main-frame HTTP errors with its offline shell. Send
   // this client to a token-free explanation after rejecting the request.
   const failure = (reason: "invalid" | "expired" | "unavailable", message: string, status: number) =>

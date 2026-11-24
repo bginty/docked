@@ -35,6 +35,27 @@ test("Owner report uses dated AUD journals, segregates TEST receipts, excludes h
         "utf8",
       ),
     );
+    await pg.exec(`
+      alter table commercial_billing.receipts add column provider text not null default 'google';
+      alter table commercial_billing.packs add column award_id uuid;
+      update commercial_billing.journals set id='a:charge' where id='one';
+      update commercial_billing.lines set journal='a:charge' where journal='one';
+      insert into commercial_billing.receipts values('iphone','commercial',true,64,700,'REVIEW','apple');
+      insert into commercial_billing.journals values
+        ('iphone:charge','2026-11-20 14:00Z','AUD_CENTS','iphone'),
+        ('iphone:refund:initial','2026-11-20 18:00Z','AUD_CENTS','iphone'),
+        ('iphone:refund:reversed','2026-11-21 16:00Z','AUD_CENTS','iphone');
+      insert into commercial_billing.lines values
+        ('iphone:charge','provider:apple:receivable',700),
+        ('iphone:refund:initial','provider:apple:receivable',-700),
+        ('iphone:refund:reversed','provider:apple:receivable',700);
+    `);
+    await pg.exec(
+      readFileSync(
+        "supabase/migrations/20261124150200_apple_commercial_reporting.sql",
+        "utf8",
+      ),
+    );
     const q =
       "select private.owner_commercial_summary('2026-11-20 13:00Z','2026-11-22 13:00Z') summary";
     await pg.exec("set role authenticated");
@@ -48,10 +69,10 @@ test("Owner report uses dated AUD journals, segregates TEST receipts, excludes h
       summary: import("../../src/core/public-owner-summary").PublicOwnerSummary;
     }>(q);
     assert.deepEqual(s.days, [
-      { day: "2026-11-21", customers: 1, sales: 4900, refunds: 0 },
-      { day: "2026-11-22", customers: 0, sales: 0, refunds: 4900 },
+      { day: "2026-11-21", customers: 1, sales: 5600, refunds: 700 },
+      { day: "2026-11-22", customers: 0, sales: 0, refunds: 4200 },
     ]);
-    assert.equal(s.chargeTax, 445);
+    assert.equal(s.chargeTax, 509);
     assert.equal(s.outstanding, 0);
     assert.equal(s.pending, 1);
     assert.equal(s.verified, 1);

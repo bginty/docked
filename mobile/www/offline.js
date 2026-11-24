@@ -3,7 +3,7 @@ let opening = false;
 function reconnect() {
   if (!retryUrl || opening) return;
   opening = true;
-  document.getElementById("connection-status").textContent = "Opening Docked Preview…";
+  document.getElementById("connection-status").textContent = __DOCKED_RETRY_STATUS__;
   window.location.replace(retryUrl);
 }
 document.getElementById("retry").addEventListener("click", reconnect);

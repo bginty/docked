@@ -2,5 +2,11 @@
   "enabled": false,
   "environment": "sandbox",
   "origin": "https://docked.com.au",
-  "products": []
+  "products": [],
+  "releaseProducts": {
+    "au.com.docked.credits700.v1": 700,
+    "au.com.docked.credits1900.v1": 1900,
+    "au.com.docked.credits4900.v1": 4900,
+    "au.com.docked.credits9900.v1": 9900
+  }
 }

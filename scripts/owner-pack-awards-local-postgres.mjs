@@ -31,7 +31,8 @@ const pg = new EmbeddedPostgres({
   user: "postgres",
   password,
   port,
-  persistent: false,
+  // This runner owns cleanup; the library's single removal can race Windows releasing its handles.
+  persistent: true,
   createPostgresUser: false,
   authMethod: "scram-sha-256",
   initdbFlags: ["--encoding=UTF8", "--locale=C"],
@@ -65,7 +66,7 @@ try {
   code = await new Promise((done, fail) => {
     const child = spawn(
       process.execPath,
-      ["--import", "tsx", "scripts/owner-pack-awards-postgres.ts"],
+      ["--import", "tsx", "scripts/owner-pack-awards-postgres.ts", ...(process.argv.includes("--apple-packs") ? ["--apple-packs"] : [])],
       {
         stdio: "inherit",
         env: { ...process.env, COMMERCIAL_ACCEPTANCE_DB: connection.href },
@@ -76,6 +77,6 @@ try {
   });
 } finally {
   await pg.stop();
-  rmSync(directory, { recursive: true, force: true });
+  rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 250 });
 }
 process.exit(code);

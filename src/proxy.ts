@@ -10,8 +10,18 @@ import { retiredProductPath } from "@/core/retired-product";
 import { isolatedV30Transport } from "@/server/isolated-v30-transport";
 import { rejectedSessionCookies } from "@/core/rejected-session-cookies";
 import { memberReturnPath } from "@/core/member-access-recovery";
+import {
+  appleReviewOrigin,
+  firstPartyApplePreview,
+} from "@/core/isolated-public-preview.mjs";
 import type { CookieOptions } from "@supabase/ssr";
 export async function proxy(request: NextRequest) {
+  const appleReview = firstPartyApplePreview(process.env);
+  if (appleReview !== (request.nextUrl.origin === appleReviewOrigin))
+    return new NextResponse(null, {
+      status: 404,
+      headers: { "Cache-Control": "private, no-store" },
+    });
   if (
     assertPackHostedAcceptance(process.env) &&
     !packAcceptancePathAllowed(request.nextUrl.pathname, request.method)
@@ -29,6 +39,16 @@ export async function proxy(request: NextRequest) {
   )
     return NextResponse.next();
   assertDeploymentEnvironment(process.env);
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    [
+      "/.well-known/apple-app-site-association",
+      "/.well-known/docked-apple-review",
+    ].includes(request.nextUrl.pathname)
+  ) {
+    // Association and isolated startup metadata are read before a member signs in.
+    return NextResponse.next();
+  }
   if (retiredProductPath(request.nextUrl.pathname)) {
     const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
     return request.nextUrl.pathname.startsWith("/api/")
@@ -78,6 +98,50 @@ export async function proxy(request: NextRequest) {
   const result = await client.auth
     .getUser()
     .catch((error: unknown) => ({ error }));
+  if (
+    appleReview &&
+    result.error &&
+    originalNames.some((name) =>
+      /^sb-bckkllmndoxzpzdqrevb-auth-token(?:\.\d+)?$/.test(name),
+    ) &&
+    !rejectedSessionCookies(
+      result.error,
+      originalNames,
+      process.env.NEXT_PUBLIC_SUPABASE_URL,
+    ).length
+  )
+    return new NextResponse("Review session could not be verified.", {
+      status: 503,
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  if (appleReview && "data" in result && result.data.user) {
+    const { appleReviewTransportAllowed } =
+      await import("@/server/apple-review-transport");
+    if (
+      !(await appleReviewTransportAllowed(
+        request.nextUrl.origin,
+        result.data.user,
+      ).catch(() => false))
+    ) {
+      const localSignout =
+        request.method === "POST" &&
+        request.nextUrl.pathname === "/api/auth" &&
+        Number(request.headers.get("content-length") ?? 0) <= 1024 &&
+        (await request
+          .clone()
+          .json()
+          .then(
+            (body) =>
+              body?.action === "logout" && (body.scope ?? "local") === "local",
+          )
+          .catch(() => false));
+      if (!localSignout)
+        return new NextResponse("Review account access unavailable.", {
+          status: 403,
+          headers: { "Cache-Control": "private, no-store" },
+        });
+    }
+  }
   const rejected = rejectedSessionCookies(
     result.error,
     originalNames,

@@ -16,13 +16,18 @@ export function storeInternalTarget(env) {
     throw Error(
       "Internal test manifest must retain all public and financial gates",
     );
+  const platform = env.DOCKED_STORE_PLATFORM === "ios" ? "ios" : "android";
   return Object.freeze({
     mode: "store-internal",
+    platform,
     origin: "https://docked.com.au",
     entryUrl: "https://docked.com.au/app",
     inspect: false,
     cleartext: false,
-    webDir: "mobile/generated/store-internal",
+    webDir:
+      platform === "ios"
+        ? "mobile/generated/ios-store"
+        : "mobile/generated/store-internal",
     manifest,
   });
 }

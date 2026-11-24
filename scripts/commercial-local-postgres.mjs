@@ -2,11 +2,11 @@
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:net";
 import { spawn } from "node:child_process";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
 const runtime = resolve(
-  "tmp/free-play-postgres-runtime/node_modules/embedded-postgres",
+  process.env.DOCKED_LOCAL_PG_MODULE ?? "tmp/free-play-postgres-runtime/node_modules/embedded-postgres",
 );
 if (
   JSON.parse(readFileSync(resolve(runtime, "package.json"), "utf8")).version !==
@@ -114,7 +114,11 @@ try {
                         ? "scripts/commercial-report-snapshot.ts"
                         : process.argv.includes("--retention")
                           ? "scripts/commercial-retention-postgres.ts"
-                          : "scripts/commercial-billing-postgres.ts",
+                          : process.argv.includes("--apple-receipts")
+                            ? "scripts/apple-commercial-receipts-postgres.ts"
+                            : process.argv.includes("--apple-review")
+                              ? "scripts/apple-review-postgres.ts"
+                              : "scripts/commercial-billing-postgres.ts",
           ]),
       ...(process.argv.includes("--browser") ? ["--browser"] : []),
       ...(process.argv.includes("--founder-email-drill")
@@ -145,7 +149,7 @@ try {
   if (started) {
     const stop = await run(
       resolve(
-        "tmp/free-play-postgres-runtime/node_modules/@embedded-postgres/windows-x64/native/bin/pg_ctl.exe",
+        dirname(runtime), "@embedded-postgres/windows-x64/native/bin/pg_ctl.exe",
       ),
       ["-D", directory, "-m", "fast", "-w", "-t", "30", "stop"],
       process.env,

@@ -4,6 +4,8 @@
   "territory": "AU",
   "environment": "Sandbox",
   "products": [
+    { "suggestedId": "au.com.docked.credits700.v1", "type": "consumable", "credits": 700, "targetPriceAUD": "7.00" },
+    { "suggestedId": "au.com.docked.credits1900.v1", "type": "consumable", "credits": 1900, "targetPriceAUD": "19.00" },
     { "suggestedId": "au.com.docked.credits4900.v1", "type": "consumable", "credits": 4900, "targetPriceAUD": "49.00" },
     { "suggestedId": "au.com.docked.credits9900.v1", "type": "consumable", "credits": 9900, "targetPriceAUD": "99.00" }
   ],

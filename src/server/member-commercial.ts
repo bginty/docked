@@ -10,8 +10,12 @@ import { storeAccountId } from "./store-purchase-verification";
 import { currentConsentVersions } from "../core/auth-readiness";
 import { CommercialMemberView } from "./commercial-member-view";
 import { commercialCard } from "../core/commercial-presentation";
-import { isolatedPreviewReadOnlyIdentity } from "../core/isolated-public-preview.mjs";
+import {
+  firstPartyApplePreview,
+  isolatedPreviewReadOnlyIdentity,
+} from "../core/isolated-public-preview.mjs";
 import { isolatedBillingIdentity } from "../core/isolated-billing-acceptance";
+import { appleFullPreview } from "../core/apple-review-window";
 import { BillingOpsMonitor } from "./billing-ops-monitor";
 import type { Sql } from "postgres";
 import { CommercialMarketView } from "./commercial-market-view";
@@ -36,9 +40,14 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
     who.user.id,
     who.user.email,
   );
+  const appleReviewer = who.user.id === process.env.DOCKED_APPLE_REVIEW_MEMBER;
+  const applePackReviewer = appleReviewer && appleFullPreview(process.env);
   const checkoutEnabled =
-    process.env.DOCKED_COMMERCIAL_CHECKOUT === "true" || acceptance;
+    !appleReviewer &&
+    (process.env.DOCKED_COMMERCIAL_CHECKOUT === "true" || acceptance);
   const assertTransactionIdentity = () => {
+    if (appleReviewer)
+      throw Error("Apple review account uses the Sandbox wallet");
     if (isolatedReadOnly && !acceptance)
       throw Error(
         "Isolated public acceptance is read-only for commercial records",
@@ -79,6 +88,26 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
   )
     throw new CommercialRateLimit("Please retry shortly");
   const { ledger, verifier, worker } = await commercialRuntime();
+  const withPack = async <T>(
+    op: (check: (tx: Sql) => Promise<void>) => Promise<T>,
+  ): Promise<T> => {
+    if (!applePackReviewer) {
+      assertTransactionIdentity();
+      return op(authorize);
+    }
+    if (ledger.environment !== "acceptance")
+      throw Error("Isolated Preview required");
+    const { withApplePreviewPacks } = await import("./member-apple-review");
+    const { assertApplePreviewInventory } =
+      await import("./apple-preview-pack");
+    return withApplePreviewPacks(who, () =>
+      op(async (tx) => {
+        await authorize();
+        await tx`select commercial_billing.lock_roster_issuance()`;
+        await assertApplePreviewInventory(tx);
+      }),
+    );
+  };
   const monitor = new BillingOpsMonitor(ledger.sql);
   const marketEnabled = process.env.DOCKED_COMMERCIAL_MARKETPLACE === "true";
   const marketActor = async (tx: Sql) => {
@@ -95,6 +124,18 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
   };
   return {
     member: who.user.id,
+    applePurchaseAccess: () => {
+      assertTransactionIdentity();
+      if (
+        !checkoutEnabled ||
+        acceptance ||
+        ledger.environment !== "commercial" ||
+        process.env.DOCKED_APPLE_COMMERCIAL_CHECKOUT !== "true" ||
+        process.env.DOCKED_APPLE_COMMERCIAL_SERVICE !== "true"
+      )
+        throw Error("Apple checkout disabled");
+      return { authorize, ledger };
+    },
     view: new CommercialMemberView(
       ledger,
       who.user.id,
@@ -118,6 +159,22 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
         return row?.details.result ?? null;
       }),
     market: async (body: unknown) => {
+      if (
+        applePackReviewer &&
+        firstPartyApplePreview(process.env) &&
+        marketEnabled
+      ) {
+        return withPack((check) =>
+          ledger.command(who.user.id, body, {
+            actor: async (tx) => {
+              await check(tx);
+              await marketActor(tx);
+            },
+            party: marketParty,
+            tradingEnabled: marketEnabled,
+          }),
+        );
+      }
       assertTransactionIdentity();
       return ledger.command(who.user.id, body, {
         actor: marketActor,
@@ -204,7 +261,7 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
     reconcile: async () => {
       assertTransactionIdentity();
       const refs =
-        await ledger.sql`select key from commercial_billing.receipts where member_id=${who.user.id} order by updated_at,key limit 4`;
+        await ledger.sql`select key from commercial_billing.receipts where member_id=${who.user.id} and provider='google' order by updated_at,key limit 4`;
       for (const row of refs) {
         const ref = await ledger.reference(row.key);
         if (ref) {
@@ -222,7 +279,6 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
       return { checked: refs.length, morePossible: refs.length === 4 };
     },
     buyPack: async (body: unknown) => {
-      assertTransactionIdentity();
       const v = z
         .object({
           request: z.string().uuid(),
@@ -235,14 +291,15 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
         })
         .strict()
         .parse(body);
-      return monitor.run("pack", () =>
-        timePurchase("purchase_transaction", () =>
-          ledger.buyPack(who.user.id, v.request, v, authorize),
+      return withPack((check) =>
+        monitor.run("pack", () =>
+          timePurchase("purchase_transaction", () =>
+            ledger.buyPack(who.user.id, v.request, v, check),
+          ),
         ),
       );
     },
     openPack: async (body: unknown) => {
-      assertTransactionIdentity();
       const { id } = z
         .object({
           id: z.string().uuid(),
@@ -250,9 +307,11 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
         })
         .strict()
         .parse(body);
-      const r = await monitor.run("pack", () =>
-        timePurchase("purchase_transaction", () =>
-          ledger.openPack(who.user.id, id, authorize),
+      const r = await withPack((check) =>
+        monitor.run("pack", () =>
+          timePurchase("purchase_transaction", () =>
+            ledger.openPack(who.user.id, id, check),
+          ),
         ),
       );
       return {

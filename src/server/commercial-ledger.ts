@@ -11,11 +11,13 @@ import { z } from "zod";
 import {
   assertCommercialApproval,
   commercialPack,
+  commercialAppleProducts,
   commercialProducts,
   commercialSports,
   integer,
   type BillingEnvironment,
   type CommercialReceipt,
+  type CommercialProvider,
   type CommercialSport,
 } from "../core/commercial-billing";
 import { drawPackRarity } from "../core/card-economy";
@@ -33,6 +35,20 @@ import {
 type Authorize = (tx: Sql, member: string) => Promise<void>;
 type AuthorizeOwner = (tx: Sql) => Promise<void>;
 import { eligibleMarketPack, spendableCreditLot } from "./market-funding";
+import storeRelease from "../../config/mobile-store-release.json";
+
+export function commercialReceiptKey(
+  provider: CommercialProvider,
+  reference: string,
+) {
+  const prefix =
+    provider === "apple"
+      ? `apple:${storeRelease.appleBundleId}`
+      : "docked.fantasy";
+  return createHash("sha256")
+    .update(prefix + "\0" + reference)
+    .digest("hex");
+}
 
 type Funding = { lot: string; receipt: string; amount: number }[];
 type PackProduct = ReturnType<typeof commercialPack>;
@@ -143,7 +159,13 @@ export class CommercialLedger {
     if (r.length)
       throw Error("Account review required before spending or purchasing");
   }
-  async checkout(member: string, authorize: Authorize) {
+  async checkout(
+    member: string,
+    authorize: Authorize,
+    provider: CommercialProvider = "google",
+  ) {
+    const allowed =
+      provider === "apple" ? commercialAppleProducts : commercialProducts;
     return this.sql.begin(async (transaction) => {
       const tx = transaction as unknown as Sql;
       await this.control(tx, "sales_enabled");
@@ -153,7 +175,7 @@ export class CommercialLedger {
         await tx`select id,credits,aud_cents,version from commercial_billing.products where approved order by id`;
       return products
         .filter((p) =>
-          commercialProducts.some(
+          allowed.some(
             (c) =>
               c.id === p.id &&
               c.credits === integer(p.credits) &&
@@ -176,18 +198,38 @@ export class CommercialLedger {
     newCheckout = true,
   ) {
     uuid.parse(member);
+    const provider = r.provider ?? "google";
+    const apple = provider === "apple";
+    const actor = apple ? "apple-verifier" : "google-verifier";
+    const receivable = `provider:${provider}:receivable`;
     if (
       r.environment !== this.environment ||
       !r.account ||
-      r.key !==
-        createHash("sha256")
-          .update("docked.fantasy\0" + token)
-          .digest("hex")
+      r.key !== commercialReceiptKey(provider, token) ||
+      (apple &&
+        (!/^\d{1,32}$/.test(token) ||
+          r.orderId !== token ||
+          !uuid.safeParse(r.account).success ||
+          r.account !== r.account.toLowerCase() ||
+          r.providerAt === null ||
+          !Number.isFinite(Date.parse(r.providerAt))))
     )
       throw Error("Receipt environment or reference mismatch");
-    const product = commercialProducts.find((p) => p.id === r.product.id);
+    const products = apple ? commercialAppleProducts : commercialProducts;
+    const product = products.find((p) => p.id === r.product.id);
     if (!product || digest(product) !== digest(r.product))
       throw Error("Unapproved credit allocation");
+    if (
+      apple &&
+      ((r.state === "PURCHASED" && (!r.paid || r.refundedCents !== 0)) ||
+        (r.refundedCents > 0 && !["REVOKED", "REVIEW"].includes(r.state)) ||
+        (r.grossCents === null
+          ? r.refundedCents !== 0
+          : r.refundedCents > r.grossCents) ||
+        (r.reviewReason === "refund-reversed" &&
+          (r.state !== "REVIEW" || r.refundedCents !== 0)))
+    )
+      throw Error("Inconsistent Apple payment observation");
     return this.sql.begin(async (transaction) => {
       const tx = transaction as unknown as Sql;
       await this.control(tx);
@@ -196,7 +238,8 @@ export class CommercialLedger {
         await tx`select * from commercial_billing.receipts where key=${r.key} for update`;
       if (
         old &&
-        (old.member_id !== member ||
+        (old.provider !== provider ||
+          old.member_id !== member ||
           old.account_binding !== r.account ||
           old.environment !== r.environment ||
           digest(old.product) !== digest(r.product))
@@ -233,6 +276,33 @@ export class CommercialLedger {
         r.providerAt &&
         new Date(r.providerAt) < new Date(old.provider_at),
       );
+      if (apple && old) {
+        const duplicate =
+          await tx`select 1 from commercial_billing.receipt_events where receipt=${r.key} and fingerprint=${digest(r)}`;
+        if (duplicate.length)
+          return {
+            state: String(old.state),
+            receipt: r.key,
+            duplicateObservation: true,
+          };
+      }
+      if (
+        apple &&
+        old &&
+        (stale ||
+          (old.state === "REVIEW" &&
+            old.money_recorded &&
+            r.state === "PURCHASED"))
+      ) {
+        const observation =
+          await tx`insert into commercial_billing.receipt_events(receipt,state,fingerprint)
+          values(${r.key},${r.state},${digest(r)}) on conflict do nothing returning id`;
+        return {
+          state: String(old.state),
+          receipt: r.key,
+          duplicateObservation: observation.length === 0,
+        };
+      }
       const gross =
         old?.gross_cents != null ? integer(old.gross_cents) : r.grossCents;
       if (
@@ -247,9 +317,27 @@ export class CommercialLedger {
       );
       if (stale && refunded <= integer(old?.refunded_cents ?? 0))
         state = old.state;
-      await tx`insert into commercial_billing.receipts(key,member_id,account_binding,environment,product,state,order_id,encrypted_reference,gross_cents,tax_cents,refunded_cents,provider_at)
-        values(${r.key},${member},${r.account},${r.environment},${tx.json(r.product)},${state},${r.orderId},${this.encrypt(token, r.key)},${gross},${r.taxCents},${refunded},${r.providerAt})
-        on conflict(key) do update set state=excluded.state,order_id=coalesce(commercial_billing.receipts.order_id,excluded.order_id),gross_cents=coalesce(commercial_billing.receipts.gross_cents,excluded.gross_cents),tax_cents=coalesce(commercial_billing.receipts.tax_cents,excluded.tax_cents),refunded_cents=excluded.refunded_cents,provider_at=greatest(commercial_billing.receipts.provider_at,excluded.provider_at),updated_at=clock_timestamp()`;
+      const oldNetRefund = integer(
+        old?.apple_net_refund_cents ?? old?.refunded_cents ?? 0,
+      );
+      const reversal =
+        apple && r.reviewReason === "refund-reversed" && r.state === "REVIEW";
+      let netRefund = refunded;
+      if (apple) {
+        // Late hints can carry an older signed observation. Historical refunds stay
+        // immutable, while the effective net refund tracks authoritative reversals.
+        netRefund = oldNetRefund;
+        if (reversal) {
+          state = "REVIEW";
+          netRefund = 0;
+        } else if (r.refundedCents > 0) {
+          state = r.state;
+          netRefund = Math.max(oldNetRefund, r.refundedCents);
+        }
+      }
+      await tx`insert into commercial_billing.receipts(key,provider,member_id,account_binding,environment,product,state,order_id,encrypted_reference,gross_cents,tax_cents,refunded_cents,apple_net_refund_cents,provider_at)
+        values(${r.key},${provider},${member},${r.account},${r.environment},${tx.json(r.product)},${state},${r.orderId},${this.encrypt(token, r.key)},${gross},${r.taxCents},${refunded},${apple ? netRefund : null},${r.providerAt})
+        on conflict(key) do update set state=excluded.state,order_id=coalesce(commercial_billing.receipts.order_id,excluded.order_id),gross_cents=coalesce(commercial_billing.receipts.gross_cents,excluded.gross_cents),tax_cents=coalesce(commercial_billing.receipts.tax_cents,excluded.tax_cents),refunded_cents=excluded.refunded_cents,apple_net_refund_cents=excluded.apple_net_refund_cents,provider_at=greatest(commercial_billing.receipts.provider_at,excluded.provider_at),updated_at=clock_timestamp()`;
       const newObservation =
         await tx`insert into commercial_billing.receipt_events(receipt,state,fingerprint) values(${r.key},${r.state},${digest(r)}) on conflict do nothing returning id`;
       const charged =
@@ -259,11 +347,11 @@ export class CommercialLedger {
           tx,
           `${r.key}:charge`,
           "AUD_CENTS",
-          "google-verifier",
+          actor,
           "Gross customer charge; provider settlement and fees unconfirmed",
           r.key,
           [
-            ["provider:google:receivable", gross!],
+            [receivable, gross!],
             ["liability:unallocated-digital-value", -gross!],
           ],
         );
@@ -277,8 +365,10 @@ export class CommercialLedger {
           tx,
           `${r.key}:credit`,
           "CREDITS",
-          "google-verifier",
-          "Verified Google consumable credit fulfilment",
+          actor,
+          apple
+            ? "Verified Apple consumable credit fulfilment"
+            : "Verified Google consumable credit fulfilment",
           r.key,
           [
             [`member:${member}`, product.credits],
@@ -287,17 +377,21 @@ export class CommercialLedger {
         );
         await tx`update commercial_billing.receipts set credited=true where key=${r.key}`;
       }
-      const refundDelta = refunded - integer(old?.refunded_cents ?? 0);
+      const refundDelta = netRefund - oldNetRefund;
       if (refundDelta && charged)
         await this.journal(
           tx,
-          `${r.key}:refund:${refunded}`,
+          apple
+            ? `${r.key}:refund:${digest(r)}`
+            : `${r.key}:refund:${refunded}`,
           "AUD_CENTS",
-          "google-verifier",
-          "Verified provider refund; not a new customer payment",
+          actor,
+          refundDelta < 0
+            ? "Verified Apple refund reversal"
+            : "Verified provider refund; not a new customer payment",
           r.key,
           [
-            ["provider:google:receivable", -refundDelta],
+            [receivable, -refundDelta],
             ["liability:refund-recovery", refundDelta],
           ],
         );
@@ -312,7 +406,7 @@ export class CommercialLedger {
         if (
           lot &&
           state === "REVOKED" &&
-          refunded === gross &&
+          netRefund === gross &&
           integer(lot.remaining) > 0
         ) {
           const remaining = integer(lot.remaining);
@@ -320,7 +414,7 @@ export class CommercialLedger {
             tx,
             `${r.key}:reverse-unspent`,
             "CREDITS",
-            "google-verifier",
+            actor,
             "Reverse only unspent credits from the refunded purchase",
             r.key,
             [
@@ -339,7 +433,7 @@ export class CommercialLedger {
               ? integer(lot.original) - integer(lot.refund_removed)
               : 0;
           await tx`insert into commercial_billing.recovery_cases(id,receipt,member_id,exposure_credits,reason)
-            values(${r.key},${r.key},${member},${exposure},${state === "REVIEW" ? (r.reviewReason === "account-unavailable" ? "Account unavailable; provider refund/remedy review required" : "Provider amount/partial-refund review") : "Refunded funding already used; no automatic debt or card confiscation"}) on conflict(receipt) do update set exposure_credits=excluded.exposure_credits,reason=excluded.reason,revision=commercial_billing.recovery_cases.revision+1 where commercial_billing.recovery_cases.state='OPEN' and (commercial_billing.recovery_cases.exposure_credits is distinct from excluded.exposure_credits or commercial_billing.recovery_cases.reason is distinct from excluded.reason)`;
+            values(${r.key},${r.key},${member},${exposure},${state === "REVIEW" ? (reversal ? "Apple reversed a refund; review member remedy and prior adjustments" : r.reviewReason === "account-unavailable" ? "Account unavailable; provider refund/remedy review required" : "Provider amount/partial-refund review") : "Refunded funding already used; no automatic debt or card confiscation"}) on conflict(receipt) do update set exposure_credits=excluded.exposure_credits,reason=excluded.reason,revision=commercial_billing.recovery_cases.revision+1 where commercial_billing.recovery_cases.state='OPEN' and (commercial_billing.recovery_cases.exposure_credits is distinct from excluded.exposure_credits or commercial_billing.recovery_cases.reason is distinct from excluded.reason)`;
         }
         if (state === "REVOKED" && exposure === 0) {
           // A prior partial-refund review remains an explicit support decision,
@@ -347,7 +441,7 @@ export class CommercialLedger {
           await tx`update commercial_billing.recovery_cases set exposure_credits=0,reason='Completed refund; no spent-credit exposure; review release',revision=revision+1 where receipt=${r.key} and state='OPEN' and (exposure_credits<>0 or reason<>'Completed refund; no spent-credit exposure; review release')`;
         }
         await tx`update commercial_billing.jobs set state='done',lease=null,lease_until=null,completed_at=clock_timestamp() where id=${`consume:${r.key}`} and state<>'done'`;
-      } else if (state === "PURCHASED")
+      } else if (state === "PURCHASED" && !apple)
         await tx`insert into commercial_billing.jobs(id,receipt,kind) values(${`consume:${r.key}`},${r.key},'consume') on conflict do nothing`;
       if (newObservation.length)
         await this.audit(tx, member, "provider-observation", r.key, {
@@ -362,15 +456,16 @@ export class CommercialLedger {
       };
     });
   }
-  async reference(key: string) {
+  async reference(key: string, provider: CommercialProvider = "google") {
     const [r] = await this
-      .sql`select key,member_id,account_binding,encrypted_reference,state,product,credited from commercial_billing.receipts where key=${key} and environment=${this.environment}`;
+      .sql`select key,member_id,account_binding,encrypted_reference,state,credited,apple_net_refund_cents from commercial_billing.receipts where key=${key} and environment=${this.environment} and provider=${provider}`;
     return r
       ? {
           key: String(r.key),
           member_id: String(r.member_id),
           account_binding: String(r.account_binding),
           state: String(r.state),
+          appleNetRefundCents: integer(r.apple_net_refund_cents ?? 0),
           credited: r.credited === true,
           token: this.decrypt(r.encrypted_reference, key),
         }
@@ -977,7 +1072,7 @@ export class CommercialLedger {
             refund_cents: string;
             review: number;
           }[]
-        >`select count(*) filter(where money_recorded)::int purchases,coalesce(sum(gross_cents) filter(where money_recorded),0)::text gross_cents,coalesce(sum(refunded_cents) filter(where money_recorded),0)::text refund_cents,count(*) filter(where state='REVIEW')::int review from commercial_billing.receipts`;
+        >`select count(*) filter(where money_recorded)::int purchases,coalesce(sum(gross_cents) filter(where money_recorded),0)::text gross_cents,coalesce(sum(coalesce(apple_net_refund_cents, refunded_cents)) filter(where money_recorded),0)::text refund_cents,count(*) filter(where state='REVIEW')::int review from commercial_billing.receipts`;
         const [credits] = await tx<
           {
             outstanding: string;

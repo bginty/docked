@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="{{NAVY}}">
+    <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+    <title>Docked is offline</title>
+    <style>{{STYLE}}</style>
+  </head>
+  <body>
+    <main>
+      <div class="brand"><img src="{{LOGO}}" width="1024" height="1024" alt=""><strong>DOCKED</strong></div>
+      <h1>You're offline.</h1>
+      <p>Reconnect to see your cards, teams and Docked Credits balance.</p>
+      <button id="retry" type="button" {{RETRY_DISABLED}}>Try again</button>
+      <p id="connection-status" role="status">{{CONNECTION_MESSAGE}}</p>
+    </main>
+    <script>{{SCRIPT}}</script>
+  </body>
+</html>

@@ -1,0 +1,290 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		000000000000000000000021 /* AppStoreDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000020 /* AppStoreDestination.swift */; };
+		000000000000000000000002 /* Fixture.swift build */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000001 /* Fixture.swift */;
+		};
+		000000000000000000000004 /* StorePurchaseTests.swift build */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000003 /* StorePurchaseTests.swift */;
+		};
+		000000000000000000000006 /* StorePurchaseCoordinator.swift build */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000005 /* StorePurchaseCoordinator.swift */;
+		};
+		000000000000000000000008 /* Credits.storekit build */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000007 /* Credits.storekit */;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		000000000000000000000014 /* host proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000012 /* project */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000000013;
+			remoteInfo = DockedStoreKitFixture;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000020 /* AppStoreDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "../App/App/AppStoreDestination.swift"; sourceTree = "<group>"; };
+		000000000000000000000001 /* Fixture.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "Fixture.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000003 /* StorePurchaseTests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "StorePurchaseTests.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000005 /* StorePurchaseCoordinator.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "../App/App/StorePurchaseCoordinator.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000007 /* Credits.storekit */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.json;
+			path = "Credits.storekit";
+			sourceTree = "<group>";
+		};
+		000000000000000000000009 /* host product */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = DockedStoreKitFixture.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		00000000000000000000000A /* test product */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = StoreKitAcceptanceTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		00000000000000000000000E /* host frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000010 /* test frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		00000000000000000000000C /* root group */ = {
+			isa = PBXGroup;
+			children = (000000000000000000000001 /* Fixture.swift */, 000000000000000000000003 /* StorePurchaseTests.swift */, 000000000000000000000005 /* StorePurchaseCoordinator.swift */, 000000000000000000000020 /* AppStoreDestination.swift */, 000000000000000000000007 /* Credits.storekit */, 00000000000000000000000B /* Products */,);
+			sourceTree = "<group>";
+		};
+		00000000000000000000000B /* Products */ = {
+			isa = PBXGroup;
+			children = (000000000000000000000009 /* host product */, 00000000000000000000000A /* test product */,);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000000000000013 /* host */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000016 /* host configs */;
+			buildPhases = (00000000000000000000000D /* host sources */, 00000000000000000000000E /* host frameworks */,);
+			buildRules = ();
+			dependencies = ();
+			name = DockedStoreKitFixture;
+			productName = DockedStoreKitFixture;
+			productReference = 000000000000000000000009 /* host product */;
+			productType = "com.apple.product-type.application";
+		};
+		000000000000000000000018 /* test */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000017 /* test configs */;
+			buildPhases = (00000000000000000000000F /* test sources */, 000000000000000000000010 /* test frameworks */, 000000000000000000000011 /* test resources */,);
+			buildRules = ();
+			dependencies = (000000000000000000000015 /* host dependency */,);
+			name = StoreKitAcceptanceTests;
+			productName = StoreKitAcceptanceTests;
+			productReference = 00000000000000000000000A /* test product */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000012 /* project */ = {
+			isa = PBXProject;
+			attributes = { LastSwiftUpdateCheck = 2600; LastUpgradeCheck = 2600; TargetAttributes = { 000000000000000000000018 = { TestTargetID = 000000000000000000000013; }; }; };
+			buildConfigurationList = 000000000000000000000019 /* project configs */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base,);
+			mainGroup = 00000000000000000000000C /* root group */;
+			productRefGroup = 00000000000000000000000B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (000000000000000000000013 /* host */, 000000000000000000000018 /* test */,);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		000000000000000000000011 /* test resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (000000000000000000000008 /* Credits.storekit build */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		00000000000000000000000D /* host sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (000000000000000000000002 /* Fixture.swift build */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000000F /* test sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (000000000000000000000004 /* StorePurchaseTests.swift build */, 000000000000000000000006 /* StorePurchaseCoordinator.swift build */, 000000000000000000000021 /* AppStoreDestination.swift in Sources */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		000000000000000000000015 /* host dependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000000013 /* host */;
+			targetProxy = 000000000000000000000014 /* host proxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		00000000000000000000001A /* project Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphonesimulator;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SUPPORTED_PLATFORMS = iphonesimulator;
+				SWIFT_VERSION = 5.0;
+				CLANG_ENABLE_MODULES = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				CODE_SIGNING_ALLOWED = NO;
+			};
+			name = Debug;
+		};
+		00000000000000000000001B /* project Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = iphonesimulator;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				SUPPORTED_PLATFORMS = iphonesimulator;
+				SWIFT_VERSION = 5.0;
+				CLANG_ENABLE_MODULES = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				CODE_SIGNING_ALLOWED = NO;
+			};
+			name = Release;
+		};
+		00000000000000000000001C /* host Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = au.com.docked.storekit-fixture;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+			};
+			name = Debug;
+		};
+		00000000000000000000001D /* host Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = au.com.docked.storekit-fixture;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+			};
+			name = Release;
+		};
+		00000000000000000000001E /* test Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = au.com.docked.storekit-fixture.tests;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DockedStoreKitFixture.app/DockedStoreKitFixture";
+			};
+			name = Debug;
+		};
+		00000000000000000000001F /* test Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = au.com.docked.storekit-fixture.tests;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DockedStoreKitFixture.app/DockedStoreKitFixture";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000000000000000000019 /* project configs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (00000000000000000000001A /* project Debug */, 00000000000000000000001B /* project Release */,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		000000000000000000000016 /* host configs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (00000000000000000000001C /* host Debug */, 00000000000000000000001D /* host Release */,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		000000000000000000000017 /* test configs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (00000000000000000000001E /* test Debug */, 00000000000000000000001F /* test Release */,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000000012 /* project */;
+}

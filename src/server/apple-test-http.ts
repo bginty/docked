@@ -4,14 +4,13 @@ import type { MemberStoreTestPurchases } from "./member-store-purchases";
 import type { AppleSandboxPurchases } from "./apple-store-verification";
 import type { AppleTestReconciliation } from "./apple-store-reconciliation";
 
-/** Prepared adapter for an explicitly admitted isolated environment. It is not
- * installed on public routes. The member factory must use normal authenticated
- * Docked sessions and transaction-time admission, as the shared Google flow does. */
+/** Isolated TEST adapter. The member factory must check the normal authenticated
+ * Docked session and the scoped sandbox grant again at transaction time. */
 export function appleTestHttp(deps: {
   origin: string;
-  member: () => Promise<MemberStoreTestPurchases>;
-  verifier: Pick<AppleSandboxPurchases, "notification">;
-  queue: Pick<AppleTestReconciliation, "enqueue">;
+  member: () => Promise<Pick<MemberStoreTestPurchases, "session" | "receipt">>;
+  verifier?: Pick<AppleSandboxPurchases, "notification">;
+  queue?: Pick<AppleTestReconciliation, "enqueue">;
 }) {
   const origin = new URL(deps.origin);
   if (origin.protocol !== "https:" || origin.origin !== deps.origin)
@@ -64,6 +63,8 @@ export function appleTestHttp(deps: {
       if (request.method !== "POST")
         return new Response(null, { status: 405, headers });
       try {
+        if (!deps.verifier || !deps.queue)
+          throw Error("Notification service unavailable");
         const value = z
           .object({ signedPayload: z.string().min(1).max(64000) })
           .strict()

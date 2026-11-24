@@ -1,7 +1,24 @@
 import Link from "next/link";
 import policies from "../../config/launch-policy-content.json";
+import { ApplePurchaseNotice } from "./apple-purchase-notice";
 
-export function ReleasePolicyPage({ id }: { id: string }) {
+const replacedAppleSections: Record<string, readonly string[]> = {
+  privacy: ["Purchases"],
+  "refund-policy": [
+    "Current availability",
+    "Credit packages and pack contents",
+    "Requesting help or a refund",
+    "Payment and refund safety",
+  ],
+};
+
+export function ReleasePolicyPage({
+  id,
+  apple = false,
+}: {
+  id: string;
+  apple?: boolean;
+}) {
   const document = policies.documents.find((item) => item.id === id);
   if (!document) throw new Error("Unknown policy document");
   const version =
@@ -27,7 +44,7 @@ export function ReleasePolicyPage({ id }: { id: string }) {
           {policies.documents.map((item) => (
             <li key={item.id}>
               <Link
-                href={`/${item.id}`}
+                href={`/${item.id}${apple && (item.id === "privacy" || item.id === "refund-policy") ? "?store=apple" : ""}`}
                 aria-current={item.id === id ? "page" : undefined}
               >
                 {item.title}
@@ -39,14 +56,29 @@ export function ReleasePolicyPage({ id }: { id: string }) {
           </li>
         </ul>
       </nav>
-      {document.sections.map((section) => (
-        <section key={section.title}>
-          <h2>{section.title}</h2>
-          {section.text.split("\n\n").map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </section>
-      ))}
+      {apple && (id === "privacy" || id === "refund-policy") && (
+        <ApplePurchaseNotice document={id} />
+      )}
+      {document.sections
+        .filter(
+          (section) =>
+            !apple || !replacedAppleSections[id]?.includes(section.title),
+        )
+        .map((section) => (
+          <section key={section.title}>
+            <h2>{section.title}</h2>
+            {section.text.split("\n\n").map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </section>
+        ))}
+      {apple && (
+        <p>
+          <Link href={`/${id}`}>
+            Read the existing cross-platform policy, including Google Play
+          </Link>
+        </p>
+      )}
       <p>{policies.operator}</p>
       <p>
         <a href="mailto:support@docked.com.au">support@docked.com.au</a>

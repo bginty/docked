@@ -13,6 +13,12 @@ import {
   isolatedBillingConfiguration,
 } from "../core/isolated-billing-acceptance";
 let connection: ReturnType<typeof postgres> | undefined;
+export async function commercialMemberActive(member: string) {
+  const sql = db();
+  const [r] =
+    await sql`select exists(select 1 from public.profiles p join ${sql.unsafe(authUsersRelation())} u on u.id=p.id where p.id=${member} and p.disabled_at is null and u.email_confirmed_at is not null and not coalesce(u.is_anonymous,false) and (u.banned_until is null or u.banned_until<=clock_timestamp())) active`;
+  return r.active === true;
+}
 /** Commercial always rejects TEST. A separately bound existing Preview may use
  * the acceptance ledger, which itself rejects every real Google receipt. */
 export async function commercialRuntime() {
@@ -81,11 +87,6 @@ export async function commercialRuntime() {
   return {
     ledger,
     verifier,
-    worker: new CommercialReconciliation(ledger, verifier, async (member) => {
-      const sql = db();
-      const [r] =
-        await sql`select exists(select 1 from public.profiles p join ${sql.unsafe(authUsersRelation())} u on u.id=p.id where p.id=${member} and p.disabled_at is null and u.email_confirmed_at is not null and not coalesce(u.is_anonymous,false) and (u.banned_until is null or u.banned_until<=clock_timestamp())) active`;
-      return r.active === true;
-    }),
+    worker: new CommercialReconciliation(ledger, verifier, commercialMemberActive),
   };
 }
