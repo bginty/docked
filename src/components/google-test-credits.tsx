@@ -374,9 +374,9 @@ function GoogleCredits({
       </p>
       {mode === "commercial" && (
         <p>
-          Standard 9 costs 700 credits; Premium 9 costs 5,000 credits. The
-          4,900-credit package alone does not cover a Premium 9 pack. Check your
-          available balance before choosing a credit package.
+          Standard 9 costs 700 credits and Premium 9 costs 4,900 credits. One
+          A$49 purchase covers a Premium 9 pack. Check your available balance
+          before choosing a credit package.
         </p>
       )}
       {selected && plan && (

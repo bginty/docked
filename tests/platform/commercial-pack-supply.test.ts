@@ -5,11 +5,43 @@ import {
   commercialPack,
   commercialSports,
 } from "../../src/core/commercial-billing";
-import { paidPackOffers } from "../../src/core/paid-pack-catalogue";
+import {
+  commercialPackOffers,
+  paidPackOffers,
+  paidPackWeights,
+} from "../../src/core/paid-pack-catalogue";
+import { digest } from "../../src/core/scoring-engine";
+
+test("only Premium nine changes price and version across the eighteen commercial offers", () => {
+  for (const sport of commercialSports) {
+    for (const old of paidPackOffers) {
+      const product = commercialPack(sport, old.type, old.cards);
+      const previous = {
+        ...old,
+        id: `${sport}:${old.id}`,
+        sport,
+        version: old.id,
+        weights: paidPackWeights[old.type],
+        guaranteedSlots: {},
+        exhaustion: "FAIL_ENTIRE_PACK",
+        duplicatePlayers: "deny",
+      };
+      if (old.type === "PREMIUM" && old.cards === 9) {
+        assert.equal(old.priceCredits, 5000);
+        assert.equal(product.priceCredits, 4900);
+        assert.notEqual(product.configurationHash, digest(previous));
+        assert.notEqual(product.version, previous.version);
+        assert.deepEqual(product.weights, previous.weights);
+      } else {
+        assert.equal(product.configurationHash, digest(previous));
+      }
+    }
+  }
+});
 
 test("all sport/size variants require distinct supply for every positive-weight rarity", () => {
   for (const sport of commercialSports)
-    for (const offer of paidPackOffers) {
+    for (const offer of commercialPackOffers) {
       const p = commercialPack(sport, offer.type, offer.cards);
       const supply = Object.entries(p.weights).map(([rarity, weight]) => ({
         rarity,

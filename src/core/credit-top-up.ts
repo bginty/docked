@@ -1,7 +1,7 @@
-import { paidPackOffers } from "./paid-pack-catalogue";
+import { commercialPackOffers } from "./paid-pack-catalogue";
 
 export function selectedCreditPack(key?: string) {
-  return paidPackOffers.find((p) => p.type + "-" + p.cards === key);
+  return commercialPackOffers.find((p) => p.type + "-" + p.cards === key);
 }
 
 // All approved products cost one AUD cent per credit. Minimise paid credits,
@@ -14,7 +14,7 @@ export function creditTopUpPlan(
   if (
     !Number.isSafeInteger(balance) ||
     balance < 0 ||
-    !paidPackOffers.some((p) => p.priceCredits === cost)
+    !commercialPackOffers.some((p) => p.priceCredits === cost)
   )
     return null;
   const need = Math.max(0, cost - balance);

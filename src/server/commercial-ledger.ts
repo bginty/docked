@@ -521,8 +521,6 @@ export class CommercialLedger {
     if (input.confirmed !== true)
       throw Error("Explicit pack confirmation required");
     const p = commercialPack(input.sport, input.family, input.size);
-    if (p.configurationHash !== input.configurationHash)
-      throw Error("Pack quote changed; review again");
     return this.sql.begin(async (transaction) => {
       const tx = transaction as unknown as Sql;
       const c = await this.control(tx, "issuance_enabled");
@@ -533,11 +531,16 @@ export class CommercialLedger {
       if (prior) {
         if (
           prior.award_id ||
-          prior.product.configurationHash !== p.configurationHash
+          prior.product.configurationHash !== input.configurationHash ||
+          prior.product.sport !== input.sport ||
+          prior.product.type !== input.family ||
+          prior.product.cards !== input.size
         )
           throw Error("Purchase retry conflicts with original product");
-        return { id: prior.id, price: integer(prior.price), cards: p.cards };
+        return { id: prior.id, price: integer(prior.price), cards: input.size };
       }
+      if (p.configurationHash !== input.configurationHash)
+        throw Error("Pack quote changed; review again");
       await this.noHold(tx, member);
       const pool = await this.packPool(tx, [p.sport]);
       const draw = this.drawPack(p, pool);

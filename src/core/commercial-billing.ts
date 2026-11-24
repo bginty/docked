@@ -1,6 +1,6 @@
 import draft from "../../config/store-credit-package-drafts.json";
 import affordable from "../../config/affordable-credit-products.json";
-import { paidPackOffers, paidPackWeights } from "./paid-pack-catalogue";
+import { commercialPackOffers, paidPackWeights } from "./paid-pack-catalogue";
 import { digest } from "./scoring-engine";
 export type BillingEnvironment = "commercial" | "acceptance";
 export type CommercialProduct = {
@@ -50,7 +50,7 @@ export function commercialPack(
   size: 1 | 3 | 9,
 ) {
   if (!commercialSports.includes(sport)) throw Error("Sport unavailable");
-  const offer = paidPackOffers.find(
+  const offer = commercialPackOffers.find(
     (p) => p.type === family && p.cards === size,
   );
   if (!offer) throw Error("Pack unavailable");

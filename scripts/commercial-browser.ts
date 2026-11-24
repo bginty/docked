@@ -233,7 +233,7 @@ export async function commercialBrowser(
     await premium
       .getByRole("button", { name: "Buy Premium 9 Pack", exact: true })
       .click();
-    await expect(premium.getByRole("dialog")).toContainText("5,000");
+    await expect(premium.getByRole("dialog")).toContainText("4,900");
     for (const chance of ["90%", "9.9%", "0.1%"])
       await expect(
         premium
@@ -255,7 +255,7 @@ export async function commercialBrowser(
     await expect(
       premium.getByRole("button", { name: "Buy another pack", exact: true }),
     ).toBeVisible();
-    assert.equal((await ledger.wallet(member)).balance, premiumBefore - 5000);
+    assert.equal((await ledger.wallet(member)).balance, premiumBefore - 4900);
     await premium.screenshot({
       path: `${reportDir}/afl-premium-reveal-390.png`,
       fullPage: true,
@@ -263,7 +263,7 @@ export async function commercialBrowser(
     checks.push({
       sport: "afl",
       pack: "PREMIUM 9",
-      charged: 5000,
+      charged: 4900,
       cards: 9,
       confirmationBeforeCharge: true,
       mobile: 390,
