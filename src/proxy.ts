@@ -12,6 +12,7 @@ import { rejectedSessionCookies } from "@/core/rejected-session-cookies";
 import { memberReturnPath } from "@/core/member-access-recovery";
 import {
   appleReviewOrigin,
+  appleReviewProject,
   firstPartyApplePreview,
 } from "@/core/isolated-public-preview.mjs";
 import type { CookieOptions } from "@supabase/ssr";
@@ -102,7 +103,7 @@ export async function proxy(request: NextRequest) {
     appleReview &&
     result.error &&
     originalNames.some((name) =>
-      /^sb-bckkllmndoxzpzdqrevb-auth-token(?:\.\d+)?$/.test(name),
+      new RegExp(`^sb-${appleReviewProject}-auth-token(?:\\.\\d+)?$`).test(name),
     ) &&
     !rejectedSessionCookies(
       result.error,

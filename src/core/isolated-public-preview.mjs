@@ -1,6 +1,9 @@
-// Existing free Preview only. This does not authorise public Production signup.
-const ref = "bckkllmndoxzpzdqrevb";
+const sharedPreviewProject = "bckkllmndoxzpzdqrevb";
+export const appleReviewProject = "xwgsypmskdstvqzvtkpd";
 export const appleReviewOrigin = "https://apple-review.docked.com.au";
+export function isolatedProjectRef(env) {
+  return firstPartyApplePreview(env) ? appleReviewProject : sharedPreviewProject;
+}
 /** Only the site origin exception. Callers must also validate the full isolated project. */
 export function firstPartyApplePreview(env) {
   return (
@@ -57,6 +60,7 @@ export function isolatedPreviewReadOnlyIdentity(env, email) {
 export function assertIsolatedPublicPreview(env, now = Date.now()) {
   if (!env.DOCKED_ISOLATED_PUBLIC || env.DOCKED_ISOLATED_PUBLIC === "false")
     return false;
+  const ref = isolatedProjectRef(env);
   const fail = () => {
     throw Error("Isolated public acceptance target mismatch");
   };

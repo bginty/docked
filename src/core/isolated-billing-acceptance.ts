@@ -1,4 +1,4 @@
-import { assertIsolatedPublicPreview } from "./isolated-public-preview.mjs";
+import { assertIsolatedPublicPreview, isolatedProjectRef } from "./isolated-public-preview.mjs";
 type Env = Record<string, string | undefined>;
 /** The ledger's immutable environment is independent of the temporary permission
  * to test a purchase. Closing that window must not hide existing wallet reads.
@@ -8,7 +8,7 @@ export function commercialLedgerEnvironment(env: Env) {
   const connection = new URL(env.DOCKED_COMMERCIAL_DATABASE_URL ?? "");
   if (
     decodeURIComponent(connection.username) !==
-    "docked_isolated_commercial.bckkllmndoxzpzdqrevb"
+    `docked_isolated_commercial.${isolatedProjectRef(env)}`
   )
     throw Error("Isolated commercial ledger role required");
   return "acceptance" as const;
