@@ -530,6 +530,7 @@ export class CommercialLedger {
         await tx`select * from commercial_billing.packs where member_id=${member} and request=${request}`;
       if (prior) {
         if (
+          integer(prior.price) === 0 ||
           prior.award_id ||
           prior.product.configurationHash !== input.configurationHash ||
           prior.product.sport !== input.sport ||
