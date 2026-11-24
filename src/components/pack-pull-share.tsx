@@ -12,11 +12,13 @@ export function PackPullShare({
   prominent = false,
   owned = false,
   label = "Share",
+  appearance = "secondary",
 }: {
   card: AwardedCard;
   prominent?: boolean;
   owned?: boolean;
   label?: "Share" | "Share My Pull";
+  appearance?: "primary" | "secondary";
 }) {
   const { loungeAvailable } = useEnvironmentPresentation();
   const [open, setOpen] = useState(false);
@@ -66,7 +68,7 @@ export function PackPullShare({
         className={
           prominent
             ? "pack-control pack-pull-trigger pack-pull-trigger-prominent"
-            : "pack-control secondary pack-pull-trigger"
+            : `pack-control ${appearance} pack-pull-trigger`
         }
         onPointerEnter={preload}
         onFocus={preload}

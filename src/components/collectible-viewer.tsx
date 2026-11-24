@@ -320,19 +320,19 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
       )}
       {eligibility?.swap && (
         <a
-          className="button"
+          className="pack-control primary"
           href={`/fantasy/market?sport=${encodeURIComponent(card.sport)}&give=${encodeURIComponent(card.id)}`}
         >
           Offer this card in a swap
         </a>
       )}
       {eligibility?.allowed ? (
-        <button className="button" onClick={() => setSelling(true)}>
+        <button className="pack-control primary" onClick={() => setSelling(true)}>
           Sell card
         </button>
       ) : (
         <>
-          <button className="button" disabled aria-describedby={id}>
+          <button className="pack-control primary" disabled aria-describedby={id}>
             Sell card
           </button>
           <p id={id} role="status">
@@ -392,7 +392,7 @@ export function CollectibleCardDetails({
         appliedMultiplier={appliedMultiplier}
       />
       <div className="card-detail-share">
-        <PackPullShare key={card.id} card={card} owned={owned} />
+        <PackPullShare key={card.id} card={card} owned={owned} appearance="primary" />
       </div>
       {!historical && <CardSellAction key={card.id} card={card} />}
     </div>

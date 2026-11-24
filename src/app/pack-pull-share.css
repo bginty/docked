@@ -116,9 +116,10 @@ dialog.fantasy-sheet.pack-pull-preview[open] > .sheet-inner {
 
 /* Keep both sharing entry points visible and reachable on narrow screens. */
 .card-detail-share {
-  display: flex;
-  justify-content: center;
-  margin-block: 1rem;
+  display: grid;
+  gap: 8px;
+  max-width: 340px;
+  margin: 12px auto 0;
 }
 /* Every pull uses the same grid; Best Pull changes the finish, never the layout. */
 .pack-viewport .pack-summary {
