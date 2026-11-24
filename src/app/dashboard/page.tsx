@@ -24,7 +24,9 @@ export default async function Dashboard() {
             <nav className="tab-nav" aria-label="Account settings">
               <Link href="/fantasy/profile">My profile</Link>
               <Link href="/profile#edit">Community profile</Link>
-              <Link href="/app/onboarding">Sports & preferences</Link>
+              <Link href="/app/onboarding?edit=preferences">
+                Sports & preferences
+              </Link>
               <Link href="/notifications">Notifications</Link>
               <Link href="/mfa">MFA settings</Link>
               <Link href="/api/member">Export account data</Link>

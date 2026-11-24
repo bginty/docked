@@ -7,16 +7,23 @@ import { AppOnboardingForm } from "@/components/app-auth-forms";
 import { betaOwnerAuthenticationOnly } from "@/core/hosted-beta.mjs";
 import { publicCustomersEnabled } from "@/core/public-customer";
 import { verifiedPhone } from "@/core/public-phone";
-export default async function AppOnboarding() {
+export default async function AppOnboarding({
+  searchParams,
+}: {
+  searchParams?: Promise<{ edit?: string | string[] }>;
+} = {}) {
   const who = await onboardingIdentity();
   if (!who) redirect("/app/login");
   if (who.mfaRequired && who.aal !== "aal2")
     redirect("/mfa?next=/app/onboarding");
   if (betaOwnerAuthenticationOnly(process.env)) redirect("/app/owner-setup");
-  if (publicCustomersEnabled() && !verifiedPhone(who.user))
+  const publicCustomer = publicCustomersEnabled();
+  if (publicCustomer && !verifiedPhone(who.user))
     redirect("/app/verify-phone");
   const state = await appOnboardingState(who.user.id);
-  if (!state.configurationPending && state.completed && !state.legalRequired)
+  const editingPreferences =
+    state.completed && (await searchParams)?.edit === "preferences";
+  if (!state.configurationPending && state.completed && !editingPreferences)
     redirect("/fantasy/play");
   const navigation = (await identity())?.customerView && (
     <Link href="/fantasy/profile">Back to Profile</Link>
@@ -45,6 +52,7 @@ export default async function AppOnboarding() {
         </nav>
       )}
       <AppOnboardingForm
+        essentialsOnly={publicCustomer && !editingPreferences}
         legalRequired={state.legalRequired}
         usernameRequired={state.usernameRequired}
         minimumAge={state.minimumAge}

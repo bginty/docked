@@ -47,6 +47,7 @@ export const previewSignupSchema = z.object({
   marketing: z.boolean().optional().default(false),
 });
 export const appOnboardingSchema = z.object({
+  savePreferences: z.boolean().default(true),
   sports: z
     .array(
       z.enum([

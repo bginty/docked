@@ -17,7 +17,7 @@ export default function Sports() {
           </p>
         ))}
       </nav>
-      <Link href="/app/onboarding">Save sport preferences</Link>
+      <Link href="/app/onboarding?edit=preferences">Save sport preferences</Link>
     </AppAuthShell>
   );
 }

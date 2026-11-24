@@ -66,6 +66,7 @@ export default async function ExistingMemberPublicSetup() {
     );
   return (
     <AppOnboardingForm
+      essentialsOnly
       legalRequired
       usernameRequired
       minimumAge={18}

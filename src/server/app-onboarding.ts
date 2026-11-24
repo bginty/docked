@@ -88,7 +88,7 @@ export async function appOnboardingState(
     process.env.APP_ENV === "production",
   );
   return {
-    completed: !!row.completed_at && !legalRequired,
+    completed: !!row.completed_at && !legalRequired && !!row.handle,
     legalRequired,
     usernameRequired: !row.handle,
     minimumAge: row.minimum_age == null ? null : Number(row.minimum_age),
@@ -173,7 +173,10 @@ export async function saveAppOnboarding(input: unknown) {
       await tx`select id from private.social_profiles where user_id=${who.user.id}`;
     if (!existingSocial && !v.username) throw Error("Public username required");
     // Existing accepted jurisdiction changes use the dedicated, alert-pausing endpoint.
-    await tx`update public.profiles set sports=${v.sports},timezone=${v.timezone},country=${legalRequired ? v.country! : p.country},state=${legalRequired ? v.state! : p.state},
+    await tx`update public.profiles set
+      sports=${v.savePreferences ? v.sports : p.sports},
+      timezone=${v.savePreferences ? v.timezone : p.timezone},
+      country=${legalRequired ? v.country! : p.country},state=${legalRequired ? v.state! : p.state},
       age_attested=case when ${legalRequired} then true else age_attested end,
       accepted_version=case when ${legalRequired} then ${versions.terms} else accepted_version end,
       onboarding_completed_at=coalesce(onboarding_completed_at,clock_timestamp()) where id=${who.user.id}`;
@@ -187,19 +190,31 @@ export async function saveAppOnboarding(input: unknown) {
     const [social] =
       await tx`select id from private.social_profiles where user_id=${who.user.id} and status='active'`;
     if (!social) throw Error("Active social profile required");
-    await tx`insert into private.social_notification_preferences(profile_id,official_edges,followed_members,social,in_app) values(${social.id},${v.officialEdges},${v.followedMembers},${v.replies},${v.officialEdges || v.followedMembers || v.replies})
-      on conflict(profile_id) do update set official_edges=excluded.official_edges,followed_members=excluded.followed_members,social=excluded.social,in_app=excluded.in_app,updated_at=clock_timestamp()`;
-    if (previewCommunityContext(process.env))
+    const followedMembers = v.savePreferences && v.followedMembers;
+    const replies = v.savePreferences && v.replies;
+    await tx`insert into private.social_notification_preferences(profile_id,official_edges,followed_members,social,in_app) values(${social.id},false,${followedMembers},${replies},${followedMembers || replies})
+      on conflict(profile_id) do update set official_edges=excluded.official_edges,followed_members=excluded.followed_members,social=excluded.social,in_app=excluded.in_app,updated_at=clock_timestamp()
+      where ${v.savePreferences}`;
+    if (v.savePreferences && previewCommunityContext(process.env))
       await tx`update public.notification_preferences set paused=${!(v.officialEdges || v.followedMembers || v.replies)},edge_alerts=false,digest='off',education=false,updated_at=clock_timestamp() where user_id=${who.user.id}`;
-    await tx`insert into private.app_onboarding(user_id,interests) values(${who.user.id},${v.interests}) on conflict(user_id) do update set interests=excluded.interests`;
-    await tx`insert into private.audit_events(actor,action,subject,details) values(${who.user.id},'app_onboarding_completed',${who.user.id},${tx.json({ version: "app-beta-2026-10", notifications: "in-app only", interests: v.interests })})`;
+    await tx`insert into private.app_onboarding(user_id,interests) values(${who.user.id},${v.savePreferences ? v.interests : "both"})
+      on conflict(user_id) do update set interests=excluded.interests where ${v.savePreferences}`;
+    const details: Record<string, string | boolean> = v.savePreferences
+      ? {
+          version: "app-beta-2026-10",
+          notifications: "in-app only",
+          interests: v.interests,
+        }
+      : { version: "app-beta-2026-10", preferencesSkipped: true };
+    await tx`insert into private.audit_events(actor,action,subject,details) values(${who.user.id},'app_onboarding_completed',${who.user.id},${tx.json(details)})`;
   });
+  const preferenceMessage =
+    process.env.APP_ENV === "production"
+      ? "Preferences saved."
+      : "Preferences saved. External notifications remain disabled in preview.";
   return {
     ok: true,
     redirect: "/fantasy/play",
-    message:
-      process.env.APP_ENV === "production"
-        ? "Preferences saved."
-        : "Preferences saved. External notifications remain disabled in preview.",
+    message: v.savePreferences ? preferenceMessage : "Account setup complete.",
   };
 }

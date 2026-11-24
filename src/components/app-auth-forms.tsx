@@ -396,6 +396,7 @@ export type AppOnboardingPreferences = {
   username: string;
 };
 export function AppOnboardingForm({
+  essentialsOnly = false,
   legalRequired,
   usernameRequired,
   minimumAge,
@@ -404,6 +405,7 @@ export function AppOnboardingForm({
   completionPath = "/fantasy/play",
   termsHref = "/terms",
 }: {
+  essentialsOnly?: boolean;
   legalRequired: boolean;
   usernameRequired: boolean;
   minimumAge: number | null;
@@ -422,7 +424,8 @@ export function AppOnboardingForm({
   void previewOnly;
   void fantasyProduction;
   const essentialsRequired = legalRequired || usernameRequired;
-  const [step, setStep] = useState(essentialsRequired ? 0 : 1),
+  const lastStep = essentialsOnly ? 0 : 3;
+  const [step, setStep] = useState(essentialsOnly || essentialsRequired ? 0 : 1),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
@@ -445,7 +448,7 @@ export function AppOnboardingForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!ready || busy) return;
-    if (step < 3) {
+    if (step < lastStep) {
       setStep(step + 1);
       return;
     }
@@ -457,6 +460,7 @@ export function AppOnboardingForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "app_onboarding",
+          ...(essentialsOnly ? { savePreferences: false } : {}),
           sports,
           interests,
           ...notices,
@@ -469,7 +473,7 @@ export function AppOnboardingForm({
       });
       const result = await response.json();
       if (!response.ok || result.error) {
-        setMessage(result.error ?? "Unable to save your preferences.");
+        setMessage(result.error ?? "Unable to save your account setup.");
         return;
       }
       router.replace(
@@ -480,7 +484,7 @@ export function AppOnboardingForm({
       router.refresh();
     } catch {
       setMessage(
-        "Connection interrupted. Your preferences have not been confirmed. Please retry.",
+        "Connection interrupted. Your changes have not been confirmed. Please retry.",
       );
     } finally {
       setBusy(false);
@@ -500,7 +504,7 @@ export function AppOnboardingForm({
       <h1>
         {
           [
-            "A few essentials",
+            essentialsRequired ? "A few essentials" : "Finish account setup",
             "Choose what you follow",
             "What interests you?",
             "Stay in the conversation",
@@ -700,7 +704,7 @@ export function AppOnboardingForm({
           </button>
         )}
         <button className="button" disabled={!ready || busy}>
-          {busy ? "Saving…" : step === 3 ? "Enter Docked" : "Continue"}
+          {busy ? "Saving…" : step === lastStep ? "Enter Docked" : "Continue"}
         </button>
       </div>
       {step > 0 && step < 3 && (

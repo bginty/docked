@@ -118,15 +118,18 @@ export async function savePublicMemberSetup(input: unknown) {
       configuration.versions,
     );
     if (result.renewed) {
-      await tx`update public.profiles set sports=${v.sports},timezone=${v.timezone},
+      await tx`update public.profiles set sports=case when ${v.savePreferences} then ${v.sports} else sports end,
+        timezone=case when ${v.savePreferences} then ${v.timezone} else timezone end,
         onboarding_completed_at=coalesce(onboarding_completed_at,clock_timestamp()) where id=${who.user.id}`;
       await tx`select private.community_assert_access(${who.user.id},'community_social')`;
       const [social] =
         await tx`select id from private.social_profiles where user_id=${who.user.id} and status='active'`;
       if (!social) throw Error("Active public username required");
+      const followedMembers = v.savePreferences && v.followedMembers;
+      const replies = v.savePreferences && v.replies;
       await tx`insert into private.social_notification_preferences(profile_id,official_edges,followed_members,social,in_app)
-        values(${social.id},false,${v.followedMembers},${v.replies},${v.followedMembers || v.replies}) on conflict do nothing`;
-      await tx`insert into private.app_onboarding(user_id,interests) values(${who.user.id},${v.interests}) on conflict do nothing`;
+        values(${social.id},false,${followedMembers},${replies},${followedMembers || replies}) on conflict do nothing`;
+      await tx`insert into private.app_onboarding(user_id,interests) values(${who.user.id},${v.savePreferences ? v.interests : "both"}) on conflict do nothing`;
       await tx`insert into private.audit_events(actor,action,subject,details) values(${who.user.id},'existing_member_public_profile_completed',${who.user.id},${tx.json({ terms: configuration.versions.terms, privacy: configuration.versions.privacy, source: "explicit authenticated member form" })})`;
     }
     // Only the retained Owner's explicit form can renew this profile. Ordinary
