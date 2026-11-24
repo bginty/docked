@@ -25,6 +25,11 @@ export function WeeklyCoreReward({
   onClaimed?: () => Promise<unknown>;
 }) {
   const [weekly, setWeekly] = useState<Weekly | null>(null);
+  const [recovered, setRecovered] = useState<{
+    id: string;
+    sport: string;
+    opened: boolean;
+  } | null>(null);
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -109,7 +114,12 @@ export function WeeklyCoreReward({
         }),
       });
       if (!response.ok) throw Error();
-      setWeekly(await response.json());
+      const result = await response.json();
+      if (result.member !== member || !result.claimedPack?.id) throw Error();
+      setWeekly(result);
+      setRecovered(
+        result.claimedPack.id === result.packId ? null : result.claimedPack,
+      );
       // The claim has committed. The cached pack list may refresh independently.
       void onClaimed?.().catch(() => undefined);
     } catch {
@@ -133,6 +143,15 @@ export function WeeklyCoreReward({
         <button onClick={() => onOpen(weekly.packId!, weekly.opened)}>
           {weekly.opened ? "View weekly pack" : "Open weekly pack"}
         </button>
+      )}
+      {recovered && recovered.id !== weekly.packId && (
+        <p role="status">
+          Your earlier claim was saved.{" "}
+          <button onClick={() => onOpen(recovered.id, recovered.opened)}>
+            {recovered.opened ? "View" : "Open"} saved{" "}
+            {recovered.sport.toUpperCase()} pack
+          </button>
+        </p>
       )}
       {weekly.canClaim && (
         <button onClick={claim} disabled={busy}>

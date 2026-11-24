@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import type { Sql } from "postgres";
 import type { CommercialLedger } from "../src/server/commercial-ledger";
 import { eligibleMarketPack } from "../src/server/market-funding";
+import { claimWeeklyCore } from "../src/server/weekly-core-claim";
 
 export async function weeklyCoreChecks(f: {
   admin: Sql;
@@ -118,6 +119,16 @@ export async function weeklyCoreChecks(f: {
   assert.notEqual(id, old);
   assert.equal(await claim("afl", old), id);
   assert.equal(await claim("nfl"), old);
+  const replayedRequest = await member((tx) =>
+    claimWeeklyCore(tx, recipient, "afl", null),
+  );
+  assert.deepEqual(replayedRequest.claimedPack, {
+    id: old,
+    sport: "nfl",
+    opened: false,
+  });
+  assert.equal(replayedRequest.packId, id);
+  assert.equal(replayedRequest.canClaim, false);
   const state = await status();
   assert.equal(state.canClaim, false);
   assert.equal(state.packId, id);
@@ -136,7 +147,10 @@ export async function weeklyCoreChecks(f: {
     exists(select 1 from commercial_billing.ownership_events e where e.card=c.id and e.to_member=${recipient})) ok
     from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition where c.pack=${id}`;
   assert.deepEqual({ ...contents }, { n: 9, players: 9, ok: true });
-  const tradeable = async () => (await admin`select count(*)::int n from commercial_billing.packs p where p.id=${id} and ${eligibleMarketPack(admin,"acceptance")}`)[0].n;
+  const tradeable = async () =>
+    (
+      await admin`select count(*)::int n from commercial_billing.packs p where p.id=${id} and ${eligibleMarketPack(admin, "acceptance")}`
+    )[0].n;
   assert.equal(await tradeable(), 0);
   const opened = await f.ledger.openPack(recipient, id, async () => {});
   const replay = await f.ledger.openPack(recipient, id, async () => {});

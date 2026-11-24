@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { sameOrigin } from "@/server/auth";
+import { claimWeeklyCore } from "@/server/weekly-core-claim";
 import { boundedCommunityBody } from "@/core/community-social";
 import {
   memberCommercial,
@@ -61,12 +62,9 @@ export async function POST(req: Request) {
     const member = await memberCommercial("mutation");
     if (member.member !== body.expectedMember)
       return respond({ error: "Account changed. Refresh to continue." }, 409);
-    const result = await member.rewardSession(async (tx, id) => {
-      await tx`select commercial_billing.claim_weekly_core(${id}::uuid,${body.sport},${body.previous}::uuid)`;
-      const [row] =
-        await tx`select commercial_billing.weekly_core_status(${id}::uuid) status`;
-      return row.status;
-    });
+    const result = await member.rewardSession((tx, id) =>
+      claimWeeklyCore(tx, id, body.sport, body.previous),
+    );
     return respond(result);
   } catch (error) {
     return failure(error);
