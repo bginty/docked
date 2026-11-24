@@ -488,7 +488,10 @@ export function CommercialMember({
               : undefined
           }
           onBuyAnother={
-            selected.type === "CORE"
+            selected.type === "CORE" ||
+            !view?.products.some(
+              (p) => p.id === selected.product && p.sport === selected.sport,
+            )
               ? undefined
               : () => {
                   if (selected.product && !busy && !recovery)
