@@ -95,6 +95,19 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
   };
   return {
     member: who.user.id,
+    rewardSession: async <T>(work: (tx: Sql, member: string) => Promise<T>) => {
+      if (isolatedReadOnly || acceptance) throw Error("Public reward member required");
+      return ledger.sql.begin(async (raw) => {
+        const tx = raw as unknown as Sql;
+        await marketActor(tx);
+        const [control] = await tx`select environment from commercial_billing.control where id`;
+        if (control?.environment !== ledger.environment) throw Error("Reward environment unavailable");
+        await tx`select set_config('docked.reward_terms',${versions.terms},true),set_config('docked.reward_privacy',${versions.privacy},true)`;
+        const [eligibility] = await tx`select commercial_billing.reward_member(${who.user.id}::uuid) allowed`;
+        if (eligibility?.allowed !== true) throw Error("Reward eligibility required");
+        return work(tx, who.user.id);
+      });
+    },
     view: new CommercialMemberView(
       ledger,
       who.user.id,

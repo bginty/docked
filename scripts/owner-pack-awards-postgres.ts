@@ -339,6 +339,15 @@ async function bootstrap() {
 
 async function main() {
   await bootstrap();
+  if (process.env.DOCKED_WEEKLY_CORE_CHECK === "1") {
+    await admin.unsafe(actualFunction(
+      "supabase/migrations/20261117091440_public_owner_support.sql",
+      "launch_transition.identity_allowed",
+    ));
+    const { weeklyCoreChecks } = await import("./weekly-core-claim-postgres-checks");
+    await weeklyCoreChecks({ admin, runtime, ledger, recipient, other, versions, fingerprint, authorise });
+    return;
+  }
   let first: Awaited<ReturnType<typeof award>>;
   await check(
     "exact mixed award creates two sealed packs and ten permanent cards without monetary mutation",

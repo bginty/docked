@@ -13,6 +13,7 @@ import {
 } from "@/core/pack-presentation";
 import { FantasySheet } from "./fantasy-player-sheet";
 import { PackArtwork } from "./pack-artwork";
+import { WeeklyCoreReward } from "./weekly-core-reward";
 import { WeeklyCorePanel } from "./weekly-core-panel";
 import { StarterPackHistory } from "./starter-pack-history";
 import { PackResumeNotice } from "./pack-resume-notice";
@@ -312,6 +313,9 @@ export function PackShop({
       )}
       {tab === "buy" && (
         <div className="pack-families">
+          {commercial && ["afl","nrl","nfl"].includes(sport) && (
+            <WeeklyCoreReward key={s.member + sport} member={s.member} sport={sport} onOpen={open} onClaimed={refresh} />
+          )}
           {!commercial && ["nfl", "afl", "nrl"].includes(sport) && (
             <form
               className="pack-coupon-panel"
@@ -565,6 +569,7 @@ export function PackShop({
                 count={p.cardCount ?? p.receipt?.cards.length}
                 name={title(p)}
                 premium={p.type === "PREMIUM"}
+                core={p.type === "CORE"}
                 compact
               />
               <div>

@@ -24,7 +24,7 @@ export async function GET(req: Request) {
       q = new URL(req.url).searchParams;
     return Response.json(
       q.get("view") === "packs"
-        ? await member.view.packs(Number(q.get("offset") ?? 0))
+        ? await member.view.packs(Number(q.get("offset") ?? 0), q.get("packId"))
         : q.get("view") === "wallet"
           ? { member: member.member, wallet: await member.wallet() }
           : await member.session(),

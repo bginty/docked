@@ -420,7 +420,7 @@ export class CommercialLedger {
     await tx`select commercial_billing.lock_roster_issuance()`;
     const pool = await tx<
       PackDefinition[]
-    >`select id,player_id,sport,rarity,issued,lifetime_cap,snapshot from commercial_billing.definitions where sport=any(${[...new Set(sports)]}::text[]) and approved and commercial_billing.roster_can_issue(sport,player_id) order by id for update`;
+    >`select id,player_id,sport,rarity,issued,lifetime_cap,snapshot from commercial_billing.definitions where sport=any(${[...new Set(sports)]}::text[]) and approved and rarity<>'CORE' and commercial_billing.roster_can_issue(sport,player_id) order by id for update`;
     for (const definition of pool) {
       const snapshot = commercialCardSnapshot.parse(definition.snapshot);
       if (this.environment === "commercial" && snapshot.synthetic)

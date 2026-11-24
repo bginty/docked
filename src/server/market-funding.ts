@@ -11,10 +11,10 @@ export function eligibleMarketLot(sql: Sql, environment: BillingEnvironment) {
                       where h.receipt=r.key and h.state='OPEN'))`;
 }
 export function eligibleMarketPack(sql: Sql, environment: BillingEnvironment) {
-  // The pack origin constraint and issuance trigger bind an award to its
-  // immutable Owner award record. Its cards confer no wallet credit.
-  // Older Preview ledgers have only paid packs and no award_id column.
-  return sql`p.opened_at is not null and ((p.price=0 and to_jsonb(p)->>'award_id' is not null) or (
+  // Both promotional origins have an immutable issuance record. The member
+  // must open the pack before its cards enter the existing market checks.
+  // Older ledgers can predate one or both promotional pack origins.
+  return sql`p.opened_at is not null and ((p.price=0 and (to_jsonb(p)->>'award_id' is not null or to_jsonb(p)->>'core_reward_id' is not null)) or (
     p.price>0 and jsonb_array_length(p.funding)>0
     and not exists (select 1 from jsonb_array_elements(p.funding) f where not exists (
       select 1 from commercial_billing.lots l where l.id::text=f->>'lot'
