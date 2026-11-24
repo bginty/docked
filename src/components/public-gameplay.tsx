@@ -1,5 +1,6 @@
 "use client";
 import { PublicClubhouse } from "./public-clubhouse";
+import { plannedWeeklyPrizePacks } from "@/core/weekly-prize-plans";
 import { PersonalTeam } from "./personal-team";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -125,10 +126,17 @@ export function PublicGameplay(props: {
     return (
       <section className="fantasy-panel">
         <h1>{props.sport.toUpperCase()} weekly prizes</h1>
-        <p>
-          No weekly prize is open. Traditional Draft and All-Star Draft are in
-          Practice.
-        </p>
+        <p>No prize round is open. Practice results do not earn packs.</p>
+        <h2>Planned weekly prizes</h2>
+        <dl>
+          {plannedWeeklyPrizePacks(props.sport).map(({ place, pack }) => (
+            <div key={place}>
+              <dt>{place}</dt>
+              <dd>{pack}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>Dates and eligibility will appear here when a prize round is scheduled.</p>
         <Link href={`/fantasy/results?sport=${props.sport}`}>
           View rankings
         </Link>

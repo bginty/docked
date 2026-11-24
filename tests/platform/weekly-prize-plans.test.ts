@@ -63,11 +63,16 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
       createElement(PublicGameplay, { sport, surface: "prizes" }),
     );
     assert.ok(prizes.includes(`${sport.toUpperCase()} weekly prizes`));
-    assert.ok(prizes.includes("No weekly prize is open."));
+    assert.ok(prizes.includes("Planned weekly prizes"));
+    assert.ok(prizes.includes("No prize round is open. Practice results do not earn packs."));
+    assert.ok(prizes.includes("Dates and eligibility will appear here when a prize round is scheduled."));
+    for (const [rank, size] of [["1st", 9], ["2nd", 3], ["3rd", 1]]) {
+      assert.ok(prizes.includes(`<dt>${rank} place</dt><dd>one ${sport.toUpperCase()} Premium ${size}-card pack</dd>`));
+    }
     assert.ok(prizes.includes(`href="/fantasy/results?sport=${sport}"`));
     assert.doesNotMatch(
       prizes,
-      /Upcoming prize|claim prize|Preview\/Test Prize|\/admin\/|Premium|1st place|2nd place|3rd place/i,
+      /Upcoming prize|claim prize|Preview\/Test Prize|\/admin\/|Owner draft|Docked Credits|cash prize/i,
     );
   }
 });

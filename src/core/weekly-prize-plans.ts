@@ -18,14 +18,20 @@ export const prizeEdit = z.object({
   description: z.string().trim().min(1).max(240),
 });
 
-export function weeklyPrizeDraft(sport: PrizeWeek["sport"], plan: WeeklyPrizePlan) {
-  if (plan.revision > 0) return plan.description;
+export function plannedWeeklyPrizePacks(sport: PrizeWeek["sport"]) {
   const name = sport.toUpperCase();
   return [
-    `1st place: one ${name} Premium 9-card pack`,
-    `2nd place: one ${name} Premium 3-card pack`,
-    `3rd place: one ${name} Premium 1-card pack`,
-  ].join("\n");
+    { place: "1st place", pack: `one ${name} Premium 9-card pack` },
+    { place: "2nd place", pack: `one ${name} Premium 3-card pack` },
+    { place: "3rd place", pack: `one ${name} Premium 1-card pack` },
+  ];
+}
+
+export function weeklyPrizeDraft(sport: PrizeWeek["sport"], plan: WeeklyPrizePlan) {
+  if (plan.revision > 0) return plan.description;
+  return plannedWeeklyPrizePacks(sport)
+    .map(({ place, pack }) => `${place}: ${pack}`)
+    .join("\n");
 }
 
 export function sydneyWeekStart(now = new Date()) {
