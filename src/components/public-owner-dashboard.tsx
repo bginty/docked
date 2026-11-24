@@ -295,6 +295,7 @@ export function PublicOwnerDashboard({
             <Link href="/admin/locker-room">Lounge moderation</Link>
           )}
           <Link href="/admin/pack-awards">Award packs</Link>
+          <Link href="/admin/weekly-prizes">Set weekly prizes</Link>
           <Link href="/admin/commercial-billing">Billing and refunds</Link>
           <Link href="/admin/incidents">Operational incidents</Link>
         </nav>

@@ -7,9 +7,10 @@ export function PublicClubhouse({ sport }: { sport: PublicSport }) {
     <section className="fantasy-panel">
       <h1>{sport.toUpperCase()} clubhouse</h1>
       <p>
-        Browse your collection and packs. Scored competitions and prizes are closed.
+        Browse your collection and packs. Scored competitions and prizes are
+        closed.
       </p>
-      <nav className="actions" aria-label="Your cards and packs">
+      <nav className="actions" aria-label="Clubhouse">
         <Link className="pack-control primary" href={packShopHref(sport)}>
           Browse packs
         </Link>
@@ -27,6 +28,18 @@ export function PublicClubhouse({ sport }: { sport: PublicSport }) {
         </Link>
         <Link className="pack-control secondary" href="/fantasy/test-wallet">
           Docked Credits
+        </Link>
+        <Link
+          className="pack-control secondary"
+          href={"/fantasy/results?sport=" + sport}
+        >
+          Rankings
+        </Link>
+        <Link
+          className="pack-control secondary"
+          href={"/fantasy/prizes?sport=" + sport}
+        >
+          Weekly prizes
         </Link>
       </nav>
     </section>
