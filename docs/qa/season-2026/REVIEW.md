@@ -19,7 +19,7 @@ The single import file covers all 1,366 player identities in Docked's Production
 
 The offline builder reproduced the three sport datasets. Reimporting the single CSV into the November 23 baseline reproduced all 1,290 scores, per-game statistics and appearance counts. Reimporting into the new baseline preserved the NFL centipoint totals, including negative rounding ties. The six card-data tests exercise identity, presentation, score ordering and the actual season snapshot. Real Edge card flips at 360 and 412 CSS pixels exercised all three sports, unavailable rows, retry after failure, cached flips and edition-strip clearance.
 
-The candidate is based on `44e8f2d0249d0c79c26323928f0602183bb5ac98`. It requires a web deployment. It contains no database migration or change to permanent issuance, custody, competition scoring or balances.
+The candidate is based on `44e8f2d0249d0c79c26323928f0602183bb5ac98`. Next.js exposed an existing optional page-argument type on the onboarding route during the production build. The page now accepts the framework’s props object and still handles absent search parameters. All three existing signup-essentials browser checks passed. The candidate requires a web deployment. It contains no database migration or change to permanent issuance, custody, competition scoring or balances.
 
 | Artifact | SHA-256 (LF) |
 | --- | --- |
