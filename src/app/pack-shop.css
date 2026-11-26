@@ -55,6 +55,12 @@
   background: linear-gradient(150deg, #149fff, #0060ed);
   border-color: #258fff;
 }
+.wallet-credit-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 8px;
+  margin-block-start: 12px;
+}
 .test-wallet .pack-opening {
   margin: 0;
   padding: 16px;

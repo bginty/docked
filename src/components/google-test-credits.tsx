@@ -294,6 +294,7 @@ function GoogleCredits({
           <>
             <p>Google Play purchases are unavailable for this session.</p>
             <button
+              className="pack-control"
               onClick={() => {
                 setStoreState("loading");
                 setRefreshAttempt((n) => n + 1);
@@ -403,75 +404,84 @@ function GoogleCredits({
           credits remaining.
         </p>
       )}
-      {items.map((item) => (
+      {items.length > 0 ? (
+        <div className="wallet-credit-actions">
+          {items.map((item) => (
+            <button
+              className="pack-control primary"
+              key={item.id}
+              disabled={busy}
+              onClick={() => void buy(item)}
+            >
+              {item.credits.toLocaleString("en-AU")}{" "}
+              {mode === "test" ? "test credits" : "Docked Credits"} ·{" "}
+              {item.offers[0].price}
+              {plan?.amounts[0] === item.credits
+                ? " · Suggested for your pack"
+                : ""}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p>No products are currently available.</p>
+      )}
+      <div className="wallet-credit-actions">
         <button
-          className="primary"
-          key={item.id}
+          className="pack-control"
           disabled={busy}
-          onClick={() => void buy(item)}
+          onClick={() => {
+            if (running.current) return;
+            running.current = true;
+            setBusy(true);
+            void billing
+              .reconcile()
+              .then(async (data) => {
+                for (const p of data.purchases.slice(0, 16)) {
+                  const r = await boundedFetch(endpoint, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ token: p.token }),
+                  });
+                  if (!r.ok) throw Error("Verification pending. Retry later.");
+                }
+                const reconciled = await boundedFetch(
+                  endpoint + "?action=reconcile",
+                  {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: "{}",
+                  },
+                );
+                if (!reconciled.ok)
+                  throw Error("Server reconciliation pending. Retry later.");
+                const result = await reconciled.json();
+                await settled.current();
+                window.dispatchEvent(new Event("docked-app-resume"));
+                setMessage(
+                  result.morePossible
+                    ? "Purchases checked. More may remain; check again shortly."
+                    : "Available purchases checked.",
+                );
+              })
+              .catch(() => setMessage("Verification pending. Retry later."))
+              .finally(() => {
+                running.current = false;
+                setBusy(false);
+              });
+          }}
         >
-          {item.credits.toLocaleString("en-AU")}{" "}
-          {mode === "test" ? "test credits" : "Docked Credits"} Â·{" "}
-          {item.offers[0].price}
-          {plan?.amounts[0] === item.credits
-            ? " · Suggested for your pack"
-            : ""}
+          Check purchases
         </button>
-      ))}
-      <button
-        disabled={busy}
-        onClick={() => {
-          if (running.current) return;
-          running.current = true;
-          setBusy(true);
-          void billing
-            .reconcile()
-            .then(async (data) => {
-              for (const p of data.purchases.slice(0, 16)) {
-                const r = await boundedFetch(endpoint, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ token: p.token }),
-                });
-                if (!r.ok) throw Error("Verification pending. Retry later.");
-              }
-              const reconciled = await boundedFetch(
-                endpoint + "?action=reconcile",
-                {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: "{}",
-                },
-              );
-              if (!reconciled.ok)
-                throw Error("Server reconciliation pending. Retry later.");
-              const result = await reconciled.json();
-              await settled.current();
-              window.dispatchEvent(new Event("docked-app-resume"));
-              setMessage(
-                result.morePossible
-                  ? "Purchases checked. More may remain; check again shortly."
-                  : "Available purchases checked.",
-              );
-            })
-            .catch(() => setMessage("Verification pending. Retry later."))
-            .finally(() => {
-              running.current = false;
-              setBusy(false);
-            });
-        }}
-      >
-        Check purchases
-      </button>
-      {!items.length && <p>No products are currently available.</p>}
-      <button
-        disabled={busy}
-        onClick={() => {
-          if (!running.current) setRefreshAttempt((n) => n + 1);
-        }}
-      >
-        Refresh store prices
-      </button>
+        <button
+          className="pack-control"
+          disabled={busy}
+          onClick={() => {
+            if (!running.current) setRefreshAttempt((n) => n + 1);
+          }}
+        >
+          Refresh store prices
+        </button>
+      </div>
       {diagnostic && <p role="status">{diagnostic}</p>}
       {message && <p role="status">{message}</p>}
     </section>
