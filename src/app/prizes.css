@@ -15,6 +15,207 @@
   font-size: clamp(28px, 3vw, 40px);
   margin: 0;
 }
+
+/* Public opening-round prize board. The regular member shell supplies the sport tabs. */
+.round-prizes {
+  width: 100%;
+  max-width: 1100px;
+  min-width: 0;
+  margin-inline: auto;
+  color: #f1f6ff;
+  background: linear-gradient(155deg, #071322, #040d1a 70%);
+  border-radius: 16px;
+  padding-bottom: 14px;
+}
+.round-prizes-hero {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  min-height: 116px;
+  max-height: 280px;
+  border-radius: 16px 16px 0 0;
+  padding-inline: clamp(16px, 6%, 64px);
+  background-color: #071322;
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 -14px 18px -8px #071322;
+}
+.round-prizes-hero[data-sport="afl"] { background-image: url("/brand/docked/prizes/afl-stadium.webp"); }
+.round-prizes-hero[data-sport="nrl"] { background-image: url("/brand/docked/prizes/nrl-stadium.webp"); }
+.round-prizes .round-prizes-hero h1 {
+  margin: 0;
+  width: fit-content;
+  color: #fff;
+  font: italic 900 clamp(2.5rem, 8vw, 5.8rem)/.88 var(--font-brand, system-ui);
+  text-transform: uppercase;
+  letter-spacing: -.055em;
+  filter: drop-shadow(0 3px 3px #000a);
+}
+.round-prizes-hero h1 span,
+.round-prizes-hero h1 strong {
+  display: block;
+  width: fit-content;
+  padding-right: .12em;
+  font-weight: inherit;
+}
+.round-prizes-hero h1 strong { color: #ffcf4c; }
+@supports (background-clip: text) {
+  .round-prizes-hero h1 strong {
+    background: linear-gradient(#fff4b8 5%, #ffc33d 52%, #ffdc68 62%, #f0a326);
+    background-clip: text;
+    color: transparent;
+  }
+}
+.round-prizes-intro,
+.round-prizes-formats,
+.round-prizes-leaderboard { margin-inline: clamp(8px, 2.2%, 24px); }
+.round-prizes-intro { padding: 12px 4px 15px; }
+.round-prizes-intro h2 {
+  margin: 0 0 7px;
+  color: #f4f7fd;
+  font-size: clamp(1.1rem, 3.8vw, 1.65rem);
+  line-height: 1.18;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+}
+.round-prizes-intro p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid #35455a;
+  border-radius: 8px;
+  color: #d2dfed;
+  font-size: .81rem;
+  line-height: 1.4;
+}
+.round-prizes-info {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 700 12px/1 system-ui;
+}
+.round-prizes-formats { display: grid; gap: 13px; }
+.round-prizes-card {
+  --metal: #ffd36b;
+  --light: #ffe9ad;
+  --edge: #c79937;
+  --glow: #bc80252c;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 90% 54%, var(--glow), transparent 42%), linear-gradient(125deg, #0a1829, #03101f 75%);
+  box-shadow: inset 0 0 0 1px var(--glow), 0 4px 15px #0004;
+}
+.round-prizes-card[data-tier="Standard"] {
+  --metal: #9cd9ff;
+  --light: #cceeff;
+  --edge: #438fd5;
+  --glow: #1889ff33;
+}
+.round-prizes-card h3 {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 8px 13px;
+  color: #fff;
+  font: italic 800 clamp(1.14rem, 4.4vw, 1.7rem)/1.1 var(--font-brand, system-ui);
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+}
+.round-prizes-card h3::before {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  inset: 0 16% 0 0;
+  border-bottom: 1px solid var(--edge);
+  background: linear-gradient(125deg, var(--glow), transparent 53%, var(--glow) 77%, var(--edge) 78%, var(--glow) 79%, var(--glow) 86%, var(--edge) 86.5%, transparent 87%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
+}
+.round-prizes-card h3 svg { flex: none; color: var(--metal); }
+.round-prizes-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(55px, 22%, 128px);
+  align-items: center;
+  gap: clamp(5px, 2.5%, 16px);
+  padding: 2px clamp(9px, 3%, 18px) 10px;
+}
+.round-prizes-card dl, .round-prizes-card dd { margin: 0; }
+.round-prizes-placement {
+  display: grid;
+  grid-template-columns: 4.4em minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding-block: 8px;
+  font-size: .85rem;
+  line-height: 1.25;
+}
+.round-prizes-placement + .round-prizes-placement { border-top: 1px solid #ffffff18; }
+.round-prizes-placement dt {
+  padding: 4px 2px;
+  border: 1px solid #8fabc3;
+  border-radius: 6px;
+  background: linear-gradient(160deg, #374c61, #152536);
+  color: #f0f5fc;
+  text-align: center;
+  font: 750 .72rem/1.18 var(--font-brand, system-ui);
+  text-transform: uppercase;
+}
+.round-prizes-placement dt[data-place="1"] {
+  background: linear-gradient(155deg, #fff3b6, #edb43f 65%, #ffde75);
+  border-color: #ffe899;
+  color: #231700;
+}
+.round-prizes-placement dt[data-place="2"] {
+  background: linear-gradient(155deg, #eff7ff, #adbdcb 65%, #dce9f4);
+  color: #101e2b;
+}
+.round-prizes-placement dd strong, .round-prizes-placement dd span { display: block; }
+.round-prizes-placement dd strong { font-size: 1.14rem; line-height: 1.12; }
+.round-prizes-placement:first-child dd strong {
+  color: #ffda73;
+  font-size: clamp(1.38rem, 4.8vw, 2rem);
+  letter-spacing: -.045em;
+}
+.round-prizes-packs { position: relative; aspect-ratio: 2 / 3; margin: 5% 7% 5% 0; }
+.round-prizes-packs img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 40% 80%; }
+.round-prizes-packs img:first-child { transform: translateX(9%) rotate(13deg) scale(.9); filter: brightness(.65); }
+.round-prizes-packs img:nth-child(2) { transform: translateX(3%) rotate(7deg) scale(.95); filter: brightness(.8); }
+.round-prizes-packs img:last-child { transform: translateX(-5%) rotate(-4deg); filter: drop-shadow(0 3px 5px #0009); }
+.round-prizes .round-prizes-leaderboard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  margin-top: 15px;
+  border: 1px solid #459df4;
+  border-radius: 10px;
+  color: #f3f8ff;
+  background: linear-gradient(125deg, #132e4f, #07172a 58%, #103358);
+  text-decoration: none;
+  font-weight: 700;
+}
+.round-prizes-leaderboard:hover { border-color: #a8ddff; }
+.round-prizes-leaderboard:focus-visible { outline: 3px solid #92ddff; outline-offset: 3px; }
+@media (min-width: 820px) {
+  .round-prizes-formats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (forced-colors: active) {
+  .round-prizes-hero h1 strong { color: CanvasText; }
+}
 .prizes-heading p {
   color: #a8b8d0;
   margin: 6px 0 22px;

@@ -99,6 +99,7 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
       assert.ok(prizes.includes("No NFL prizes are scheduled."));
       assert.doesNotMatch(prizes, /A\$|9-card/);
     } else {
+      const prizeText = prizes.replace(/<[^>]*>/g, "");
       assert.ok(prizes.includes(`${sport.toUpperCase()} 2027 · Round 1`));
       assert.ok(
         prizes.includes("Entries are closed. Practice results earn no prizes."),
@@ -110,7 +111,10 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
         "5 Standard 9-card packs",
         "3rd–5th, each",
       ])
-        assert.ok(prizes.includes(amount));
+        assert.ok(prizeText.includes(amount), amount);
+      for (const tier of ["premium", "standard"]) {
+        assert.ok(prizes.includes(`${tier}-${sport}-9-240.webp`));
+      }
     }
     assert.ok(prizes.includes(`href="/fantasy/results?sport=${sport}"`));
     assert.doesNotMatch(

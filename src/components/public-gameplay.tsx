@@ -123,15 +123,7 @@ export function PublicGameplay(props: {
   if (props.surface === "results")
     return <PublicRankings key={props.sport} sport={props.sport} />;
   if (props.surface === "prizes")
-    return (
-      <section className="fantasy-panel">
-        <h1>{props.sport.toUpperCase()} prizes</h1>
-        <OpeningRoundPrizes sport={props.sport} />
-        <Link href={`/fantasy/results?sport=${props.sport}`}>
-          View leaderboard
-        </Link>
-      </section>
-    );
+    return <OpeningRoundPrizes sport={props.sport} />;
   return (
     <>
       <PublicClubhouse sport={props.sport} />
