@@ -5,12 +5,12 @@ import { memberAccessFailure } from "@/core/member-access-recovery";
 import {
   prizeWeek,
   sydneyWeekStart,
-  weeklyPrizeDraft,
   type PrizeWeek,
 } from "@/core/weekly-prize-plans";
 import { adminDisplayName } from "@/server/admin-display-name";
 import { requireRole } from "@/server/auth";
 import { ownerWeeklyPrize } from "@/server/owner-weekly-prizes";
+import { OpeningRoundPrizes } from "@/components/opening-round-prizes";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -59,7 +59,7 @@ export default async function WeeklyPrizes({
   }
   const query = await searchParams;
   const selected = prizeWeek.safeParse({
-    sport: query.sport ?? "nfl",
+    sport: query.sport ?? "afl",
     mode: query.mode ?? "SALARY_CAP",
     week: query.week ?? sydneyWeekStart(),
   });
@@ -78,7 +78,7 @@ export default async function WeeklyPrizes({
         <form action="/admin/weekly-prizes" className="actions" method="get">
           <label>
             Sport{" "}
-            <select name="sport" defaultValue={selected.data?.sport ?? "nfl"}>
+            <select name="sport" defaultValue={selected.data?.sport ?? "afl"}>
               {["afl", "nfl", "nrl"].map((s) => (
                 <option key={s} value={s}>
                   {s.toUpperCase()}
@@ -109,6 +109,7 @@ export default async function WeeklyPrizes({
           </label>
           <button type="submit">Load week</button>
         </form>
+        {selected.success && <OpeningRoundPrizes sport={selected.data.sport} />}
         {!selected.success ? (
           <p role="alert">Select a supported competition and a Monday.</p>
         ) : !plan ? (
@@ -131,7 +132,7 @@ export default async function WeeklyPrizes({
             <p>
               {plan.revision > 0
                 ? `Owner draft · revision ${plan.revision}`
-                : "Proposed pack template · unsaved"}
+                : "No saved draft for this week"}
             </p>
             <label>
               Proposed weekly prizes{" "}
@@ -139,12 +140,14 @@ export default async function WeeklyPrizes({
                 required
                 name="description"
                 maxLength={240}
-                defaultValue={weeklyPrizeDraft(selected.data.sport, plan)}
+                defaultValue={plan.description}
                 rows={3}
               />
             </label>
             <button type="submit">Save Owner draft</button>
-            {query.status === "saved" && <p role="status">Owner draft saved.</p>}
+            {query.status === "saved" && (
+              <p role="status">Owner draft saved.</p>
+            )}
             {query.status === "changed" && (
               <p role="alert">
                 Another Owner saved a revision. Review the current prize before
