@@ -1,4 +1,5 @@
 import { averageFilters, type AverageFilter } from "@/core/average-score";
+import { cardStatisticsSeason } from "@/core/season-card-summary";
 export function AverageScoreFilter({
   value,
   onChange,
@@ -26,7 +27,7 @@ export function AverageScoreFilter({
         </select>
       </label>
       <a className="small-note" href="/roster-sources#season-averages">
-        2025 average sources
+        {cardStatisticsSeason} average sources
       </a>
     </>
   );

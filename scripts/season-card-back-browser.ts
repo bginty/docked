@@ -45,7 +45,7 @@ async function main() {
             return route.fulfill({ status: 503, body: "" });
           return route.fulfill({
             json: {
-              season: 2025,
+              season: 2026,
               summary: publishedCardSummary(
                 url.searchParams.get("sport")!,
                 url.searchParams.get("player")!,
@@ -67,9 +67,10 @@ async function main() {
       assert.equal(requests.length, 0);
       await flip.click();
       const back = page.locator(".season-card-summary");
-      await expect(back).toContainText("18.75");
-      await expect(back).toContainText("17 appearances");
-      for (const s of ["231.88", "1.59", "0.41", "22.82"])
+      await expect(back).toContainText("2026 through Week 11");
+      await expect(back).toContainText("17.81");
+      await expect(back).toContainText("7 appearances");
+      for (const s of ["246.71", "1.43", "0.86", "22.29"])
         await expect(back).toContainText(s);
       const geometry = await back.evaluate((el) => ({
         content: el.getBoundingClientRect().bottom,
@@ -89,17 +90,18 @@ async function main() {
         });
       await flip.click();
       await flip.click();
-      await expect(back).toContainText("18.75");
+      await expect(back).toContainText("17.81");
       assert.equal(requests.length, 1);
       for (const sport of ["afl", "nrl"]) {
         await page.goto("http://docked.test/?sport=" + sport);
         await flip.click();
         const afl = sport === "afl";
-        await expect(back).toContainText(afl ? "70.42" : "58");
+        await expect(back).toContainText("2026 regular season");
+        await expect(back).toContainText(afl ? "60.65" : "54.22");
         await expect(back).toContainText(
-          afl ? "19 appearances" : "18 appearances",
+          afl ? "20 appearances" : "18 appearances",
         );
-        await expect(back).toContainText(afl ? "4.68" : "42.5");
+        await expect(back).toContainText(afl ? "5.1" : "36.28");
         await expect(back).toContainText(
           afl ? "Docked base points" : "NRL Fantasy points",
         );
@@ -121,7 +123,7 @@ async function main() {
       await expect(page.getByRole("alert")).toBeVisible();
       fail = false;
       await page.getByRole("button", { name: "Retry", exact: true }).click();
-      await expect(back).toContainText("231.88");
+      await expect(back).toContainText("246.71");
       assert(requests.every((r) => r === "/api/fantasy/season-summary"));
       assert.deepEqual(errors, []);
       await page.close();

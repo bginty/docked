@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import {
   cardStatRows,
+  nflStatisticsThroughWeek,
   type SummarySport,
   type SeasonCardSummary,
 } from "@/core/season-card-summary";
@@ -61,7 +62,12 @@ export function SeasonAverageBack({
       className="season-card-summary"
       aria-label={season + " season averages"}
     >
-      <h3>{season} regular season</h3>
+      <h3>
+        {season}{" "}
+        {sport === "nfl"
+          ? `through Week ${nflStatisticsThroughWeek}`
+          : "regular season"}
+      </h3>
       {summary ? (
         <>
           <div className="season-card-score">

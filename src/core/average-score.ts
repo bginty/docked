@@ -1,3 +1,5 @@
+import { cardStatisticsSeason } from "./season-card-summary";
+
 export const averageFilters = [
   "any",
   "known",
@@ -18,8 +20,9 @@ export function matchesAverage(
 }
 export function averageLabel(value: number | null | undefined) {
   return value == null
-    ? "2025 avg unavailable"
-    : "2025 Avg " + value.toLocaleString("en-AU", { maximumFractionDigits: 2 });
+    ? `${cardStatisticsSeason} avg unavailable`
+    : `${cardStatisticsSeason} Avg ` +
+        value.toLocaleString("en-AU", { maximumFractionDigits: 2 });
 }
 
 export function compareHighestAverage(

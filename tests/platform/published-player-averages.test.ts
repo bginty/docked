@@ -9,8 +9,32 @@ import {
   indexPublishedAverages,
   indexSeasonSummaries,
   publishedCardSummary,
+  publishedAverages,
 } from "../../src/server/published-player-averages";
+import { cardStatisticsSeason } from "../../src/core/season-card-summary";
 const player = "5dc80b3e-f803-4da1-9238-a595d3941402";
+test("collection and team-picker scores match every published 2026 card back", () => {
+  for (const [sport, count] of Object.entries({
+    afl: 515,
+    nrl: 314,
+    nfl: 461,
+  })) {
+    const scores = publishedAverages(sport);
+    assert.equal(Object.keys(scores).length, count);
+    for (const [id, value] of Object.entries(scores)) {
+      const card = publishedCardSummary(sport, id);
+      assert.equal(card?.season, cardStatisticsSeason);
+      assert.equal(card?.averageScore, value);
+      assert.ok(card?.games && card.games > 0);
+      assert.ok(Object.keys(card.stats).length >= 8);
+    }
+  }
+  assert.equal(
+    publishedCardSummary("nrl", "1bd689eb-42db-4083-a58c-4e63f34462e4")
+      ?.averageScore,
+    44,
+  );
+});
 const data = {
   sport: "afl",
   season: 2026,
@@ -36,7 +60,7 @@ test("empty, zero and negative scores have distinct filtering and sorting behavi
   assert(!matchesAverage(null, "known"));
   assert(matchesAverage(50, "50"));
   assert(!matchesAverage(49.99, "50"));
-  assert.equal(averageLabel(null), "2025 avg unavailable");
+  assert.equal(averageLabel(null), "2026 avg unavailable");
 });
 test("invalid appearances and conflicting sport publications fail validation", () => {
   assert.throws(() => indexPublishedAverages({ datasets: [data, data] }));
@@ -103,8 +127,10 @@ test("historical summaries distinguish same-name AFL players and reject inherite
     "afl",
     "bc58874f-7139-4be3-a3f1-349383c0fcc4",
   );
-  assert.equal(bulldogs?.games, 23);
-  assert.equal(eagles?.games, 16);
+  assert.equal(bulldogs?.games, 17);
+  assert.equal(eagles?.games, 19);
+  assert.equal(bulldogs?.averageScore, 57.41);
+  assert.equal(eagles?.averageScore, 70.05);
   assert.notEqual(bulldogs?.averageScore, eagles?.averageScore);
   assert.equal(publishedCardSummary("afl", "__proto__"), null);
 });

@@ -8,7 +8,7 @@ export default function RosterSources() {
     <main className="page-shell">
       <h1>Player data sources</h1>
       <section id="season-averages">
-        <h2>2025 NFL season averages</h2>
+        <h2>2026 NFL averages through Week 11</h2>
         <p>
           Docked calculates full-PPR base points per regular-season appearance
           for quarterbacks, running backs, wide receivers and tight ends.
@@ -17,20 +17,23 @@ export default function RosterSources() {
           for that player.
         </p>
         <p>
-          Player statistics from{" "}
+          The snapshot covers all 163 completed games through Week 11. Player
+          statistics and schedules from{" "}
           <a href="https://github.com/nflverse/nflverse-data/releases/tag/stats_player">
             nflverse
           </a>{" "}
           under{" "}
           <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-          Participation from{" "}
-          <a href="https://github.com/nflverse/nflverse-data/releases/tag/pbp_participation">
-            FTN Data via nflverse
+          Appearances include players with game statistics and players who
+          recorded an offensive, defensive or special-teams snap in{" "}
+          <a href="https://nflreadr.nflverse.com/reference/load_snap_counts.html">
+            Pro Football Reference snap counts via nflverse
           </a>
           . Docked combined the data and calculated the season averages.
           Download the{" "}
-          <a href="/data/season-averages/nfl-2025.csv">adapted data</a>,
-          licensed under{" "}
+          <a href="/data/season-averages/nfl-2026.csv">2026 averages</a>. The{" "}
+          <a href="/data/season-averages/nfl-2025.csv">2025 adaptation</a>{" "}
+          includes FTN Data via nflverse and remains available under{" "}
           <a href="https://creativecommons.org/licenses/by-sa/4.0/">
             CC BY-SA 4.0
           </a>
@@ -38,11 +41,12 @@ export default function RosterSources() {
         </p>
       </section>
       <section>
-        <h2>2025 AFL and NRL season averages</h2>
+        <h2>2026 AFL and NRL season averages</h2>
         <p>
           AFL cards show Docked base points per home-and-away appearance. Docked
-          applies its event weights to season totals after subtracting finals.
-          <a href="https://afltables.com/afl/stats/2025a.html">
+          applies its event weights to season totals after subtracting all 11
+          finals, including the two wildcard finals.
+          <a href="https://afltables.com/afl/stats/2026a.html">
             {" "}
             AFL Tables player totals
           </a>
@@ -55,15 +59,13 @@ export default function RosterSources() {
             NRL Fantasy scoring
           </a>
           {" · "}
-          <a href="https://github.com/tspen/nrl-fantasy-player-data/tree/fae5a0b34f9edd6cf046cd79ca7e0ec8d3e2e375">
-            2025 score archive
+          <a href="https://github.com/tspen/nrl-fantasy-player-data/tree/c7ded5241e462ea8298ed9d49febe328b30c925a">
+            2026 score archive
           </a>
           {" · "}
-          <a href="https://github.com/DanielTomaro13/NRL-Modelling/tree/ed2ebbfb63a8bae133f62aa5840b2c92bed5f98b">
-            Match statistics archive
+          <a href="https://www.nrl.com/draw/?competition=111&amp;season=2026">
+            NRL match centres
           </a>
-          {" · "}
-          <a href="https://footystatistics.com/">Footy Statistics</a>
         </p>
       </section>
       <h2>Real-player beta rosters</h2>

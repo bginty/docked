@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cardStatisticsSeason } from "@/core/season-card-summary";
 import { memberAccessFailure } from "@/core/member-access-recovery";
 import {
   memberCommercial,
@@ -22,7 +23,7 @@ export async function GET(req: Request) {
     await memberCommercial("read");
     return Response.json(
       {
-        season: 2025,
+        season: cardStatisticsSeason,
         summary: publishedCardSummary(params.data.sport, params.data.player),
       },
       { headers },
