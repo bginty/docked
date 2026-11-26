@@ -32,7 +32,7 @@ export function commercialCard(
     sport: "nfl" | "afl" | "nrl";
     player_id: string;
     rarity: string;
-    lifetime_cap: number;
+    lifetime_cap: number | null;
     snapshot: unknown;
   },
   transfers = false,
@@ -47,7 +47,7 @@ export function commercialCard(
     sport: row.sport,
     player_id: row.player_id,
     tier: row.rarity as AwardedCard["tier"],
-    max_supply: row.lifetime_cap,
+    max_supply: row.lifetime_cap ?? 0,
     kind: "regular",
     edition_team: s.team,
     shirt: 0,

@@ -18,13 +18,20 @@ test("minimum Play outlay uses only available products and the spendable wallet"
     amounts: [],
     remaining: 100,
   });
-  assert.deepEqual(creditTopUpPlan(5000, 4900, tiers), {
-    amounts: [700],
-    remaining: 600,
+  assert.equal(selectedCreditPack("PREMIUM-9")?.priceCredits, 4900);
+  assert.deepEqual(creditTopUpPlan(4900, 0, tiers), {
+    amounts: [4900],
+    remaining: 0,
   });
-  const minimum = creditTopUpPlan(5000, 0, tiers)!;
-  assert.equal(minimum.remaining, 200);
-  assert.equal(minimum.amounts.length, 4);
+  assert.deepEqual(creditTopUpPlan(4900, 4900, tiers), {
+    amounts: [],
+    remaining: 0,
+  });
+  assert.deepEqual(creditTopUpPlan(4900, 4899, tiers), {
+    amounts: [700],
+    remaining: 699,
+  });
+  assert.equal(creditTopUpPlan(5000, 0, tiers), null);
   assert.deepEqual(creditTopUpPlan(700, 0, [4900, 9900]), {
     amounts: [4900],
     remaining: 4200,

@@ -420,7 +420,7 @@ export class CommercialLedger {
     await tx`select commercial_billing.lock_roster_issuance()`;
     const pool = await tx<
       PackDefinition[]
-    >`select id,player_id,sport,rarity,issued,lifetime_cap,snapshot from commercial_billing.definitions where sport=any(${[...new Set(sports)]}::text[]) and approved and commercial_billing.roster_can_issue(sport,player_id) order by id for update`;
+    >`select id,player_id,sport,rarity,issued,lifetime_cap,snapshot from commercial_billing.definitions where sport=any(${[...new Set(sports)]}::text[]) and approved and rarity<>'CORE' and commercial_billing.roster_can_issue(sport,player_id) order by id for update`;
     for (const definition of pool) {
       const snapshot = commercialCardSnapshot.parse(definition.snapshot);
       if (this.environment === "commercial" && snapshot.synthetic)
@@ -521,8 +521,6 @@ export class CommercialLedger {
     if (input.confirmed !== true)
       throw Error("Explicit pack confirmation required");
     const p = commercialPack(input.sport, input.family, input.size);
-    if (p.configurationHash !== input.configurationHash)
-      throw Error("Pack quote changed; review again");
     return this.sql.begin(async (transaction) => {
       const tx = transaction as unknown as Sql;
       const c = await this.control(tx, "issuance_enabled");
@@ -532,12 +530,18 @@ export class CommercialLedger {
         await tx`select * from commercial_billing.packs where member_id=${member} and request=${request}`;
       if (prior) {
         if (
+          integer(prior.price) === 0 ||
           prior.award_id ||
-          prior.product.configurationHash !== p.configurationHash
+          prior.product.configurationHash !== input.configurationHash ||
+          prior.product.sport !== input.sport ||
+          prior.product.type !== input.family ||
+          prior.product.cards !== input.size
         )
           throw Error("Purchase retry conflicts with original product");
-        return { id: prior.id, price: integer(prior.price), cards: p.cards };
+        return { id: prior.id, price: integer(prior.price), cards: input.size };
       }
+      if (p.configurationHash !== input.configurationHash)
+        throw Error("Pack quote changed; review again");
       await this.noHold(tx, member);
       const pool = await this.packPool(tx, [p.sport]);
       const draw = this.drawPack(p, pool);

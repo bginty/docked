@@ -35,6 +35,9 @@ export function CommercialMember({
     [busy, setBusy] = useState(false),
     [attempt, setAttempt] = useState(0);
   const [pack, setPack] = useState<string | null>(null),
+    [locatedPack, setLocatedPack] = useState<View["packs"][number] | null>(
+      null,
+    ),
     [card, setCard] = useState<AwardedCard | null>(null),
     [repeat, setRepeat] = useState<{ product: string; nonce: number } | null>(
       null,
@@ -101,6 +104,7 @@ export function CommercialMember({
     setView(null);
     setWallet(null);
     setPack(null);
+    setLocatedPack(null);
     try {
       const raw = localStorage.getItem(key);
       if (raw) {
@@ -209,7 +213,41 @@ export function CommercialMember({
       if (alive.current && current === generation.current) setBusy(false);
     }
   }
-  const selected = view?.packs.find((p) => p.id === pack);
+  async function showPack(id: string) {
+    const current = generation.current;
+    const listed = view?.packs.find((p) => p.id === id);
+    if (listed) {
+      setLocatedPack(listed);
+    } else {
+      // A claim from this or another device can be outside the loaded history page.
+      try {
+        const r = await boundedFetch(
+          endpoint + "?view=packs&packId=" + encodeURIComponent(id),
+          { cache: "no-store" },
+        );
+        if (!r.ok) throw Error();
+        const result: View = await r.json();
+        const saved = result.packs.find((p) => p.id === id);
+        if (
+          result.member !== member ||
+          result.environment !== "commercial" ||
+          !saved
+        )
+          throw Error();
+        if (!alive.current || current !== generation.current) return;
+        setLocatedPack(saved);
+      } catch {
+        if (alive.current && current === generation.current)
+          setError("Your pack could not be loaded. Refresh to try again.");
+        return;
+      }
+    }
+    setPack(id);
+    setCompletionError("");
+  }
+  const selected =
+    view?.packs.find((p) => p.id === pack) ??
+    (locatedPack?.id === pack ? locatedPack : null);
   const nextPack = view?.packs.find(
     (p) =>
       p.id !== pack && p.status === "SEALED" && p.sport === selected?.sport,
@@ -335,10 +373,7 @@ export function CommercialMember({
               confirmed: true,
             })
           }
-          open={(id) => {
-            setPack(id);
-            setCompletionError("");
-          }}
+          open={(id) => void showPack(id)}
           repeatRequest={repeat}
           repeatStatus={(_, e) => setCompletionError(e)}
         />
@@ -452,10 +487,17 @@ export function CommercialMember({
                 }
               : undefined
           }
-          onBuyAnother={() => {
-            if (selected.product && !busy && !recovery)
-              setRepeat({ product: selected.product, nonce: Date.now() });
-          }}
+          onBuyAnother={
+            selected.type === "CORE" ||
+            !view?.products.some(
+              (p) => p.id === selected.product && p.sport === selected.sport,
+            )
+              ? undefined
+              : () => {
+                  if (selected.product && !busy && !recovery)
+                    setRepeat({ product: selected.product, nonce: Date.now() });
+                }
+          }
         />
       )}
       {card && <CollectibleViewer card={card} onClose={() => setCard(null)} />}

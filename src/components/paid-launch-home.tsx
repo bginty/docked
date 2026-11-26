@@ -60,11 +60,11 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
           <h2>Choose your pack</h2>
           <p>
             Standard packs: 1 card for 100 credits, 3 for 300, or 9 for 700.
-            Premium packs: 1 card for 700 credits, 3 for 1,900, or 9 for 5,000.
+            Premium packs: 1 card for 700 credits, 3 for 1,900, or 9 for 4,900.
             The same prices apply to NFL, AFL and NRL.
           </p>
           <p>
-            A 4,900-credit purchase alone does not cover a 5,000-credit Premium
+            One A$49 purchase provides exactly 4,900 Docked Credits for a Premium
             nine-card pack.
           </p>
         </div>

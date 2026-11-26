@@ -1,0 +1,121 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { PublicGameplay } from "../../src/components/public-gameplay";
+import { PublicClubhouse } from "../../src/components/public-clubhouse";
+import {
+  prizeWeek,
+  prizeEdit,
+  sydneyWeekStart,
+} from "../../src/core/weekly-prize-plans";
+import { openingRoundPrizes } from "../../src/core/opening-round-prizes";
+
+test("each 2027 opening round has five individual places in each format and its own prize pool", () => {
+  let totalAud = 0,
+    premium = 0,
+    standard = 0;
+  for (const sport of ["afl", "nrl"] as const) {
+    assert.deepEqual(openingRoundPrizes(sport, 2026, 1), []);
+    assert.deepEqual(openingRoundPrizes(sport, 2027, 2), []);
+    const groups = openingRoundPrizes(sport, 2027, 1);
+    assert.deepEqual(
+      groups.map((g) => g.format),
+      ["All Star", "Traditional"],
+    );
+    for (const g of groups) {
+      assert.equal(g.cardsPerPack, 9);
+      const individual = g.placements.flatMap((p) =>
+        Array.from({ length: p.last - p.first + 1 }, (_, i) => [
+          p.first + i,
+          p.aud,
+          p.packs,
+        ]),
+      );
+      const allStar = g.format === "All Star";
+      assert.equal(g.tier, allStar ? "Premium" : "Standard");
+      assert.deepEqual(individual, [
+        [1, allStar ? 3500 : 2500, 0],
+        [2, allStar ? 500 : 0, 5],
+        [3, 0, 5],
+        [4, 0, 5],
+        [5, 0, 5],
+      ]);
+      for (const [, aud, packs] of individual) {
+        totalAud += aud;
+        if (allStar) premium += packs;
+        else standard += packs;
+      }
+    }
+  }
+  assert.deepEqual(openingRoundPrizes("nfl", 2027, 1), []);
+  assert.deepEqual([totalAud, premium, standard], [13000, 40, 40]);
+});
+test("Sydney competition week crosses Monday correctly in standard time and daylight saving", () => {
+  assert.equal(sydneyWeekStart(new Date("2026-11-22T12:59:59Z")), "2026-11-16");
+  assert.equal(sydneyWeekStart(new Date("2026-11-22T13:00:00Z")), "2026-11-23");
+  assert.equal(sydneyWeekStart(new Date("2026-06-07T13:59:59Z")), "2026-06-01");
+  assert.equal(sydneyWeekStart(new Date("2026-06-07T14:00:00Z")), "2026-06-08");
+});
+
+test("weekly plans accept both supported formats and reject invalid weeks and descriptions", () => {
+  for (const sport of ["afl", "nfl", "nrl"])
+    for (const mode of ["SALARY_CAP", "OPEN"])
+      assert.ok(
+        prizeWeek.safeParse({ sport, mode, week: "2026-11-23" }).success,
+      );
+  for (const week of ["2026-11-21", "2026-02-30", ""])
+    assert.equal(
+      prizeWeek.safeParse({ sport: "afl", mode: "OPEN", week }).success,
+      false,
+    );
+  assert.equal(
+    prizeEdit.safeParse({ revision: 0, description: " " }).success,
+    false,
+  );
+  assert.equal(
+    prizeEdit.safeParse({ revision: -1, description: "Cards" }).success,
+    false,
+  );
+});
+test("all three clubhouses link to member Rankings and Prizes without advertising a payable award in Practice", () => {
+  for (const sport of ["afl", "nfl", "nrl"] as const) {
+    const clubhouse = renderToStaticMarkup(
+      createElement(PublicClubhouse, { sport }),
+    );
+    assert.ok(
+      clubhouse.includes(
+        `href="/fantasy/results?sport=${sport}">Leaderboard</a>`,
+      ),
+    );
+    assert.ok(
+      clubhouse.includes(`href="/fantasy/prizes?sport=${sport}">Prizes</a>`),
+    );
+    const prizes = renderToStaticMarkup(
+      createElement(PublicGameplay, { sport, surface: "prizes" }),
+    );
+    assert.ok(prizes.includes(`${sport.toUpperCase()} prizes`));
+    if (sport === "nfl") {
+      assert.ok(prizes.includes("No NFL prizes are scheduled."));
+      assert.doesNotMatch(prizes, /A\$|9-card/);
+    } else {
+      assert.ok(prizes.includes(`${sport.toUpperCase()} 2027 · Round 1`));
+      assert.ok(
+        prizes.includes("Entries are closed. Practice results earn no prizes."),
+      );
+      for (const amount of [
+        "A$3,500",
+        "A$500 + 5 Premium 9-card packs",
+        "A$2,500",
+        "5 Standard 9-card packs",
+        "3rd–5th, each",
+      ])
+        assert.ok(prizes.includes(amount));
+    }
+    assert.ok(prizes.includes(`href="/fantasy/results?sport=${sport}"`));
+    assert.doesNotMatch(
+      prizes,
+      /Upcoming prize|claim prize|Preview\/Test Prize|\/admin\/|Owner draft|Docked Credits|cash prize/i,
+    );
+  }
+});

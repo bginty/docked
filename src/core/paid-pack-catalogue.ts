@@ -27,6 +27,14 @@ export const paidPackOffers = (
   name: `${type === "PREMIUM" ? "Premium" : "Standard"} ${cards} Pack`,
 }));
 
+// The commercial price change creates a new offer only for Premium nine.
+// The previously issued v4 offers remain immutable for historical/beta use.
+export const commercialPackOffers = paidPackOffers.map((offer) =>
+  offer.type === "PREMIUM" && offer.cards === 9
+    ? { ...offer, id: "premium-9-commercial-v5", priceCredits: 4900 as const }
+    : offer,
+);
+
 export function prizePackProduct(mode: "SALARY_CAP" | "OPEN") {
   return paidPackOffers.find(
     (p) =>

@@ -7,6 +7,7 @@ import {
   type SandboxState,
 } from "@/core/sport-sandbox";
 import { rosterCardMetadata } from "@/core/roster-card-metadata";
+import { sportStandingRounds } from "@/core/sport-standings";
 import { requireIdentity } from "./auth";
 import { db, rateLimit } from "./db";
 
@@ -18,7 +19,11 @@ const naming = z
     request_id: z.uuid(),
   })
   .strict();
-export async function publicGameplay(sport?: string | null, input?: unknown) {
+export async function publicGameplay(
+  sport?: string | null,
+  input?: unknown,
+  standingsOnly = false,
+) {
   if (!publicCustomersEnabled()) throw Error("Public gameplay unavailable");
   if (sport != null && !isPublicSport(sport)) throw Error("Sport unavailable");
   const who = await requireIdentity();
@@ -51,6 +56,15 @@ export async function publicGameplay(sport?: string | null, input?: unknown) {
       }));
       return state;
     };
+    if (standingsOnly) {
+      const [row] =
+        await tx`select to_jsonb(public_gameplay.ranked_round_ids(${sport})) ids`;
+      const ids = new Set<string>(row.ids as string[]);
+      if (!ids.size) return { rounds: [] };
+      const state = await read();
+      state.competitions = state.competitions.filter((c) => ids.has(c.id));
+      return { rounds: sportStandingRounds(state) };
+    }
     if (input !== undefined) {
       const name = naming.safeParse(input);
       if (name.success)

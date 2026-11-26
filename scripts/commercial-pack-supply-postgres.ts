@@ -18,7 +18,7 @@ import {
 import { rarityRule, limitedRarities } from "../src/core/card-rarity";
 import { drawPackRarity } from "../src/core/card-economy";
 import {
-  paidPackOffers,
+  commercialPackOffers,
   paidPackWeights,
 } from "../src/core/paid-pack-catalogue";
 
@@ -258,7 +258,7 @@ async function main() {
       async () => {
         const ids = new Set<string>();
         for (const sport of commercialSports)
-          for (const offer of paidPackOffers) {
+          for (const offer of commercialPackOffers) {
             const p = commercialPack(sport, offer.type, offer.cards);
             ids.add(p.id);
             assert.equal(p.priceCredits, offer.priceCredits);
@@ -280,7 +280,7 @@ async function main() {
       "all18 real SQL purchases have exact quantity, price, sport, unique players and idempotent openings",
       async () => {
         for (const sport of commercialSports)
-          for (const offer of paidPackOffers) {
+          for (const offer of commercialPackOffers) {
             const { member } = await funded(),
               request = randomUUID();
             const p = input(sport, offer.type, offer.cards);
@@ -375,7 +375,7 @@ async function main() {
           (
             await sql`select exposure_credits::int n from commercial_billing.recovery_cases where member_id=${member}`
           )[0].n,
-          5000,
+          4900,
         );
       },
     );

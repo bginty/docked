@@ -92,7 +92,7 @@ export type PackOpeningProps = {
   name: string;
   sport?: string;
   cardCount?: number;
-  packType?: "STANDARD" | "PREMIUM" | "WEEKLY_CORE" | null;
+  packType?: "STANDARD" | "PREMIUM" | "WEEKLY_CORE" | "CORE" | null;
   receipt?: PackReceipt | null;
   openPack: () => Promise<PackReceipt>;
   onClose: () => void;
@@ -680,7 +680,10 @@ export default function PackOpening(props: PackOpeningProps) {
                     }}
                   >
                     <PackArtwork
-                      core={props.packType === "WEEKLY_CORE"}
+                      core={
+                        props.packType === "WEEKLY_CORE" ||
+                        props.packType === "CORE"
+                      }
                       premium={props.packType === "PREMIUM"}
                       name={props.name}
                       sport={
@@ -886,7 +889,10 @@ export default function PackOpening(props: PackOpeningProps) {
                         >
                           <span className="pack-torn-seal" />
                           <PackArtwork
-                            core={props.packType === "WEEKLY_CORE"}
+                            core={
+                              props.packType === "WEEKLY_CORE" ||
+                              props.packType === "CORE"
+                            }
                             premium={props.packType === "PREMIUM"}
                             name={props.name}
                             sport={
@@ -1211,7 +1217,11 @@ export default function PackOpening(props: PackOpeningProps) {
             ← Back to Pack
           </button>
           <Suspense fallback={<p role="status">Loading player details…</p>}>
-            <PackPlayerDetails key={inspected.id} card={inspected} owned={newlyOpened} />
+            <PackPlayerDetails
+              key={inspected.id}
+              card={inspected}
+              owned={newlyOpened}
+            />
           </Suspense>
         </FantasySheet>
       )}

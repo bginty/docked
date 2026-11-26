@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { publicSports, isPublicSport } from "@/core/public-customer";
-import { paidPackOffers } from "@/core/paid-pack-catalogue";
+import { commercialPackOffers } from "@/core/paid-pack-catalogue";
 import { PackArtwork } from "./pack-artwork";
 import { PublicClubhouse } from "./public-clubhouse";
 import { LogoutControls } from "./account-navigation";
@@ -59,7 +59,7 @@ export function OwnerCustomerBrowse() {
                 <h2>{tier === "STANDARD" ? "Standard" : "Premium"}</h2>
               </header>
               <div className="pack-product-grid">
-                {paidPackOffers
+                {commercialPackOffers
                   .filter((pack) => pack.type === tier)
                   .map((pack) => (
                     <article className="pack-product" key={pack.id}>

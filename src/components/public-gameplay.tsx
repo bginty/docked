@@ -1,22 +1,17 @@
 "use client";
 import { PublicClubhouse } from "./public-clubhouse";
+import { OpeningRoundPrizes } from "./opening-round-prizes";
 import { PersonalTeam } from "./personal-team";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import type { PublicSport } from "@/core/public-customer";
 import type { SandboxState } from "@/core/sport-sandbox";
-import { sportStandingRounds } from "@/core/sport-standings";
+import type { StandingRound } from "@/core/standings";
 import { SportSandbox } from "./sport-sandbox";
 import { CompetitionResults } from "./competition-results";
-import { PrizesPage } from "./prizes-page";
 
-function CompetitionWorkspace({
-  sport,
-  surface,
-}: {
-  sport: PublicSport;
-  surface: "play" | "results" | "prizes";
-}) {
+function CompetitionWorkspace({ sport }: { sport: PublicSport }) {
   const [state, setState] = useState<SandboxState | null>(null);
   const [error, setError] = useState(false),
     [attempt, setAttempt] = useState(0);
@@ -54,34 +49,6 @@ function CompetitionWorkspace({
     );
   if (!state)
     return <p role="status">Loading {sport.toUpperCase()} competitionsâ€¦</p>;
-  if (surface === "results")
-    return (
-      <CompetitionResults
-        sport={sport}
-        refreshEndpoint={`${apiPath}&view=standings`}
-        seasonAggregationEnabled={false}
-        rounds={[]}
-        standings={[]}
-        records={[]}
-        weekly={sportStandingRounds(state)}
-      />
-    );
-  if (surface === "prizes")
-    return (
-      <PrizesPage
-        showUpcoming={false}
-        competitions={state.competitions.map((c) => ({
-          id: c.id,
-          name: c.name,
-          sport: c.sport,
-          mode: c.rules.mode,
-          season: c.season,
-          week: c.round,
-          salaryLabel: `$${state.configurations[c.rules.lineup_version].salaryCap / 1_000_000}m salary cap`,
-        }))}
-        schedules={[]}
-      />
-    );
   if (!state.competitions.length) return <p>No competition rounds are open.</p>;
   return (
     <SportSandbox
@@ -93,14 +60,83 @@ function CompetitionWorkspace({
   );
 }
 
-export function PublicGameplay(
-  props: Parameters<typeof CompetitionWorkspace>[0],
-) {
+function PublicRankings({ sport }: { sport: PublicSport }) {
+  const [rounds, setRounds] = useState<StandingRound[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const endpoint = `/api/public-gameplay?sport=${sport}&view=standings`;
+  useEffect(() => {
+    const controller = new AbortController();
+    setFailed(false);
+    setRounds(null);
+    void boundedFetch(endpoint, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw Error("Rankings unavailable");
+        const data = await response.json();
+        if (!Array.isArray(data.rounds)) throw Error("Invalid standings");
+        if (!controller.signal.aborted) setRounds(data.rounds);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
+  }, [endpoint, attempt]);
+  if (rounds?.length)
+    return (
+      <CompetitionResults
+        sport={sport}
+        refreshEndpoint={endpoint}
+        seasonAggregationEnabled={false}
+        rounds={[]}
+        standings={[]}
+        records={[]}
+        weekly={rounds}
+      />
+    );
+  return (
+    <section className="fantasy-panel">
+      <h1>{sport.toUpperCase()} leaderboard</h1>
+      {failed ? (
+        <>
+          <p role="alert">Rankings could not be loaded.</p>
+          <button onClick={() => setAttempt((n) => n + 1)}>Retry</button>
+        </>
+      ) : rounds ? (
+        <p>
+          There are no published scored rounds. Practice teams stay private.
+        </p>
+      ) : (
+        <p role="status">Loading rankings…</p>
+      )}
+      <Link href={`/fantasy/prizes?sport=${sport}`}>Prizes</Link>
+    </section>
+  );
+}
+
+export function PublicGameplay(props: {
+  sport: PublicSport;
+  surface: "play" | "results" | "prizes";
+}) {
+  if (props.surface === "results")
+    return <PublicRankings key={props.sport} sport={props.sport} />;
+  if (props.surface === "prizes")
+    return (
+      <section className="fantasy-panel">
+        <h1>{props.sport.toUpperCase()} prizes</h1>
+        <OpeningRoundPrizes sport={props.sport} />
+        <Link href={`/fantasy/results?sport=${props.sport}`}>
+          View leaderboard
+        </Link>
+      </section>
+    );
   return (
     <>
-      {props.surface === "play" && <PublicClubhouse sport={props.sport} />}
-      {props.surface === "play" && <PersonalTeam sport={props.sport} />}
-      <CompetitionWorkspace {...props} />
+      <PublicClubhouse sport={props.sport} />
+      <PersonalTeam sport={props.sport} />
+      <CompetitionWorkspace sport={props.sport} />
     </>
   );
 }

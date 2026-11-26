@@ -253,7 +253,7 @@ test("integer money and unchanged sport-specific pack configuration", () => {
   );
   for (const sport of ["nfl", "afl", "nrl"] as const) {
     assert.equal(commercialPack(sport, "STANDARD", 9).priceCredits, 700);
-    assert.equal(commercialPack(sport, "PREMIUM", 9).priceCredits, 5000);
+    assert.equal(commercialPack(sport, "PREMIUM", 9).priceCredits, 4900);
     assert.equal("CORE" in commercialPack(sport, "STANDARD", 9).weights, false);
   }
   assert.throws(() =>

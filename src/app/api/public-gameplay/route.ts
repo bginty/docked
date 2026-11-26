@@ -1,19 +1,16 @@
 import { publicGameplay } from "@/server/public-gameplay";
 import { sameOrigin } from "@/server/auth";
 import { boundedCommunityBody } from "@/core/community-social";
-import { sportStandingRounds } from "@/core/sport-standings";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store" };
 export async function GET(req: Request) {
   try {
-    const url = new URL(req.url),
-      result = await publicGameplay(url.searchParams.get("sport"));
+    const url = new URL(req.url);
+    const standings = url.searchParams.get("view") === "standings";
+    if (standings && !url.searchParams.get("sport"))
+      return new Response(null, { status: 400, headers });
     return Response.json(
-      url.searchParams.get("view") === "standings" &&
-        "state" in result &&
-        result.state
-        ? { rounds: sportStandingRounds(result.state) }
-        : result,
+      await publicGameplay(url.searchParams.get("sport"), undefined, standings),
       { headers },
     );
   } catch (error) {
