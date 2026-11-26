@@ -129,6 +129,9 @@ export function PublicOwnerDashboard({
             <div>
               <span>{label}</span>
               <strong>{v == null ? "Unavailable" : format(v)}</strong>
+              {icon === "users" && (
+                <Link href="/admin/members">View all users</Link>
+              )}
             </div>
           </article>
         ))}

@@ -124,6 +124,9 @@ export default async function AdminWorkspacePage({
         <p className="eyebrow">DOCKED OPERATIONS · {who.role}</p>
         <h1>{item.label}</h1>
         <p>{workspace.description}</p>
+        {publicMode && section === "users" && who.role === "owner" && (
+          <Link className="admin-control" href="/admin/members">View all users</Link>
+        )}
         <nav className="actions" aria-label={`${item.label} tools`}>
           {(publicMode
             ? [
