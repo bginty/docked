@@ -5,6 +5,7 @@ import type { Sql } from "postgres";
 import type { CommercialLedger } from "../src/server/commercial-ledger";
 import { eligibleMarketPack } from "../src/server/market-funding";
 import { claimWeeklyCore } from "../src/server/weekly-core-claim";
+import { claimRollingCore } from "../src/server/rolling-core-claim";
 
 export async function weeklyCoreChecks(f: {
   admin: Sql;
@@ -111,10 +112,19 @@ export async function weeklyCoreChecks(f: {
   assert.equal((await status()).canClaim, true);
   assert.equal(await claim("nrl"), old);
   await assert.rejects(claim("nrl", old), /Insufficient eligible/);
+  // Record the second historical fixture claim two days ago. It is still
+  // inside its original weekly window but eligible under a 24-hour cutover.
+  await admin.unsafe(`create function public.fixture_cutover_time() returns trigger language plpgsql as $$
+    begin new.created_at:=clock_timestamp()-interval '48 hours'; return new; end $$;
+    create trigger fixture_cutover_time before insert on commercial_billing.core_rewards
+    for each row execute function public.fixture_cutover_time()`);
   const second = await Promise.all(
     Array.from({ length: 6 }, () => claim("nfl", old)),
   );
   assert.equal(new Set(second).size, 1);
+  await admin.unsafe(
+    "drop trigger fixture_cutover_time on commercial_billing.core_rewards; drop function public.fixture_cutover_time()",
+  );
   const id = second[0];
   assert.notEqual(id, old);
   assert.equal(await claim("afl", old), id);
@@ -166,5 +176,61 @@ export async function weeklyCoreChecks(f: {
   assert.deepEqual(await f.fingerprint(true), money);
   console.log(
     "PASS nine distinct Core players, immutable owner history, open/replay, other-member denial, unchanged finite supply and finances",
+  );
+  await admin.unsafe(
+    readFileSync(
+      "supabase/migrations/20261126084538_rolling_core_three.sql",
+      "utf8",
+    ),
+  );
+  const rollingStatus = () =>
+    member(
+      async (tx) =>
+        (
+          await tx`select commercial_billing.rolling_core_status(${recipient}) as s`
+        )[0].s,
+    );
+  const rollingClaim = (previous: string | null, sport = "nfl") =>
+    member((tx) => claimRollingCore(tx, recipient, sport, previous));
+  assert.equal((await rollingStatus()).enabled, false);
+  await assert.rejects(
+    admin`update commercial_billing.control set rolling_core_enabled=true`,
+    /constraint/,
+  );
+  await admin`update commercial_billing.control set weekly_core_enabled=false, rolling_core_enabled=true`;
+  const carried = await rollingStatus();
+  assert.equal(carried.packId, id);
+  assert.equal(carried.canClaim, true);
+  assert.equal(carried.opened, true);
+  await assert.rejects(rollingClaim(null), /claim changed/);
+  await assert.rejects(rollingClaim(id, "afl"), /Insufficient eligible/);
+  assert.equal((await rollingStatus()).packId, id);
+  const parallelClaims = await Promise.all(
+    Array.from({ length: 6 }, () => rollingClaim(id)),
+  );
+  const daily = parallelClaims[0].claimedPack.id;
+  assert.equal(new Set(parallelClaims.map((v) => v.claimedPack.id)).size, 1);
+  assert.equal((await rollingClaim(id, "nrl")).claimedPack.id, daily);
+  await assert.rejects(rollingClaim(daily, "nrl"), /not due/);
+  await assert.rejects(rollingClaim(daily, "nba"), /eligibility/);
+  const current = await rollingStatus();
+  assert.equal(current.canClaim, false);
+  assert.equal(current.packId, daily);
+  const [dailyTimes] =
+    await admin`select extract(epoch from (${current.nextAt}::timestamptz-created_at))::int as seconds
+    from commercial_billing.core_rewards where id=${daily}`;
+  assert.equal(dailyTimes.seconds, 86400);
+  const dailyCards = await f.ledger.openPack(recipient, daily, async () => {});
+  assert.equal(dailyCards.cards.length, 3);
+  const [allocation] =
+    await admin`select count(distinct d.player_id)::int as players,
+    bool_and(d.rarity='CORE' and c.owner_id=${recipient} and d.lifetime_cap is null) as valid
+    from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition where c.pack=${daily}`;
+  assert.deepEqual({ ...allocation }, { players: 3, valid: true });
+  await assert.rejects(f.ledger.openPack(other, daily, async () => {}));
+  assert.equal(await finite(), finiteBefore);
+  assert.deepEqual(await f.fingerprint(true), money);
+  console.log(
+    "PASS rolling cutover, prior receipt, concurrent single allocation, failed supply rollback, cross-sport 24-hour cooldown, three Core players and unchanged finances",
   );
 }

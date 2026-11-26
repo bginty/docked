@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 
-type Weekly = {
+type CoreClaim = {
   enabled: boolean;
   member: string;
   canClaim: boolean;
@@ -11,9 +11,9 @@ type Weekly = {
   sport: string | null;
   opened: boolean;
 };
-const endpoint = "/api/rewards/weekly";
+const endpoint = "/api/rewards/core";
 
-export function WeeklyCoreReward({
+export function RollingCoreReward({
   member,
   sport,
   onOpen,
@@ -24,7 +24,7 @@ export function WeeklyCoreReward({
   onOpen: (packId: string, replay: boolean) => void;
   onClaimed?: () => Promise<unknown>;
 }) {
-  const [weekly, setWeekly] = useState<Weekly | null>(null);
+  const [claimState, setClaimState] = useState<CoreClaim | null>(null);
   const [recovered, setRecovered] = useState<{
     id: string;
     sport: string;
@@ -43,21 +43,21 @@ export function WeeklyCoreReward({
         });
         if (response.status === 403) {
           if (!controller.signal.aborted) {
-            setWeekly(null);
+            setClaimState(null);
             setError("");
           }
           return;
         }
         if (!response.ok) throw Error();
-        const state: Weekly = await response.json();
+        const state: CoreClaim = await response.json();
         if (controller.signal.aborted) return;
         if (state.enabled && state.member !== member)
           throw Error("Account changed");
-        setWeekly(state);
+        setClaimState(state);
         setError("");
       } catch {
         if (!controller.signal.aborted)
-          setError("Weekly pack status is unavailable.");
+          setError("Daily pack status is unavailable.");
       }
     }
     void refresh();
@@ -73,16 +73,18 @@ export function WeeklyCoreReward({
     };
   }, [revision, member]);
   useEffect(() => {
-    if (!weekly?.enabled || weekly.canClaim || !weekly.nextAt) return;
-    const delay = Date.parse(weekly.nextAt) - Date.parse(weekly.serverTime);
+    if (!claimState?.enabled || claimState.canClaim || !claimState.nextAt)
+      return;
+    const delay =
+      Date.parse(claimState.nextAt) - Date.parse(claimState.serverTime);
     if (!Number.isFinite(delay)) return;
     const timer = setTimeout(
       () => setRevision((n) => n + 1),
       Math.max(1000, delay + 200),
     );
     return () => clearTimeout(timer);
-  }, [weekly]);
-  if (!weekly?.enabled || weekly.member !== member) {
+  }, [claimState]);
+  if (!claimState?.enabled || claimState.member !== member) {
     if (!error) return null;
     return (
       <p role="status">
@@ -93,14 +95,14 @@ export function WeeklyCoreReward({
             setRevision((n) => n + 1);
           }}
         >
-          Retry weekly pack
+          Retry daily pack
         </button>
       </p>
     );
   }
 
   async function claim() {
-    if (!weekly || !weekly.canClaim || busy) return;
+    if (!claimState || !claimState.canClaim || busy) return;
     setBusy(true);
     setError("");
     try {
@@ -108,15 +110,15 @@ export function WeeklyCoreReward({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          expectedMember: weekly.member,
+          expectedMember: claimState.member,
           sport,
-          previous: weekly.packId,
+          previous: claimState.packId,
         }),
       });
       if (!response.ok) throw Error();
       const result = await response.json();
       if (result.member !== member || !result.claimedPack?.id) throw Error();
-      setWeekly(result);
+      setClaimState(result);
       setRecovered(
         result.claimedPack.id === result.packId ? null : result.claimedPack,
       );
@@ -124,7 +126,7 @@ export function WeeklyCoreReward({
       void onClaimed?.().catch(() => undefined);
     } catch {
       setError(
-        "Checking whether your weekly pack was claimed. You can retry safely.",
+        "Checking whether your daily pack was claimed. You can retry safely.",
       );
       setRevision((n) => n + 1);
     } finally {
@@ -132,19 +134,19 @@ export function WeeklyCoreReward({
     }
   }
   return (
-    <section className="panel" aria-label="Weekly Core pack">
-      <h3>Weekly Core pack</h3>
+    <section className="panel" aria-label="Daily Core pack">
+      <h3>Daily Core pack</h3>
       <p>
-        {weekly.canClaim
-          ? `Choose your sport and claim nine free ${sport.toUpperCase()} Core cards. Your next pack is available seven days after you claim.`
-          : `Claimed for ${weekly.sport?.toUpperCase()}. Your next pack is available ${new Date(weekly.nextAt!).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" })}.`}
+        {claimState.canClaim
+          ? `Choose your sport and claim three free ${sport.toUpperCase()} Core cards. Your next pack is available 24 hours after you claim.`
+          : `Claimed for ${claimState.sport?.toUpperCase()}. Your next pack is available ${new Date(claimState.nextAt!).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" })}.`}
       </p>
-      {weekly.packId && (
-        <button onClick={() => onOpen(weekly.packId!, weekly.opened)}>
-          {weekly.opened ? "View weekly pack" : "Open weekly pack"}
+      {claimState.packId && (
+        <button onClick={() => onOpen(claimState.packId!, claimState.opened)}>
+          {claimState.opened ? "View saved pack" : "Open saved pack"}
         </button>
       )}
-      {recovered && recovered.id !== weekly.packId && (
+      {recovered && recovered.id !== claimState.packId && (
         <p role="status">
           Your earlier claim was saved.{" "}
           <button onClick={() => onOpen(recovered.id, recovered.opened)}>
@@ -153,9 +155,9 @@ export function WeeklyCoreReward({
           </button>
         </p>
       )}
-      {weekly.canClaim && (
+      {claimState.canClaim && (
         <button onClick={claim} disabled={busy}>
-          {busy ? "Claiming…" : "Claim weekly pack"}
+          {busy ? "Claiming…" : "Claim daily pack"}
         </button>
       )}
       {error && <p role="status">{error}</p>}

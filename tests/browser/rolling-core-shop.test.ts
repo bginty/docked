@@ -6,23 +6,23 @@ for (const delayedRetry of [false, true])
   test(
     delayedRetry
       ? "a delayed claim response opens the original pack while displaying the newer cooldown"
-      : "a Core claim opens its nine saved cards even if history refresh misses the pack",
+      : "a Core claim opens its three saved cards even if history refresh misses the pack",
     async ({ page }) => {
       const member = "00000000-0000-4000-8000-000000000003";
       const id = "00000000-0000-4000-8000-000000000009";
       const opened = previewPackReceipt("afl");
       const cards = opened.cards
-        .slice(0, 9)
+        .slice(0, 3)
         .map((c) => ({ ...c, tier: "CORE", name: "Fixture Core " + c.name }));
       const pack = {
         id,
-        name: "Weekly Core 9 Pack",
+        name: "Daily Core Pack",
         sport: "afl",
         type: "CORE",
-        cardCount: 9,
+        cardCount: 3,
         status: "SEALED",
         paidCredits: 0,
-        product: "weekly-core-9",
+        product: "daily-core-3",
       };
       let claimed = false;
       let lookups = 0;
@@ -37,7 +37,7 @@ for (const delayedRetry of [false, true])
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.route("**/*", async (route) => {
         const u = new URL(route.request().url());
-        if (u.pathname === "/api/rewards/weekly") {
+        if (u.pathname === "/api/rewards/core") {
           if (route.request().method() === "POST") {
             expect(route.request().postDataJSON()).toEqual({
               expectedMember: member,
@@ -53,7 +53,7 @@ for (const delayedRetry of [false, true])
               member,
               previous: null,
               nextAt: claimed
-                ? new Date(Date.now() + 168 * 3600000).toISOString()
+                ? new Date(Date.now() + 24 * 3600000).toISOString()
                 : null,
               canClaim: !claimed,
               serverTime: new Date().toISOString(),
@@ -111,16 +111,16 @@ for (const delayedRetry of [false, true])
       await page.goto(
         "https://fixture.invalid/fantasy/cards?tab=packs&sport=afl",
       );
-      await page.getByRole("button", { name: "Claim weekly pack" }).click();
+      await page.getByRole("button", { name: "Claim daily pack" }).click();
       if (delayedRetry) {
         await expect(page.getByText(/Claimed for NRL/)).toBeVisible();
         await expect(
-          page.getByRole("button", { name: "Claim weekly pack" }),
+          page.getByRole("button", { name: "Claim daily pack" }),
         ).toHaveCount(0);
       }
       await page
         .getByRole("button", {
-          name: delayedRetry ? "Open saved AFL pack" : "Open weekly pack",
+          name: delayedRetry ? "Open saved AFL pack" : "Open saved pack",
         })
         .click();
       await page
@@ -129,7 +129,7 @@ for (const delayedRetry of [false, true])
       await page
         .getByRole("button", { name: "Reveal All", exact: true })
         .click();
-      await expect(page.locator(".pack-review-card")).toHaveCount(9);
+      await expect(page.locator(".pack-review-card")).toHaveCount(3);
       await expect(
         page.getByText(cards[0].name, { exact: true }).first(),
       ).toBeVisible();
