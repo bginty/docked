@@ -21,7 +21,8 @@ type Dataset = {
   publicDisplayApproval: string;
   players: Record<string, Entry>;
 };
-const [input, output] = process.argv.slice(2);
+const [input, output, catalogue = "private-data/season-template-ids.json"] =
+  process.argv.slice(2);
 assert(input && output, "Pass one CSV and a new output JSON path");
 const publication = JSON.parse(
   readFileSync("config/public-player-averages.json", "utf8"),
@@ -47,9 +48,24 @@ const rows = parseStatisticsCsv(
   },
 );
 const roster: { sport: string; player_id: string }[] = JSON.parse(
-  readFileSync("private-data/season-template-ids.json", "utf8"),
+  readFileSync(catalogue, "utf8"),
 );
 const known = new Set(roster.map((r) => r.sport + ":" + r.player_id));
+assert(rows.length > 0, "Empty season file");
+const season = z.coerce.number().int().positive().parse(rows[0].season);
+const replacing = new Set<SummarySport>();
+for (const d of publication.datasets) {
+  if (!rows.some((r) => r.sport === d.sport)) continue;
+  assert(season >= d.season, "A historical file cannot replace a newer season");
+  if (d.season !== season) {
+    replacing.add(d.sport);
+    d.players = {};
+    d.season = season;
+    d.sourceReference = "";
+    d.publicDisplayApproval =
+      "Founder-requested offline season statistics update; sources credited on /roster-sources";
+  }
+}
 const seen = new Set<string>();
 function numeric(value: string) {
   assert(/^-?\d+(\.\d+)?$/.test(value), "Invalid numeric cell");
@@ -62,9 +78,9 @@ for (const r of rows) {
     known.has(sport + ":" + id),
     "Player is absent from the verified catalogue",
   );
-  assert.equal(r.season, "2025");
-  assert(!seen.has(sport + id), "Repeated player");
-  seen.add(sport + id);
+  assert.equal(r.season, String(season), "Mixed seasons in one snapshot");
+  assert(!seen.has(sport + ":" + id), "Repeated player");
+  seen.add(sport + ":" + id);
   const values = Object.fromEntries(
     stats.filter((k) => r[k]?.trim()).map((k) => [k, numeric(r[k].trim())]),
   );
@@ -94,12 +110,14 @@ for (const r of rows) {
     : current?.finalAppearances;
   const d = prior ?? {
     sport,
-    season: 2025,
+    season,
     sourceReference: r.source_reference.trim(),
     publicDisplayApproval: "Founder-confirmed one-time season publication",
     players: {},
   };
   if (!prior) publication.datasets.push(d);
+  if (!d.sourceReference && replacing.has(sport))
+    d.sourceReference = r.source_reference.trim();
   assert.equal(
     d.sourceReference,
     r.source_reference.trim(),
@@ -117,6 +135,13 @@ for (const r of rows) {
         finalAppearances: games,
         stats: { ...current?.stats, ...values },
       };
+}
+for (const member of roster) {
+  if (replacing.has(member.sport as SummarySport))
+    assert(
+      seen.has(member.sport + ":" + member.player_id),
+      "Season replacement requires every catalogue identity for that sport",
+    );
 }
 indexSeasonSummaries(publication);
 writeFileSync(output, JSON.stringify(publication, null, 2) + "\n", {

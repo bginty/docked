@@ -1,3 +1,6 @@
+export const cardStatisticsSeason = 2026;
+export const nflStatisticsThroughWeek = 11;
+
 export const seasonStatistics = {
   nfl: {
     passing_attempts: "Pass attempts",

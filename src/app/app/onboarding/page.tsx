@@ -7,11 +7,9 @@ import { AppOnboardingForm } from "@/components/app-auth-forms";
 import { betaOwnerAuthenticationOnly } from "@/core/hosted-beta.mjs";
 import { publicCustomersEnabled } from "@/core/public-customer";
 import { verifiedPhone } from "@/core/public-phone";
-export default async function AppOnboarding({
-  searchParams,
-}: {
+export default async function AppOnboarding(props: {
   searchParams?: Promise<{ edit?: string | string[] }>;
-} = {}) {
+}) {
   const who = await onboardingIdentity();
   if (!who) redirect("/app/login");
   if (who.mfaRequired && who.aal !== "aal2")
@@ -22,7 +20,7 @@ export default async function AppOnboarding({
     redirect("/app/verify-phone");
   const state = await appOnboardingState(who.user.id);
   const editingPreferences =
-    state.completed && (await searchParams)?.edit === "preferences";
+    state.completed && (await props?.searchParams)?.edit === "preferences";
   if (!state.configurationPending && state.completed && !editingPreferences)
     redirect("/fantasy/play");
   const navigation = (await identity())?.customerView && (
