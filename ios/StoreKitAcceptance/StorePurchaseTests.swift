@@ -3,6 +3,22 @@ import StoreKitTest
 import XCTest
 
 final class StorePurchaseTests: XCTestCase {
+    func testMemberNavigationStaysWithinTheSelectedStoreOrigin() throws {
+        for (origin, store) in [(AppStoreDestination.reviewOrigin, AppStoreDestination.Store.sandbox),
+                                (AppStoreDestination.liveOrigin, .production)] {
+            let destination = AppStoreDestination(origin: origin, store: store, reviewOffline: store == .sandbox)
+            let base = try XCTUnwrap(URL(string: destination.navigationBase))
+            XCTAssertEqual(base.appendingPathComponent(AppStoreDestination.startPath).absoluteString, origin + "/app")
+            for path in ["/app/login", "/fantasy/play", "/fantasy/profile", "/fantasy/test-wallet", "/fantasy/cards"] {
+                XCTAssertTrue((origin + path).hasPrefix(base.absoluteString))
+            }
+            let other = store == .sandbox ? AppStoreDestination.liveOrigin : AppStoreDestination.reviewOrigin
+            for external in [other + "/app", origin + ".example.org/app", origin + "@example.org/app",
+                             origin + ":8443/app", origin.replacingOccurrences(of: "https://", with: "http://") + "/app"] {
+                XCTAssertFalse(external.hasPrefix(base.absoluteString))
+            }
+        }
+    }
     func testProductionDoesNotContactSandboxAndUnknownEnvironmentCannotSelectWallet() async throws {
         let live = try await AppStoreDestination.select(.production, pin: nil) { _ in
             XCTFail("Production should work without Sandbox availability"); return Data()

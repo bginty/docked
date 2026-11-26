@@ -12,7 +12,8 @@ class DockedBridgeViewController: CAPBridgeViewController {
 
     override func instanceDescriptor() -> InstanceDescriptor {
         let descriptor = super.instanceDescriptor()
-        descriptor.serverURL = destination.origin + "/app"
+        descriptor.serverURL = destination.navigationBase
+        descriptor.appStartPath = AppStoreDestination.startPath
         if destination.reviewOffline { descriptor.errorPath = "sandbox-offline.html" }
         return descriptor
     }

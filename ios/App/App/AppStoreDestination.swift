@@ -8,6 +8,9 @@ struct AppStoreDestination {
     let origin: String
     let store: Store
     let reviewOffline: Bool
+    // Capacitor compares full URL prefixes. The trailing slash delimits the host.
+    var navigationBase: String { origin + "/" }
+    static let startPath = "app"
 
     struct Pin: Decodable { let origin, deploymentId: String }
     private struct BundleConfig: Decodable {
