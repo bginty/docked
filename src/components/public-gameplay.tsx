@@ -98,7 +98,7 @@ function PublicRankings({ sport }: { sport: PublicSport }) {
     );
   return (
     <section className="fantasy-panel">
-      <h1>{sport.toUpperCase()} rankings</h1>
+      <h1>{sport.toUpperCase()} leaderboard</h1>
       {failed ? (
         <>
           <p role="alert">Rankings could not be loaded.</p>
@@ -111,7 +111,7 @@ function PublicRankings({ sport }: { sport: PublicSport }) {
       ) : (
         <p role="status">Loading rankings…</p>
       )}
-      <Link href={`/fantasy/prizes?sport=${sport}`}>Weekly prizes</Link>
+      <Link href={`/fantasy/prizes?sport=${sport}`}>Prizes</Link>
     </section>
   );
 }
@@ -128,7 +128,7 @@ export function PublicGameplay(props: {
         <h1>{props.sport.toUpperCase()} prizes</h1>
         <OpeningRoundPrizes sport={props.sport} />
         <Link href={`/fantasy/results?sport=${props.sport}`}>
-          View rankings
+          View leaderboard
         </Link>
       </section>
     );

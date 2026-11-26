@@ -16,6 +16,18 @@ export function PublicClubhouse({ sport }: { sport: PublicSport }) {
         </Link>
         <Link
           className="pack-control secondary"
+          href={"/fantasy/results?sport=" + sport}
+        >
+          Leaderboard
+        </Link>
+        <Link
+          className="pack-control secondary"
+          href={"/fantasy/prizes?sport=" + sport}
+        >
+          Prizes
+        </Link>
+        <Link
+          className="pack-control secondary"
           href={packShopHref(sport, "mine")}
         >
           My packs
@@ -28,18 +40,6 @@ export function PublicClubhouse({ sport }: { sport: PublicSport }) {
         </Link>
         <Link className="pack-control secondary" href="/fantasy/test-wallet">
           Docked Credits
-        </Link>
-        <Link
-          className="pack-control secondary"
-          href={"/fantasy/results?sport=" + sport}
-        >
-          Rankings
-        </Link>
-        <Link
-          className="pack-control secondary"
-          href={"/fantasy/prizes?sport=" + sport}
-        >
-          Weekly prizes
         </Link>
       </nav>
     </section>
