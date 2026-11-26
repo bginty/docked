@@ -2,6 +2,13 @@
 .community-shell {
   --workspace-blue: #0868df;
 }
+.clubhouse-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+  max-width: 24rem;
+  margin-bottom: 1rem;
+}
 .workspace-location {
   display: none;
 }

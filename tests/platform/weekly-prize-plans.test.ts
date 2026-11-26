@@ -83,6 +83,11 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
     const clubhouse = renderToStaticMarkup(
       createElement(PublicClubhouse, { sport }),
     );
+    assert.equal([...clubhouse.matchAll(/<a\b/g)].length, 2);
+    assert.doesNotMatch(
+      clubhouse,
+      /Browse your collection|Browse packs|My packs|My Cards|Docked Credits/i,
+    );
     assert.ok(
       clubhouse.includes(
         `href="/fantasy/results?sport=${sport}">Leaderboard</a>`,
