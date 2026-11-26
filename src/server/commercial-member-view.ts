@@ -123,7 +123,7 @@ export class CommercialMemberView {
           member: this.member,
           environment: "commercial",
           economyEnabled: true,
-          wallet: { spendable: wallet.spendable },
+          wallet: { spendable: wallet.spendable, reviewRequired: wallet.reviewRequired },
           products,
           packs: rows.slice(0, 50).map((r) => ({
             id: r.id,

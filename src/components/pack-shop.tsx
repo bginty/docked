@@ -13,6 +13,7 @@ import {
 } from "@/core/pack-presentation";
 import { FantasySheet } from "./fantasy-player-sheet";
 import { PackArtwork } from "./pack-artwork";
+import { GoogleCommercialCredits } from "./google-test-credits";
 import { RollingCoreReward } from "./rolling-core-reward";
 import { WeeklyCorePanel } from "./weekly-core-panel";
 import { StarterPackHistory } from "./starter-pack-history";
@@ -233,8 +234,30 @@ export function PackShop({
     url.hash = next === "history" ? "pack-history" : "packs";
     history.pushState(null, "", url);
   }
+  const shortfall = review
+    ? Math.max(0, (reviewCoupon?.charge ?? review.price) - s.wallet.spendable)
+    : 0;
+  const reviewAvailable =
+    review &&
+    !s.wallet.reviewRequired &&
+    s.products.some(
+      (product) =>
+        product.id === review.id &&
+        product.available &&
+        product.version === review.version,
+    );
+  const needsTopUp =
+    commercial && reviewAvailable && shortfall > 0 && !submitting && !recovery;
   async function confirm() {
-    if (!review || flight.current || recovery) return;
+    if (
+      !review ||
+      !reviewAvailable ||
+      shortfall > 0 ||
+      busy ||
+      flight.current ||
+      recovery
+    )
+      return;
     flight.current = true;
     setSubmitting(true);
     setError("");
@@ -446,7 +469,8 @@ export function PackShop({
                           recovery ||
                           couponBusy ||
                           !p.available ||
-                          s.wallet.spendable < priceFor(p)
+                          !!s.wallet.reviewRequired ||
+                          (!commercial && s.wallet.spendable < priceFor(p))
                         }
                         onClick={() => {
                           setError("");
@@ -461,23 +485,21 @@ export function PackShop({
                             ? "Standard"
                             : p.name}
                       </button>
-                      {!p.available ? (
+                      {s.wallet.reviewRequired ? (
+                        <p className="small-note">
+                          Purchases are paused while your wallet is under
+                          review.
+                        </p>
+                      ) : !p.available ? (
                         <p className="small-note">
                           {p.availabilityReason ??
                             "This pack is currently unavailable."}
                         </p>
                       ) : (
+                        !commercial &&
                         s.wallet.spendable < priceFor(p) && (
                           <p className="small-note">
-                            {commercial ? (
-                              <NavigationShortcut
-                                href={`/fantasy/test-wallet?sport=${sport}&creditPack=${p.tier}-${p.cards}`}
-                              >
-                                Add credits for this pack
-                              </NavigationShortcut>
-                            ) : (
-                              <>Insufficient available {creditLabel}</>
-                            )}
+                            Insufficient available {creditLabel}
                           </p>
                         )
                       )}
@@ -636,13 +658,32 @@ export function PackShop({
       </NavigationShortcut>
       {review && (
         <FantasySheet
-          title="Confirm purchase"
+          title={needsTopUp ? "Add credits for this pack" : "Confirm purchase"}
           className="pack-purchase-sheet"
           dismissOnBackdrop={!submitting && !recovery}
           onClose={() => setReview(null)}
         >
           <div className="pack-purchase-review">
-            {submitting ? (
+            {needsTopUp ? (
+              <>
+                <h3>{title(review)}</h3>
+                <p>
+                  You have {credits(s.wallet.spendable)} credits and need{" "}
+                  {credits(shortfall)} more. After topping up, confirm the pack
+                  separately.
+                </p>
+                <GoogleCommercialCredits
+                  member={s.member}
+                  spendable={s.wallet.spendable}
+                  creditPack={
+                    reviewCoupon ? undefined : `${review.tier}-${review.cards}`
+                  }
+                  onSettled={async () => {
+                    await refresh();
+                  }}
+                />
+              </>
+            ) : submitting ? (
               <PurchaseTransition state="processing" />
             ) : recovery ? (
               <PurchaseTransition state="pending" />
@@ -765,22 +806,25 @@ export function PackShop({
               >
                 {recovery || submitting ? "Close review" : "Cancel"}
               </button>
-              <button
-                className="pack-control primary"
-                disabled={
-                  busy ||
-                  submitting ||
-                  recovery ||
-                  !!error ||
-                  packBalance(
-                    s.wallet.spendable,
-                    reviewCoupon?.charge ?? review.price,
-                  ) < 0
-                }
-                onClick={() => void confirm()}
-              >
-                {submitting ? "Confirming…" : "Confirm Purchase"}
-              </button>
+              {!needsTopUp && (
+                <button
+                  className="pack-control primary"
+                  disabled={
+                    busy ||
+                    submitting ||
+                    recovery ||
+                    !reviewAvailable ||
+                    !!error ||
+                    packBalance(
+                      s.wallet.spendable,
+                      reviewCoupon?.charge ?? review.price,
+                    ) < 0
+                  }
+                  onClick={() => void confirm()}
+                >
+                  {submitting ? "Confirming…" : "Confirm Purchase"}
+                </button>
+              )}
             </div>
             <p className="pack-no-cash">
               {submitting || recovery
