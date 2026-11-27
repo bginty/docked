@@ -85,7 +85,7 @@ export class CommercialLedger {
   }
   protected async control(
     tx: Sql,
-    scope?: "sales_enabled" | "issuance_enabled" | "transfers_enabled",
+    scope?: "sales_enabled" | "issuance_enabled" | "transfers_enabled" | "paid_pack",
   ) {
     const [c] = await tx`select * from commercial_billing.lock_control()`;
     if (!c || c.environment !== this.environment)
@@ -94,8 +94,10 @@ export class CommercialLedger {
       assertCommercialApproval(
         c as Parameters<typeof assertCommercialApproval>[0],
         this.environment,
+        scope === "paid_pack" ? "paidPackValidUntil" : undefined,
       );
-      if (c[scope] !== true) throw Error("Commercial feature disabled");
+      if (c[scope === "paid_pack" ? "issuance_enabled" : scope] !== true)
+        throw Error("Commercial feature disabled");
     }
     return c;
   }
@@ -523,7 +525,7 @@ export class CommercialLedger {
     const p = commercialPack(input.sport, input.family, input.size);
     return this.sql.begin(async (transaction) => {
       const tx = transaction as unknown as Sql;
-      const c = await this.control(tx, "issuance_enabled");
+      const c = await this.control(tx, "paid_pack");
       await this.accounts(tx, [member]);
       await authorize(tx, member);
       const [prior] =

@@ -345,7 +345,15 @@ async function main() {
       "launch_transition.identity_allowed",
     ));
     const { weeklyCoreChecks } = await import("./weekly-core-claim-postgres-checks");
-    await weeklyCoreChecks({ admin, runtime, ledger, recipient, other, versions, fingerprint, authorise });
+    await weeklyCoreChecks({
+      admin, runtime, ledger, recipient, other, versions, fingerprint, authorise,
+      fund: funded, award,
+      refund: (member, receipt) => ledger.accept(
+        { ...receipt, state: "REVOKED", refundedCents: receipt.grossCents!,
+          providerAt: new Date().toISOString() },
+        member, fixtureTokens.get(receipt.key)!, noAuthorisation, false,
+      ),
+    });
     return;
   }
   let first: Awaited<ReturnType<typeof award>>;

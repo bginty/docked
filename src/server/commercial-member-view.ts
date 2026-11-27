@@ -69,6 +69,7 @@ export class CommercialMemberView {
           assertCommercialApproval(
             c as Parameters<typeof assertCommercialApproval>[0],
             this.ledger.environment,
+            "paidPackValidUntil",
           );
           approved = c.issuance_enabled === true;
         } catch {}

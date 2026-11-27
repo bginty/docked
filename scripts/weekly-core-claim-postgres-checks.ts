@@ -6,6 +6,7 @@ import type { CommercialLedger } from "../src/server/commercial-ledger";
 import { eligibleMarketPack } from "../src/server/market-funding";
 import { claimWeeklyCore } from "../src/server/weekly-core-claim";
 import { claimRollingCore, rollingCoreStatus } from "../src/server/rolling-core-claim";
+import { commercialPack, type CommercialReceipt } from "../src/core/commercial-billing";
 
 export async function weeklyCoreChecks(f: {
   admin: Sql;
@@ -16,6 +17,9 @@ export async function weeklyCoreChecks(f: {
   versions: { terms: string; privacy: string };
   authorise: (actor?: string, session?: string) => (tx: Sql) => Promise<void>;
   fingerprint: (financialOnly?: boolean) => Promise<Record<string, string>>;
+  fund: (member: string) => Promise<CommercialReceipt>;
+  refund: (member: string, receipt: CommercialReceipt) => Promise<unknown>;
+  award: () => Promise<unknown>;
 }) {
   const { admin, runtime, recipient, other } = f;
   const session = randomUUID();
@@ -183,6 +187,7 @@ export async function weeklyCoreChecks(f: {
       "utf8",
     ),
   );
+  await admin.unsafe(readFileSync("supabase/migrations/20261127223415_pack_issuance_windows.sql", "utf8"));
   const rollingStatus = () => member((tx) => rollingCoreStatus(tx, recipient));
   const rollingClaim = (previous: string | null, sport = "nfl") =>
     member((tx) => claimRollingCore(tx, recipient, sport, previous));
@@ -206,7 +211,9 @@ export async function weeklyCoreChecks(f: {
   assert.equal(paused.packId, id);
   await assert.rejects(rollingClaim(id), /Commercial approvals required/);
   assert.equal((await rollingStatus()).packId, id);
-  await setExpiry(policy.expiry);
+  await admin`update commercial_billing.control set approvals=approvals||jsonb_build_object('dailyCoreValidUntil',${policy.expiry}::text) where id`;
+  assert.equal((await rollingStatus()).canClaim, true);
+  await assert.rejects(f.award(), /Pack issuance is currently unavailable/);
   await assert.rejects(rollingClaim(null), /claim changed/);
   await assert.rejects(rollingClaim(id, "afl"), /Insufficient eligible/);
   assert.equal((await rollingStatus()).packId, id);
@@ -215,7 +222,7 @@ export async function weeklyCoreChecks(f: {
   );
   const daily = parallelClaims[0].claimedPack.id;
   assert.equal(new Set(parallelClaims.map((v) => v.claimedPack.id)).size, 1);
-  await setExpiry("2000-01-01T00:00:00Z");
+  await admin`update commercial_billing.control set approvals=approvals-'dailyCoreValidUntil' where id`;
   const recovered = await rollingClaim(id);
   assert.equal(recovered.claimedPack.id, daily);
   assert.equal(recovered.issuancePaused, true);
@@ -243,4 +250,27 @@ export async function weeklyCoreChecks(f: {
   console.log(
     "PASS rolling cutover, prior receipt, concurrent single allocation, failed supply rollback, cross-sport 24-hour cooldown, three Core players and unchanged finances",
   );
+  // Only this fixture buyer receives synthetic funding, before the general window closes.
+  const funded = await f.fund(other);
+  await setExpiry("2000-01-01T00:00:00Z");
+  const product = commercialPack("nfl","STANDARD",1);
+  const request = randomUUID();
+  const buy = (key: string = request) => f.ledger.buyPack(other, key,
+    {sport:"nfl", family:"STANDARD", size:1, configurationHash:product.configurationHash, confirmed:true}, async () => {});
+  await assert.rejects(buy(), /approval expired/);
+  await admin`update commercial_billing.control set approvals=approvals||jsonb_build_object('paidPackValidUntil',${policy.expiry}::text) where id`;
+  assert.equal((await rollingStatus()).issuancePaused,true);
+  await assert.rejects(f.fund(recipient), /approval expired/);
+  await assert.rejects(f.award(), /Pack issuance is currently unavailable/);
+  const before = await f.ledger.wallet(other);
+  const purchase = await buy();
+  assert.equal((await buy()).id,purchase.id);
+  assert.equal((await f.ledger.wallet(other)).spendable,before.spendable-product.priceCredits);
+  assert.equal((await f.ledger.openPack(other,purchase.id,async()=>{})).cards.length,1);
+  await f.refund(other, funded);
+  assert.equal((await f.ledger.wallet(other)).reviewRequired, true);
+  await assert.rejects(buy(randomUUID()), /Account review required/);
+  await admin`update commercial_billing.control set approvals=approvals-'playerRights' where id`;
+  await assert.rejects(buy(), /Commercial approval pending/);
+  console.log("PASS independent pack windows, Owner award and top-up isolation, required references, single paid debit, refund and recovery hold");
 }

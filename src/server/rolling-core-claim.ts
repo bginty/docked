@@ -27,7 +27,7 @@ export async function rollingCoreStatus(tx: Sql, member: string) {
   let issuancePaused = false;
   try {
     // rewardSession has already matched the control to the runtime environment.
-    assertCommercialApproval(control, control.environment);
+    assertCommercialApproval(control, control.environment, "dailyCoreValidUntil");
   } catch {
     issuancePaused = true;
   }
