@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { AppIcon } from "./app-icon";
 
 type CoreClaim = {
   enabled: boolean;
@@ -12,6 +13,29 @@ type CoreClaim = {
   opened: boolean;
 };
 const endpoint = "/api/rewards/core";
+const claimDate = new Intl.DateTimeFormat("en-AU", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+function PackCalendar({ checked = false }: { checked?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect x="3" y="5" width="18" height="16" rx="2.5" />
+      <path d="M7.5 2.5v5M16.5 2.5v5M3 10h18" />
+      {checked && <path d="m8.5 15 2.4 2.3 4.8-4.8" />}
+    </svg>
+  );
+}
 
 export function RollingCoreReward({
   member,
@@ -133,17 +157,73 @@ export function RollingCoreReward({
       setBusy(false);
     }
   }
+  const packSport = (
+    claimState.canClaim ? sport : claimState.sport
+  )?.toUpperCase();
+  const nextAt = claimState.nextAt && new Date(claimState.nextAt);
+  const savedId = claimState.packId;
   return (
-    <section className="panel" aria-label="Daily Core pack">
-      <h3>Daily Core pack</h3>
-      <p>
-        {claimState.canClaim
-          ? `Choose your sport and claim three free ${sport.toUpperCase()} Core cards. Your next pack is available 24 hours after you claim.`
-          : `Claimed for ${claimState.sport?.toUpperCase()}. Your next pack is available ${new Date(claimState.nextAt!).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" })}.`}
-      </p>
-      {claimState.packId && (
-        <button onClick={() => onOpen(claimState.packId!, claimState.opened)}>
+    <section className="daily-core" aria-label="Daily Core pack">
+      <div className="daily-core-hero">
+        <div className="daily-core-top">
+          <div className="daily-core-heading">
+            <span className="daily-core-calendar">
+              <PackCalendar checked />
+            </span>
+            <div>
+              <h3>Daily pack</h3>
+              <p>
+                {claimState.canClaim
+                  ? `Three free ${packSport} Core cards.`
+                  : `Your free ${packSport ? packSport + " " : ""}pack is claimed!`}
+              </p>
+            </div>
+          </div>
+          <div className="daily-core-wrapper" aria-hidden="true">
+            <span>{packSport}</span>
+          </div>
+        </div>
+        <div className="daily-core-rule">
+          {claimState.canClaim ? (
+            <button
+              type="button"
+              className="pack-control primary"
+              onClick={claim}
+              disabled={busy}
+            >
+              {busy ? "Claiming…" : "Claim daily pack"}
+            </button>
+          ) : (
+            <span className="daily-core-claimed" role="status">
+              <span aria-hidden="true">✓</span> Claimed
+            </span>
+          )}
+        </div>
+        <div className="daily-core-timing">
+          <PackCalendar />
+          {claimState.canClaim ? (
+            <span>One free pack every 24 hours.</span>
+          ) : (
+            <div>
+              <span>Next pack available</span>
+              {nextAt && Number.isFinite(nextAt.getTime()) && (
+                <time dateTime={nextAt.toISOString()}>
+                  {claimDate.format(nextAt)}
+                </time>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+      {savedId && (
+        <button
+          type="button"
+          className="pack-control daily-core-saved"
+          onClick={() => onOpen(savedId, claimState.opened)}
+        >
+          <AppIcon name="save" size={19} />
           {claimState.opened ? "View saved pack" : "Open saved pack"}
+          <span aria-hidden="true">›</span>
         </button>
       )}
       {recovered && recovered.id !== claimState.packId && (
@@ -154,11 +234,6 @@ export function RollingCoreReward({
             {recovered.sport.toUpperCase()} pack
           </button>
         </p>
-      )}
-      {claimState.canClaim && (
-        <button onClick={claim} disabled={busy}>
-          {busy ? "Claiming…" : "Claim daily pack"}
-        </button>
       )}
       {error && <p role="status">{error}</p>}
     </section>

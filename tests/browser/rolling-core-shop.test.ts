@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { previewPackReceipt } from "../../src/components/pack-opening-preview";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
 
@@ -7,7 +8,7 @@ for (const delayedRetry of [false, true])
     delayedRetry
       ? "a delayed claim response opens the original pack while displaying the newer cooldown"
       : "a Core claim opens its three saved cards even if history refresh misses the pack",
-    async ({ page }) => {
+    async ({ page }, testInfo) => {
       const member = "00000000-0000-4000-8000-000000000003";
       const id = "00000000-0000-4000-8000-000000000009";
       const opened = previewPackReceipt("afl");
@@ -30,6 +31,15 @@ for (const delayedRetry of [false, true])
       const script = await bundleCommunityFixture(
         "tests/fixtures/commercial-purchase-recovery.tsx",
       );
+      const styles = [
+        ...readFileSync("src/app/layout.tsx", "utf8").matchAll(
+          /import "\.\/(.+\.css)"/g,
+        ),
+      ]
+        .map(([, file]) => readFileSync("src/app/" + file, "utf8"))
+        .join("\n");
+      const nextAt = new Date(Date.now() + 24 * 3600000).toISOString();
+      const artwork = "/brand/docked/packs/daily-core/";
       await page.addInitScript(
         (v) => Object.assign(window, { fixtureMember: v }),
         member,
@@ -52,9 +62,7 @@ for (const delayedRetry of [false, true])
               enabled: true,
               member,
               previous: null,
-              nextAt: claimed
-                ? new Date(Date.now() + 24 * 3600000).toISOString()
-                : null,
+              nextAt: claimed ? nextAt : null,
               canClaim: !claimed,
               serverTime: new Date().toISOString(),
               packId: claimed
@@ -101,19 +109,54 @@ for (const delayedRetry of [false, true])
           });
         }
         if (u.pathname.startsWith("/api/")) return route.fulfill({ json: {} });
+        if (
+          ["core-foil.webp", "stadium.webp"].some(
+            (file) => u.pathname === artwork + file,
+          )
+        )
+          return route.fulfill({ path: "public" + u.pathname });
+        if (u.pathname === "/styles.css")
+          return route.fulfill({ contentType: "text/css", body: styles });
         if (u.pathname !== "/fantasy/cards")
           return route.fulfill({ status: 404, body: "" });
         return route.fulfill({
           contentType: "text/html",
-          body: `<main id="fixture-root"></main><script>${script.replaceAll("</script", "<\\/script")}</script>`,
+          body: `<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/styles.css"><body class="fantasy-mode" style="padding:12px"><main id="fixture-root"></main><script>${script.replaceAll("</script", "<\\/script")}</script>`,
         });
       });
       await page.goto(
         "https://fixture.invalid/fantasy/cards?tab=packs&sport=afl",
       );
-      await page.getByRole("button", { name: "Claim daily pack" }).click();
+      const reward = page.getByRole("region", { name: "Daily Core pack" });
+      await expect(reward).toContainText("Three free AFL Core cards.");
+      await expect(reward.locator("time")).toHaveCount(0);
+      for (const width of [320, 360, 412, 1024]) {
+        await page.setViewportSize({ width, height: 840 });
+        const heading = await reward
+          .locator(".daily-core-heading")
+          .boundingBox();
+        const pack = await reward.locator(".daily-core-wrapper").boundingBox();
+        expect(heading!.x + heading!.width).toBeLessThanOrEqual(pack!.x);
+        expect(
+          await reward.evaluate((el) => el.scrollWidth <= el.clientWidth),
+        ).toBe(true);
+      }
+      await page.setViewportSize({ width: 412, height: 840 });
+      if (!delayedRetry)
+        await reward.screenshot({ path: testInfo.outputPath("ready-412.png") });
+      await reward.getByRole("button", { name: "Claim daily pack" }).click();
+      await expect(reward.locator("time")).toHaveAttribute("datetime", nextAt);
+      await expect(reward).toContainText(
+        `Your free ${delayedRetry ? "NRL" : "AFL"} pack is claimed!`,
+      );
+      await expect(reward.locator(".daily-core-wrapper")).toHaveText(
+        delayedRetry ? "NRL" : "AFL",
+      );
+      if (!delayedRetry)
+        await reward.screenshot({
+          path: testInfo.outputPath("claimed-412.png"),
+        });
       if (delayedRetry) {
-        await expect(page.getByText(/Claimed for NRL/)).toBeVisible();
         await expect(
           page.getByRole("button", { name: "Claim daily pack" }),
         ).toHaveCount(0);
@@ -135,5 +178,17 @@ for (const delayedRetry of [false, true])
       ).toBeVisible();
       expect(lookups).toBe(1);
       expect(opens).toBe(1);
+      if (!delayedRetry) {
+        await page.goto(
+          "https://fixture.invalid/fantasy/cards?tab=packs&sport=afl",
+        );
+        await expect(
+          reward.getByRole("button", { name: "View saved pack" }),
+        ).toBeVisible();
+        await expect(
+          reward.getByRole("button", { name: "Claim daily pack" }),
+        ).toHaveCount(0);
+        await reward.screenshot({ path: testInfo.outputPath("saved-412.png") });
+      }
     },
   );
