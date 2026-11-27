@@ -21,6 +21,9 @@ export const commercialProducts: CommercialProduct[] = [
   })),
 );
 export const commercialPolicyVersion = "commercial-closed-loop-2026-11-01-v1";
+// The operator approves the exact IDs, prices, credits and versions together.
+// An edited catalogue needs a new approval. sales_enabled remains the kill switch.
+export const standingGoogleCreditSales = "until-revoked:" + digest(commercialProducts);
 export const commercialSports = ["nfl", "afl", "nrl"] as const;
 export type CommercialSport = (typeof commercialSports)[number];
 export type CommercialReceipt = {
@@ -73,20 +76,22 @@ export function assertCommercialApproval(
     approvals: Record<string, unknown>;
   },
   environment: BillingEnvironment,
-  packWindow?: "dailyCoreValidUntil" | "paidPackValidUntil",
+  scope?: "dailyCoreValidUntil" | "paidPackValidUntil" | "googlePlayCreditSales",
 ) {
   if (
     c.environment !== environment ||
     c.policy_version !== commercialPolicyVersion
   )
     throw Error("Billing environment or policy mismatch");
-  // Existing releases use the general window. An explicit pack window applies
-  // only to that operation and can also close it before the general deadline.
-  const expiryKey = packWindow && Object.hasOwn(c.approvals, packWindow)
-    ? packWindow : "validUntil";
-  const expiry = Date.parse(String(c.approvals[expiryKey] ?? ""));
-  if (!Number.isFinite(expiry) || expiry <= Date.now())
-    throw Error("Commercial approval expired or pending");
+  const approvalKey = scope && Object.hasOwn(c.approvals, scope) ? scope : "validUntil";
+  if (approvalKey === "googlePlayCreditSales") {
+    if (c.approvals[approvalKey] !== standingGoogleCreditSales)
+      throw Error("Google Play credit catalogue approval pending");
+  } else {
+    const expiry = Date.parse(String(c.approvals[approvalKey] ?? ""));
+    if (!Number.isFinite(expiry) || expiry <= Date.now())
+      throw Error("Commercial approval expired or pending");
+  }
   for (const key of [
     "owner",
     "legal",

@@ -94,7 +94,8 @@ export class CommercialLedger {
       assertCommercialApproval(
         c as Parameters<typeof assertCommercialApproval>[0],
         this.environment,
-        scope === "paid_pack" ? "paidPackValidUntil" : undefined,
+        scope === "sales_enabled" ? "googlePlayCreditSales" :
+          scope === "paid_pack" ? "paidPackValidUntil" : undefined,
       );
       if (c[scope === "paid_pack" ? "issuance_enabled" : scope] !== true)
         throw Error("Commercial feature disabled");

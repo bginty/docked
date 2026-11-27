@@ -165,9 +165,9 @@ async function fingerprint(financialOnly = false) {
   }
   return result;
 }
-async function funded(member: string) {
+async function funded(member: string, credits = 9900) {
   const token = `LOOPBACK-FIXTURE-${randomUUID()}`;
-  const product = commercialProducts.find((p) => p.credits === 9900)!;
+  const product = commercialProducts.find((p) => p.credits === credits)!;
   const receipt: CommercialReceipt = {
     key: createHash("sha256")
       .update("docked.fantasy\0" + token)

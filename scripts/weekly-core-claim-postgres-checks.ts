@@ -6,7 +6,7 @@ import type { CommercialLedger } from "../src/server/commercial-ledger";
 import { eligibleMarketPack } from "../src/server/market-funding";
 import { claimWeeklyCore } from "../src/server/weekly-core-claim";
 import { claimRollingCore, rollingCoreStatus } from "../src/server/rolling-core-claim";
-import { commercialPack, type CommercialReceipt } from "../src/core/commercial-billing";
+import { commercialPack, standingGoogleCreditSales, type CommercialReceipt } from "../src/core/commercial-billing";
 
 export async function weeklyCoreChecks(f: {
   admin: Sql;
@@ -17,7 +17,7 @@ export async function weeklyCoreChecks(f: {
   versions: { terms: string; privacy: string };
   authorise: (actor?: string, session?: string) => (tx: Sql) => Promise<void>;
   fingerprint: (financialOnly?: boolean) => Promise<Record<string, string>>;
-  fund: (member: string) => Promise<CommercialReceipt>;
+  fund: (member: string, credits?: number) => Promise<CommercialReceipt>;
   refund: (member: string, receipt: CommercialReceipt) => Promise<unknown>;
   award: () => Promise<unknown>;
 }) {
@@ -270,7 +270,33 @@ export async function weeklyCoreChecks(f: {
   await f.refund(other, funded);
   assert.equal((await f.ledger.wallet(other)).reviewRequired, true);
   await assert.rejects(buy(randomUUID()), /Account review required/);
+  await admin.unsafe(readFileSync("supabase/migrations/20261121062000_affordable_credit_products.sql", "utf8"));
+  await admin`update commercial_billing.products set approved=true`;
+  const creditSales = (value: string) => admin`update commercial_billing.control set approvals=jsonb_set(approvals,'{googlePlayCreditSales}',to_jsonb(${value}::text)) where id`;
+  const checkout = (member: string) => f.ledger.checkout(member, async () => {});
+  await creditSales(standingGoogleCreditSales);
+  const amounts = [700, 1900, 4900, 9900];
+  assert.deepEqual((await checkout(recipient)).map(p => p.credits).sort((a,b) => a-b), amounts);
+  await assert.rejects(checkout(other), /Account review required/);
+  await assert.rejects(f.award(), /Pack issuance is currently unavailable/);
+  assert.equal((await rollingStatus()).issuancePaused, true);
+  const balance = (await f.ledger.wallet(recipient)).balance;
+  const receipts = [];
+  for (const credits of amounts) receipts.push(await f.fund(recipient, credits));
+  assert.equal((await f.ledger.wallet(recipient)).balance, balance + 17400);
+  await admin`update commercial_billing.control set sales_enabled=false where id`;
+  await assert.rejects(checkout(recipient), /Commercial feature disabled/);
+  await assert.rejects(f.fund(recipient), /Commercial feature disabled/);
+  for (const receipt of receipts) await f.refund(recipient, receipt);
+  await f.refund(recipient, receipts[0]);
+  assert.equal((await f.ledger.wallet(recipient)).balance, balance);
+  await admin`update commercial_billing.control set sales_enabled=true where id`;
+  await creditSales("unapproved-catalogue");
+  await assert.rejects(checkout(recipient), /catalogue approval pending/);
+  await creditSales(standingGoogleCreditSales);
   await admin`update commercial_billing.control set approvals=approvals-'playerRights' where id`;
+  await assert.rejects(checkout(recipient), /Commercial approval pending/);
   await assert.rejects(buy(), /Commercial approval pending/);
+  console.log("PASS four standing Google credit offers, scoped authority, refunds after shutdown, hold, catalogue and approval checks");
   console.log("PASS independent pack windows, Owner award and top-up isolation, required references, single paid debit, refund and recovery hold");
 }
