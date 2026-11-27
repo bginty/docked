@@ -5,7 +5,7 @@ import type { Sql } from "postgres";
 import type { CommercialLedger } from "../src/server/commercial-ledger";
 import { eligibleMarketPack } from "../src/server/market-funding";
 import { claimWeeklyCore } from "../src/server/weekly-core-claim";
-import { claimRollingCore } from "../src/server/rolling-core-claim";
+import { claimRollingCore, rollingCoreStatus } from "../src/server/rolling-core-claim";
 
 export async function weeklyCoreChecks(f: {
   admin: Sql;
@@ -183,13 +183,7 @@ export async function weeklyCoreChecks(f: {
       "utf8",
     ),
   );
-  const rollingStatus = () =>
-    member(
-      async (tx) =>
-        (
-          await tx`select commercial_billing.rolling_core_status(${recipient}) as s`
-        )[0].s,
-    );
+  const rollingStatus = () => member((tx) => rollingCoreStatus(tx, recipient));
   const rollingClaim = (previous: string | null, sport = "nfl") =>
     member((tx) => claimRollingCore(tx, recipient, sport, previous));
   assert.equal((await rollingStatus()).enabled, false);
@@ -202,6 +196,17 @@ export async function weeklyCoreChecks(f: {
   assert.equal(carried.packId, id);
   assert.equal(carried.canClaim, true);
   assert.equal(carried.opened, true);
+  const [policy] = await admin`select approvals->>'validUntil' as expiry from commercial_billing.control where id`;
+  const setExpiry = (value: string) =>
+    admin`update commercial_billing.control set approvals=jsonb_set(approvals,'{validUntil}',to_jsonb(${value}::text)) where id`;
+  await setExpiry("2000-01-01T00:00:00Z");
+  const paused = await rollingStatus();
+  assert.equal(paused.issuancePaused, true);
+  assert.equal(paused.canClaim, false);
+  assert.equal(paused.packId, id);
+  await assert.rejects(rollingClaim(id), /Commercial approvals required/);
+  assert.equal((await rollingStatus()).packId, id);
+  await setExpiry(policy.expiry);
   await assert.rejects(rollingClaim(null), /claim changed/);
   await assert.rejects(rollingClaim(id, "afl"), /Insufficient eligible/);
   assert.equal((await rollingStatus()).packId, id);
@@ -210,6 +215,11 @@ export async function weeklyCoreChecks(f: {
   );
   const daily = parallelClaims[0].claimedPack.id;
   assert.equal(new Set(parallelClaims.map((v) => v.claimedPack.id)).size, 1);
+  await setExpiry("2000-01-01T00:00:00Z");
+  const recovered = await rollingClaim(id);
+  assert.equal(recovered.claimedPack.id, daily);
+  assert.equal(recovered.issuancePaused, true);
+  await setExpiry(policy.expiry);
   assert.equal((await rollingClaim(id, "nrl")).claimedPack.id, daily);
   await assert.rejects(rollingClaim(daily, "nrl"), /not due/);
   await assert.rejects(rollingClaim(daily, "nba"), /eligibility/);

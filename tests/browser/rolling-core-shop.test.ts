@@ -3,6 +3,124 @@ import { readFileSync } from "node:fs";
 import { previewPackReceipt } from "../../src/components/pack-opening-preview";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
 
+for (const scenario of [
+  "paused",
+  "saved while paused",
+  "paused at tap",
+  "rejected",
+  "lost response",
+] as const) {
+  test(`daily pack feedback: ${scenario}`, async ({ page }) => {
+    const member = "00000000-0000-4000-8000-000000000003";
+    const id = "00000000-0000-4000-8000-000000000009";
+    const script = await bundleCommunityFixture(
+      "tests/fixtures/commercial-purchase-recovery.tsx",
+    );
+    let posts = 0;
+    let readsAfterPost = 0;
+    await page.addInitScript(
+      (id) => Object.assign(window, { fixtureMember: id }),
+      member,
+    );
+    await page.route("**/*", async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path === "/api/rewards/core") {
+        if (route.request().method() === "POST") {
+          posts++;
+          if (scenario === "lost response") return route.abort();
+          if (scenario === "paused at tap")
+            return route.fulfill({
+              status: 503,
+              json: { code: "ISSUANCE_PAUSED" },
+            });
+          return route.fulfill({
+            status: 429,
+            json: { error: "Try again shortly." },
+          });
+        }
+        if (posts) readsAfterPost++;
+        const paused =
+          scenario === "paused" ||
+          scenario === "saved while paused" ||
+          (scenario === "paused at tap" && posts > 0);
+        const saved =
+          scenario === "saved while paused" ||
+          (scenario === "lost response" && posts > 0);
+        return route.fulfill({
+          json: {
+            member,
+            enabled: true,
+            issuancePaused: paused,
+            canClaim: !saved && !paused,
+            packId: saved ? id : null,
+            opened: false,
+            sport: saved ? "afl" : null,
+            serverTime: new Date().toISOString(),
+            nextAt: saved
+              ? new Date(Date.now() + 86400000).toISOString()
+              : null,
+          },
+        });
+      }
+      if (path === "/api/store/google/commercial")
+        return route.fulfill({
+          json: {
+            member,
+            environment: "commercial",
+            economyEnabled: true,
+            wallet: { spendable: 0 },
+            products: [],
+            packs: [],
+            history: [],
+            next: null,
+          },
+        });
+      if (path.startsWith("/api/")) return route.fulfill({ json: {} });
+      if (path !== "/fantasy/cards")
+        return route.fulfill({ status: 404, body: "" });
+      return route.fulfill({
+        contentType: "text/html",
+        body: `<main id="fixture-root"></main><script>${script.replaceAll("</script", "<\\/script")}</script>`,
+      });
+    });
+    await page.goto(
+      "https://fixture.invalid/fantasy/cards?tab=packs&sport=afl",
+    );
+    const reward = page.getByRole("region", { name: "Daily Core pack" });
+    const claim = reward.getByRole("button", { name: "Claim daily pack" });
+    if (
+      scenario === "paused at tap" ||
+      scenario === "rejected" ||
+      scenario === "lost response"
+    ) {
+      await claim.click();
+      await expect.poll(() => readsAfterPost).toBeGreaterThan(0);
+    }
+    if (scenario === "rejected") {
+      await expect(reward).toContainText("Try again shortly.");
+      await expect(claim).toBeEnabled();
+    } else if (scenario === "lost response") {
+      await expect(reward).toContainText("Your free AFL pack is claimed!");
+      await expect(
+        reward.getByRole("button", { name: "Open saved pack" }),
+      ).toBeVisible();
+      await expect(reward).not.toContainText("Checking whether");
+    } else {
+      await expect(reward).toContainText(
+        "Daily pack claims are temporarily paused.",
+      );
+      await expect(claim).toHaveCount(0);
+      await expect(reward).not.toContainText("pack is claimed");
+      await expect(
+        reward.getByRole("button", { name: "Open saved pack" }),
+      ).toHaveCount(scenario === "saved while paused" ? 1 : 0);
+    }
+    expect(posts).toBe(
+      scenario === "paused" || scenario === "saved while paused" ? 0 : 1,
+    );
+  });
+}
+
 for (const delayedRetry of [false, true])
   test(
     delayedRetry

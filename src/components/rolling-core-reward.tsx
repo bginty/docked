@@ -1,11 +1,12 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AppIcon } from "./app-icon";
 
 type CoreClaim = {
   enabled: boolean;
   member: string;
   canClaim: boolean;
+  issuancePaused?: boolean;
   nextAt: string | null;
   serverTime: string;
   packId: string | null;
@@ -57,14 +58,23 @@ export function RollingCoreReward({
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [claimFeedback, setClaimFeedback] = useState<{
+    previous: string | null;
+    message: string;
+    uncertain: boolean;
+  } | null>(null);
+  const claimGeneration = useRef(0);
   useEffect(() => {
     const controller = new AbortController();
+    const generation = claimGeneration.current;
     async function refresh() {
       try {
         const response = await fetch(endpoint, {
           cache: "no-store",
           signal: controller.signal,
         });
+        if (controller.signal.aborted || generation !== claimGeneration.current)
+          return;
         if (response.status === 403) {
           if (!controller.signal.aborted) {
             setClaimState(null);
@@ -74,13 +84,29 @@ export function RollingCoreReward({
         }
         if (!response.ok) throw Error();
         const state: CoreClaim = await response.json();
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || generation !== claimGeneration.current)
+          return;
         if (state.enabled && state.member !== member)
           throw Error("Account changed");
         setClaimState(state);
         setError("");
+        setClaimFeedback((last) => {
+          if (!last || !state.enabled) return last;
+          if (state.packId && state.packId !== last.previous) return null;
+          if (last.uncertain)
+            return {
+              ...last,
+              uncertain: false,
+              message:
+                "No new daily pack is showing yet. Check again or retry your claim.",
+            };
+          return last;
+        });
       } catch {
-        if (!controller.signal.aborted)
+        if (
+          !controller.signal.aborted &&
+          generation === claimGeneration.current
+        )
           setError("Daily pack status is unavailable.");
       }
     }
@@ -97,7 +123,12 @@ export function RollingCoreReward({
     };
   }, [revision, member]);
   useEffect(() => {
-    if (!claimState?.enabled || claimState.canClaim || !claimState.nextAt)
+    if (
+      !claimState?.enabled ||
+      claimState.issuancePaused ||
+      claimState.canClaim ||
+      !claimState.nextAt
+    )
       return;
     const delay =
       Date.parse(claimState.nextAt) - Date.parse(claimState.serverTime);
@@ -109,10 +140,10 @@ export function RollingCoreReward({
     return () => clearTimeout(timer);
   }, [claimState]);
   if (!claimState?.enabled || claimState.member !== member) {
-    if (!error) return null;
+    if (!error && !claimFeedback) return null;
     return (
       <p role="status">
-        {error}{" "}
+        {claimFeedback?.message} {error}{" "}
         <button
           onClick={() => {
             setError("");
@@ -126,9 +157,17 @@ export function RollingCoreReward({
   }
 
   async function claim() {
-    if (!claimState || !claimState.canClaim || busy) return;
+    if (
+      !claimState ||
+      !claimState.canClaim ||
+      claimState.issuancePaused ||
+      busy
+    )
+      return;
+    claimGeneration.current++;
     setBusy(true);
     setError("");
+    setClaimFeedback(null);
     try {
       const response = await fetch(endpoint, {
         method: "POST",
@@ -139,7 +178,24 @@ export function RollingCoreReward({
           previous: claimState.packId,
         }),
       });
-      if (!response.ok) throw Error();
+      if (!response.ok) {
+        const details = await response.json().catch(() => null);
+        if (details?.code === "ISSUANCE_PAUSED") {
+          setClaimState({
+            ...claimState,
+            issuancePaused: true,
+            canClaim: false,
+          });
+        } else if ([403, 409, 429].includes(response.status)) {
+          setClaimFeedback({
+            previous: claimState.packId,
+            message: details?.error || "Docked could not accept this claim.",
+            uncertain: false,
+          });
+        } else throw Error();
+        setRevision((n) => n + 1);
+        return;
+      }
       const result = await response.json();
       if (result.member !== member || !result.claimedPack?.id) throw Error();
       setClaimState(result);
@@ -149,16 +205,20 @@ export function RollingCoreReward({
       // The claim has committed. The cached pack list may refresh independently.
       void onClaimed?.().catch(() => undefined);
     } catch {
-      setError(
-        "Checking whether your daily pack was claimed. You can retry safely.",
-      );
+      setClaimFeedback({
+        previous: claimState.packId,
+        uncertain: true,
+        message: "Checking whether your daily pack was saved.",
+      });
       setRevision((n) => n + 1);
     } finally {
+      claimGeneration.current++;
       setBusy(false);
     }
   }
+  const paused = claimState.issuancePaused === true;
   const packSport = (
-    claimState.canClaim ? sport : claimState.sport
+    paused || claimState.canClaim ? sport : claimState.sport
   )?.toUpperCase();
   const nextAt = claimState.nextAt && new Date(claimState.nextAt);
   const savedId = claimState.packId;
@@ -173,7 +233,7 @@ export function RollingCoreReward({
             <div>
               <h3>Daily pack</h3>
               <p>
-                {claimState.canClaim
+                {paused || claimState.canClaim
                   ? `Three free ${packSport} Core cards.`
                   : `Your free ${packSport ? packSport + " " : ""}pack is claimed!`}
               </p>
@@ -184,7 +244,9 @@ export function RollingCoreReward({
           </div>
         </div>
         <div className="daily-core-rule">
-          {claimState.canClaim ? (
+          {paused ? (
+            <span role="status">Daily pack claims are temporarily paused.</span>
+          ) : claimState.canClaim ? (
             <button
               type="button"
               className="pack-control primary"
@@ -201,7 +263,7 @@ export function RollingCoreReward({
         </div>
         <div className="daily-core-timing">
           <PackCalendar />
-          {claimState.canClaim ? (
+          {paused || claimState.canClaim ? (
             <span>One free pack every 24 hours.</span>
           ) : (
             <div>
@@ -236,6 +298,7 @@ export function RollingCoreReward({
         </p>
       )}
       {error && <p role="status">{error}</p>}
+      {claimFeedback && <p role="status">{claimFeedback.message}</p>}
     </section>
   );
 }

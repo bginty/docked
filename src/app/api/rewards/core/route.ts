@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { sameOrigin } from "@/server/auth";
-import { claimRollingCore } from "@/server/rolling-core-claim";
+import {
+  claimRollingCore,
+  rollingCoreStatus,
+} from "@/server/rolling-core-claim";
 import { boundedCommunityBody } from "@/core/community-social";
 import {
   memberCommercial,
@@ -21,6 +24,22 @@ const claim = z
   .strict();
 
 function failure(error: unknown) {
+  if (
+    error instanceof Error &&
+    [
+      "Commercial approvals required",
+      "Permanent issuance disabled",
+      "Card issuance is paused",
+      "Daily packs are paused",
+    ].includes(error.message)
+  )
+    return respond(
+      {
+        code: "ISSUANCE_PAUSED",
+        error: "Daily pack claims are temporarily paused.",
+      },
+      503,
+    );
   if (error instanceof CommercialRateLimit)
     return respond({ error: "Try again shortly." }, 429);
   if (
@@ -40,11 +59,7 @@ export async function GET() {
   if (disabled()) return respond({ enabled: false });
   try {
     const member = await memberCommercial();
-    const result = await member.rewardSession(async (tx, id) => {
-      const [row] =
-        await tx`select commercial_billing.rolling_core_status(${id}::uuid) status`;
-      return row.status;
-    });
+    const result = await member.rewardSession(rollingCoreStatus);
     return respond(result);
   } catch (error) {
     return failure(error);
