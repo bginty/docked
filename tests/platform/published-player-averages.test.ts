@@ -35,6 +35,20 @@ test("collection and team-picker scores match every published 2026 card back", (
     44,
   );
 });
+test("the 2026 AFL snapshot uses Classic points per home-and-away appearance", () => {
+  for (const [id, average] of Object.entries(publishedAverages("afl"))) {
+    const card = publishedCardSummary("afl", id);
+    assert.ok(card?.games && card.games <= 23);
+    const games = card.games;
+    // With at most 23 games, each two-decimal per-game stat identifies one exact integer total.
+    const total = (stat: string) => Math.round(card.stats[stat] * games);
+    const points = 3 * total("kicks") + 2 * total("handballs") + 3 * total("marks") +
+      4 * total("tackles") + 6 * total("goals") + total("behinds") +
+      total("hitouts") + total("freesFor") - 3 * total("freesAgainst");
+    assert.equal(total("disposals"), total("kicks") + total("handballs"));
+    assert.equal(average, Math.sign(points) * Math.round(Math.abs(points) * 100 / games) / 100, id);
+  }
+});
 const data = {
   sport: "afl",
   season: 2026,
@@ -129,8 +143,8 @@ test("historical summaries distinguish same-name AFL players and reject inherite
   );
   assert.equal(bulldogs?.games, 17);
   assert.equal(eagles?.games, 19);
-  assert.equal(bulldogs?.averageScore, 57.41);
-  assert.equal(eagles?.averageScore, 70.05);
+  assert.equal(bulldogs?.averageScore, 77.41);
+  assert.equal(eagles?.averageScore, 83.26);
   assert.notEqual(bulldogs?.averageScore, eagles?.averageScore);
   assert.equal(publishedCardSummary("afl", "__proto__"), null);
 });

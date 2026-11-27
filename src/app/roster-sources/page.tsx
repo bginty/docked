@@ -43,13 +43,15 @@ export default function RosterSources() {
       <section>
         <h2>2026 AFL and NRL season averages</h2>
         <p>
-          AFL cards show Docked base points per home-and-away appearance. Docked
-          applies its event weights to season totals after subtracting all 11
-          finals, including the two wildcard finals.
-          <a href="https://afltables.com/afl/stats/2026a.html">
-            {" "}
-            AFL Tables player totals
-          </a>
+          AFL card averages use AFL Fantasy Classic scoring. A kick earns 3
+          points, a handball 2, a mark 3, a tackle 4 and a goal 6. A behind,
+          hitout or free kick for earns 1 point. A free kick against costs 3.
+          Docked divides the home-and-away total by the player’s appearances,
+          excluding all 11 finals, and rounds to two decimal places. Card rarity
+          does not affect this average.{" "}
+          <a href="https://afltables.com/afl/stats/2026a.html">AFL Tables player totals</a>
+          {" · "}
+          <a href="https://www.afl.com.au/news/1464392/afl-fantasy-for-dummies-how-to-play-scoring-system-more">AFL Fantasy scoring</a>
         </p>
         <p>
           NRL cards show NRL Fantasy points per regular-season appearance in

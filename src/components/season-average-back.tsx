@@ -9,6 +9,11 @@ import {
 } from "@/core/season-card-summary";
 
 const format = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 2 });
+const scoreLabels: Record<SummarySport, string> = {
+  afl: "Classic fantasy points per game",
+  nfl: "Docked base points per game",
+  nrl: "NRL Fantasy points per game",
+};
 export function SeasonAverageBack({
   sport,
   player,
@@ -80,9 +85,7 @@ export function SeasonAverageBack({
                   (summary.games === 1 ? "appearance" : "appearances") +
                   " · "
                 : ""}
-              {sport === "nrl"
-                ? "NRL Fantasy points per game"
-                : "Docked base points per game"}
+              {scoreLabels[sport]}
             </small>
           </div>
           {Object.keys(summary.stats).length > 0 && (

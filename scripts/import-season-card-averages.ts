@@ -53,6 +53,8 @@ const roster: { sport: string; player_id: string }[] = JSON.parse(
 const known = new Set(roster.map((r) => r.sport + ":" + r.player_id));
 assert(rows.length > 0, "Empty season file");
 const season = z.coerce.number().int().positive().parse(rows[0].season);
+const aflClassicSource =
+  "AFL Tables 2026 home-and-away totals; AFL Fantasy Classic scoring weights";
 const replacing = new Set<SummarySport>();
 for (const d of publication.datasets) {
   if (!rows.some((r) => r.sport === d.sport)) continue;
@@ -64,6 +66,24 @@ for (const d of publication.datasets) {
     d.sourceReference = "";
     d.publicDisplayApproval =
       "Founder-requested offline season statistics update; sources credited on /roster-sources";
+  } else if (
+    d.sport === "afl" &&
+    season === 2026 &&
+    d.sourceReference ===
+      "AFL Tables 2026 totals less 11 finals; Docked AFL event weights v2" &&
+    rows.some((r) => r.sport === "afl" && r.source_reference.trim() === aflClassicSource)
+  ) {
+    // A change of scoring basis must replace every published score together.
+    const scored = new Set(
+      rows.filter((r) => r.sport === "afl" && r.average_score.trim())
+        .map((r) => r.player_id.toLowerCase()),
+    );
+    assert(
+      Object.keys(d.players).every((id) => scored.has(id)),
+      "Missing a previously scored AFL player",
+    );
+    replacing.add(d.sport);
+    d.sourceReference = aflClassicSource;
   }
 }
 const seen = new Set<string>();

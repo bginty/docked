@@ -53,7 +53,8 @@ def afl_rows(table):
 def afl_records():
     keys = dict(kicks="KI", marks="MK", handballs="HB", disposals="DI", goals="GL",
                 behinds="BH", hitouts="HO", tackles="TK", freesFor="FF", freesAgainst="FA")
-    weights = dict(kicks=2, handballs=1, marks=3, tackles=4, goals=6, behinds=1,
+    # Published AFL Fantasy Classic event values, applied to unrounded season totals.
+    weights = dict(kicks=3, handballs=2, marks=3, tackles=4, goals=6, behinds=1,
                    hitouts=1, freesFor=1, freesAgainst=-3)
     html = (source / "aflseas.html").read_text(encoding="latin1")
     reg, finals = re.split(r"<b>Finals(?:</b>)?</td>", html, flags=re.I)
@@ -226,7 +227,7 @@ for r in roster:
         assert (sport,key) not in claimed
         claimed.add((sport,key))
         known[sport][r["player_id"]] = records[key][0]
-references = {"afl":"AFL Tables 2026 totals less 11 finals; Docked AFL event weights v2",
+references = {"afl":"AFL Tables 2026 home-and-away totals; AFL Fantasy Classic scoring weights",
               "nfl":"nflverse regular-season statistics and positive snap counts through week 11; Docked full PPR",
               "nrl":"NRL Fantasy 2026 R1–27 final scores and NRL match centres for the same appearances"}
 datasets = [{"sport":sport,"season":2026,"sourceReference":references[sport],

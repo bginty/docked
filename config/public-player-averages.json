@@ -8309,11 +8309,11 @@
     {
       "sport": "afl",
       "season": 2026,
-      "sourceReference": "AFL Tables 2026 totals less 11 finals; Docked AFL event weights v2",
+      "sourceReference": "AFL Tables 2026 home-and-away totals; AFL Fantasy Classic scoring weights",
       "publicDisplayApproval": "Founder-requested offline season statistics update; sources credited on /roster-sources",
       "players": {
         "0058d801-be72-4ba3-ad83-1325b2e8bcfc": {
-          "averageScore": 50.04,
+          "averageScore": 64.78,
           "finalAppearances": 23,
           "stats": {
             "kicks": 8.3,
@@ -8329,7 +8329,7 @@
           }
         },
         "0075e274-4ee1-4d81-acec-ee402ee59e67": {
-          "averageScore": 65.04,
+          "averageScore": 90.0,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.52,
@@ -8345,7 +8345,7 @@
           }
         },
         "00f0c8d3-0b2c-47c8-a2c0-223dbfb06c87": {
-          "averageScore": 44.71,
+          "averageScore": 53.43,
           "finalAppearances": 7,
           "stats": {
             "kicks": 3.86,
@@ -8361,7 +8361,7 @@
           }
         },
         "01646c6e-b88c-4998-a1e9-2875eb9f08ce": {
-          "averageScore": 56.29,
+          "averageScore": 72.95,
           "finalAppearances": 21,
           "stats": {
             "kicks": 9.19,
@@ -8377,7 +8377,7 @@
           }
         },
         "01a54efc-aa35-406d-ab60-40240a1bd781": {
-          "averageScore": 68.05,
+          "averageScore": 92.7,
           "finalAppearances": 20,
           "stats": {
             "kicks": 13.45,
@@ -8393,7 +8393,7 @@
           }
         },
         "0205bd2c-a723-4c42-a8f0-be5456c04c91": {
-          "averageScore": 46.5,
+          "averageScore": 59.0,
           "finalAppearances": 2,
           "stats": {
             "kicks": 9.5,
@@ -8409,7 +8409,7 @@
           }
         },
         "022f325c-b549-4bfa-a8d0-d00c009a3e45": {
-          "averageScore": 31.0,
+          "averageScore": 37.0,
           "finalAppearances": 3,
           "stats": {
             "kicks": 4.67,
@@ -8425,7 +8425,7 @@
           }
         },
         "02640b77-53b6-47b1-a8a6-37898f1e88b5": {
-          "averageScore": 40.67,
+          "averageScore": 50.0,
           "finalAppearances": 3,
           "stats": {
             "kicks": 4.0,
@@ -8441,7 +8441,7 @@
           }
         },
         "03437a78-a9f2-4f5d-ae0b-4e1cc34ab95c": {
-          "averageScore": 61.83,
+          "averageScore": 73.78,
           "finalAppearances": 23,
           "stats": {
             "kicks": 5.09,
@@ -8457,7 +8457,7 @@
           }
         },
         "038da416-5f9c-4015-a428-014dcc40da2f": {
-          "averageScore": 35.57,
+          "averageScore": 46.43,
           "finalAppearances": 7,
           "stats": {
             "kicks": 8.71,
@@ -8473,7 +8473,7 @@
           }
         },
         "03d13434-315e-48e1-afeb-9c73431dea06": {
-          "averageScore": 65.87,
+          "averageScore": 78.78,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.04,
@@ -8489,7 +8489,7 @@
           }
         },
         "03d4436d-d84c-49fa-ae98-2e1de1e41f9c": {
-          "averageScore": 20.0,
+          "averageScore": 30.0,
           "finalAppearances": 1,
           "stats": {
             "kicks": 5.0,
@@ -8505,7 +8505,7 @@
           }
         },
         "04649544-25fc-4375-ab38-076ea7d56d4e": {
-          "averageScore": 62.62,
+          "averageScore": 81.92,
           "finalAppearances": 13,
           "stats": {
             "kicks": 16.15,
@@ -8521,7 +8521,7 @@
           }
         },
         "047b6947-4d88-42c1-a559-71900114c122": {
-          "averageScore": 39.86,
+          "averageScore": 53.24,
           "finalAppearances": 21,
           "stats": {
             "kicks": 7.1,
@@ -8537,7 +8537,7 @@
           }
         },
         "0537c1a1-8a26-40f9-adcf-7aaa72f20843": {
-          "averageScore": 32.38,
+          "averageScore": 41.25,
           "finalAppearances": 8,
           "stats": {
             "kicks": 5.13,
@@ -8553,7 +8553,7 @@
           }
         },
         "0582c9dd-093a-4801-a633-dbf0e5f3437f": {
-          "averageScore": 41.83,
+          "averageScore": 59.17,
           "finalAppearances": 6,
           "stats": {
             "kicks": 8.67,
@@ -8569,7 +8569,7 @@
           }
         },
         "05da3919-249e-4807-a23c-00ccebd1184f": {
-          "averageScore": 53.74,
+          "averageScore": 78.35,
           "finalAppearances": 23,
           "stats": {
             "kicks": 11.61,
@@ -8585,7 +8585,7 @@
           }
         },
         "06bd5da8-0d86-4b28-a8b8-5e46b9744721": {
-          "averageScore": 57.67,
+          "averageScore": 75.72,
           "finalAppearances": 18,
           "stats": {
             "kicks": 12.72,
@@ -8601,7 +8601,7 @@
           }
         },
         "0765071d-fc23-4c7e-a4fb-b2cd9dc1b792": {
-          "averageScore": 44.24,
+          "averageScore": 61.47,
           "finalAppearances": 17,
           "stats": {
             "kicks": 9.94,
@@ -8617,7 +8617,7 @@
           }
         },
         "082f9e73-6441-4ab9-ad88-b195179a3b6e": {
-          "averageScore": 6.0,
+          "averageScore": 8.0,
           "finalAppearances": 1,
           "stats": {
             "kicks": 1.0,
@@ -8633,7 +8633,7 @@
           }
         },
         "085da9d6-2443-4d31-aebc-aef641bb86e6": {
-          "averageScore": 36.0,
+          "averageScore": 48.2,
           "finalAppearances": 5,
           "stats": {
             "kicks": 7.6,
@@ -8649,7 +8649,7 @@
           }
         },
         "08baa0e9-b96f-444e-aa92-58cc085e4202": {
-          "averageScore": 53.95,
+          "averageScore": 71.42,
           "finalAppearances": 19,
           "stats": {
             "kicks": 13.0,
@@ -8665,7 +8665,7 @@
           }
         },
         "09358eb3-1b78-41c6-af98-ed53fea11c67": {
-          "averageScore": 49.24,
+          "averageScore": 61.82,
           "finalAppearances": 17,
           "stats": {
             "kicks": 8.53,
@@ -8681,7 +8681,7 @@
           }
         },
         "09fbbe30-b1f0-4c62-a81a-4d8972040b1f": {
-          "averageScore": 36.55,
+          "averageScore": 47.36,
           "finalAppearances": 11,
           "stats": {
             "kicks": 5.55,
@@ -8697,7 +8697,7 @@
           }
         },
         "0a0e0cd2-bc47-4a4f-a069-bc43b23a1470": {
-          "averageScore": 54.77,
+          "averageScore": 72.85,
           "finalAppearances": 13,
           "stats": {
             "kicks": 10.08,
@@ -8713,7 +8713,7 @@
           }
         },
         "0a25c054-0d8b-49bf-a8d3-5e077ab3b91a": {
-          "averageScore": 54.5,
+          "averageScore": 61.5,
           "finalAppearances": 2,
           "stats": {
             "kicks": 3.5,
@@ -8729,7 +8729,7 @@
           }
         },
         "0a79a0e6-6e2c-4a43-a1e7-c2319bbb53d1": {
-          "averageScore": 47.35,
+          "averageScore": 61.41,
           "finalAppearances": 17,
           "stats": {
             "kicks": 5.53,
@@ -8745,7 +8745,7 @@
           }
         },
         "0a92be83-1789-4cff-accd-23b2bb6ee9dc": {
-          "averageScore": 80.86,
+          "averageScore": 101.33,
           "finalAppearances": 21,
           "stats": {
             "kicks": 7.33,
@@ -8761,7 +8761,7 @@
           }
         },
         "0ac41a41-24fe-4054-a51a-c6af0557b793": {
-          "averageScore": 41.0,
+          "averageScore": 55.5,
           "finalAppearances": 2,
           "stats": {
             "kicks": 11.0,
@@ -8777,7 +8777,7 @@
           }
         },
         "0b93bb7c-8aff-4e54-a3c7-e8aedf69b583": {
-          "averageScore": 73.22,
+          "averageScore": 102.39,
           "finalAppearances": 18,
           "stats": {
             "kicks": 17.11,
@@ -8793,7 +8793,7 @@
           }
         },
         "0bb2d64c-ffce-499c-a85d-3182ee0323b6": {
-          "averageScore": 32.43,
+          "averageScore": 41.14,
           "finalAppearances": 7,
           "stats": {
             "kicks": 5.86,
@@ -8809,7 +8809,7 @@
           }
         },
         "0d082152-2e31-4d96-ab78-9599ce8a99d8": {
-          "averageScore": 19.0,
+          "averageScore": 23.67,
           "finalAppearances": 3,
           "stats": {
             "kicks": 2.0,
@@ -8825,7 +8825,7 @@
           }
         },
         "0d311fe5-7da4-4eeb-aaeb-6caffd9f7c41": {
-          "averageScore": 43.38,
+          "averageScore": 58.38,
           "finalAppearances": 16,
           "stats": {
             "kicks": 8.25,
@@ -8841,7 +8841,7 @@
           }
         },
         "0d613e43-f914-4f8d-a510-7f29f40bcc29": {
-          "averageScore": 55.14,
+          "averageScore": 72.68,
           "finalAppearances": 22,
           "stats": {
             "kicks": 10.55,
@@ -8857,7 +8857,7 @@
           }
         },
         "0def0064-8250-4640-aac4-d89a3148550d": {
-          "averageScore": 16.5,
+          "averageScore": 23.5,
           "finalAppearances": 2,
           "stats": {
             "kicks": 4.5,
@@ -8873,7 +8873,7 @@
           }
         },
         "0e261c72-baec-40e4-af72-ad55074d410c": {
-          "averageScore": 48.82,
+          "averageScore": 59.82,
           "finalAppearances": 22,
           "stats": {
             "kicks": 6.68,
@@ -8889,7 +8889,7 @@
           }
         },
         "0e4dd168-7e2b-4877-aa31-16d5f998123d": {
-          "averageScore": 32.9,
+          "averageScore": 42.4,
           "finalAppearances": 10,
           "stats": {
             "kicks": 4.3,
@@ -8905,7 +8905,7 @@
           }
         },
         "0e835ac3-a4fb-4421-ae35-0fd06c751f5d": {
-          "averageScore": 32.94,
+          "averageScore": 40.5,
           "finalAppearances": 16,
           "stats": {
             "kicks": 4.38,
@@ -8921,7 +8921,7 @@
           }
         },
         "0ea6fc29-608c-479a-a6e8-17d8f1cd6e69": {
-          "averageScore": 68.39,
+          "averageScore": 93.67,
           "finalAppearances": 18,
           "stats": {
             "kicks": 16.5,
@@ -8937,7 +8937,7 @@
           }
         },
         "0edb73cd-de9d-4360-a640-92666c3f1ce3": {
-          "averageScore": 41.0,
+          "averageScore": 49.0,
           "finalAppearances": 11,
           "stats": {
             "kicks": 6.18,
@@ -8953,7 +8953,7 @@
           }
         },
         "0f799d9d-d856-4ee6-a4e9-1e735a5e6322": {
-          "averageScore": 33.43,
+          "averageScore": 47.14,
           "finalAppearances": 7,
           "stats": {
             "kicks": 5.71,
@@ -8969,7 +8969,7 @@
           }
         },
         "0fceb469-e18d-45d7-a085-35680e934f70": {
-          "averageScore": 37.5,
+          "averageScore": 47.5,
           "finalAppearances": 8,
           "stats": {
             "kicks": 5.88,
@@ -8985,7 +8985,7 @@
           }
         },
         "10e3aa79-0d6e-4206-a599-8f88cac505eb": {
-          "averageScore": 54.5,
+          "averageScore": 71.25,
           "finalAppearances": 8,
           "stats": {
             "kicks": 10.13,
@@ -9001,7 +9001,7 @@
           }
         },
         "10f025f9-8d62-4708-ab72-4e8d6ae398ec": {
-          "averageScore": 57.3,
+          "averageScore": 77.26,
           "finalAppearances": 23,
           "stats": {
             "kicks": 11.91,
@@ -9017,7 +9017,7 @@
           }
         },
         "1120943f-a0b0-41a5-a377-a9fee9e9ee4b": {
-          "averageScore": 38.5,
+          "averageScore": 52.83,
           "finalAppearances": 6,
           "stats": {
             "kicks": 10.0,
@@ -9033,7 +9033,7 @@
           }
         },
         "1137f08d-321b-4c47-a546-78dd767ff7fc": {
-          "averageScore": 45.43,
+          "averageScore": 61.04,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.48,
@@ -9049,7 +9049,7 @@
           }
         },
         "1154c43f-0e2c-4e80-a2d1-d975d0045e32": {
-          "averageScore": 44.17,
+          "averageScore": 57.13,
           "finalAppearances": 23,
           "stats": {
             "kicks": 7.78,
@@ -9065,7 +9065,7 @@
           }
         },
         "11de5266-21dd-4e0f-a470-e068cee84d0b": {
-          "averageScore": 50.15,
+          "averageScore": 64.6,
           "finalAppearances": 20,
           "stats": {
             "kicks": 9.2,
@@ -9081,7 +9081,7 @@
           }
         },
         "1255de53-0266-4991-ab98-2b8fbdcb15d7": {
-          "averageScore": 40.39,
+          "averageScore": 56.78,
           "finalAppearances": 18,
           "stats": {
             "kicks": 9.94,
@@ -9097,7 +9097,7 @@
           }
         },
         "125ab2f1-ab45-4d43-add7-5d22a66ead39": {
-          "averageScore": 34.89,
+          "averageScore": 44.42,
           "finalAppearances": 19,
           "stats": {
             "kicks": 6.26,
@@ -9113,7 +9113,7 @@
           }
         },
         "12f16b71-b184-4607-a385-7b7ea858113d": {
-          "averageScore": 30.2,
+          "averageScore": 38.2,
           "finalAppearances": 10,
           "stats": {
             "kicks": 4.1,
@@ -9129,7 +9129,7 @@
           }
         },
         "134da013-dcf5-4c2e-abec-d5ca8f927503": {
-          "averageScore": 47.27,
+          "averageScore": 65.93,
           "finalAppearances": 15,
           "stats": {
             "kicks": 13.33,
@@ -9145,7 +9145,7 @@
           }
         },
         "143b05d3-108d-4ce1-ab3a-69f704882538": {
-          "averageScore": 45.65,
+          "averageScore": 59.65,
           "finalAppearances": 23,
           "stats": {
             "kicks": 8.26,
@@ -9161,7 +9161,7 @@
           }
         },
         "14a2a34d-7b99-486a-a36c-9abed78cae23": {
-          "averageScore": 67.58,
+          "averageScore": 95.63,
           "finalAppearances": 19,
           "stats": {
             "kicks": 13.37,
@@ -9177,7 +9177,7 @@
           }
         },
         "1604ef45-6279-492d-ad23-a99d6cab3225": {
-          "averageScore": 74.26,
+          "averageScore": 102.96,
           "finalAppearances": 23,
           "stats": {
             "kicks": 19.0,
@@ -9193,7 +9193,7 @@
           }
         },
         "161140c0-309d-44e8-a21a-12ca46a46a8a": {
-          "averageScore": 54.86,
+          "averageScore": 70.32,
           "finalAppearances": 22,
           "stats": {
             "kicks": 8.05,
@@ -9209,7 +9209,7 @@
           }
         },
         "16350d89-936e-4388-ac50-904b4b1c97bb": {
-          "averageScore": 70.53,
+          "averageScore": 85.27,
           "finalAppearances": 15,
           "stats": {
             "kicks": 8.0,
@@ -9225,7 +9225,7 @@
           }
         },
         "1652ed53-ee64-4a4c-aaef-b9944f9ca91d": {
-          "averageScore": 55.14,
+          "averageScore": 67.0,
           "finalAppearances": 14,
           "stats": {
             "kicks": 8.14,
@@ -9241,7 +9241,7 @@
           }
         },
         "166a482e-6834-464c-a538-bcaf015c63f1": {
-          "averageScore": 37.13,
+          "averageScore": 47.3,
           "finalAppearances": 23,
           "stats": {
             "kicks": 5.48,
@@ -9257,7 +9257,7 @@
           }
         },
         "16d60d6b-08c5-4a5c-a7a8-16c60d6fc3de": {
-          "averageScore": 55.4,
+          "averageScore": 75.8,
           "finalAppearances": 20,
           "stats": {
             "kicks": 11.5,
@@ -9273,7 +9273,7 @@
           }
         },
         "16d6a1db-2f5a-49d1-a0b5-e7b34b4ae425": {
-          "averageScore": 50.0,
+          "averageScore": 61.5,
           "finalAppearances": 8,
           "stats": {
             "kicks": 9.25,
@@ -9289,7 +9289,7 @@
           }
         },
         "191c2ad8-0d2d-4dc2-aada-08217a681718": {
-          "averageScore": 51.09,
+          "averageScore": 61.82,
           "finalAppearances": 22,
           "stats": {
             "kicks": 6.95,
@@ -9305,7 +9305,7 @@
           }
         },
         "193fae2e-4aa9-4dfa-a42e-03ddbb88b88e": {
-          "averageScore": 55.0,
+          "averageScore": 71.0,
           "finalAppearances": 2,
           "stats": {
             "kicks": 10.5,
@@ -9321,7 +9321,7 @@
           }
         },
         "19a8bc30-c51d-4cfd-a910-98a3994212e3": {
-          "averageScore": 28.0,
+          "averageScore": 37.2,
           "finalAppearances": 5,
           "stats": {
             "kicks": 5.2,
@@ -9337,7 +9337,7 @@
           }
         },
         "1a9775ec-ccce-42f1-aaca-37c7f1b2efbe": {
-          "averageScore": 45.32,
+          "averageScore": 58.73,
           "finalAppearances": 22,
           "stats": {
             "kicks": 7.18,
@@ -9353,7 +9353,7 @@
           }
         },
         "1ad442ee-fdf1-44de-adac-29f430cea4e2": {
-          "averageScore": 74.09,
+          "averageScore": 91.77,
           "finalAppearances": 22,
           "stats": {
             "kicks": 8.86,
@@ -9369,7 +9369,7 @@
           }
         },
         "1add4202-4e73-47ed-aee3-ba641bc24369": {
-          "averageScore": 50.26,
+          "averageScore": 67.61,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.04,
@@ -9385,7 +9385,7 @@
           }
         },
         "1ae51294-5580-4751-adec-05ae82e2a317": {
-          "averageScore": 45.55,
+          "averageScore": 59.15,
           "finalAppearances": 20,
           "stats": {
             "kicks": 7.25,
@@ -9401,7 +9401,7 @@
           }
         },
         "1b6828f8-a27d-4d53-aa22-6a0fffea6cc8": {
-          "averageScore": 18.17,
+          "averageScore": 23.5,
           "finalAppearances": 6,
           "stats": {
             "kicks": 2.83,
@@ -9417,7 +9417,7 @@
           }
         },
         "1bb54098-4fc8-4378-a7a5-58a563c17eb0": {
-          "averageScore": 41.94,
+          "averageScore": 57.11,
           "finalAppearances": 18,
           "stats": {
             "kicks": 11.11,
@@ -9433,7 +9433,7 @@
           }
         },
         "1d311ab6-c6f5-4483-a781-48a3020e815f": {
-          "averageScore": 27.6,
+          "averageScore": 38.6,
           "finalAppearances": 5,
           "stats": {
             "kicks": 6.2,
@@ -9449,7 +9449,7 @@
           }
         },
         "1d8f3729-78a4-4468-a583-00e14d1f3142": {
-          "averageScore": 64.13,
+          "averageScore": 87.04,
           "finalAppearances": 23,
           "stats": {
             "kicks": 11.83,
@@ -9465,7 +9465,7 @@
           }
         },
         "1da12cbf-0044-4b51-abab-8d36ef4fe9f9": {
-          "averageScore": 36.29,
+          "averageScore": 43.43,
           "finalAppearances": 7,
           "stats": {
             "kicks": 2.71,
@@ -9481,7 +9481,7 @@
           }
         },
         "1e2c6748-505a-46c6-aca3-a1b6fade3985": {
-          "averageScore": 38.0,
+          "averageScore": 47.39,
           "finalAppearances": 18,
           "stats": {
             "kicks": 7.89,
@@ -9497,7 +9497,7 @@
           }
         },
         "1e6a09a5-2a51-455e-a827-cf0b5cc26fce": {
-          "averageScore": 57.29,
+          "averageScore": 78.33,
           "finalAppearances": 21,
           "stats": {
             "kicks": 15.24,
@@ -9513,7 +9513,7 @@
           }
         },
         "1f88a980-4117-4ae8-abf3-4d0aa864cf23": {
-          "averageScore": 30.1,
+          "averageScore": 37.0,
           "finalAppearances": 10,
           "stats": {
             "kicks": 4.5,
@@ -9529,7 +9529,7 @@
           }
         },
         "20855fb5-be49-428f-a13b-a19fc59d72cc": {
-          "averageScore": 50.48,
+          "averageScore": 64.29,
           "finalAppearances": 21,
           "stats": {
             "kicks": 8.38,
@@ -9545,7 +9545,7 @@
           }
         },
         "211a8211-9604-466f-adf1-09c77070f3bc": {
-          "averageScore": 38.0,
+          "averageScore": 51.17,
           "finalAppearances": 12,
           "stats": {
             "kicks": 5.75,
@@ -9561,7 +9561,7 @@
           }
         },
         "2128e067-a2e7-41a6-afde-3e0ee73697dc": {
-          "averageScore": 61.77,
+          "averageScore": 82.95,
           "finalAppearances": 22,
           "stats": {
             "kicks": 13.82,
@@ -9577,7 +9577,7 @@
           }
         },
         "214921cf-c722-4be3-a1e9-c1214f28ff9c": {
-          "averageScore": 34.82,
+          "averageScore": 46.73,
           "finalAppearances": 11,
           "stats": {
             "kicks": 8.27,
@@ -9593,7 +9593,7 @@
           }
         },
         "21edee17-36df-4c5e-a94d-ab6f60ae0540": {
-          "averageScore": 27.3,
+          "averageScore": 34.2,
           "finalAppearances": 10,
           "stats": {
             "kicks": 3.5,
@@ -9609,7 +9609,7 @@
           }
         },
         "2285e624-cc95-4e33-a39b-065eae2da5a3": {
-          "averageScore": 35.5,
+          "averageScore": 49.58,
           "finalAppearances": 12,
           "stats": {
             "kicks": 6.42,
@@ -9625,7 +9625,7 @@
           }
         },
         "23aced04-3bd6-4841-ad55-ca1f44aca701": {
-          "averageScore": 47.22,
+          "averageScore": 64.13,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.7,
@@ -9641,7 +9641,7 @@
           }
         },
         "2634a7fe-db8d-48bd-a35e-7c38a5409f34": {
-          "averageScore": 49.79,
+          "averageScore": 67.21,
           "finalAppearances": 19,
           "stats": {
             "kicks": 9.74,
@@ -9657,7 +9657,7 @@
           }
         },
         "2656da61-54cc-4612-add6-9823dde33fc8": {
-          "averageScore": 58.0,
+          "averageScore": 76.86,
           "finalAppearances": 22,
           "stats": {
             "kicks": 10.18,
@@ -9673,7 +9673,7 @@
           }
         },
         "269492f2-a6e0-4eaf-adca-9c81b531f09d": {
-          "averageScore": 36.3,
+          "averageScore": 44.96,
           "finalAppearances": 23,
           "stats": {
             "kicks": 5.35,
@@ -9689,7 +9689,7 @@
           }
         },
         "2709b6a8-23ce-41a2-a027-24121d36ae2f": {
-          "averageScore": 51.17,
+          "averageScore": 69.17,
           "finalAppearances": 6,
           "stats": {
             "kicks": 9.83,
@@ -9705,7 +9705,7 @@
           }
         },
         "284a891e-3654-46b0-a517-c39856b84887": {
-          "averageScore": 41.33,
+          "averageScore": 51.78,
           "finalAppearances": 9,
           "stats": {
             "kicks": 5.0,
@@ -9721,7 +9721,7 @@
           }
         },
         "28fab959-0251-4519-ae4c-561da8b0ddac": {
-          "averageScore": 62.27,
+          "averageScore": 74.05,
           "finalAppearances": 22,
           "stats": {
             "kicks": 9.18,
@@ -9737,7 +9737,7 @@
           }
         },
         "2907fa5c-7fef-41ac-a56f-bd2cf45d12c5": {
-          "averageScore": 43.86,
+          "averageScore": 58.0,
           "finalAppearances": 7,
           "stats": {
             "kicks": 9.0,
@@ -9753,7 +9753,7 @@
           }
         },
         "290a1fa6-d65c-4e43-ac1d-53d05998222c": {
-          "averageScore": 57.13,
+          "averageScore": 75.96,
           "finalAppearances": 23,
           "stats": {
             "kicks": 11.91,
@@ -9769,7 +9769,7 @@
           }
         },
         "2910d98f-c475-4383-a845-8184f6957a47": {
-          "averageScore": 57.05,
+          "averageScore": 78.23,
           "finalAppearances": 22,
           "stats": {
             "kicks": 13.68,
@@ -9785,7 +9785,7 @@
           }
         },
         "29149cf6-2e2e-4f27-a4c9-7b7d22de1c9d": {
-          "averageScore": 49.25,
+          "averageScore": 63.17,
           "finalAppearances": 12,
           "stats": {
             "kicks": 8.58,
@@ -9801,7 +9801,7 @@
           }
         },
         "296a07d2-daba-4901-a983-ec0099a2b63b": {
-          "averageScore": 51.0,
+          "averageScore": 66.42,
           "finalAppearances": 12,
           "stats": {
             "kicks": 10.33,
@@ -9817,7 +9817,7 @@
           }
         },
         "296c101e-9975-4053-a917-aaf2ad974718": {
-          "averageScore": 56.5,
+          "averageScore": 71.5,
           "finalAppearances": 4,
           "stats": {
             "kicks": 10.75,
@@ -9833,7 +9833,7 @@
           }
         },
         "2aad81b1-c68a-407a-a24e-a520c52d39c0": {
-          "averageScore": 48.0,
+          "averageScore": 65.77,
           "finalAppearances": 13,
           "stats": {
             "kicks": 11.08,
@@ -9849,7 +9849,7 @@
           }
         },
         "2ab4d3f0-587d-421b-ac82-598f8ae58547": {
-          "averageScore": 54.3,
+          "averageScore": 72.1,
           "finalAppearances": 10,
           "stats": {
             "kicks": 9.4,
@@ -9865,7 +9865,7 @@
           }
         },
         "2b0784e6-82f0-475c-a43d-aeedf6106f69": {
-          "averageScore": 47.68,
+          "averageScore": 63.37,
           "finalAppearances": 19,
           "stats": {
             "kicks": 9.05,
@@ -9881,7 +9881,7 @@
           }
         },
         "2b2512ad-cf02-448f-ae58-6abb81281bae": {
-          "averageScore": 54.6,
+          "averageScore": 76.2,
           "finalAppearances": 10,
           "stats": {
             "kicks": 11.9,
@@ -9897,7 +9897,7 @@
           }
         },
         "2b4c63ad-1f49-4311-ae59-6914051ee8b5": {
-          "averageScore": 41.57,
+          "averageScore": 55.09,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.3,
@@ -9913,7 +9913,7 @@
           }
         },
         "2b4f7a4d-6b13-48c6-ace7-84830e131d26": {
-          "averageScore": 64.89,
+          "averageScore": 88.39,
           "finalAppearances": 18,
           "stats": {
             "kicks": 12.94,
@@ -9929,7 +9929,7 @@
           }
         },
         "2b7970b3-0b70-4cfd-acda-6f968b1b0039": {
-          "averageScore": 47.61,
+          "averageScore": 59.72,
           "finalAppearances": 18,
           "stats": {
             "kicks": 7.94,
@@ -9945,7 +9945,7 @@
           }
         },
         "2c242740-2216-45cf-accf-458be8c9b787": {
-          "averageScore": 54.5,
+          "averageScore": 71.5,
           "finalAppearances": 16,
           "stats": {
             "kicks": 9.13,
@@ -9961,7 +9961,7 @@
           }
         },
         "2c5c00a0-017d-43dc-a49b-4b101216a694": {
-          "averageScore": 60.65,
+          "averageScore": 78.65,
           "finalAppearances": 17,
           "stats": {
             "kicks": 13.18,
@@ -9977,7 +9977,7 @@
           }
         },
         "2ca312c1-c6f1-4ec5-a80d-7962ada93a9d": {
-          "averageScore": 42.22,
+          "averageScore": 58.11,
           "finalAppearances": 9,
           "stats": {
             "kicks": 11.56,
@@ -9993,7 +9993,7 @@
           }
         },
         "2e28ad5b-acc0-4a59-aa20-803b88be4662": {
-          "averageScore": 40.2,
+          "averageScore": 49.4,
           "finalAppearances": 15,
           "stats": {
             "kicks": 6.2,
@@ -10009,7 +10009,7 @@
           }
         },
         "2ef35821-e513-4e44-a9ed-1500bad3c269": {
-          "averageScore": 37.5,
+          "averageScore": 45.88,
           "finalAppearances": 8,
           "stats": {
             "kicks": 2.88,
@@ -10025,7 +10025,7 @@
           }
         },
         "2f701baa-7ba6-4c23-a937-69ef42628225": {
-          "averageScore": 46.59,
+          "averageScore": 64.32,
           "finalAppearances": 22,
           "stats": {
             "kicks": 7.55,
@@ -10041,7 +10041,7 @@
           }
         },
         "30933610-22f6-4f7f-a187-4ef5e1cde6e5": {
-          "averageScore": 45.61,
+          "averageScore": 56.78,
           "finalAppearances": 18,
           "stats": {
             "kicks": 6.5,
@@ -10057,7 +10057,7 @@
           }
         },
         "31075f92-ca58-4df2-abdb-b842256d5234": {
-          "averageScore": 3.5,
+          "averageScore": 4.0,
           "finalAppearances": 2,
           "stats": {
             "kicks": 0.5,
@@ -10073,7 +10073,7 @@
           }
         },
         "3224d148-a460-4992-a75d-a0443ffc84be": {
-          "averageScore": 51.25,
+          "averageScore": 70.45,
           "finalAppearances": 20,
           "stats": {
             "kicks": 9.7,
@@ -10089,7 +10089,7 @@
           }
         },
         "32462868-b9c6-4060-aee3-c6618956225d": {
-          "averageScore": 61.13,
+          "averageScore": 84.04,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.83,
@@ -10105,7 +10105,7 @@
           }
         },
         "325ad41b-7247-4f44-a278-cb96e4cbdf21": {
-          "averageScore": 57.09,
+          "averageScore": 81.96,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.52,
@@ -10121,7 +10121,7 @@
           }
         },
         "339218cb-11f0-4d8b-a7d9-d7bcd04e2a8c": {
-          "averageScore": 60.65,
+          "averageScore": 80.8,
           "finalAppearances": 20,
           "stats": {
             "kicks": 11.4,
@@ -10137,7 +10137,7 @@
           }
         },
         "33d3eec0-638b-41d1-ae86-6370d17bc3bc": {
-          "averageScore": 33.06,
+          "averageScore": 41.94,
           "finalAppearances": 16,
           "stats": {
             "kicks": 5.31,
@@ -10153,7 +10153,7 @@
           }
         },
         "3447f669-5dee-4424-adcc-a64010be1a19": {
-          "averageScore": 37.37,
+          "averageScore": 50.37,
           "finalAppearances": 19,
           "stats": {
             "kicks": 7.53,
@@ -10169,7 +10169,7 @@
           }
         },
         "34c51dfe-225e-4684-a60a-04c9b05eaf9a": {
-          "averageScore": 38.38,
+          "averageScore": 48.63,
           "finalAppearances": 8,
           "stats": {
             "kicks": 6.0,
@@ -10185,7 +10185,7 @@
           }
         },
         "356a17a4-a4dc-4ec0-ace5-cbc5d94f619f": {
-          "averageScore": 81.0,
+          "averageScore": 112.45,
           "finalAppearances": 11,
           "stats": {
             "kicks": 19.45,
@@ -10201,7 +10201,7 @@
           }
         },
         "357b3b49-dd18-478b-ac8c-842409e449b5": {
-          "averageScore": 37.57,
+          "averageScore": 48.43,
           "finalAppearances": 7,
           "stats": {
             "kicks": 6.0,
@@ -10217,7 +10217,7 @@
           }
         },
         "35fac1d7-40e2-439c-a462-1ae55a4212be": {
-          "averageScore": 36.55,
+          "averageScore": 48.18,
           "finalAppearances": 11,
           "stats": {
             "kicks": 6.09,
@@ -10233,7 +10233,7 @@
           }
         },
         "366a84c0-e21b-4c64-aa5b-d93c78b7aa59": {
-          "averageScore": 25.5,
+          "averageScore": 34.0,
           "finalAppearances": 6,
           "stats": {
             "kicks": 5.0,
@@ -10249,7 +10249,7 @@
           }
         },
         "36f8ee8d-5bb2-465e-a81f-e6ffb81cebb8": {
-          "averageScore": 46.69,
+          "averageScore": 58.63,
           "finalAppearances": 16,
           "stats": {
             "kicks": 7.0,
@@ -10265,7 +10265,7 @@
           }
         },
         "374e0864-56d6-4cb3-a2e6-94c5be2145bf": {
-          "averageScore": 50.52,
+          "averageScore": 66.43,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.17,
@@ -10281,7 +10281,7 @@
           }
         },
         "37522751-3223-4b4b-ac1a-75448d526bb1": {
-          "averageScore": 49.72,
+          "averageScore": 59.83,
           "finalAppearances": 18,
           "stats": {
             "kicks": 7.72,
@@ -10297,7 +10297,7 @@
           }
         },
         "37ed9a30-fbe7-4300-a238-19bddf2f8702": {
-          "averageScore": 50.39,
+          "averageScore": 65.78,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.43,
@@ -10313,7 +10313,7 @@
           }
         },
         "38ba4ad1-624e-450b-a0c9-2d37ebe57f58": {
-          "averageScore": 61.09,
+          "averageScore": 83.0,
           "finalAppearances": 22,
           "stats": {
             "kicks": 11.45,
@@ -10329,7 +10329,7 @@
           }
         },
         "39177b42-fe22-4835-aecb-33755bfb9477": {
-          "averageScore": 53.7,
+          "averageScore": 75.39,
           "finalAppearances": 23,
           "stats": {
             "kicks": 13.52,
@@ -10345,7 +10345,7 @@
           }
         },
         "394239ae-4182-4589-aa4b-d3811f650701": {
-          "averageScore": 85.68,
+          "averageScore": 116.09,
           "finalAppearances": 22,
           "stats": {
             "kicks": 14.73,
@@ -10361,7 +10361,7 @@
           }
         },
         "398ba45e-412a-4377-a3ce-03b0ad8ffee9": {
-          "averageScore": 66.44,
+          "averageScore": 87.81,
           "finalAppearances": 16,
           "stats": {
             "kicks": 16.13,
@@ -10377,7 +10377,7 @@
           }
         },
         "3ac543b7-5d61-40d0-a9ae-8e05428645d2": {
-          "averageScore": 56.36,
+          "averageScore": 80.86,
           "finalAppearances": 14,
           "stats": {
             "kicks": 12.21,
@@ -10393,7 +10393,7 @@
           }
         },
         "3ad8be24-13cb-46e1-aceb-7b7f55a06dff": {
-          "averageScore": 47.5,
+          "averageScore": 65.25,
           "finalAppearances": 12,
           "stats": {
             "kicks": 9.92,
@@ -10409,7 +10409,7 @@
           }
         },
         "3b0d234f-6e1d-41fa-a796-036b78bbd45e": {
-          "averageScore": 33.0,
+          "averageScore": 39.57,
           "finalAppearances": 7,
           "stats": {
             "kicks": 2.71,
@@ -10425,7 +10425,7 @@
           }
         },
         "3ba4b9d4-0fe2-4263-a6b4-6684e9b4dc22": {
-          "averageScore": 54.95,
+          "averageScore": 72.09,
           "finalAppearances": 22,
           "stats": {
             "kicks": 9.73,
@@ -10441,7 +10441,7 @@
           }
         },
         "3ba90a11-a8eb-4535-ac7c-5606a552837c": {
-          "averageScore": 24.81,
+          "averageScore": 33.56,
           "finalAppearances": 16,
           "stats": {
             "kicks": 5.13,
@@ -10457,7 +10457,7 @@
           }
         },
         "3be91fc8-4790-47fe-a150-00d2cc30b59f": {
-          "averageScore": 28.22,
+          "averageScore": 35.11,
           "finalAppearances": 9,
           "stats": {
             "kicks": 4.0,
@@ -10473,7 +10473,7 @@
           }
         },
         "3c00345e-5f79-4269-a90f-0c233369cfa7": {
-          "averageScore": 52.3,
+          "averageScore": 70.7,
           "finalAppearances": 23,
           "stats": {
             "kicks": 7.52,
@@ -10489,7 +10489,7 @@
           }
         },
         "3c1546d5-1698-4f8c-a0be-ea0f1fed4a00": {
-          "averageScore": 20.25,
+          "averageScore": 26.5,
           "finalAppearances": 4,
           "stats": {
             "kicks": 3.75,
@@ -10505,7 +10505,7 @@
           }
         },
         "3ca2379e-f51b-4cc4-a2e9-7c0280caedeb": {
-          "averageScore": 33.0,
+          "averageScore": 46.33,
           "finalAppearances": 15,
           "stats": {
             "kicks": 6.07,
@@ -10521,7 +10521,7 @@
           }
         },
         "3cf489eb-cb2e-45e7-aba8-6b427416fbf9": {
-          "averageScore": 32.25,
+          "averageScore": 42.75,
           "finalAppearances": 12,
           "stats": {
             "kicks": 6.92,
@@ -10537,7 +10537,7 @@
           }
         },
         "3e31100c-41bc-48f9-a45f-d7f7dd83a758": {
-          "averageScore": 42.27,
+          "averageScore": 53.18,
           "finalAppearances": 11,
           "stats": {
             "kicks": 7.09,
@@ -10553,7 +10553,7 @@
           }
         },
         "3e5b089b-0f37-44ec-af6f-d6171d97a99b": {
-          "averageScore": 56.25,
+          "averageScore": 68.65,
           "finalAppearances": 20,
           "stats": {
             "kicks": 8.05,
@@ -10569,7 +10569,7 @@
           }
         },
         "3ec2f7c9-a54c-4b79-ab31-077c56846b05": {
-          "averageScore": 41.0,
+          "averageScore": 49.0,
           "finalAppearances": 3,
           "stats": {
             "kicks": 6.0,
@@ -10585,7 +10585,7 @@
           }
         },
         "3f5227ce-ad08-4b1b-afb7-dc72fc2a49b1": {
-          "averageScore": 38.62,
+          "averageScore": 53.23,
           "finalAppearances": 13,
           "stats": {
             "kicks": 7.77,
@@ -10601,7 +10601,7 @@
           }
         },
         "3f742138-6a91-48cb-ab7a-47cdbe0a9dc3": {
-          "averageScore": 63.57,
+          "averageScore": 88.87,
           "finalAppearances": 23,
           "stats": {
             "kicks": 15.26,
@@ -10617,7 +10617,7 @@
           }
         },
         "418d270c-6915-4b3f-aea8-1a05a52f4ef5": {
-          "averageScore": 59.64,
+          "averageScore": 82.36,
           "finalAppearances": 22,
           "stats": {
             "kicks": 12.0,
@@ -10633,7 +10633,7 @@
           }
         },
         "41ba6273-18d3-4626-a533-31571968e26d": {
-          "averageScore": 41.0,
+          "averageScore": 55.1,
           "finalAppearances": 21,
           "stats": {
             "kicks": 7.57,
@@ -10649,7 +10649,7 @@
           }
         },
         "41d41a3a-343c-46d1-a84d-c390a68168c7": {
-          "averageScore": 32.89,
+          "averageScore": 44.0,
           "finalAppearances": 9,
           "stats": {
             "kicks": 7.22,
@@ -10665,7 +10665,7 @@
           }
         },
         "42198f17-9484-46cf-a72d-cce527578f08": {
-          "averageScore": 40.39,
+          "averageScore": 54.72,
           "finalAppearances": 18,
           "stats": {
             "kicks": 8.56,
@@ -10681,7 +10681,7 @@
           }
         },
         "423c8b7a-6700-4dfd-ad01-d31eb034b135": {
-          "averageScore": 39.0,
+          "averageScore": 54.0,
           "finalAppearances": 2,
           "stats": {
             "kicks": 6.0,
@@ -10697,7 +10697,7 @@
           }
         },
         "42811314-b50c-4c97-aba5-0b66ca80ea85": {
-          "averageScore": 71.3,
+          "averageScore": 93.57,
           "finalAppearances": 23,
           "stats": {
             "kicks": 15.17,
@@ -10713,7 +10713,7 @@
           }
         },
         "42b5316a-5c6b-4d3e-a6b7-087ca51c09e1": {
-          "averageScore": 56.38,
+          "averageScore": 79.81,
           "finalAppearances": 21,
           "stats": {
             "kicks": 12.48,
@@ -10729,7 +10729,7 @@
           }
         },
         "43fab357-2305-4c36-ab30-9144e6f96ffc": {
-          "averageScore": 47.5,
+          "averageScore": 61.58,
           "finalAppearances": 12,
           "stats": {
             "kicks": 9.92,
@@ -10745,7 +10745,7 @@
           }
         },
         "4407508a-b939-409d-a151-eb85c0874061": {
-          "averageScore": 68.75,
+          "averageScore": 91.92,
           "finalAppearances": 12,
           "stats": {
             "kicks": 12.75,
@@ -10761,7 +10761,7 @@
           }
         },
         "44086504-7870-4009-abdf-283aad059a1d": {
-          "averageScore": 57.5,
+          "averageScore": 69.56,
           "finalAppearances": 18,
           "stats": {
             "kicks": 7.33,
@@ -10777,7 +10777,7 @@
           }
         },
         "44223ba3-b67a-4b78-a5ba-e14b552f7685": {
-          "averageScore": 86.6,
+          "averageScore": 112.9,
           "finalAppearances": 20,
           "stats": {
             "kicks": 17.3,
@@ -10793,7 +10793,7 @@
           }
         },
         "453717a5-0c2a-4368-a830-f48da61d02d5": {
-          "averageScore": 65.6,
+          "averageScore": 86.8,
           "finalAppearances": 10,
           "stats": {
             "kicks": 13.1,
@@ -10809,7 +10809,7 @@
           }
         },
         "457bc6ba-2615-44f3-a4a3-47b6be009f5a": {
-          "averageScore": 65.36,
+          "averageScore": 87.91,
           "finalAppearances": 22,
           "stats": {
             "kicks": 17.18,
@@ -10825,7 +10825,7 @@
           }
         },
         "465943a2-2872-4ac7-a8b1-702b69f6ec39": {
-          "averageScore": 41.75,
+          "averageScore": 58.65,
           "finalAppearances": 20,
           "stats": {
             "kicks": 8.9,
@@ -10841,7 +10841,7 @@
           }
         },
         "469c80d9-5601-4bb3-ad3f-20cda529b760": {
-          "averageScore": 34.75,
+          "averageScore": 47.75,
           "finalAppearances": 4,
           "stats": {
             "kicks": 7.5,
@@ -10857,7 +10857,7 @@
           }
         },
         "46a07357-d446-4726-a1a9-43cd1cdd90a4": {
-          "averageScore": 69.52,
+          "averageScore": 94.17,
           "finalAppearances": 23,
           "stats": {
             "kicks": 11.17,
@@ -10873,7 +10873,7 @@
           }
         },
         "46f1159d-f279-4d2e-a4b7-0b4f7703db02": {
-          "averageScore": 39.0,
+          "averageScore": 46.33,
           "finalAppearances": 3,
           "stats": {
             "kicks": 5.33,
@@ -10889,7 +10889,7 @@
           }
         },
         "481b1d7b-ebeb-4f4b-ac42-3feab5dbdc4d": {
-          "averageScore": 53.96,
+          "averageScore": 63.96,
           "finalAppearances": 23,
           "stats": {
             "kicks": 5.87,
@@ -10905,7 +10905,7 @@
           }
         },
         "4af94a10-dedb-404e-a021-8cd91b538b83": {
-          "averageScore": 61.32,
+          "averageScore": 80.59,
           "finalAppearances": 22,
           "stats": {
             "kicks": 11.95,
@@ -10921,7 +10921,7 @@
           }
         },
         "4c1b0a76-fe16-4150-a508-cdc955b82d2d": {
-          "averageScore": 51.17,
+          "averageScore": 61.13,
           "finalAppearances": 23,
           "stats": {
             "kicks": 5.7,
@@ -10937,7 +10937,7 @@
           }
         },
         "4c2d1655-54df-492f-ac8d-d8a34ad04daa": {
-          "averageScore": 38.0,
+          "averageScore": 53.0,
           "finalAppearances": 2,
           "stats": {
             "kicks": 10.0,
@@ -10953,7 +10953,7 @@
           }
         },
         "4c7f134c-fe0b-4b0d-a264-f19dee6ed34b": {
-          "averageScore": 53.91,
+          "averageScore": 66.61,
           "finalAppearances": 23,
           "stats": {
             "kicks": 7.78,
@@ -10969,7 +10969,7 @@
           }
         },
         "4d22c9cf-cc22-4164-af53-91ff508227ce": {
-          "averageScore": 44.22,
+          "averageScore": 58.72,
           "finalAppearances": 18,
           "stats": {
             "kicks": 8.33,
@@ -10985,7 +10985,7 @@
           }
         },
         "4e49fc5a-989d-4b26-a4be-7ae66990459b": {
-          "averageScore": 57.41,
+          "averageScore": 77.41,
           "finalAppearances": 17,
           "stats": {
             "kicks": 11.65,
@@ -11001,7 +11001,7 @@
           }
         },
         "4e5fd165-5d3e-41f9-ae39-ca6f7484f266": {
-          "averageScore": 56.38,
+          "averageScore": 71.95,
           "finalAppearances": 21,
           "stats": {
             "kicks": 7.95,
@@ -11017,7 +11017,7 @@
           }
         },
         "4e95f471-f8f7-4ae9-aa06-13ee6e4ba3e5": {
-          "averageScore": 47.47,
+          "averageScore": 58.74,
           "finalAppearances": 19,
           "stats": {
             "kicks": 6.74,
@@ -11033,7 +11033,7 @@
           }
         },
         "4fcb88d9-cc02-4891-ac2e-9427781f300d": {
-          "averageScore": 53.0,
+          "averageScore": 69.59,
           "finalAppearances": 17,
           "stats": {
             "kicks": 13.53,
@@ -11049,7 +11049,7 @@
           }
         },
         "4fdf4a66-7ffa-4dd4-a2fa-069469e96133": {
-          "averageScore": 34.24,
+          "averageScore": 44.88,
           "finalAppearances": 17,
           "stats": {
             "kicks": 6.35,
@@ -11065,7 +11065,7 @@
           }
         },
         "5009ea17-cd9a-49e3-a84e-e3464f40bbab": {
-          "averageScore": 51.4,
+          "averageScore": 70.15,
           "finalAppearances": 20,
           "stats": {
             "kicks": 9.7,
@@ -11081,7 +11081,7 @@
           }
         },
         "51876631-53b7-486d-ae47-8d43ffda09de": {
-          "averageScore": 28.17,
+          "averageScore": 34.17,
           "finalAppearances": 6,
           "stats": {
             "kicks": 3.5,
@@ -11097,7 +11097,7 @@
           }
         },
         "5188a57d-7ba6-4d52-ad65-237dfe7aaf37": {
-          "averageScore": 41.56,
+          "averageScore": 57.22,
           "finalAppearances": 9,
           "stats": {
             "kicks": 11.89,
@@ -11113,7 +11113,7 @@
           }
         },
         "543b615b-9c58-4163-a4e9-745b344e4521": {
-          "averageScore": 66.64,
+          "averageScore": 89.91,
           "finalAppearances": 11,
           "stats": {
             "kicks": 12.73,
@@ -11129,7 +11129,7 @@
           }
         },
         "546d8516-3d35-4586-ad26-15a5feed4719": {
-          "averageScore": 52.2,
+          "averageScore": 66.3,
           "finalAppearances": 10,
           "stats": {
             "kicks": 6.5,
@@ -11145,7 +11145,7 @@
           }
         },
         "548635d0-240e-48d6-a2e8-7d76c9e03103": {
-          "averageScore": 57.15,
+          "averageScore": 74.45,
           "finalAppearances": 20,
           "stats": {
             "kicks": 10.0,
@@ -11161,7 +11161,7 @@
           }
         },
         "54c75156-3eb4-42d8-a7eb-7cc81a6a5eb3": {
-          "averageScore": 51.33,
+          "averageScore": 66.44,
           "finalAppearances": 18,
           "stats": {
             "kicks": 9.61,
@@ -11177,7 +11177,7 @@
           }
         },
         "56692260-25a3-4554-a5b6-2503bd0cb99c": {
-          "averageScore": 72.56,
+          "averageScore": 98.72,
           "finalAppearances": 18,
           "stats": {
             "kicks": 13.78,
@@ -11193,7 +11193,7 @@
           }
         },
         "57d2a783-ccc6-4592-a341-7476afad269f": {
-          "averageScore": 39.18,
+          "averageScore": 52.09,
           "finalAppearances": 11,
           "stats": {
             "kicks": 7.73,
@@ -11209,7 +11209,7 @@
           }
         },
         "59ab71a5-d4ea-410c-af17-a8b40874546f": {
-          "averageScore": 72.17,
+          "averageScore": 93.39,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.43,
@@ -11225,7 +11225,7 @@
           }
         },
         "59e83d08-d7c3-4e0e-ab39-573ccf022e20": {
-          "averageScore": 45.11,
+          "averageScore": 59.32,
           "finalAppearances": 19,
           "stats": {
             "kicks": 7.95,
@@ -11241,7 +11241,7 @@
           }
         },
         "5a8066e0-d1d7-4633-a3a5-d427eece0884": {
-          "averageScore": 51.15,
+          "averageScore": 62.23,
           "finalAppearances": 13,
           "stats": {
             "kicks": 5.38,
@@ -11257,7 +11257,7 @@
           }
         },
         "5b08f36e-f5f1-49fa-a037-ad62871a0b20": {
-          "averageScore": 63.52,
+          "averageScore": 86.61,
           "finalAppearances": 23,
           "stats": {
             "kicks": 14.87,
@@ -11273,7 +11273,7 @@
           }
         },
         "5ba11387-f8df-4b64-a72b-ec58ccace003": {
-          "averageScore": 42.58,
+          "averageScore": 56.95,
           "finalAppearances": 19,
           "stats": {
             "kicks": 5.74,
@@ -11289,7 +11289,7 @@
           }
         },
         "5c9af180-8850-40f4-a2b3-712890905753": {
-          "averageScore": 58.55,
+          "averageScore": 71.25,
           "finalAppearances": 20,
           "stats": {
             "kicks": 5.9,
@@ -11305,7 +11305,7 @@
           }
         },
         "5e47d997-3384-4f3e-afb5-05f7a3bf1713": {
-          "averageScore": 48.0,
+          "averageScore": 55.47,
           "finalAppearances": 15,
           "stats": {
             "kicks": 4.2,
@@ -11321,7 +11321,7 @@
           }
         },
         "5e80fd72-bd1c-46df-ac4e-775bb5c1b6f5": {
-          "averageScore": 20.5,
+          "averageScore": 26.38,
           "finalAppearances": 8,
           "stats": {
             "kicks": 3.25,
@@ -11337,7 +11337,7 @@
           }
         },
         "5f39f33b-ffc9-4398-aa87-6b485c298c59": {
-          "averageScore": 51.35,
+          "averageScore": 62.52,
           "finalAppearances": 23,
           "stats": {
             "kicks": 7.22,
@@ -11353,7 +11353,7 @@
           }
         },
         "5f7b2f82-b24f-45d9-a137-c698ba977e42": {
-          "averageScore": 30.67,
+          "averageScore": 36.33,
           "finalAppearances": 3,
           "stats": {
             "kicks": 5.0,
@@ -11369,7 +11369,7 @@
           }
         },
         "6044f598-7999-43e3-afab-201a7dd0f1cd": {
-          "averageScore": 42.33,
+          "averageScore": 50.17,
           "finalAppearances": 6,
           "stats": {
             "kicks": 5.83,
@@ -11385,7 +11385,7 @@
           }
         },
         "60f92879-3750-4da0-a962-781d06480336": {
-          "averageScore": 36.24,
+          "averageScore": 44.0,
           "finalAppearances": 17,
           "stats": {
             "kicks": 5.94,
@@ -11401,7 +11401,7 @@
           }
         },
         "6238d4d3-cecc-406a-ab9b-a422fd78ca91": {
-          "averageScore": 45.06,
+          "averageScore": 61.67,
           "finalAppearances": 18,
           "stats": {
             "kicks": 9.33,
@@ -11417,7 +11417,7 @@
           }
         },
         "625e4943-6176-458e-a44d-342f61235037": {
-          "averageScore": 66.3,
+          "averageScore": 89.87,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.65,
@@ -11433,7 +11433,7 @@
           }
         },
         "63fcfd2b-8a0c-42a2-a8de-aa5288d4adb4": {
-          "averageScore": 53.48,
+          "averageScore": 72.78,
           "finalAppearances": 23,
           "stats": {
             "kicks": 12.43,
@@ -11449,7 +11449,7 @@
           }
         },
         "648044db-6786-42aa-ae27-f4a5a041c0cc": {
-          "averageScore": 53.81,
+          "averageScore": 67.1,
           "finalAppearances": 21,
           "stats": {
             "kicks": 7.81,
@@ -11465,7 +11465,7 @@
           }
         },
         "651a8dc8-a64d-4af9-a5cc-a6e0ccc22e03": {
-          "averageScore": 41.52,
+          "averageScore": 51.67,
           "finalAppearances": 21,
           "stats": {
             "kicks": 6.38,
@@ -11481,7 +11481,7 @@
           }
         },
         "65eb36af-9ca1-419b-a479-f826f49bf7e9": {
-          "averageScore": 21.44,
+          "averageScore": 31.0,
           "finalAppearances": 9,
           "stats": {
             "kicks": 2.11,
@@ -11497,7 +11497,7 @@
           }
         },
         "6610d66c-a50a-4c15-a834-20031209364c": {
-          "averageScore": 58.48,
+          "averageScore": 80.61,
           "finalAppearances": 23,
           "stats": {
             "kicks": 14.17,
@@ -11513,7 +11513,7 @@
           }
         },
         "6664f22f-6393-4ea6-a973-33b3a014c0a0": {
-          "averageScore": 32.81,
+          "averageScore": 44.44,
           "finalAppearances": 16,
           "stats": {
             "kicks": 5.88,
@@ -11529,7 +11529,7 @@
           }
         },
         "666c6ac0-2e01-48e5-a224-df78abb01a67": {
-          "averageScore": 47.52,
+          "averageScore": 65.22,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.91,
@@ -11545,7 +11545,7 @@
           }
         },
         "6a26ed50-26f2-41c3-a5b2-3f58d59a98a1": {
-          "averageScore": 48.95,
+          "averageScore": 63.73,
           "finalAppearances": 22,
           "stats": {
             "kicks": 10.05,
@@ -11561,7 +11561,7 @@
           }
         },
         "6a820fc3-fa12-48ef-ae05-46051600c6f7": {
-          "averageScore": 60.73,
+          "averageScore": 79.09,
           "finalAppearances": 11,
           "stats": {
             "kicks": 10.82,
@@ -11577,7 +11577,7 @@
           }
         },
         "6ab5110f-fa4e-47a5-af01-867d0cb0b6e5": {
-          "averageScore": 78.35,
+          "averageScore": 107.09,
           "finalAppearances": 23,
           "stats": {
             "kicks": 16.96,
@@ -11593,7 +11593,7 @@
           }
         },
         "6bc3cb82-9915-4b70-a0f6-18ff654ec08a": {
-          "averageScore": 37.29,
+          "averageScore": 49.57,
           "finalAppearances": 7,
           "stats": {
             "kicks": 6.43,
@@ -11609,7 +11609,7 @@
           }
         },
         "6df3e7d8-33b4-4256-a7da-64047802251a": {
-          "averageScore": 40.27,
+          "averageScore": 52.33,
           "finalAppearances": 15,
           "stats": {
             "kicks": 8.87,
@@ -11625,7 +11625,7 @@
           }
         },
         "6eded9c9-f927-46f6-afce-5531865c1f47": {
-          "averageScore": 45.75,
+          "averageScore": 58.75,
           "finalAppearances": 8,
           "stats": {
             "kicks": 9.75,
@@ -11641,7 +11641,7 @@
           }
         },
         "6f73677a-6977-4c8f-a7ac-e59252479c0d": {
-          "averageScore": 25.55,
+          "averageScore": 33.85,
           "finalAppearances": 20,
           "stats": {
             "kicks": 4.4,
@@ -11657,7 +11657,7 @@
           }
         },
         "6f821672-e332-4091-a806-e6995030f65b": {
-          "averageScore": 58.33,
+          "averageScore": 73.0,
           "finalAppearances": 3,
           "stats": {
             "kicks": 7.67,
@@ -11673,7 +11673,7 @@
           }
         },
         "700907cb-0976-4d8a-a7e1-fb58290281fb": {
-          "averageScore": 58.0,
+          "averageScore": 81.2,
           "finalAppearances": 20,
           "stats": {
             "kicks": 10.55,
@@ -11689,7 +11689,7 @@
           }
         },
         "709be178-afb6-4a12-af6f-37dedb816b1b": {
-          "averageScore": 43.36,
+          "averageScore": 55.18,
           "finalAppearances": 11,
           "stats": {
             "kicks": 6.64,
@@ -11705,7 +11705,7 @@
           }
         },
         "710ceaee-7c50-4246-a452-b4aa9bd98c4f": {
-          "averageScore": 19.25,
+          "averageScore": 25.75,
           "finalAppearances": 4,
           "stats": {
             "kicks": 2.75,
@@ -11721,7 +11721,7 @@
           }
         },
         "7210ac6d-63ad-4f0a-a038-70ffc82ee1fc": {
-          "averageScore": 45.29,
+          "averageScore": 59.0,
           "finalAppearances": 21,
           "stats": {
             "kicks": 9.95,
@@ -11737,7 +11737,7 @@
           }
         },
         "72f74263-aced-4327-a76e-ee903ef57434": {
-          "averageScore": 38.44,
+          "averageScore": 52.33,
           "finalAppearances": 9,
           "stats": {
             "kicks": 8.67,
@@ -11753,7 +11753,7 @@
           }
         },
         "731f3004-4484-4079-a8ce-b7554ac7717a": {
-          "averageScore": 30.33,
+          "averageScore": 42.0,
           "finalAppearances": 3,
           "stats": {
             "kicks": 5.67,
@@ -11769,7 +11769,7 @@
           }
         },
         "7333d0fa-9017-4d00-a5e7-9ca43f2f64a7": {
-          "averageScore": 57.38,
+          "averageScore": 80.71,
           "finalAppearances": 21,
           "stats": {
             "kicks": 8.71,
@@ -11785,7 +11785,7 @@
           }
         },
         "73b1d79a-4441-4d13-ab07-7a8843924f5b": {
-          "averageScore": 43.61,
+          "averageScore": 56.39,
           "finalAppearances": 23,
           "stats": {
             "kicks": 8.04,
@@ -11801,7 +11801,7 @@
           }
         },
         "74db9fb0-dbc8-48ac-a655-fc766b27f75b": {
-          "averageScore": 50.5,
+          "averageScore": 67.27,
           "finalAppearances": 22,
           "stats": {
             "kicks": 11.0,
@@ -11817,7 +11817,7 @@
           }
         },
         "754bb533-4338-4626-a9c5-f3ae529f0c28": {
-          "averageScore": 55.71,
+          "averageScore": 76.0,
           "finalAppearances": 21,
           "stats": {
             "kicks": 10.43,
@@ -11833,7 +11833,7 @@
           }
         },
         "75d07fcd-ccb1-4c7e-a155-6e7c4d98dd57": {
-          "averageScore": 39.65,
+          "averageScore": 51.35,
           "finalAppearances": 17,
           "stats": {
             "kicks": 9.24,
@@ -11849,7 +11849,7 @@
           }
         },
         "76356bec-d5e2-4ae3-a02b-0c1f0a1d8fc7": {
-          "averageScore": 34.0,
+          "averageScore": 44.25,
           "finalAppearances": 16,
           "stats": {
             "kicks": 4.81,
@@ -11865,7 +11865,7 @@
           }
         },
         "763df18a-0b66-44c0-a898-a24e957e6e0c": {
-          "averageScore": 55.0,
+          "averageScore": 68.24,
           "finalAppearances": 21,
           "stats": {
             "kicks": 9.1,
@@ -11881,7 +11881,7 @@
           }
         },
         "77a04f2f-dc83-4a06-a1a5-c6ac941782be": {
-          "averageScore": 56.13,
+          "averageScore": 75.61,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.26,
@@ -11897,7 +11897,7 @@
           }
         },
         "77bfc16e-d0f2-47a1-a6c0-d3ae072ff84f": {
-          "averageScore": 43.14,
+          "averageScore": 57.05,
           "finalAppearances": 21,
           "stats": {
             "kicks": 6.9,
@@ -11913,7 +11913,7 @@
           }
         },
         "77fc8414-8623-4e9b-a21b-c46d8ee6a7df": {
-          "averageScore": 55.5,
+          "averageScore": 77.17,
           "finalAppearances": 12,
           "stats": {
             "kicks": 7.42,
@@ -11929,7 +11929,7 @@
           }
         },
         "780d03c5-f85e-47cc-af96-25d149a23da9": {
-          "averageScore": 42.33,
+          "averageScore": 58.0,
           "finalAppearances": 6,
           "stats": {
             "kicks": 7.5,
@@ -11945,7 +11945,7 @@
           }
         },
         "7927924b-71c2-4af1-a73c-c8817c4e543d": {
-          "averageScore": 31.89,
+          "averageScore": 41.44,
           "finalAppearances": 9,
           "stats": {
             "kicks": 4.78,
@@ -11961,7 +11961,7 @@
           }
         },
         "7997e130-3a79-4312-a796-a69925f0207f": {
-          "averageScore": 57.18,
+          "averageScore": 75.73,
           "finalAppearances": 22,
           "stats": {
             "kicks": 9.41,
@@ -11977,7 +11977,7 @@
           }
         },
         "79b6312b-6a7a-4e34-a655-4212aedb636c": {
-          "averageScore": 51.95,
+          "averageScore": 67.16,
           "finalAppearances": 19,
           "stats": {
             "kicks": 10.58,
@@ -11993,7 +11993,7 @@
           }
         },
         "7ad2e9f9-d39e-49bb-a73d-655e0d79b0a7": {
-          "averageScore": 42.0,
+          "averageScore": 54.74,
           "finalAppearances": 19,
           "stats": {
             "kicks": 6.58,
@@ -12009,7 +12009,7 @@
           }
         },
         "7b49ac37-26c1-4e52-a556-f8db51e7ed3d": {
-          "averageScore": 59.06,
+          "averageScore": 80.33,
           "finalAppearances": 18,
           "stats": {
             "kicks": 14.78,
@@ -12025,7 +12025,7 @@
           }
         },
         "7b8e1cbe-ee25-422b-a38e-9565be944916": {
-          "averageScore": 66.62,
+          "averageScore": 90.19,
           "finalAppearances": 21,
           "stats": {
             "kicks": 15.52,
@@ -12041,7 +12041,7 @@
           }
         },
         "7bfdf4b9-8a7f-4d49-a515-2875f0d8539a": {
-          "averageScore": 69.78,
+          "averageScore": 98.43,
           "finalAppearances": 23,
           "stats": {
             "kicks": 12.65,
@@ -12057,7 +12057,7 @@
           }
         },
         "7c7985bd-f616-4e46-ad24-66cc6605fa3f": {
-          "averageScore": 42.65,
+          "averageScore": 55.0,
           "finalAppearances": 17,
           "stats": {
             "kicks": 7.29,
@@ -12073,7 +12073,7 @@
           }
         },
         "7cef4aa1-08e9-4456-a984-2d6d71dc62b0": {
-          "averageScore": 47.63,
+          "averageScore": 61.94,
           "finalAppearances": 16,
           "stats": {
             "kicks": 6.5,
@@ -12089,7 +12089,7 @@
           }
         },
         "7e15f990-8c20-45db-a2e9-d8737ce47c7c": {
-          "averageScore": 57.2,
+          "averageScore": 77.67,
           "finalAppearances": 15,
           "stats": {
             "kicks": 11.07,
@@ -12105,7 +12105,7 @@
           }
         },
         "7e25585a-c284-48be-aa36-6177c3687cf3": {
-          "averageScore": 38.46,
+          "averageScore": 44.69,
           "finalAppearances": 13,
           "stats": {
             "kicks": 4.62,
@@ -12121,7 +12121,7 @@
           }
         },
         "7e417d60-4d16-4949-a20e-1888ec88ff56": {
-          "averageScore": 47.83,
+          "averageScore": 62.04,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.35,
@@ -12137,7 +12137,7 @@
           }
         },
         "7e7ee406-f49a-4c1a-ae77-fde37da61ccf": {
-          "averageScore": 72.3,
+          "averageScore": 99.48,
           "finalAppearances": 23,
           "stats": {
             "kicks": 16.39,
@@ -12153,7 +12153,7 @@
           }
         },
         "7e900d96-8835-46fb-a9d4-ad44cca20bfa": {
-          "averageScore": 50.48,
+          "averageScore": 65.83,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.09,
@@ -12169,7 +12169,7 @@
           }
         },
         "7efb5360-d493-4a0e-aa40-162fe9e12c44": {
-          "averageScore": 30.6,
+          "averageScore": 41.53,
           "finalAppearances": 15,
           "stats": {
             "kicks": 5.07,
@@ -12185,7 +12185,7 @@
           }
         },
         "80438d84-a339-4ba1-af7f-9b8e0ff63532": {
-          "averageScore": 43.6,
+          "averageScore": 54.8,
           "finalAppearances": 5,
           "stats": {
             "kicks": 5.0,
@@ -12201,7 +12201,7 @@
           }
         },
         "809cc6d5-6795-4e87-a2ab-751860ae1b6a": {
-          "averageScore": 39.76,
+          "averageScore": 52.59,
           "finalAppearances": 17,
           "stats": {
             "kicks": 9.29,
@@ -12217,7 +12217,7 @@
           }
         },
         "811ecc6f-41d9-4a9b-ad55-68b7ccb2d47b": {
-          "averageScore": 40.19,
+          "averageScore": 47.31,
           "finalAppearances": 16,
           "stats": {
             "kicks": 4.38,
@@ -12233,7 +12233,7 @@
           }
         },
         "819742b8-1380-4ba7-a3f4-6bf95df845d0": {
-          "averageScore": 53.36,
+          "averageScore": 68.59,
           "finalAppearances": 22,
           "stats": {
             "kicks": 12.18,
@@ -12249,7 +12249,7 @@
           }
         },
         "826ed1ce-ab54-45b2-aa4a-3724e2d61006": {
-          "averageScore": 51.5,
+          "averageScore": 62.59,
           "finalAppearances": 22,
           "stats": {
             "kicks": 7.09,
@@ -12265,7 +12265,7 @@
           }
         },
         "830dad3a-9f30-4ac4-a2cf-5711a986a760": {
-          "averageScore": 69.41,
+          "averageScore": 92.77,
           "finalAppearances": 22,
           "stats": {
             "kicks": 14.09,
@@ -12281,7 +12281,7 @@
           }
         },
         "840b28b8-051f-47f3-a128-502476f0e89d": {
-          "averageScore": 64.93,
+          "averageScore": 89.8,
           "finalAppearances": 15,
           "stats": {
             "kicks": 17.07,
@@ -12297,7 +12297,7 @@
           }
         },
         "8415f283-2010-4473-aaee-8bbd821d88ad": {
-          "averageScore": 43.0,
+          "averageScore": 53.38,
           "finalAppearances": 16,
           "stats": {
             "kicks": 6.13,
@@ -12313,7 +12313,7 @@
           }
         },
         "8451dc1d-116d-45fa-a1eb-ca100cf28f73": {
-          "averageScore": 50.71,
+          "averageScore": 67.76,
           "finalAppearances": 21,
           "stats": {
             "kicks": 7.33,
@@ -12329,7 +12329,7 @@
           }
         },
         "84a4adb7-b54d-4e4e-ad0d-6ae9f1ac2bc5": {
-          "averageScore": 60.36,
+          "averageScore": 81.36,
           "finalAppearances": 11,
           "stats": {
             "kicks": 11.18,
@@ -12345,7 +12345,7 @@
           }
         },
         "84b7895e-883e-4ea0-ac9f-f0ce289ed586": {
-          "averageScore": 49.0,
+          "averageScore": 62.0,
           "finalAppearances": 1,
           "stats": {
             "kicks": 6.0,
@@ -12361,7 +12361,7 @@
           }
         },
         "84fce67f-1ba7-4a88-ac7b-258d68573705": {
-          "averageScore": 78.74,
+          "averageScore": 96.47,
           "finalAppearances": 19,
           "stats": {
             "kicks": 6.79,
@@ -12377,7 +12377,7 @@
           }
         },
         "855778b0-5511-4676-a5a8-a664bdd6ba3d": {
-          "averageScore": 27.54,
+          "averageScore": 37.46,
           "finalAppearances": 13,
           "stats": {
             "kicks": 4.38,
@@ -12393,7 +12393,7 @@
           }
         },
         "86027425-b44a-4fdf-a02d-8a6bac2e12fd": {
-          "averageScore": 41.36,
+          "averageScore": 55.82,
           "finalAppearances": 11,
           "stats": {
             "kicks": 7.73,
@@ -12409,7 +12409,7 @@
           }
         },
         "86db91b4-b1c1-4ca8-a1a5-9d632e2b78bf": {
-          "averageScore": 85.55,
+          "averageScore": 118.18,
           "finalAppearances": 22,
           "stats": {
             "kicks": 19.95,
@@ -12425,7 +12425,7 @@
           }
         },
         "879dced6-606b-4595-a4c2-c5755e7defa3": {
-          "averageScore": 76.23,
+          "averageScore": 102.55,
           "finalAppearances": 22,
           "stats": {
             "kicks": 13.32,
@@ -12441,7 +12441,7 @@
           }
         },
         "87b6f557-5a7e-4671-a897-39a3cd825b22": {
-          "averageScore": 36.5,
+          "averageScore": 49.5,
           "finalAppearances": 6,
           "stats": {
             "kicks": 6.0,
@@ -12457,7 +12457,7 @@
           }
         },
         "89291bda-194a-4376-a8e8-9900d08beeb5": {
-          "averageScore": 46.57,
+          "averageScore": 57.14,
           "finalAppearances": 21,
           "stats": {
             "kicks": 6.29,
@@ -12473,7 +12473,7 @@
           }
         },
         "89e1314b-3697-43cf-a61a-b762584f80b3": {
-          "averageScore": 38.7,
+          "averageScore": 47.0,
           "finalAppearances": 10,
           "stats": {
             "kicks": 4.4,
@@ -12489,7 +12489,7 @@
           }
         },
         "8b2f0968-79f0-4121-a798-35947dd13e6f": {
-          "averageScore": 48.33,
+          "averageScore": 64.58,
           "finalAppearances": 12,
           "stats": {
             "kicks": 8.75,
@@ -12505,7 +12505,7 @@
           }
         },
         "8b5b6562-5fee-4b69-a6cc-a7bcb85d6e28": {
-          "averageScore": 43.67,
+          "averageScore": 60.78,
           "finalAppearances": 9,
           "stats": {
             "kicks": 6.89,
@@ -12521,7 +12521,7 @@
           }
         },
         "8b6fb069-6515-41d3-a245-6f24e51bf530": {
-          "averageScore": 49.28,
+          "averageScore": 65.22,
           "finalAppearances": 18,
           "stats": {
             "kicks": 7.67,
@@ -12537,7 +12537,7 @@
           }
         },
         "8cd4e112-fdcb-4630-a8ad-d7b9f2572280": {
-          "averageScore": 15.5,
+          "averageScore": 18.0,
           "finalAppearances": 2,
           "stats": {
             "kicks": 2.0,
@@ -12553,7 +12553,7 @@
           }
         },
         "8eaae377-7238-4ae9-a2fe-276bf0ea65c6": {
-          "averageScore": 52.8,
+          "averageScore": 63.65,
           "finalAppearances": 20,
           "stats": {
             "kicks": 7.05,
@@ -12569,7 +12569,7 @@
           }
         },
         "8eb1485e-e838-4e3c-ae14-422013509b06": {
-          "averageScore": 53.54,
+          "averageScore": 63.77,
           "finalAppearances": 13,
           "stats": {
             "kicks": 5.15,
@@ -12585,7 +12585,7 @@
           }
         },
         "8f09be2d-cc63-4b27-ab08-cd0c59a10609": {
-          "averageScore": 49.0,
+          "averageScore": 69.06,
           "finalAppearances": 18,
           "stats": {
             "kicks": 9.06,
@@ -12601,7 +12601,7 @@
           }
         },
         "8f3ba5cb-24e7-42d5-a8da-618474b40530": {
-          "averageScore": 39.88,
+          "averageScore": 56.13,
           "finalAppearances": 8,
           "stats": {
             "kicks": 12.0,
@@ -12617,7 +12617,7 @@
           }
         },
         "8fa7346a-6bcf-4d2d-a5ce-5b23f7206e65": {
-          "averageScore": 73.96,
+          "averageScore": 100.26,
           "finalAppearances": 23,
           "stats": {
             "kicks": 17.65,
@@ -12633,7 +12633,7 @@
           }
         },
         "90b27c85-768a-4acd-aa49-bd847afda665": {
-          "averageScore": 59.67,
+          "averageScore": 72.05,
           "finalAppearances": 21,
           "stats": {
             "kicks": 8.95,
@@ -12649,7 +12649,7 @@
           }
         },
         "921d44d3-fa63-4b75-a25d-06011a31f66f": {
-          "averageScore": 67.96,
+          "averageScore": 93.26,
           "finalAppearances": 23,
           "stats": {
             "kicks": 15.83,
@@ -12665,7 +12665,7 @@
           }
         },
         "92404a95-0699-4280-a555-04f883379ed8": {
-          "averageScore": 29.0,
+          "averageScore": 37.95,
           "finalAppearances": 19,
           "stats": {
             "kicks": 5.47,
@@ -12681,7 +12681,7 @@
           }
         },
         "92dc7260-219c-4e22-a29c-778872e9796e": {
-          "averageScore": 55.38,
+          "averageScore": 71.62,
           "finalAppearances": 21,
           "stats": {
             "kicks": 5.95,
@@ -12697,7 +12697,7 @@
           }
         },
         "92e688bc-b5a7-4893-afe4-66b426ba7dd5": {
-          "averageScore": 51.82,
+          "averageScore": 61.45,
           "finalAppearances": 22,
           "stats": {
             "kicks": 7.0,
@@ -12713,7 +12713,7 @@
           }
         },
         "92eed648-04c5-4042-a094-b6c2d7bc8da9": {
-          "averageScore": 61.48,
+          "averageScore": 85.48,
           "finalAppearances": 21,
           "stats": {
             "kicks": 11.71,
@@ -12729,7 +12729,7 @@
           }
         },
         "941e22f7-b42f-4d76-a045-5b0a7e69739c": {
-          "averageScore": 48.25,
+          "averageScore": 58.0,
           "finalAppearances": 4,
           "stats": {
             "kicks": 4.0,
@@ -12745,7 +12745,7 @@
           }
         },
         "949ea440-b75d-4ae3-a249-f0fd3648bffd": {
-          "averageScore": 56.5,
+          "averageScore": 71.0,
           "finalAppearances": 2,
           "stats": {
             "kicks": 7.0,
@@ -12761,7 +12761,7 @@
           }
         },
         "94b293c7-92dd-406f-a39c-fbc6ce8a0419": {
-          "averageScore": 52.32,
+          "averageScore": 62.45,
           "finalAppearances": 22,
           "stats": {
             "kicks": 7.95,
@@ -12777,7 +12777,7 @@
           }
         },
         "94cec60c-6c06-4847-a0a4-be8547bb11e2": {
-          "averageScore": 56.26,
+          "averageScore": 78.05,
           "finalAppearances": 19,
           "stats": {
             "kicks": 7.74,
@@ -12793,7 +12793,7 @@
           }
         },
         "95357e7b-f388-4fc3-a43e-cfb479437fe8": {
-          "averageScore": 53.26,
+          "averageScore": 73.17,
           "finalAppearances": 23,
           "stats": {
             "kicks": 12.09,
@@ -12809,7 +12809,7 @@
           }
         },
         "95bd8688-215a-48bf-a8cf-cea320127145": {
-          "averageScore": 46.41,
+          "averageScore": 61.06,
           "finalAppearances": 17,
           "stats": {
             "kicks": 8.0,
@@ -12825,7 +12825,7 @@
           }
         },
         "960c2949-d260-498e-af20-c518837a0279": {
-          "averageScore": 60.89,
+          "averageScore": 84.11,
           "finalAppearances": 19,
           "stats": {
             "kicks": 8.68,
@@ -12841,7 +12841,7 @@
           }
         },
         "96214bf7-8214-480f-a6d6-6d3958d2bff6": {
-          "averageScore": 51.55,
+          "averageScore": 64.35,
           "finalAppearances": 20,
           "stats": {
             "kicks": 6.4,
@@ -12857,7 +12857,7 @@
           }
         },
         "96313a7b-8ebe-4b89-a862-f8afabbe88ce": {
-          "averageScore": 43.0,
+          "averageScore": 52.0,
           "finalAppearances": 1,
           "stats": {
             "kicks": 6.0,
@@ -12873,7 +12873,7 @@
           }
         },
         "96440c93-186d-4084-a5cc-3f4d497f792e": {
-          "averageScore": 70.41,
+          "averageScore": 92.09,
           "finalAppearances": 22,
           "stats": {
             "kicks": 13.77,
@@ -12889,7 +12889,7 @@
           }
         },
         "9711ddd0-13a5-4c4c-ac12-d3b6c9bbcd53": {
-          "averageScore": 41.95,
+          "averageScore": 53.86,
           "finalAppearances": 22,
           "stats": {
             "kicks": 7.32,
@@ -12905,7 +12905,7 @@
           }
         },
         "9784a87a-82af-4e3b-acfb-af0ffd1f4fd0": {
-          "averageScore": 20.2,
+          "averageScore": 30.8,
           "finalAppearances": 5,
           "stats": {
             "kicks": 4.4,
@@ -12921,7 +12921,7 @@
           }
         },
         "983540d2-fa9a-4ec8-ae9d-fb80c6526104": {
-          "averageScore": 60.61,
+          "averageScore": 83.48,
           "finalAppearances": 23,
           "stats": {
             "kicks": 13.17,
@@ -12937,7 +12937,7 @@
           }
         },
         "986e3c42-66ef-4f71-abbe-632aec1becb4": {
-          "averageScore": 39.67,
+          "averageScore": 52.22,
           "finalAppearances": 9,
           "stats": {
             "kicks": 7.78,
@@ -12953,7 +12953,7 @@
           }
         },
         "98a8007d-0c4a-496e-ab54-badf26357aa4": {
-          "averageScore": 43.0,
+          "averageScore": 56.15,
           "finalAppearances": 13,
           "stats": {
             "kicks": 8.23,
@@ -12969,7 +12969,7 @@
           }
         },
         "990892d3-f0d7-43e5-a396-14782cd16ef7": {
-          "averageScore": 48.83,
+          "averageScore": 58.83,
           "finalAppearances": 23,
           "stats": {
             "kicks": 6.52,
@@ -12985,7 +12985,7 @@
           }
         },
         "991b3847-7ef8-4430-acdb-afb2d8d680d1": {
-          "averageScore": 55.57,
+          "averageScore": 66.39,
           "finalAppearances": 23,
           "stats": {
             "kicks": 6.61,
@@ -13001,7 +13001,7 @@
           }
         },
         "99472939-03c8-43f3-aa7b-e6854ec1c190": {
-          "averageScore": 49.95,
+          "averageScore": 60.45,
           "finalAppearances": 22,
           "stats": {
             "kicks": 6.5,
@@ -13017,7 +13017,7 @@
           }
         },
         "9aa6723c-c8b0-4065-ac92-5225f5b91c16": {
-          "averageScore": 37.14,
+          "averageScore": 48.43,
           "finalAppearances": 7,
           "stats": {
             "kicks": 7.86,
@@ -13033,7 +13033,7 @@
           }
         },
         "9b071915-5b39-467d-aab8-521bd55d26aa": {
-          "averageScore": 52.5,
+          "averageScore": 63.5,
           "finalAppearances": 6,
           "stats": {
             "kicks": 8.0,
@@ -13049,7 +13049,7 @@
           }
         },
         "9b772250-f930-4ce8-a327-e944ac9681df": {
-          "averageScore": 59.33,
+          "averageScore": 73.48,
           "finalAppearances": 21,
           "stats": {
             "kicks": 7.81,
@@ -13065,7 +13065,7 @@
           }
         },
         "9bf050b2-b768-4565-a83a-4ed1dfbe236f": {
-          "averageScore": 55.0,
+          "averageScore": 73.5,
           "finalAppearances": 4,
           "stats": {
             "kicks": 9.25,
@@ -13081,7 +13081,7 @@
           }
         },
         "9c9eda04-5abf-4c0e-a299-deb281027264": {
-          "averageScore": 55.25,
+          "averageScore": 75.35,
           "finalAppearances": 20,
           "stats": {
             "kicks": 9.45,
@@ -13097,7 +13097,7 @@
           }
         },
         "9cc45ab7-a8ef-44a6-a702-a1aa7080a145": {
-          "averageScore": 57.87,
+          "averageScore": 78.7,
           "finalAppearances": 23,
           "stats": {
             "kicks": 11.52,
@@ -13113,7 +13113,7 @@
           }
         },
         "9d1c2f3d-46d4-4f87-aee5-6628dfb3b243": {
-          "averageScore": 66.62,
+          "averageScore": 94.71,
           "finalAppearances": 21,
           "stats": {
             "kicks": 19.38,
@@ -13129,7 +13129,7 @@
           }
         },
         "9d9bdd80-8678-4eb6-ad5a-ed3ab2f875ef": {
-          "averageScore": 69.14,
+          "averageScore": 91.45,
           "finalAppearances": 22,
           "stats": {
             "kicks": 11.14,
@@ -13145,7 +13145,7 @@
           }
         },
         "9e581a4d-ea71-42a0-a19e-429b43a3b73a": {
-          "averageScore": 45.33,
+          "averageScore": 60.67,
           "finalAppearances": 18,
           "stats": {
             "kicks": 10.22,
@@ -13161,7 +13161,7 @@
           }
         },
         "9ebe8f93-c2ba-4c95-a948-97489d1643db": {
-          "averageScore": 46.45,
+          "averageScore": 61.5,
           "finalAppearances": 22,
           "stats": {
             "kicks": 9.0,
@@ -13177,7 +13177,7 @@
           }
         },
         "9f883aa6-f487-4512-a60f-f8c830a86cf5": {
-          "averageScore": 37.54,
+          "averageScore": 48.23,
           "finalAppearances": 13,
           "stats": {
             "kicks": 5.62,
@@ -13193,7 +13193,7 @@
           }
         },
         "9f890b9c-3d72-4c3b-a44a-72e68b5698ed": {
-          "averageScore": 59.45,
+          "averageScore": 79.5,
           "finalAppearances": 22,
           "stats": {
             "kicks": 15.32,
@@ -13209,7 +13209,7 @@
           }
         },
         "9fc7a2d5-6aa3-4a6f-a200-33463639cff8": {
-          "averageScore": 42.95,
+          "averageScore": 58.3,
           "finalAppearances": 20,
           "stats": {
             "kicks": 8.75,
@@ -13225,7 +13225,7 @@
           }
         },
         "a088b503-60a2-4ce6-a344-f43a30f18f04": {
-          "averageScore": 32.0,
+          "averageScore": 40.75,
           "finalAppearances": 4,
           "stats": {
             "kicks": 5.75,
@@ -13241,7 +13241,7 @@
           }
         },
         "a0c47055-4a0c-4faa-a7ae-65cc4f2e325a": {
-          "averageScore": 43.45,
+          "averageScore": 58.6,
           "finalAppearances": 20,
           "stats": {
             "kicks": 7.8,
@@ -13257,7 +13257,7 @@
           }
         },
         "a1ede1ae-f5a2-455b-a6a5-15e01e92f4ec": {
-          "averageScore": 39.7,
+          "averageScore": 48.3,
           "finalAppearances": 23,
           "stats": {
             "kicks": 5.57,
@@ -13273,7 +13273,7 @@
           }
         },
         "a237060f-0012-4884-abe3-288d67ce77b5": {
-          "averageScore": 66.58,
+          "averageScore": 90.21,
           "finalAppearances": 19,
           "stats": {
             "kicks": 10.68,
@@ -13289,7 +13289,7 @@
           }
         },
         "a2580f58-f4b7-4f2f-a8b0-cad2d9e584ef": {
-          "averageScore": 58.0,
+          "averageScore": 80.5,
           "finalAppearances": 2,
           "stats": {
             "kicks": 12.5,
@@ -13305,7 +13305,7 @@
           }
         },
         "a2e5d3e6-b9bc-40b1-a5e9-38e1abed17be": {
-          "averageScore": 49.67,
+          "averageScore": 66.0,
           "finalAppearances": 9,
           "stats": {
             "kicks": 8.44,
@@ -13321,7 +13321,7 @@
           }
         },
         "a349e228-6935-4438-a44e-343dfcf64399": {
-          "averageScore": 53.45,
+          "averageScore": 73.09,
           "finalAppearances": 11,
           "stats": {
             "kicks": 13.91,
@@ -13337,7 +13337,7 @@
           }
         },
         "a399d46e-0df3-445f-af19-7f8fddc7d9ea": {
-          "averageScore": 42.83,
+          "averageScore": 57.74,
           "finalAppearances": 23,
           "stats": {
             "kicks": 6.87,
@@ -13353,7 +13353,7 @@
           }
         },
         "a3ef42f2-8c37-4ae8-a2b1-849eb3024136": {
-          "averageScore": 55.75,
+          "averageScore": 72.33,
           "finalAppearances": 12,
           "stats": {
             "kicks": 10.83,
@@ -13369,7 +13369,7 @@
           }
         },
         "a4103af9-1e32-4d3a-a731-462afa893171": {
-          "averageScore": 42.28,
+          "averageScore": 53.72,
           "finalAppearances": 18,
           "stats": {
             "kicks": 6.33,
@@ -13385,7 +13385,7 @@
           }
         },
         "a41c7701-ecd8-445f-a13a-a3f25472d412": {
-          "averageScore": 37.89,
+          "averageScore": 49.5,
           "finalAppearances": 18,
           "stats": {
             "kicks": 7.39,
@@ -13401,7 +13401,7 @@
           }
         },
         "a4d1f267-cfb5-48c3-a836-286e8b9ca698": {
-          "averageScore": 47.0,
+          "averageScore": 62.33,
           "finalAppearances": 3,
           "stats": {
             "kicks": 7.67,
@@ -13417,7 +13417,7 @@
           }
         },
         "a519805f-1e62-43f9-a9ff-b70a609f64e7": {
-          "averageScore": 46.91,
+          "averageScore": 62.73,
           "finalAppearances": 22,
           "stats": {
             "kicks": 10.5,
@@ -13433,7 +13433,7 @@
           }
         },
         "a5651b6d-8802-4ede-a832-fc9aae05a38a": {
-          "averageScore": 55.87,
+          "averageScore": 73.39,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.0,
@@ -13449,7 +13449,7 @@
           }
         },
         "a58840be-fe85-4e57-adcf-773b0444ad8f": {
-          "averageScore": 47.57,
+          "averageScore": 64.38,
           "finalAppearances": 21,
           "stats": {
             "kicks": 8.48,
@@ -13465,7 +13465,7 @@
           }
         },
         "a58c1eeb-e64d-4993-a1ef-d13310e890a5": {
-          "averageScore": 38.13,
+          "averageScore": 50.09,
           "finalAppearances": 23,
           "stats": {
             "kicks": 7.78,
@@ -13481,7 +13481,7 @@
           }
         },
         "a58d5046-cb5a-4c28-ab00-fbd32ae160d4": {
-          "averageScore": 22.33,
+          "averageScore": 29.33,
           "finalAppearances": 6,
           "stats": {
             "kicks": 3.83,
@@ -13497,7 +13497,7 @@
           }
         },
         "a5935384-5f8e-4fff-a7df-6a01067a3dd9": {
-          "averageScore": 29.33,
+          "averageScore": 39.33,
           "finalAppearances": 9,
           "stats": {
             "kicks": 4.56,
@@ -13513,7 +13513,7 @@
           }
         },
         "a5ed02f3-912f-4384-a94f-d95fca3af916": {
-          "averageScore": 49.05,
+          "averageScore": 59.45,
           "finalAppearances": 22,
           "stats": {
             "kicks": 7.68,
@@ -13529,7 +13529,7 @@
           }
         },
         "a61d4551-4c37-419a-a204-00e650f017ad": {
-          "averageScore": 55.52,
+          "averageScore": 74.39,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.96,
@@ -13545,7 +13545,7 @@
           }
         },
         "a75afa68-ab67-44c2-a303-8ca7cd9eb426": {
-          "averageScore": 61.31,
+          "averageScore": 84.77,
           "finalAppearances": 13,
           "stats": {
             "kicks": 9.77,
@@ -13561,7 +13561,7 @@
           }
         },
         "a8012042-08a6-4bc2-ad32-80b8c32b2ef7": {
-          "averageScore": 72.04,
+          "averageScore": 94.78,
           "finalAppearances": 23,
           "stats": {
             "kicks": 16.04,
@@ -13577,7 +13577,7 @@
           }
         },
         "a82e8d5f-dc33-4cb7-ada8-7669d5568429": {
-          "averageScore": 48.55,
+          "averageScore": 64.05,
           "finalAppearances": 22,
           "stats": {
             "kicks": 10.73,
@@ -13593,7 +13593,7 @@
           }
         },
         "a8e8f38c-b2c2-4bb3-a2b6-e3c14fcee255": {
-          "averageScore": 25.75,
+          "averageScore": 36.5,
           "finalAppearances": 8,
           "stats": {
             "kicks": 5.38,
@@ -13609,7 +13609,7 @@
           }
         },
         "a95cf6f5-aa7b-4189-a2fb-f4604d05a991": {
-          "averageScore": 48.26,
+          "averageScore": 62.84,
           "finalAppearances": 19,
           "stats": {
             "kicks": 10.05,
@@ -13625,7 +13625,7 @@
           }
         },
         "a9768768-dec0-4b65-aa55-36557c877993": {
-          "averageScore": 59.65,
+          "averageScore": 81.7,
           "finalAppearances": 23,
           "stats": {
             "kicks": 12.48,
@@ -13641,7 +13641,7 @@
           }
         },
         "a97bdf7c-911d-4b15-a512-cd7a1c110582": {
-          "averageScore": 50.0,
+          "averageScore": 69.0,
           "finalAppearances": 10,
           "stats": {
             "kicks": 10.6,
@@ -13657,7 +13657,7 @@
           }
         },
         "a9933002-f5d6-4c74-a1de-afe85867913d": {
-          "averageScore": 34.38,
+          "averageScore": 42.5,
           "finalAppearances": 8,
           "stats": {
             "kicks": 4.13,
@@ -13673,7 +13673,7 @@
           }
         },
         "aa54b34f-dc58-417f-a8c5-3fbbf0b2f855": {
-          "averageScore": 37.57,
+          "averageScore": 50.86,
           "finalAppearances": 7,
           "stats": {
             "kicks": 8.86,
@@ -13689,7 +13689,7 @@
           }
         },
         "aa952655-4f36-4fc6-aa35-66ea5f6af060": {
-          "averageScore": 50.55,
+          "averageScore": 67.0,
           "finalAppearances": 20,
           "stats": {
             "kicks": 9.0,
@@ -13705,7 +13705,7 @@
           }
         },
         "ab08f3d1-aac5-471f-ab5c-563d33d740b3": {
-          "averageScore": 53.45,
+          "averageScore": 69.75,
           "finalAppearances": 20,
           "stats": {
             "kicks": 8.1,
@@ -13721,7 +13721,7 @@
           }
         },
         "ac09a51a-7f13-4d92-a8e4-62ba2cb5b08b": {
-          "averageScore": 51.21,
+          "averageScore": 69.07,
           "finalAppearances": 14,
           "stats": {
             "kicks": 12.07,
@@ -13737,7 +13737,7 @@
           }
         },
         "acd9c400-ecfb-4f80-ac2a-985290f2423e": {
-          "averageScore": 51.55,
+          "averageScore": 63.45,
           "finalAppearances": 22,
           "stats": {
             "kicks": 7.0,
@@ -13753,7 +13753,7 @@
           }
         },
         "ad57d2ad-b279-4855-ad98-c5dd6bbb8419": {
-          "averageScore": 58.0,
+          "averageScore": 75.22,
           "finalAppearances": 23,
           "stats": {
             "kicks": 11.96,
@@ -13769,7 +13769,7 @@
           }
         },
         "ad9cbcdf-0a88-4869-a7ba-a928fe5981c4": {
-          "averageScore": 28.55,
+          "averageScore": 37.27,
           "finalAppearances": 11,
           "stats": {
             "kicks": 5.36,
@@ -13785,7 +13785,7 @@
           }
         },
         "ae713dd3-4928-4e40-a687-85d96ee1b28a": {
-          "averageScore": 35.6,
+          "averageScore": 48.6,
           "finalAppearances": 10,
           "stats": {
             "kicks": 4.1,
@@ -13801,7 +13801,7 @@
           }
         },
         "aea05613-44c0-4703-aab1-366904f5072a": {
-          "averageScore": 55.05,
+          "averageScore": 71.85,
           "finalAppearances": 20,
           "stats": {
             "kicks": 10.15,
@@ -13817,7 +13817,7 @@
           }
         },
         "aebf9fd0-f0f2-4395-a1d2-24762eb44933": {
-          "averageScore": 54.05,
+          "averageScore": 74.26,
           "finalAppearances": 19,
           "stats": {
             "kicks": 8.68,
@@ -13833,7 +13833,7 @@
           }
         },
         "aef7b804-0a13-44b7-ab1e-0772262f8600": {
-          "averageScore": 47.13,
+          "averageScore": 65.63,
           "finalAppearances": 8,
           "stats": {
             "kicks": 9.38,
@@ -13849,7 +13849,7 @@
           }
         },
         "af1b12ec-3577-4943-afd9-f4d72186a98e": {
-          "averageScore": 62.35,
+          "averageScore": 88.3,
           "finalAppearances": 23,
           "stats": {
             "kicks": 12.17,
@@ -13865,7 +13865,7 @@
           }
         },
         "af37bd52-96f9-41a5-a32b-cfef058b36ff": {
-          "averageScore": 49.0,
+          "averageScore": 63.09,
           "finalAppearances": 22,
           "stats": {
             "kicks": 7.18,
@@ -13881,7 +13881,7 @@
           }
         },
         "af7c46a0-34a3-446c-a85f-761dd437fa37": {
-          "averageScore": 40.91,
+          "averageScore": 53.27,
           "finalAppearances": 11,
           "stats": {
             "kicks": 8.82,
@@ -13897,7 +13897,7 @@
           }
         },
         "afbabbba-7710-4ff3-ae35-52425801204d": {
-          "averageScore": 24.0,
+          "averageScore": 34.0,
           "finalAppearances": 1,
           "stats": {
             "kicks": 6.0,
@@ -13913,7 +13913,7 @@
           }
         },
         "afc39a13-77b5-4701-a03b-4e9de54fa315": {
-          "averageScore": 40.73,
+          "averageScore": 50.8,
           "finalAppearances": 15,
           "stats": {
             "kicks": 8.07,
@@ -13929,7 +13929,7 @@
           }
         },
         "b0637c25-727f-4c7d-ae57-94491d827150": {
-          "averageScore": 41.43,
+          "averageScore": 57.5,
           "finalAppearances": 14,
           "stats": {
             "kicks": 8.36,
@@ -13945,7 +13945,7 @@
           }
         },
         "b069ad0b-16e5-430a-a83b-ccda2bb5d523": {
-          "averageScore": 43.89,
+          "averageScore": 54.22,
           "finalAppearances": 18,
           "stats": {
             "kicks": 6.39,
@@ -13961,7 +13961,7 @@
           }
         },
         "b0eb0c6d-a784-4dea-adbf-8c437823b000": {
-          "averageScore": 41.24,
+          "averageScore": 53.29,
           "finalAppearances": 21,
           "stats": {
             "kicks": 6.24,
@@ -13977,7 +13977,7 @@
           }
         },
         "b1b58df0-6951-4f47-ab3e-4c76738f6f75": {
-          "averageScore": 56.67,
+          "averageScore": 75.11,
           "finalAppearances": 18,
           "stats": {
             "kicks": 11.44,
@@ -13993,7 +13993,7 @@
           }
         },
         "b20f02e5-858a-4003-a7f0-1f3943bdb057": {
-          "averageScore": 43.0,
+          "averageScore": 57.0,
           "finalAppearances": 10,
           "stats": {
             "kicks": 9.2,
@@ -14009,7 +14009,7 @@
           }
         },
         "b21fd276-f50e-4d3d-a386-d5de38945dfb": {
-          "averageScore": 47.53,
+          "averageScore": 64.4,
           "finalAppearances": 15,
           "stats": {
             "kicks": 9.07,
@@ -14025,7 +14025,7 @@
           }
         },
         "b33d5b18-0558-4bb5-add4-016e47787137": {
-          "averageScore": 58.14,
+          "averageScore": 78.57,
           "finalAppearances": 21,
           "stats": {
             "kicks": 13.24,
@@ -14041,7 +14041,7 @@
           }
         },
         "b387967f-7c15-4ba3-a8b9-8cba68c31aef": {
-          "averageScore": 52.33,
+          "averageScore": 71.11,
           "finalAppearances": 18,
           "stats": {
             "kicks": 11.28,
@@ -14057,7 +14057,7 @@
           }
         },
         "b4eb4223-f8af-44ce-a09e-f98a37cc2eef": {
-          "averageScore": 54.45,
+          "averageScore": 72.5,
           "finalAppearances": 22,
           "stats": {
             "kicks": 9.41,
@@ -14073,7 +14073,7 @@
           }
         },
         "b5215f03-f1e6-497c-af6a-cacc433b14a7": {
-          "averageScore": 59.67,
+          "averageScore": 78.33,
           "finalAppearances": 3,
           "stats": {
             "kicks": 10.0,
@@ -14089,7 +14089,7 @@
           }
         },
         "b59b290c-6a66-4915-a343-d758c6164233": {
-          "averageScore": 72.52,
+          "averageScore": 95.81,
           "finalAppearances": 21,
           "stats": {
             "kicks": 15.95,
@@ -14105,7 +14105,7 @@
           }
         },
         "b5d88aef-f785-4a48-a1d2-e4531ae10323": {
-          "averageScore": 43.17,
+          "averageScore": 59.33,
           "finalAppearances": 6,
           "stats": {
             "kicks": 5.33,
@@ -14121,7 +14121,7 @@
           }
         },
         "b634313d-0419-4369-ab3d-055397921219": {
-          "averageScore": 43.0,
+          "averageScore": 53.5,
           "finalAppearances": 10,
           "stats": {
             "kicks": 7.2,
@@ -14137,7 +14137,7 @@
           }
         },
         "b6c0c1b9-8790-4c5f-a47d-f979582eb62b": {
-          "averageScore": 50.72,
+          "averageScore": 61.33,
           "finalAppearances": 18,
           "stats": {
             "kicks": 7.22,
@@ -14153,7 +14153,7 @@
           }
         },
         "b6c37e63-0c7a-42e2-a8c2-6c3ef40eff4b": {
-          "averageScore": 39.33,
+          "averageScore": 50.5,
           "finalAppearances": 12,
           "stats": {
             "kicks": 6.08,
@@ -14169,7 +14169,7 @@
           }
         },
         "b74bcde2-876a-4987-aac4-39af1e7a1e65": {
-          "averageScore": 37.07,
+          "averageScore": 45.53,
           "finalAppearances": 15,
           "stats": {
             "kicks": 5.73,
@@ -14185,7 +14185,7 @@
           }
         },
         "b9597d50-d9f5-4f03-a106-6c1c3b150034": {
-          "averageScore": 34.0,
+          "averageScore": 42.67,
           "finalAppearances": 12,
           "stats": {
             "kicks": 5.25,
@@ -14201,7 +14201,7 @@
           }
         },
         "b96f7c93-00fd-46c2-aea3-bb05dd90e795": {
-          "averageScore": 65.83,
+          "averageScore": 96.04,
           "finalAppearances": 23,
           "stats": {
             "kicks": 11.13,
@@ -14217,7 +14217,7 @@
           }
         },
         "b9ba4ac8-55f9-4fa7-a904-876b47ca74b4": {
-          "averageScore": 32.47,
+          "averageScore": 42.47,
           "finalAppearances": 19,
           "stats": {
             "kicks": 7.0,
@@ -14233,7 +14233,7 @@
           }
         },
         "ba5afa49-7de8-492d-a09a-4783b159eed8": {
-          "averageScore": 65.64,
+          "averageScore": 78.36,
           "finalAppearances": 22,
           "stats": {
             "kicks": 6.73,
@@ -14249,7 +14249,7 @@
           }
         },
         "ba600679-df69-4a7a-aebd-cfcb4b780d90": {
-          "averageScore": 43.0,
+          "averageScore": 53.5,
           "finalAppearances": 2,
           "stats": {
             "kicks": 5.5,
@@ -14265,7 +14265,7 @@
           }
         },
         "ba91a033-f024-4a92-a58a-d57073012e60": {
-          "averageScore": 43.14,
+          "averageScore": 58.57,
           "finalAppearances": 14,
           "stats": {
             "kicks": 6.64,
@@ -14281,7 +14281,7 @@
           }
         },
         "bad1be18-1dc3-45c7-a7e1-ba353feea053": {
-          "averageScore": 68.87,
+          "averageScore": 91.13,
           "finalAppearances": 23,
           "stats": {
             "kicks": 12.61,
@@ -14297,7 +14297,7 @@
           }
         },
         "bb065c90-a4df-405e-a48b-5fb41d3f33d0": {
-          "averageScore": 38.45,
+          "averageScore": 50.1,
           "finalAppearances": 20,
           "stats": {
             "kicks": 7.2,
@@ -14313,7 +14313,7 @@
           }
         },
         "bc1897f1-85ff-46c5-abdb-b20779c8c89a": {
-          "averageScore": 62.65,
+          "averageScore": 83.04,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.35,
@@ -14329,7 +14329,7 @@
           }
         },
         "bc58874f-7139-4be3-a3f1-349383c0fcc4": {
-          "averageScore": 70.05,
+          "averageScore": 83.26,
           "finalAppearances": 19,
           "stats": {
             "kicks": 7.42,
@@ -14345,7 +14345,7 @@
           }
         },
         "bc6937dc-1f6f-4a8f-a986-e8a564e049d4": {
-          "averageScore": 63.88,
+          "averageScore": 78.53,
           "finalAppearances": 17,
           "stats": {
             "kicks": 11.47,
@@ -14361,7 +14361,7 @@
           }
         },
         "be86d31c-7f27-425a-ad57-58d9f1a626c6": {
-          "averageScore": 32.0,
+          "averageScore": 40.5,
           "finalAppearances": 2,
           "stats": {
             "kicks": 7.5,
@@ -14377,7 +14377,7 @@
           }
         },
         "bf86f00c-ff21-4824-a5cb-1dda6ff37c70": {
-          "averageScore": 73.32,
+          "averageScore": 85.05,
           "finalAppearances": 22,
           "stats": {
             "kicks": 5.64,
@@ -14393,7 +14393,7 @@
           }
         },
         "c00da081-4749-4f84-a3e2-478f1eaf37ad": {
-          "averageScore": 54.24,
+          "averageScore": 71.86,
           "finalAppearances": 21,
           "stats": {
             "kicks": 10.71,
@@ -14409,7 +14409,7 @@
           }
         },
         "c0921c47-d94e-4192-a32d-d1f9e882800f": {
-          "averageScore": 54.17,
+          "averageScore": 70.26,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.83,
@@ -14425,7 +14425,7 @@
           }
         },
         "c1f6ea77-e0da-4f36-a2a3-dd92ec4ec663": {
-          "averageScore": 39.4,
+          "averageScore": 50.1,
           "finalAppearances": 10,
           "stats": {
             "kicks": 3.4,
@@ -14441,7 +14441,7 @@
           }
         },
         "c2d1f693-1ba3-4033-a454-87285f2cdfeb": {
-          "averageScore": 48.72,
+          "averageScore": 64.72,
           "finalAppearances": 18,
           "stats": {
             "kicks": 10.22,
@@ -14457,7 +14457,7 @@
           }
         },
         "c3e74d08-32a6-472c-ab9f-24c2c6fe6c59": {
-          "averageScore": 65.26,
+          "averageScore": 89.96,
           "finalAppearances": 23,
           "stats": {
             "kicks": 11.7,
@@ -14473,7 +14473,7 @@
           }
         },
         "c5f4b2d8-c1d4-43b0-a679-6af65fd98df7": {
-          "averageScore": 64.22,
+          "averageScore": 85.3,
           "finalAppearances": 23,
           "stats": {
             "kicks": 12.22,
@@ -14489,7 +14489,7 @@
           }
         },
         "c61fc736-5704-40a7-a662-252885bc5ed1": {
-          "averageScore": 57.56,
+          "averageScore": 78.11,
           "finalAppearances": 9,
           "stats": {
             "kicks": 12.11,
@@ -14505,7 +14505,7 @@
           }
         },
         "c63fa837-b410-4080-a885-eaa3ca0cf4c2": {
-          "averageScore": 52.47,
+          "averageScore": 72.26,
           "finalAppearances": 19,
           "stats": {
             "kicks": 9.42,
@@ -14521,7 +14521,7 @@
           }
         },
         "c666cea6-474d-45c9-a205-59792245eda4": {
-          "averageScore": 37.0,
+          "averageScore": 47.6,
           "finalAppearances": 5,
           "stats": {
             "kicks": 6.4,
@@ -14537,7 +14537,7 @@
           }
         },
         "c6cee6e9-d117-44e2-a35b-05dc7a4db86f": {
-          "averageScore": 58.57,
+          "averageScore": 76.48,
           "finalAppearances": 23,
           "stats": {
             "kicks": 12.52,
@@ -14553,7 +14553,7 @@
           }
         },
         "c6e6b14a-dcbe-4c2f-a4f5-c4bba8e6cdf9": {
-          "averageScore": 62.18,
+          "averageScore": 82.64,
           "finalAppearances": 22,
           "stats": {
             "kicks": 14.5,
@@ -14569,7 +14569,7 @@
           }
         },
         "c77c5cf1-dac6-4301-a461-32f5856f0fbe": {
-          "averageScore": 59.52,
+          "averageScore": 71.78,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.61,
@@ -14585,7 +14585,7 @@
           }
         },
         "c937d841-8331-4fad-aa83-ef9bb543dad9": {
-          "averageScore": 57.09,
+          "averageScore": 77.41,
           "finalAppearances": 22,
           "stats": {
             "kicks": 13.05,
@@ -14601,7 +14601,7 @@
           }
         },
         "c9bd0b42-9916-4995-a458-3f1506fd35a2": {
-          "averageScore": 54.1,
+          "averageScore": 73.1,
           "finalAppearances": 10,
           "stats": {
             "kicks": 7.9,
@@ -14617,7 +14617,7 @@
           }
         },
         "ca17d897-3a4c-4997-aced-d5d22359a5d0": {
-          "averageScore": 23.5,
+          "averageScore": 30.75,
           "finalAppearances": 4,
           "stats": {
             "kicks": 4.0,
@@ -14633,7 +14633,7 @@
           }
         },
         "ca6a4e48-b4bd-43b5-ad01-a58e8186a1d2": {
-          "averageScore": 65.29,
+          "averageScore": 87.76,
           "finalAppearances": 21,
           "stats": {
             "kicks": 17.29,
@@ -14649,7 +14649,7 @@
           }
         },
         "caa92d1e-fc16-4234-ae1e-f378c30c79f1": {
-          "averageScore": 58.25,
+          "averageScore": 71.25,
           "finalAppearances": 20,
           "stats": {
             "kicks": 8.55,
@@ -14665,7 +14665,7 @@
           }
         },
         "cafad34e-b6bf-4b56-a173-9332a5d7de78": {
-          "averageScore": 38.2,
+          "averageScore": 45.3,
           "finalAppearances": 10,
           "stats": {
             "kicks": 5.7,
@@ -14681,7 +14681,7 @@
           }
         },
         "cb946a53-8c07-4d3e-a2b4-a58de337a641": {
-          "averageScore": 42.09,
+          "averageScore": 54.78,
           "finalAppearances": 23,
           "stats": {
             "kicks": 6.83,
@@ -14697,7 +14697,7 @@
           }
         },
         "cbd58a06-6de3-45cb-aca7-11db4fec1f0b": {
-          "averageScore": 54.21,
+          "averageScore": 72.71,
           "finalAppearances": 14,
           "stats": {
             "kicks": 9.71,
@@ -14713,7 +14713,7 @@
           }
         },
         "cc18d38a-7539-4cf0-ada0-eefeb13c1a7b": {
-          "averageScore": 76.29,
+          "averageScore": 105.41,
           "finalAppearances": 17,
           "stats": {
             "kicks": 21.47,
@@ -14729,7 +14729,7 @@
           }
         },
         "cc5b6b4c-c6d5-4a49-a3ea-07b6892bf481": {
-          "averageScore": 34.82,
+          "averageScore": 45.82,
           "finalAppearances": 11,
           "stats": {
             "kicks": 7.82,
@@ -14745,7 +14745,7 @@
           }
         },
         "cd1ee1bd-d6cf-49b8-af0c-49674ab2bc89": {
-          "averageScore": 53.38,
+          "averageScore": 71.15,
           "finalAppearances": 13,
           "stats": {
             "kicks": 9.38,
@@ -14761,7 +14761,7 @@
           }
         },
         "cd8f368a-4d9c-47fc-a667-508e58b00448": {
-          "averageScore": 65.26,
+          "averageScore": 86.74,
           "finalAppearances": 23,
           "stats": {
             "kicks": 13.74,
@@ -14777,7 +14777,7 @@
           }
         },
         "cdbf2ed7-e31b-4091-afb4-d0a5ef3582b7": {
-          "averageScore": 34.5,
+          "averageScore": 45.9,
           "finalAppearances": 10,
           "stats": {
             "kicks": 6.4,
@@ -14793,7 +14793,7 @@
           }
         },
         "cdc3be38-af7a-4aae-ad0b-f807900b7826": {
-          "averageScore": 88.35,
+          "averageScore": 110.04,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.78,
@@ -14809,7 +14809,7 @@
           }
         },
         "ce4fbab0-3caa-41df-a4a8-1b7f6a6719b4": {
-          "averageScore": 30.8,
+          "averageScore": 42.5,
           "finalAppearances": 10,
           "stats": {
             "kicks": 5.2,
@@ -14825,7 +14825,7 @@
           }
         },
         "ce67075a-9bda-4789-aa64-d33fbe673cb7": {
-          "averageScore": 43.75,
+          "averageScore": 54.25,
           "finalAppearances": 4,
           "stats": {
             "kicks": 5.0,
@@ -14841,7 +14841,7 @@
           }
         },
         "cec2b663-d29f-4e64-a8fa-e27a5eb3279d": {
-          "averageScore": 58.57,
+          "averageScore": 78.43,
           "finalAppearances": 23,
           "stats": {
             "kicks": 12.7,
@@ -14857,7 +14857,7 @@
           }
         },
         "ced3998a-51da-47af-a1d8-e46eafc41f18": {
-          "averageScore": 68.52,
+          "averageScore": 90.39,
           "finalAppearances": 23,
           "stats": {
             "kicks": 13.96,
@@ -14873,7 +14873,7 @@
           }
         },
         "cf4e5c89-d2d6-49b4-a87d-b419f06e03fd": {
-          "averageScore": 73.75,
+          "averageScore": 97.7,
           "finalAppearances": 20,
           "stats": {
             "kicks": 14.55,
@@ -14889,7 +14889,7 @@
           }
         },
         "cf5f9594-83e3-46ce-a364-99c3c8d0c08c": {
-          "averageScore": 52.0,
+          "averageScore": 63.5,
           "finalAppearances": 6,
           "stats": {
             "kicks": 7.33,
@@ -14905,7 +14905,7 @@
           }
         },
         "cf9efb3f-db80-4773-a0e0-1fd3b1668a46": {
-          "averageScore": 55.13,
+          "averageScore": 75.07,
           "finalAppearances": 15,
           "stats": {
             "kicks": 12.87,
@@ -14921,7 +14921,7 @@
           }
         },
         "d031c30b-8a18-4dd3-ac09-f47ceb501aca": {
-          "averageScore": 34.07,
+          "averageScore": 45.79,
           "finalAppearances": 14,
           "stats": {
             "kicks": 5.21,
@@ -14937,7 +14937,7 @@
           }
         },
         "d07d1f1c-e1fb-48a3-ad3a-05efa8990225": {
-          "averageScore": 65.3,
+          "averageScore": 91.83,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.26,
@@ -14953,7 +14953,7 @@
           }
         },
         "d0a44f29-c4c4-4ba0-ac5d-f90d1d49db99": {
-          "averageScore": 59.91,
+          "averageScore": 82.39,
           "finalAppearances": 23,
           "stats": {
             "kicks": 15.13,
@@ -14969,7 +14969,7 @@
           }
         },
         "d0dc0640-4525-4a67-a4a7-27d2f1af2de5": {
-          "averageScore": 52.68,
+          "averageScore": 65.14,
           "finalAppearances": 22,
           "stats": {
             "kicks": 8.32,
@@ -14985,7 +14985,7 @@
           }
         },
         "d18ffb82-e4f8-4000-ad23-659f1eeeb4bd": {
-          "averageScore": 70.43,
+          "averageScore": 95.19,
           "finalAppearances": 21,
           "stats": {
             "kicks": 11.29,
@@ -15001,7 +15001,7 @@
           }
         },
         "d1db68f4-af60-4d34-aab0-001b1ecfc7d4": {
-          "averageScore": 62.86,
+          "averageScore": 86.82,
           "finalAppearances": 22,
           "stats": {
             "kicks": 12.59,
@@ -15017,7 +15017,7 @@
           }
         },
         "d27a5d47-745b-4287-a25b-8887355ace54": {
-          "averageScore": 67.44,
+          "averageScore": 94.44,
           "finalAppearances": 18,
           "stats": {
             "kicks": 20.28,
@@ -15033,7 +15033,7 @@
           }
         },
         "d34e293b-6069-4e34-a31d-7bcd8da9c557": {
-          "averageScore": 33.82,
+          "averageScore": 42.71,
           "finalAppearances": 17,
           "stats": {
             "kicks": 4.76,
@@ -15049,7 +15049,7 @@
           }
         },
         "d370454a-6980-446e-a2a2-456d1a5ccf77": {
-          "averageScore": 63.33,
+          "averageScore": 85.05,
           "finalAppearances": 21,
           "stats": {
             "kicks": 12.14,
@@ -15065,7 +15065,7 @@
           }
         },
         "d38ed84a-10d4-4df6-a7da-1feda60de2f3": {
-          "averageScore": 55.52,
+          "averageScore": 72.38,
           "finalAppearances": 21,
           "stats": {
             "kicks": 9.48,
@@ -15081,7 +15081,7 @@
           }
         },
         "d3a51acf-d7a2-4fbb-a652-b6602c987b8f": {
-          "averageScore": 70.65,
+          "averageScore": 93.87,
           "finalAppearances": 23,
           "stats": {
             "kicks": 11.43,
@@ -15097,7 +15097,7 @@
           }
         },
         "d3b79711-56fa-4af7-af67-9a8a4be0af8a": {
-          "averageScore": 38.13,
+          "averageScore": 49.38,
           "finalAppearances": 8,
           "stats": {
             "kicks": 7.5,
@@ -15113,7 +15113,7 @@
           }
         },
         "d404b722-e81f-41c7-a14d-b9616f704dce": {
-          "averageScore": 58.57,
+          "averageScore": 78.19,
           "finalAppearances": 21,
           "stats": {
             "kicks": 11.43,
@@ -15129,7 +15129,7 @@
           }
         },
         "d4063e68-b3ea-4c71-a82e-a12049bc80f7": {
-          "averageScore": 45.6,
+          "averageScore": 60.3,
           "finalAppearances": 10,
           "stats": {
             "kicks": 9.9,
@@ -15145,7 +15145,7 @@
           }
         },
         "d4f001d5-5217-4e02-a768-37f7e9965915": {
-          "averageScore": 37.0,
+          "averageScore": 45.5,
           "finalAppearances": 2,
           "stats": {
             "kicks": 5.0,
@@ -15161,7 +15161,7 @@
           }
         },
         "d4f66c83-8eb7-4a11-ae08-073502b4d1c8": {
-          "averageScore": 31.82,
+          "averageScore": 39.73,
           "finalAppearances": 11,
           "stats": {
             "kicks": 4.64,
@@ -15177,7 +15177,7 @@
           }
         },
         "d5626d14-352d-4a42-aab3-ad3bb60abb2f": {
-          "averageScore": 53.27,
+          "averageScore": 70.55,
           "finalAppearances": 22,
           "stats": {
             "kicks": 11.82,
@@ -15193,7 +15193,7 @@
           }
         },
         "d6532177-e4e5-4a88-ae71-cd8b13191716": {
-          "averageScore": 39.0,
+          "averageScore": 54.43,
           "finalAppearances": 21,
           "stats": {
             "kicks": 8.38,
@@ -15209,7 +15209,7 @@
           }
         },
         "d6e50d19-60c1-424e-a881-2f1380082639": {
-          "averageScore": 63.13,
+          "averageScore": 72.75,
           "finalAppearances": 16,
           "stats": {
             "kicks": 4.5,
@@ -15225,7 +15225,7 @@
           }
         },
         "d71f723e-7f33-4a79-aeb6-2cf637564e00": {
-          "averageScore": 64.75,
+          "averageScore": 81.83,
           "finalAppearances": 12,
           "stats": {
             "kicks": 5.92,
@@ -15241,7 +15241,7 @@
           }
         },
         "d79b0adc-d370-4591-a8ef-a985126131aa": {
-          "averageScore": 52.17,
+          "averageScore": 69.13,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.43,
@@ -15257,7 +15257,7 @@
           }
         },
         "d7cf9b9e-8323-4a5f-ae5b-89156141687c": {
-          "averageScore": 26.33,
+          "averageScore": 33.33,
           "finalAppearances": 3,
           "stats": {
             "kicks": 4.0,
@@ -15273,7 +15273,7 @@
           }
         },
         "d7cfa0a6-a31d-475f-a847-c02ef36f449e": {
-          "averageScore": 36.6,
+          "averageScore": 49.6,
           "finalAppearances": 5,
           "stats": {
             "kicks": 6.4,
@@ -15289,7 +15289,7 @@
           }
         },
         "d92bc445-5e75-47b8-a0be-260c8441ddb4": {
-          "averageScore": 37.63,
+          "averageScore": 48.38,
           "finalAppearances": 8,
           "stats": {
             "kicks": 7.25,
@@ -15305,7 +15305,7 @@
           }
         },
         "d9ba4f7d-7902-4a26-acb8-3849a1ef6d55": {
-          "averageScore": 40.45,
+          "averageScore": 54.0,
           "finalAppearances": 11,
           "stats": {
             "kicks": 9.55,
@@ -15321,7 +15321,7 @@
           }
         },
         "da75125e-8420-4417-a55c-d7a0831e6d77": {
-          "averageScore": 53.95,
+          "averageScore": 73.18,
           "finalAppearances": 22,
           "stats": {
             "kicks": 9.0,
@@ -15337,7 +15337,7 @@
           }
         },
         "db46efcb-7df5-48e5-af82-f52c76b593dc": {
-          "averageScore": 45.47,
+          "averageScore": 60.07,
           "finalAppearances": 15,
           "stats": {
             "kicks": 9.6,
@@ -15353,7 +15353,7 @@
           }
         },
         "dc0cd826-9e03-4bec-a7f7-902fb5bb2626": {
-          "averageScore": 54.7,
+          "averageScore": 75.0,
           "finalAppearances": 10,
           "stats": {
             "kicks": 10.2,
@@ -15369,7 +15369,7 @@
           }
         },
         "dcf4acef-cc0d-4829-a467-685ce03fefa2": {
-          "averageScore": 47.7,
+          "averageScore": 63.74,
           "finalAppearances": 23,
           "stats": {
             "kicks": 8.0,
@@ -15385,7 +15385,7 @@
           }
         },
         "dd1af16a-9f3f-4183-a117-17783ea8753b": {
-          "averageScore": 48.09,
+          "averageScore": 58.78,
           "finalAppearances": 23,
           "stats": {
             "kicks": 7.52,
@@ -15401,7 +15401,7 @@
           }
         },
         "dd41f611-60cc-4db2-a033-8b0c8d2ed92c": {
-          "averageScore": 39.67,
+          "averageScore": 48.72,
           "finalAppearances": 18,
           "stats": {
             "kicks": 5.72,
@@ -15417,7 +15417,7 @@
           }
         },
         "dd4b118e-26fb-431f-a485-08d6d7da14b4": {
-          "averageScore": 71.93,
+          "averageScore": 99.07,
           "finalAppearances": 15,
           "stats": {
             "kicks": 19.07,
@@ -15433,7 +15433,7 @@
           }
         },
         "dd605f5a-7e74-49d7-a1bf-ab935264cc5a": {
-          "averageScore": 62.94,
+          "averageScore": 73.82,
           "finalAppearances": 17,
           "stats": {
             "kicks": 9.29,
@@ -15449,7 +15449,7 @@
           }
         },
         "de6eec5f-b1cc-4d75-a907-cc4740b325fd": {
-          "averageScore": 60.35,
+          "averageScore": 80.17,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.91,
@@ -15465,7 +15465,7 @@
           }
         },
         "de709025-61f9-45e9-aaa3-331373b20d81": {
-          "averageScore": 52.93,
+          "averageScore": 70.6,
           "finalAppearances": 15,
           "stats": {
             "kicks": 9.0,
@@ -15481,7 +15481,7 @@
           }
         },
         "e17dfc3a-175a-418e-a0bb-23593c95869e": {
-          "averageScore": 66.65,
+          "averageScore": 90.17,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.22,
@@ -15497,7 +15497,7 @@
           }
         },
         "e19ebe08-b0df-44f3-a70a-f8ade3d9a130": {
-          "averageScore": 37.09,
+          "averageScore": 48.74,
           "finalAppearances": 23,
           "stats": {
             "kicks": 7.22,
@@ -15513,7 +15513,7 @@
           }
         },
         "e1bdd96a-9086-4822-a7ff-89413a7da565": {
-          "averageScore": 45.93,
+          "averageScore": 62.0,
           "finalAppearances": 15,
           "stats": {
             "kicks": 7.4,
@@ -15529,7 +15529,7 @@
           }
         },
         "e2d9f7d8-4ce3-41fd-a42b-836e1aa98c1b": {
-          "averageScore": 50.84,
+          "averageScore": 61.37,
           "finalAppearances": 19,
           "stats": {
             "kicks": 6.63,
@@ -15545,7 +15545,7 @@
           }
         },
         "e33a1821-ab20-4ae4-ab6a-fac2c4a33cb6": {
-          "averageScore": 45.6,
+          "averageScore": 60.2,
           "finalAppearances": 20,
           "stats": {
             "kicks": 7.7,
@@ -15561,7 +15561,7 @@
           }
         },
         "e362bcb9-093b-402b-a7fd-2c85ef7aeb86": {
-          "averageScore": 63.4,
+          "averageScore": 81.9,
           "finalAppearances": 20,
           "stats": {
             "kicks": 11.35,
@@ -15577,7 +15577,7 @@
           }
         },
         "e367fe65-c268-4410-a73f-8343c60941ca": {
-          "averageScore": 49.78,
+          "averageScore": 61.33,
           "finalAppearances": 9,
           "stats": {
             "kicks": 7.0,
@@ -15593,7 +15593,7 @@
           }
         },
         "e467702a-d2f3-4bd5-a414-b09fdbca452c": {
-          "averageScore": 55.67,
+          "averageScore": 72.0,
           "finalAppearances": 21,
           "stats": {
             "kicks": 9.57,
@@ -15609,7 +15609,7 @@
           }
         },
         "e4720242-09fe-4947-a7ae-cedb5b95f0c1": {
-          "averageScore": 57.0,
+          "averageScore": 68.41,
           "finalAppearances": 22,
           "stats": {
             "kicks": 9.27,
@@ -15625,7 +15625,7 @@
           }
         },
         "e49b429d-abdf-4ded-a2ee-5407dc527509": {
-          "averageScore": 41.38,
+          "averageScore": 53.69,
           "finalAppearances": 16,
           "stats": {
             "kicks": 7.81,
@@ -15641,7 +15641,7 @@
           }
         },
         "e4ddebee-8aa4-4ada-aea4-98161b33ce67": {
-          "averageScore": 44.24,
+          "averageScore": 55.48,
           "finalAppearances": 21,
           "stats": {
             "kicks": 6.86,
@@ -15657,7 +15657,7 @@
           }
         },
         "e52248cb-3b27-4fc0-a835-4c3ae04fed3e": {
-          "averageScore": 50.5,
+          "averageScore": 66.81,
           "finalAppearances": 16,
           "stats": {
             "kicks": 10.5,
@@ -15673,7 +15673,7 @@
           }
         },
         "e5cdfc25-2aa3-446f-aa2b-1d2fabc0b08d": {
-          "averageScore": 32.81,
+          "averageScore": 45.0,
           "finalAppearances": 16,
           "stats": {
             "kicks": 7.75,
@@ -15689,7 +15689,7 @@
           }
         },
         "e65a2ad4-e2f6-43c4-adc7-23444d0efa7c": {
-          "averageScore": 12.75,
+          "averageScore": 16.0,
           "finalAppearances": 4,
           "stats": {
             "kicks": 2.0,
@@ -15705,7 +15705,7 @@
           }
         },
         "e68030d9-06fe-4c12-a234-7ea1b04c3653": {
-          "averageScore": 75.41,
+          "averageScore": 101.41,
           "finalAppearances": 22,
           "stats": {
             "kicks": 17.36,
@@ -15721,7 +15721,7 @@
           }
         },
         "e7e4e151-fc11-4420-a8ce-64efa20aa5fe": {
-          "averageScore": 45.42,
+          "averageScore": 66.83,
           "finalAppearances": 12,
           "stats": {
             "kicks": 9.67,
@@ -15737,7 +15737,7 @@
           }
         },
         "e84663ae-0d54-4d07-a682-7ae5fa2b2657": {
-          "averageScore": 26.9,
+          "averageScore": 33.9,
           "finalAppearances": 10,
           "stats": {
             "kicks": 4.7,
@@ -15753,7 +15753,7 @@
           }
         },
         "e8cf3dbc-778f-4690-aa44-4ca3a17f88a4": {
-          "averageScore": 50.8,
+          "averageScore": 70.7,
           "finalAppearances": 20,
           "stats": {
             "kicks": 10.3,
@@ -15769,7 +15769,7 @@
           }
         },
         "e8d6f6b2-9bb9-4f77-adca-2078c89c7bf1": {
-          "averageScore": 28.0,
+          "averageScore": 36.78,
           "finalAppearances": 9,
           "stats": {
             "kicks": 3.22,
@@ -15785,7 +15785,7 @@
           }
         },
         "e945c85b-3290-4374-a5c8-73d5d02e2155": {
-          "averageScore": 45.74,
+          "averageScore": 59.26,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.48,
@@ -15801,7 +15801,7 @@
           }
         },
         "e957fdd1-20e6-4046-a5e6-062d5c5d1d4b": {
-          "averageScore": 84.48,
+          "averageScore": 102.78,
           "finalAppearances": 23,
           "stats": {
             "kicks": 7.09,
@@ -15817,7 +15817,7 @@
           }
         },
         "e9bb5684-e894-4fb8-ae96-d9a2abf5c594": {
-          "averageScore": 81.82,
+          "averageScore": 116.68,
           "finalAppearances": 22,
           "stats": {
             "kicks": 18.86,
@@ -15833,7 +15833,7 @@
           }
         },
         "e9e51ea9-758c-4108-a52f-554ff549da93": {
-          "averageScore": 47.23,
+          "averageScore": 58.23,
           "finalAppearances": 22,
           "stats": {
             "kicks": 7.05,
@@ -15849,7 +15849,7 @@
           }
         },
         "ea549e90-d570-40c8-aad2-2e48187a3c2f": {
-          "averageScore": 41.06,
+          "averageScore": 54.06,
           "finalAppearances": 16,
           "stats": {
             "kicks": 7.25,
@@ -15865,7 +15865,7 @@
           }
         },
         "ead19db1-0912-453b-af28-d69ca1dac4b6": {
-          "averageScore": 54.2,
+          "averageScore": 71.3,
           "finalAppearances": 20,
           "stats": {
             "kicks": 10.05,
@@ -15881,7 +15881,7 @@
           }
         },
         "eb63f96f-469d-40a1-a212-4ba85f1ad240": {
-          "averageScore": 51.68,
+          "averageScore": 68.27,
           "finalAppearances": 22,
           "stats": {
             "kicks": 12.0,
@@ -15897,7 +15897,7 @@
           }
         },
         "ec5c0734-79d2-4f99-a166-0efccbbd2701": {
-          "averageScore": 57.0,
+          "averageScore": 74.75,
           "finalAppearances": 4,
           "stats": {
             "kicks": 9.0,
@@ -15913,7 +15913,7 @@
           }
         },
         "ee36950f-3b0c-498d-a09c-5017ea3d6a75": {
-          "averageScore": 46.38,
+          "averageScore": 60.38,
           "finalAppearances": 16,
           "stats": {
             "kicks": 8.81,
@@ -15929,7 +15929,7 @@
           }
         },
         "ee7e2c1b-61c4-42d0-a2be-13b2e2c19851": {
-          "averageScore": 38.17,
+          "averageScore": 46.0,
           "finalAppearances": 18,
           "stats": {
             "kicks": 5.06,
@@ -15945,7 +15945,7 @@
           }
         },
         "eea43d28-08c4-4636-a4d9-53c0445e9374": {
-          "averageScore": 45.7,
+          "averageScore": 62.25,
           "finalAppearances": 20,
           "stats": {
             "kicks": 7.9,
@@ -15961,7 +15961,7 @@
           }
         },
         "ef02087c-4410-489c-a1e6-3a5370124964": {
-          "averageScore": 57.54,
+          "averageScore": 75.69,
           "finalAppearances": 13,
           "stats": {
             "kicks": 9.85,
@@ -15977,7 +15977,7 @@
           }
         },
         "ef7a19c4-ab5f-43fd-af40-a323131f2b27": {
-          "averageScore": 56.95,
+          "averageScore": 75.18,
           "finalAppearances": 22,
           "stats": {
             "kicks": 13.14,
@@ -15993,7 +15993,7 @@
           }
         },
         "efae8515-fb1e-4193-aa27-3fc3ab1938bc": {
-          "averageScore": 25.33,
+          "averageScore": 31.67,
           "finalAppearances": 3,
           "stats": {
             "kicks": 4.0,
@@ -16009,7 +16009,7 @@
           }
         },
         "f0934b4d-e721-42ba-a742-6a0d36440399": {
-          "averageScore": 32.33,
+          "averageScore": 39.67,
           "finalAppearances": 3,
           "stats": {
             "kicks": 5.67,
@@ -16025,7 +16025,7 @@
           }
         },
         "f0c49713-bd5c-4001-a8a7-49b7dd229262": {
-          "averageScore": 32.9,
+          "averageScore": 38.7,
           "finalAppearances": 10,
           "stats": {
             "kicks": 2.9,
@@ -16041,7 +16041,7 @@
           }
         },
         "f0ea3cf0-4c94-4bfb-a9cf-ab255e7b2af9": {
-          "averageScore": 47.5,
+          "averageScore": 59.5,
           "finalAppearances": 2,
           "stats": {
             "kicks": 7.5,
@@ -16057,7 +16057,7 @@
           }
         },
         "f13143ba-ab6c-41b6-af18-76b557214e02": {
-          "averageScore": 54.22,
+          "averageScore": 66.04,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.39,
@@ -16073,7 +16073,7 @@
           }
         },
         "f1564752-74f2-4f3f-a2c5-f16cb81b2ec8": {
-          "averageScore": 73.09,
+          "averageScore": 100.48,
           "finalAppearances": 23,
           "stats": {
             "kicks": 17.7,
@@ -16089,7 +16089,7 @@
           }
         },
         "f1e15e7b-78e1-4d1d-aa43-31827afe741f": {
-          "averageScore": 73.82,
+          "averageScore": 101.45,
           "finalAppearances": 22,
           "stats": {
             "kicks": 16.59,
@@ -16105,7 +16105,7 @@
           }
         },
         "f211211b-a832-4484-a638-cf8c2421f115": {
-          "averageScore": 34.8,
+          "averageScore": 44.07,
           "finalAppearances": 15,
           "stats": {
             "kicks": 5.27,
@@ -16121,7 +16121,7 @@
           }
         },
         "f24e2370-1ee6-4f69-aee2-f3f3e851b940": {
-          "averageScore": 55.78,
+          "averageScore": 68.22,
           "finalAppearances": 9,
           "stats": {
             "kicks": 3.56,
@@ -16137,7 +16137,7 @@
           }
         },
         "f25071fc-2ce5-4a7d-a6ae-5d2ee0fa4866": {
-          "averageScore": 79.5,
+          "averageScore": 106.4,
           "finalAppearances": 20,
           "stats": {
             "kicks": 12.9,
@@ -16153,7 +16153,7 @@
           }
         },
         "f25eae08-5cb2-4b07-a4d2-4d73186cc6fe": {
-          "averageScore": 40.26,
+          "averageScore": 53.22,
           "finalAppearances": 23,
           "stats": {
             "kicks": 7.52,
@@ -16169,7 +16169,7 @@
           }
         },
         "f299132c-c020-4ed6-aaec-0d538d64c781": {
-          "averageScore": 46.58,
+          "averageScore": 62.33,
           "finalAppearances": 12,
           "stats": {
             "kicks": 9.08,
@@ -16185,7 +16185,7 @@
           }
         },
         "f3395856-d637-4fa4-a967-20854cc6ab21": {
-          "averageScore": 60.48,
+          "averageScore": 82.48,
           "finalAppearances": 21,
           "stats": {
             "kicks": 12.86,
@@ -16201,7 +16201,7 @@
           }
         },
         "f3ae068c-d3bd-431e-a158-6989d146d47e": {
-          "averageScore": 46.69,
+          "averageScore": 60.88,
           "finalAppearances": 16,
           "stats": {
             "kicks": 8.19,
@@ -16217,7 +16217,7 @@
           }
         },
         "f4086659-7bea-45c7-a799-700859a5c160": {
-          "averageScore": 51.81,
+          "averageScore": 64.62,
           "finalAppearances": 21,
           "stats": {
             "kicks": 8.43,
@@ -16233,7 +16233,7 @@
           }
         },
         "f51b8b82-d6e3-40d6-a3ee-02c69bbb4f2b": {
-          "averageScore": 55.88,
+          "averageScore": 73.88,
           "finalAppearances": 17,
           "stats": {
             "kicks": 8.53,
@@ -16249,7 +16249,7 @@
           }
         },
         "f69788ae-91bb-471c-a9ca-753977f26bec": {
-          "averageScore": 33.67,
+          "averageScore": 45.17,
           "finalAppearances": 6,
           "stats": {
             "kicks": 5.5,
@@ -16265,7 +16265,7 @@
           }
         },
         "f6bf4fc4-d7ec-490e-a365-23e0eca90aa8": {
-          "averageScore": 40.36,
+          "averageScore": 51.93,
           "finalAppearances": 14,
           "stats": {
             "kicks": 7.43,
@@ -16281,7 +16281,7 @@
           }
         },
         "f6db2745-ea21-45f1-ad0f-19853a5b1d41": {
-          "averageScore": 35.31,
+          "averageScore": 44.25,
           "finalAppearances": 16,
           "stats": {
             "kicks": 4.13,
@@ -16297,7 +16297,7 @@
           }
         },
         "f7cd4941-705e-4d97-aef6-2464ec868cd3": {
-          "averageScore": 49.0,
+          "averageScore": 62.15,
           "finalAppearances": 20,
           "stats": {
             "kicks": 6.8,
@@ -16313,7 +16313,7 @@
           }
         },
         "f8c46e95-22c7-4da5-a643-a0ff201a78f2": {
-          "averageScore": 53.06,
+          "averageScore": 70.94,
           "finalAppearances": 16,
           "stats": {
             "kicks": 13.25,
@@ -16329,7 +16329,7 @@
           }
         },
         "f909bc2b-e883-4a7b-acd6-46e0ecfe7b79": {
-          "averageScore": 26.22,
+          "averageScore": 33.89,
           "finalAppearances": 18,
           "stats": {
             "kicks": 3.89,
@@ -16345,7 +16345,7 @@
           }
         },
         "fa6878cf-87b6-4fe3-aaf7-f387c6c8b5a4": {
-          "averageScore": 41.4,
+          "averageScore": 50.4,
           "finalAppearances": 5,
           "stats": {
             "kicks": 5.4,
@@ -16361,7 +16361,7 @@
           }
         },
         "faa04cba-9ea4-4933-a24b-1699f062631b": {
-          "averageScore": 42.24,
+          "averageScore": 57.65,
           "finalAppearances": 17,
           "stats": {
             "kicks": 9.35,
@@ -16377,7 +16377,7 @@
           }
         },
         "fbce94cd-8e5f-48ef-a10f-d4b5c201e9b8": {
-          "averageScore": 47.33,
+          "averageScore": 64.11,
           "finalAppearances": 18,
           "stats": {
             "kicks": 6.5,
@@ -16393,7 +16393,7 @@
           }
         },
         "fcf33000-3f3b-4c2d-aeae-6baf556025a7": {
-          "averageScore": 41.43,
+          "averageScore": 54.93,
           "finalAppearances": 14,
           "stats": {
             "kicks": 9.14,
@@ -16409,7 +16409,7 @@
           }
         },
         "fd3b8187-1ca7-412d-aa1a-a90014f9e174": {
-          "averageScore": 27.0,
+          "averageScore": 33.5,
           "finalAppearances": 2,
           "stats": {
             "kicks": 4.0,
@@ -16425,7 +16425,7 @@
           }
         },
         "fd6dfd72-f00d-45ba-a2ec-b86221f987d7": {
-          "averageScore": 31.0,
+          "averageScore": 38.5,
           "finalAppearances": 8,
           "stats": {
             "kicks": 4.0,
@@ -16441,7 +16441,7 @@
           }
         },
         "fd8069f8-d0a9-4790-a7fc-472a9f9b45b2": {
-          "averageScore": 31.33,
+          "averageScore": 38.17,
           "finalAppearances": 6,
           "stats": {
             "kicks": 3.17,
@@ -16457,7 +16457,7 @@
           }
         },
         "fe243284-0b93-4f34-a48f-fd18745eb111": {
-          "averageScore": 34.53,
+          "averageScore": 44.47,
           "finalAppearances": 15,
           "stats": {
             "kicks": 5.87,
@@ -16473,7 +16473,7 @@
           }
         },
         "ff199b98-a386-456a-ab43-617b8bd5c97c": {
-          "averageScore": 44.43,
+          "averageScore": 60.87,
           "finalAppearances": 23,
           "stats": {
             "kicks": 10.39,
@@ -16489,7 +16489,7 @@
           }
         },
         "ff37e527-0752-45a5-a134-813444c6789c": {
-          "averageScore": 41.19,
+          "averageScore": 49.1,
           "finalAppearances": 21,
           "stats": {
             "kicks": 4.62,
@@ -16505,7 +16505,7 @@
           }
         },
         "ff9d0b39-b400-491a-aed8-5a6ed0dc297d": {
-          "averageScore": 47.75,
+          "averageScore": 62.42,
           "finalAppearances": 12,
           "stats": {
             "kicks": 9.0,
@@ -16521,7 +16521,7 @@
           }
         },
         "ffdb5a33-12d5-4016-aa73-35f4bc272f37": {
-          "averageScore": 44.2,
+          "averageScore": 56.9,
           "finalAppearances": 10,
           "stats": {
             "kicks": 9.4,
@@ -16537,7 +16537,7 @@
           }
         },
         "fff8d13b-09ed-42c2-af84-5989104c3457": {
-          "averageScore": 53.26,
+          "averageScore": 69.09,
           "finalAppearances": 23,
           "stats": {
             "kicks": 9.22,

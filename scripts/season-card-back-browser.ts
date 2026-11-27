@@ -97,13 +97,13 @@ async function main() {
         await flip.click();
         const afl = sport === "afl";
         await expect(back).toContainText("2026 regular season");
-        await expect(back).toContainText(afl ? "60.65" : "54.22");
+        await expect(back).toContainText(afl ? "80.8" : "54.22");
         await expect(back).toContainText(
           afl ? "20 appearances" : "18 appearances",
         );
         await expect(back).toContainText(afl ? "5.1" : "36.28");
         await expect(back).toContainText(
-          afl ? "Docked base points" : "NRL Fantasy points",
+          afl ? "Classic fantasy points" : "NRL Fantasy points",
         );
         if (width === 412 && process.env.DOCKED_SEASON_CARD_PREVIEW)
           await page.locator(".collectible-flip").screenshot({
