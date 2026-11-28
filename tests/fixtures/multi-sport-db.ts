@@ -88,7 +88,7 @@ export async function multiSportDatabase(
   );
   // Hosted Auth/Realtime objects normally supplied by Supabase. This records
   // committed broadcast hints in the isolated fixture and never delivers push.
-  await pg.exec(`alter table auth.users add column deleted_at timestamptz;
+  await pg.exec(`alter table auth.users add column created_at timestamptz default now(), add column deleted_at timestamptz;
     create table auth.mfa_factors(user_id uuid,status text);
     create schema realtime;
     create table realtime.messages(extension text, topic text, payload jsonb, private boolean);

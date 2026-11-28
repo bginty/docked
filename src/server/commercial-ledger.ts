@@ -95,6 +95,7 @@ export class CommercialLedger {
         c as Parameters<typeof assertCommercialApproval>[0],
         this.environment,
         scope === "sales_enabled" ? "googlePlayCreditSales" :
+          scope === "transfers_enabled" ? "marketplaceTrading" :
           scope === "paid_pack" ? "paidPackValidUntil" : undefined,
       );
       if (c[scope === "paid_pack" ? "issuance_enabled" : scope] !== true)

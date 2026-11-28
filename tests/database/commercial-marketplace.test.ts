@@ -10,6 +10,8 @@ import {
   commercialPack,
   commercialProducts,
   commercialPolicyVersion,
+  purchaserMarketTerms,
+  standingMarketplaceTrading,
 } from "../../src/core/commercial-billing";
 import { rarityRule } from "../../src/core/card-rarity";
 import { saleFeePolicy } from "../../src/core/credits-policy";
@@ -149,6 +151,15 @@ test(
           price: 1000,
           preference: "sell",
         };
+      await native`update commercial_billing.control set approvals=approvals || '{"validUntil":"2000-01-01T00:00:00Z"}'::jsonb`;
+      await assert.rejects(command(d.user, list), /approval expired/i);
+      await native`update commercial_billing.control set approvals=approvals || ${native.json({
+        marketplaceTrading: standingMarketplaceTrading,
+        marketplaceTerms: "superseded-terms",
+      })}`;
+      await assert.rejects(command(d.user, list), /trading approval pending/i);
+      await native`update commercial_billing.control set approvals=approvals || ${native.json({ marketplaceTerms: purchaserMarketTerms })}`;
+      assert.equal((await view(unfunded[0]).read({ sport: "nfl" })).purchaseRequired, true);
       const results = await Promise.all(
         Array.from({ length: 20 }, () => command(d.user, list, request)),
       );
@@ -631,6 +642,8 @@ test(
       await t.test(
         "opened promotional cards sell and swap without creating credits or copies",
         async () => {
+          // This fixture also funds a wallet and issues an Owner award.
+          await native`update commercial_billing.control set approvals=approvals || '{"validUntil":"2099-01-01T00:00:00Z"}'::jsonb`;
           const owner = randomUUID(),
             session = randomUUID();
           await native`insert into auth.users(id,email_confirmed_at) values(${owner},now())`;

@@ -24,6 +24,8 @@ export const commercialPolicyVersion = "commercial-closed-loop-2026-11-01-v1";
 // The operator approves the exact IDs, prices, credits and versions together.
 // An edited catalogue needs a new approval. sales_enabled remains the kill switch.
 export const standingGoogleCreditSales = "until-revoked:" + digest(commercialProducts);
+export const purchaserMarketTerms = "2026-11-23-commercial-purchaser-market-v3";
+export const standingMarketplaceTrading = "until-revoked:" + purchaserMarketTerms;
 export const commercialSports = ["nfl", "afl", "nrl"] as const;
 export type CommercialSport = (typeof commercialSports)[number];
 export type CommercialReceipt = {
@@ -76,7 +78,7 @@ export function assertCommercialApproval(
     approvals: Record<string, unknown>;
   },
   environment: BillingEnvironment,
-  scope?: "dailyCoreValidUntil" | "paidPackValidUntil" | "googlePlayCreditSales",
+  scope?: "dailyCoreValidUntil" | "paidPackValidUntil" | "googlePlayCreditSales" | "marketplaceTrading",
 ) {
   if (
     c.environment !== environment ||
@@ -87,6 +89,12 @@ export function assertCommercialApproval(
   if (approvalKey === "googlePlayCreditSales") {
     if (c.approvals[approvalKey] !== standingGoogleCreditSales)
       throw Error("Google Play credit catalogue approval pending");
+  } else if (approvalKey === "marketplaceTrading") {
+    if (
+      c.approvals.marketplaceTrading !== standingMarketplaceTrading ||
+      c.approvals.marketplaceTerms !== purchaserMarketTerms
+    )
+      throw Error("Marketplace trading approval pending");
   } else {
     const expiry = Date.parse(String(c.approvals[approvalKey] ?? ""));
     if (!Number.isFinite(expiry) || expiry <= Date.now())

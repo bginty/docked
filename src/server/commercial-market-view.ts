@@ -59,6 +59,7 @@ export class CommercialMarketView {
           assertCommercialApproval(
             control as Parameters<typeof assertCommercialApproval>[0],
             this.ledger.environment,
+            "marketplaceTrading",
           );
           trading = this.tradingGate && control.transfers_enabled === true;
         } catch {}

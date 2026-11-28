@@ -185,6 +185,7 @@ export class CommercialMemberView {
           assertCommercialApproval(
             control as Parameters<typeof assertCommercialApproval>[0],
             this.ledger.environment,
+            "marketplaceTrading",
           );
           transfers = this.marketEnabled && control.transfers_enabled === true &&
             (await sql`select commercial_billing.market_purchaser(${this.member}::uuid) ok`)[0].ok === true;
