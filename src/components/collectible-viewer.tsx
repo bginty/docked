@@ -276,9 +276,7 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
           (c: { id: string }) => c.id === card.id,
         );
         const reason =
-          card.tier === "CORE"
-            ? "Core cards cannot be sold for credits."
-            : state.purchaseRequired
+          state.purchaseRequired
               ? "Buy Docked Credits in the app to unlock member trading."
             : !own
               ? "This copy is unavailable for trading on your account."
@@ -308,7 +306,7 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
           });
       });
     return () => controller.abort();
-  }, [card.id, card.tier, card.sport, refresh]);
+  }, [card.id, card.sport, refresh]);
   return (
     <div className="collectible-sell-action">
       {selling && (

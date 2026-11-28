@@ -24,7 +24,7 @@ export const commercialPolicyVersion = "commercial-closed-loop-2026-11-01-v1";
 // The operator approves the exact IDs, prices, credits and versions together.
 // An edited catalogue needs a new approval. sales_enabled remains the kill switch.
 export const standingGoogleCreditSales = "until-revoked:" + digest(commercialProducts);
-export const purchaserMarketTerms = "2026-11-23-commercial-purchaser-market-v3";
+export const purchaserMarketTerms = "2026-11-28-seasonal-market-v4";
 export const standingMarketplaceTrading = "until-revoked:" + purchaserMarketTerms;
 export const commercialSports = ["nfl", "afl", "nrl"] as const;
 export type CommercialSport = (typeof commercialSports)[number];

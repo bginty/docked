@@ -8,7 +8,7 @@ import {
   commercialSports,
   integer,
 } from "../core/commercial-billing";
-import { sellerQuote, saleFeePolicy } from "../core/credits-policy";
+import { sellerQuote, commercialSaleFeePolicy } from "../core/credits-policy";
 import {
   marketQuery,
   type MarketplaceView,
@@ -63,7 +63,8 @@ export class CommercialMarketView {
           );
           trading = this.tradingGate && control.transfers_enabled === true;
         } catch {}
-        const purchaseRequired = trading && !(await sql`select commercial_billing.market_purchaser(${this.member}::uuid) ok`)[0].ok;
+        const [period] = await sql`select revision,is_open,last_day::text from commercial_billing.market_period('swaps')`;
+        const purchaseRequired = trading && !(await sql`select commercial_billing.market_member_can_trade(${this.member}::uuid) ok`)[0].ok;
         trading = trading && !purchaseRequired;
         const [{ hasSwaps }] =
           await sql`select to_regclass('commercial_billing.card_swaps') is not null as "hasSwaps"`;
@@ -82,7 +83,7 @@ export class CommercialMarketView {
         });
         const choices =
           trading &&
-          modes?.swaps &&
+          modes?.swaps && period.is_open &&
           (q.tab === "swaps" || q.listing || q.sell || q.give)
             ? await sql`select c.id,d.snapshot->>'name' name,d.rarity,c.serial
           from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack join commercial_billing.definitions d on d.id=c.definition
@@ -102,7 +103,7 @@ export class CommercialMarketView {
           join commercial_billing.definitions da on da.id=a.definition join commercial_billing.definitions db on db.id=b.definition
           where s.maker=${this.member} or s.taker=${this.member} order by s.created_at desc,s.id limit 100`
             : [];
-        const base = sql`select l.id,l.card,l.seller,l.buyer,l.price,l.revision,l.state,l.fee,l.net,l.sold_at,
+        const base = sql`select l.id,l.card,l.seller,l.buyer,l.price,l.fee_policy,l.revision,l.state,l.fee,l.net,l.sold_at,
     c.definition,c.serial,c.owner_id,c.locked,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot,
     coalesce((select min(a.created_at) from commercial_billing.audit a where a.action='market-request' and a.details->'result'->>'listing'=l.id::text and a.details->>'kind'='list'),p.created_at) created_at,
     (select max(a.created_at) from commercial_billing.audit a where a.action='market-request' and a.details->'result'->>'listing'=l.id::text and a.details->>'kind'='cancel-listing') cancelled_at,
@@ -181,7 +182,9 @@ export class CommercialMarketView {
             cancelledAt: r.cancelled_at
               ? new Date(r.cancelled_at).getTime()
               : null,
-            quote: sellerQuote(integer(r.price)),
+            quote: r.state === "SOLD"
+              ? { price: integer(r.price), fee: integer(r.fee), net: integer(r.net), policy: r.fee_policy }
+              : sellerQuote(integer(r.price), r.fee_policy),
             receipt:
               r.seller === this.member || r.buyer === this.member
                 ? r.receipt
@@ -240,7 +243,10 @@ export class CommercialMarketView {
           purchaseRequired,
           tradingEnabled: trading && modes?.listings === true,
           purchaseEnabled: trading && modes?.purchases === true,
-          offersEnabled: trading && modes?.swaps === true,
+          offersEnabled: trading && modes?.swaps === true && period.is_open,
+          swapFee: period.revision ? 0 : 50,
+          seasonalSwaps: period.revision > 0,
+          freePeriodEnd: period.revision && period.is_open ? period.last_day : null,
           swapInboxAvailable: hasSwaps,
           marketUpdate: notice
             ? {
@@ -276,7 +282,7 @@ export class CommercialMarketView {
             withdrawableIsSubset: true,
             restricted: amount,
           },
-          policy: saleFeePolicy,
+          policy: commercialSaleFeePolicy,
           rows: q.tab === "activity" ? [] : rows,
           total: summary.total,
           next: q.tab === "activity" ? null : next,

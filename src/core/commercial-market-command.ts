@@ -10,6 +10,7 @@ export const commercialMarketCommand = z.discriminatedUnion("kind", [
       kind: z.literal("list"),
       card: id,
       price,
+      policy: z.string().max(100).optional(),
       preference: z.literal("sell"),
     })
     .strict(),
@@ -18,6 +19,7 @@ export const commercialMarketCommand = z.discriminatedUnion("kind", [
       kind: z.literal("reprice-listing"),
       listing: id,
       price,
+      policy: z.string().max(100).optional(),
       expectedRevision: revision,
     })
     .strict(),
@@ -51,12 +53,12 @@ export const swapEnvelope = z.strictObject({
       offered: id,
       requested: id,
       parent: id.optional(),
-      fee: z.literal(50),
+      fee: z.union([z.literal(0), z.literal(50)]),
     }),
     z.strictObject({
       kind: z.literal("accept-swap"),
       offer: id,
-      fee: z.literal(50),
+      fee: z.union([z.literal(0), z.literal(50)]),
     }),
     z.strictObject({ kind: z.literal("cancel-swap"), offer: id }),
     z.strictObject({ kind: z.literal("decline-swap"), offer: id }),

@@ -7,7 +7,7 @@ import { bundleCommunityFixture } from "../tests/fixtures/bundle-community";
 import { CommercialMarketView } from "../src/server/commercial-market-view";
 import { CommercialMemberView } from "../src/server/commercial-member-view";
 import type { CommercialMarketLedger } from "../src/server/commercial-market-ledger";
-import { sellerQuote } from "../src/core/credits-policy";
+import { sellerQuote, commercialSaleFeePolicy } from "../src/core/credits-policy";
 import type { Sql } from "postgres";
 /** Only disposable native PostgreSQL and loopback HTTP. No hosted auth bypass. */
 export async function commercialMarketBrowser(
@@ -68,7 +68,7 @@ export async function commercialMarketBrowser(
           }).summary(),
         });
       if (u.pathname === "/api/marketplace/quote")
-        return json(sellerQuote(Number(u.searchParams.get("price"))));
+        return json(sellerQuote(Number(u.searchParams.get("price")), commercialSaleFeePolicy));
       if (u.pathname === "/api/marketplace") {
         const start = performance.now();
         let result = null;

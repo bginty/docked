@@ -4,6 +4,7 @@ import type { SwapChoice } from "@/core/marketplace";
 
 export function MarketSwapOffer({
   cards,
+  fee,
   requested,
   name,
   parent,
@@ -12,6 +13,7 @@ export function MarketSwapOffer({
   send,
 }: {
   cards: SwapChoice[];
+  fee: number;
   requested: string;
   name: string;
   parent?: string;
@@ -26,7 +28,7 @@ export function MarketSwapOffer({
     <details>
       <summary>{parent ? "Make counteroffer" : "Offer a card swap"}</summary>
       <p>
-        You receive {name}. You pay 50 credits only if the other member accepts.
+        You receive {name}. {fee ? `You pay ${fee} credits if the other member accepts.` : "This swap is free."}
       </p>
       <label>
         You give{" "}
@@ -48,7 +50,7 @@ export function MarketSwapOffer({
             kind: "offer-swap",
             offered: give,
             requested,
-            fee: 50,
+            fee,
             ...(parent ? { parent } : {}),
           })
         }

@@ -497,6 +497,9 @@ export type MarketplaceView = ReturnType<typeof marketplaceView> & {
   swapCards?: SwapChoice[];
   swaps?: MemberSwap[];
   purchaseRequired?: boolean;
+  swapFee?: number;
+  seasonalSwaps?: boolean;
+  freePeriodEnd?: string | null;
   swapInboxAvailable?: boolean;
   marketUpdate?: {
     reference: string;

@@ -8,7 +8,7 @@ import {
 } from "../core/commercial-market-command";
 import { commercialCard } from "../core/commercial-presentation";
 import { commercialSports, integer } from "../core/commercial-billing";
-import { sellerQuote, saleFeePolicy } from "../core/credits-policy";
+import { sellerQuote, commercialSaleFeePolicy } from "../core/credits-policy";
 import { digest } from "../core/scoring-engine";
 
 type Access = {
@@ -36,6 +36,10 @@ export class CommercialMarketLedger extends CommercialLedger {
       await tx`select swaps from commercial_billing.market_modes where singleton`;
     if (!release && (!access.tradingEnabled || !modes?.swaps))
       throw new CommercialMarketRejected("Card swaps are paused.");
+    const [period] = await tx`select * from commercial_billing.market_period('swaps')`;
+    const fee = period.revision > 0 ? 0 : 50;
+    if (!release && (!period.is_open || !("fee" in command) || command.fee !== fee))
+      throw new CommercialMarketRejected("The swap period or fee changed. Refresh your offer.");
     const lockCard = async (id: string, owner: string) => {
       const [card] =
         await tx`select c.id from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack
@@ -96,7 +100,7 @@ export class CommercialMarketLedger extends CommercialLedger {
         offer: result.id,
         expires: result.expires,
         status: "OPEN",
-        fee: 50,
+        fee,
       };
     }
     if (!offer || offer.taker !== member)
@@ -116,8 +120,8 @@ export class CommercialMarketLedger extends CommercialLedger {
       );
     if (offer.fee !== command.fee) throw new CommercialMarketRejected("The swap fee changed. Review a new offer.");
     const ref = "swap:" + offer.id;
-    const funding = await this.spend(tx, offer.maker, 50, true);
-    await this.journal(
+    const funding = fee ? await this.spend(tx, offer.maker, fee, true) : [];
+    if (fee) await this.journal(
       tx,
       ref,
       "CREDITS",
@@ -142,13 +146,13 @@ export class CommercialMarketLedger extends CommercialLedger {
       await tx`insert into commercial_billing.ownership_events(card,from_member,to_member,reference) values(${card},${from},${to},${ref})`;
     }
     await this.audit(tx, member, "completed-swap", ref, {
-      fee: 50,
-      payer: offer.maker,
+      fee,
+      payer: fee ? offer.maker : null,
       funding,
       offered: offer.offered,
       requested: offer.requested,
     });
-    return { offer: offer.id, status: "COMPLETED", reference: ref, fee: 50 };
+    return { offer: offer.id, status: "COMPLETED", reference: ref, fee };
   }
 
   async command(member: string, input: unknown, access: Access): Promise<Record<string, any>> {
@@ -212,6 +216,9 @@ export class CommercialMarketLedger extends CommercialLedger {
       await access.party(tx, member);
       if (command.kind !== "cancel-listing") await this.noHold(tx, member);
       let result: Record<string, any>;
+      if ((command.kind === "list" || command.kind === "reprice-listing") &&
+          (command.policy !== undefined || command.price > 40000) && command.policy !== commercialSaleFeePolicy)
+        throw new CommercialMarketRejected("Review the current 5% seller fee before confirming this price.");
       if (command.kind === "list") {
         await this.accounts(tx, [member]);
         const [card] =
@@ -227,13 +234,13 @@ export class CommercialMarketLedger extends CommercialLedger {
         )
           throw new CommercialMarketRejected("This card is already listed.");
         const [row] =
-          await tx`insert into commercial_billing.listings(card,seller,price) values(${command.card},${member},${command.price}) returning id,revision`;
+          await tx`insert into commercial_billing.listings(card,seller,price,fee_policy) values(${command.card},${member},${command.price},${commercialSaleFeePolicy}) returning id,revision`;
         result = {
           listing: row.id,
           card: command.card,
           status: "OPEN",
           revision: row.revision,
-          ...sellerQuote(command.price),
+          ...sellerQuote(command.price, commercialSaleFeePolicy),
         };
       } else {
         const [listing] =
@@ -268,13 +275,13 @@ export class CommercialMarketLedger extends CommercialLedger {
             const [owned] =
               await tx`select id from commercial_billing.cards where id=${listing.card} and owner_id=${member} and not locked for update`;
             if (!owned) throw new CommercialMarketRejected("Card unavailable.");
-            await tx`update commercial_billing.listings set price=${command.price},revision=revision+1 where id=${listing.id}`;
+            await tx`update commercial_billing.listings set price=${command.price},fee_policy=${commercialSaleFeePolicy},revision=revision+1 where id=${listing.id}`;
             result = {
               listing: listing.id,
               card: listing.card,
               status: "OPEN",
               revision: listing.revision + 1,
-              ...sellerQuote(command.price),
+              ...sellerQuote(command.price, commercialSaleFeePolicy),
             };
           }
         } else {
@@ -294,7 +301,7 @@ export class CommercialMarketLedger extends CommercialLedger {
             >[0],
             false,
           );
-          const quote = sellerQuote(integer(listing.price));
+          const quote = sellerQuote(integer(listing.price), listing.fee_policy);
           if (command.kind === "review-buy") {
             result = {
               review: envelope.request,
@@ -315,8 +322,8 @@ export class CommercialMarketLedger extends CommercialLedger {
               accepted.card !== listing.card ||
               accepted.revision !== listing.revision ||
               accepted.price !== quote.price ||
-              accepted.policy !== saleFeePolicy ||
-              command.policy !== saleFeePolicy ||
+              accepted.policy !== quote.policy ||
+              command.policy !== quote.policy ||
               command.expectedPrice !== quote.price ||
               !Number.isSafeInteger(accepted.expires) ||
               accepted.expires <= Date.now() ||
@@ -354,7 +361,7 @@ export class CommercialMarketLedger extends CommercialLedger {
         kind: command.kind,
         commandDigest,
         result,
-        policy: saleFeePolicy,
+        policy: result.policy ?? result.receipt?.policy ?? null,
       });
       return result;
     }).catch((error: unknown) => {

@@ -2,6 +2,7 @@ import { ownerMarketplace } from "@/server/owner-marketplace";
 import { OwnerMarketplace } from "@/components/owner-marketplace";
 import { AdminShell } from "@/components/admin-shell";
 import { requireRole } from "@/server/auth";
+import { OwnerMarketPeriods } from "@/components/owner-market-periods";
 import { notFound } from "next/navigation";
 import "../../owner-marketplace.css";
 export const dynamic = "force-dynamic";
@@ -9,7 +10,9 @@ export const metadata = {
   title: "Marketplace controls",
   robots: { index: false, follow: false },
 };
-export default async function MarketplaceAdmin() {
+export default async function MarketplaceAdmin({ searchParams }: {
+  searchParams: Promise<{ result?: string }>;
+}) {
   try {
     await requireRole(["owner"]);
   } catch {
@@ -22,6 +25,7 @@ export default async function MarketplaceAdmin() {
     return (
       <AdminShell role="owner" displayName="Owner" active="marketplace">
         <h1>Commercial Marketplace oversight</h1>
+        <OwnerMarketPeriods result={(await searchParams).result} />
         <p>
           Review customer restrictions and payment or refund issues in
           Commercial operations.

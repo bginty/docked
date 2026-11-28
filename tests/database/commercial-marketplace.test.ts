@@ -14,7 +14,7 @@ import {
   standingMarketplaceTrading,
 } from "../../src/core/commercial-billing";
 import { rarityRule } from "../../src/core/card-rarity";
-import { saleFeePolicy } from "../../src/core/credits-policy";
+import { commercialSaleFeePolicy as saleFeePolicy } from "../../src/core/credits-policy";
 import { commercialMarketBrowser } from "../../scripts/commercial-market-browser";
 
 test(
@@ -641,7 +641,7 @@ test(
       );
       await t.test(
         "opened promotional cards sell and swap without creating credits or copies",
-        async () => {
+        async (promoTest) => {
           // This fixture also funds a wallet and issues an Owner award.
           await native`update commercial_billing.control set approvals=approvals || '{"validUntil":"2099-01-01T00:00:00Z"}'::jsonb`;
           const owner = randomUUID(),
@@ -773,6 +773,63 @@ test(
           const shop = new CommercialMemberView(ledger, d.user, async () => {});
           assert.equal((await shop.packs()).wallet.spendable, afterRefund.spendable);
           assert.deepEqual(await copies(), original);
+
+          await promoTest.test("seasonal free exchanges, owner controls and uncapped commercial settlement", async () => {
+            const [a, b] = unfunded;
+            const dates = await native`select
+              ((now() at time zone 'Australia/Sydney')::date)::text today,
+              ((now() at time zone 'Australia/Sydney')::date+1)::text tomorrow`;
+            const {today, tomorrow} = dates[0];
+            const schedule = (revision: number, enabled: boolean, start = today, who = owner, aal = "aal2") =>
+              sql!.begin(async raw => {
+                const tx = raw as unknown as Sql;
+                await tx`set local role docked_app`;
+                await tx`select set_config('request.jwt.claim.sub',${who},true),
+                  set_config('request.jwt.claims',${JSON.stringify({sub: who, session_id: who === owner ? session : sessions[who], aal})},true)`;
+                const [r] = await tx`select private.owner_market_period('swaps',${revision},${enabled},${start}::date,${tomorrow}::date) p`;
+                return r.p;
+              });
+            await assert.rejects(schedule(0, true, today, a), /Owner MFA/);
+            await assert.rejects(schedule(0, true, today, owner, "aal1"), /Owner MFA/);
+            assert.equal((await schedule(0, true, tomorrow)).is_open, false);
+            assert.equal((await schedule(1, true)).is_open, true);
+            await assert.rejects(schedule(1, false), /reload/);
+            assert.equal((await view(a).read({sport: "nfl"})).purchaseRequired, false);
+            const bAward = await awardFor(b);
+            const bPack = await ledger.openPack(b, bAward.packs[0].id, async () => {});
+            const aCard = freePack.cards[0].id, bCard = bPack.cards[0].id;
+            const aList = { ...list, card: aCard, price: 80000 };
+            await assert.rejects(command(a, aList), /Review the current/);
+            const listing = await command(a, {...aList, policy: saleFeePolicy});
+            assert.equal(listing.fee, 4000);
+            const proposed = {kind:"offer-swap", offered:bCard, requested:aCard, fee:0};
+            await assert.rejects(command(b, {...proposed, fee:50}), /fee changed/i);
+            const beforeClose = await command(b, proposed);
+            assert.equal((await schedule(2, false)).is_open, false);
+            assert.equal((await view(a).read({sport:"nfl"})).purchaseRequired, true);
+            assert.equal((await view(d.other).read({sport:"nfl"})).offersEnabled, false);
+            await assert.rejects(command(a,{kind:"accept-swap",offer:beforeClose.offer,fee:0}), /period/i);
+            await schedule(3, true);
+            await assert.rejects(command(a,{kind:"accept-swap",offer:beforeClose.offer,fee:0}), /no longer open/);
+            const offer = await command(b, proposed);
+            const req = randomUUID();
+            const accept = {kind:"accept-swap",offer:offer.offer,fee:0};
+            assert.equal((await command(a,accept,req)).fee, 0);
+            assert.equal((await command(a,accept,req)).fee, 0);
+            assert.equal((await native`select count(*)::int n from commercial_billing.journals where id=${"swap:"+offer.offer}`)[0].n, 0);
+            assert.equal((await native`select count(*)::int n from commercial_billing.ownership_events where reference=${"swap:"+offer.offer}`)[0].n, 2);
+            const buyer = outsider;
+            for (let i=0; i<18; i++) await fundMember(buyer, "-season-"+i);
+            const large = await command(b,{...aList,policy:saleFeePolicy});
+            const review = await command(buyer,{kind:"review-buy",listing:large.listing});
+            const sold = await command(buyer,{...buy(review),listing:large.listing,expectedPrice:80000,policy:saleFeePolicy});
+            assert.equal(sold.receipt.net, 76000);
+            assert.equal(sold.receipt.fee, 4000);
+            assert.equal((await native`select amount::int amount from commercial_billing.lines where journal=${"sale:"+large.listing} and account='system:sale-fees'`)[0].amount,4000);
+            await schedule(4, false);
+            assert.equal((await view(buyer).read({sport:"nfl"})).tradingEnabled,true);
+            assert.equal((await view(buyer).read({sport:"nfl"})).offersEnabled,false);
+          });
         },
       );
       await native`update auth.sessions set not_after=now()-interval '1 second' where id=${sessions[d.user]}`;

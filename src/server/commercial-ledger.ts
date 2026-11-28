@@ -20,7 +20,7 @@ import {
 } from "../core/commercial-billing";
 import { drawPackRarity } from "../core/card-economy";
 import { rarityRule } from "../core/card-rarity";
-import { sellerQuote } from "../core/credits-policy";
+import { sellerQuote, commercialSaleFeePolicy } from "../core/credits-policy";
 import { digest } from "../core/scoring-engine";
 import { commercialCardSnapshot } from "../core/commercial-presentation";
 import { hasRequiredPackSupply } from "../core/commercial-pack-supply";
@@ -838,7 +838,7 @@ export class CommercialLedger {
         await tx`select c.* from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack where c.id=${card} and c.owner_id=${member} and not c.locked and ${eligibleMarketPack(tx, this.environment)} for update of c`;
       if (!c) throw Error("Owned, opened, unlocked card required");
       const [listing] =
-        await tx`insert into commercial_billing.listings(card,seller,price) values(${card},${member},${price}) returning id`;
+        await tx`insert into commercial_billing.listings(card,seller,fee_policy,price) values(${card},${member},${commercialSaleFeePolicy},${price}) returning id`;
       return listing;
     });
   }
@@ -894,7 +894,7 @@ export class CommercialLedger {
     const [card] =
       await tx`select c.id from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack where c.id=${l.card} and c.owner_id=${l.seller} and not c.locked and ${eligibleMarketPack(tx, this.environment)} for update of c`;
     if (!card) throw Error("Card unavailable");
-    const quote = sellerQuote(price),
+    const quote = sellerQuote(price, l.fee_policy),
       funding = await this.spend(tx, member, price, true);
     let fee = quote.fee;
     for (const [n, part] of funding.entries()) {

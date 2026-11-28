@@ -25,11 +25,15 @@ export const creditsPolicy = {
   })),
 } as const;
 export const saleFeePolicy = "credit-sale-5pct-cap2000-v2";
-export function sellerQuote(price: number) {
+export const commercialSaleFeePolicy = "credit-sale-5pct-v3";
+export function sellerQuote(price: number, policy: string = saleFeePolicy) {
   if (!Number.isSafeInteger(price) || price < 1 || price > 1_000_000_000)
     throw Error("Invalid integer credit price");
-  const fee = Math.min(2000, Number((BigInt(price) * 5n + 50n) / 100n));
-  return { price, fee, net: price - fee, policy: saleFeePolicy };
+  if (policy !== saleFeePolicy && policy !== commercialSaleFeePolicy)
+    throw Error("Unknown sale fee policy");
+  const rounded = Number((BigInt(price) * 5n + 50n) / 100n);
+  const fee = policy === commercialSaleFeePolicy ? rounded : Math.min(2000, rounded);
+  return { price, fee, net: price - fee, policy };
 }
 
 /** Owner-approved 16 Oct 2026: combined offers charge the higher of the

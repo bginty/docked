@@ -1,3 +1,4 @@
+import { commercialSaleFeePolicy } from "../../src/core/credits-policy";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -146,4 +147,10 @@ test("two members: shared feed, in-place versioned price, cancel/relist, sale jo
   );
   assert.throws(() => run(2, { ...command, review: undefined }), /sold/);
   validateCredits(s);
+});
+
+test("commercial sale fees remain five percent above the former cap", () => {
+  for (const [price, fee] of [[1, 0], [10, 1], [40000, 2000], [40010, 2001], [80000, 4000], [1000000000, 50000000]]) {
+    assert.deepEqual(sellerQuote(price, commercialSaleFeePolicy), {price, fee, net: price - fee, policy: commercialSaleFeePolicy});
+  }
 });

@@ -299,6 +299,9 @@ export function PublicOwnerDashboard({
           )}
           <Link href="/admin/pack-awards">Award packs</Link>
           <Link href="/admin/weekly-prizes">Set weekly prizes</Link>
+          {process.env.DOCKED_COMMERCIAL_MARKETPLACE === "true" && (
+            <Link href="/admin/marketplace">Manage trade periods</Link>
+          )}
           <Link href="/admin/commercial-billing">Billing and refunds</Link>
           <Link href="/admin/incidents">Operational incidents</Link>
         </nav>

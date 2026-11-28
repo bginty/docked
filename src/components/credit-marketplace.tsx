@@ -250,7 +250,8 @@ function MemberMarketplace({ member }: { member: string }) {
             : "Docked Credits · Test credits have no cash value."}
         </p>
       </header>
-      {data?.purchaseRequired && <p role="status">To sell or trade cards, first buy Docked Credits in the app. Both members need a verified purchase. A completed swap costs the proposer 50 credits.</p>}
+      {data?.seasonalSwaps && <p role="status">{data.freePeriodEnd ? `Free trade through ${data.freePeriodEnd} (Sydney). Eligible members can trade without a prior purchase.` : "Card swaps are closed until the next trade period."}</p>}
+      {data?.purchaseRequired && <p role="status">To sell or trade cards, first buy Docked Credits in the app. Both members need a verified purchase.</p>}
       <nav
         className="period-tabs market-tabs"
         aria-label="Marketplace sections"
@@ -473,7 +474,7 @@ function MemberMarketplace({ member }: { member: string }) {
                           void send({
                             kind: "accept-swap",
                             offer: s.id,
-                            fee: 50,
+                            fee: s.fee,
                           })
                         }
                       >
@@ -481,6 +482,7 @@ function MemberMarketplace({ member }: { member: string }) {
                       </button>
                       <MarketSwapOffer
                         cards={data.swapCards ?? []}
+                fee={data.swapFee ?? 50}
                         requested={s.received.id}
                         name={s.received.name}
                         parent={s.id}
@@ -687,8 +689,7 @@ function MemberMarketplace({ member }: { member: string }) {
       <details className="market-help">
         <summary>Fees & selling</summary>
         <p>
-          A 5% selling fee is deducted when your card sells, capped at 2,000
-          credits per sale. There’s no minimum fee. Buyers pay the listed price.
+          {commercialSurface ? "Docked charges 5% when your card sells." : "A 5% selling fee is deducted when your card sells, capped at 2,000 credits per sale."} There’s no minimum fee. Buyers pay the listed price.
         </p>
         <p>
           Sell a card for 1,000 credits: the fee is 50 credits and you receive
@@ -734,6 +735,7 @@ function MemberMarketplace({ member }: { member: string }) {
           {!selected.own && data?.offersEnabled && (
             <MarketSwapOffer
               cards={data.swapCards ?? []}
+                fee={data.swapFee ?? 50}
               key={selected.card.id + (params.get("give") ?? "")}
               initialCard={params.get("give") ?? undefined}
               requested={selected.card.id}

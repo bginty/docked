@@ -127,7 +127,8 @@ export function useMarketCommand(
   };
   return { busy, error, pending, send };
 }
-export function FeeBreakdown({ price }: { price: number }) {
+export function FeeBreakdown({ price, onQuote }: { price: number; onQuote?: (q: ReturnType<typeof sellerQuote>) => void }) {
+  const { commercialSurface } = useEnvironmentPresentation();
   const [quote, setQuote] = useState<ReturnType<typeof sellerQuote> | null>(
     null,
   );
@@ -148,7 +149,7 @@ export function FeeBreakdown({ price }: { price: number }) {
         .then(async (r) => {
           if (!r.ok) throw Error();
           const next = await r.json();
-          if (!controller.signal.aborted) setQuote(next);
+          if (!controller.signal.aborted) { setQuote(next); onQuote?.(next); }
         })
         .catch(() => {
           if (!controller.signal.aborted) setError(true);
@@ -158,7 +159,7 @@ export function FeeBreakdown({ price }: { price: number }) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [price, valid, retry]);
+  }, [price, valid, retry, onQuote]);
   return (
     <>
       <dl className="market-fees">
@@ -176,7 +177,7 @@ export function FeeBreakdown({ price }: { price: number }) {
         </div>
       </dl>
       <p className="market-fee-note">
-        No minimum fee · capped at 2,000 credits
+        {commercialSurface ? "5% seller fee, rounded to the nearest whole credit." : "No minimum fee · capped at 2,000 credits"}
       </p>
       {valid && !q && !error && <p role="status">Updating estimate…</p>}
       {error && (
@@ -296,8 +297,12 @@ function ListingForm({
     });
     onSaved?.();
   });
+  const { commercialSurface } = useEnvironmentPresentation();
+  const [estimate, setEstimate] = useState<ReturnType<typeof sellerQuote> | null>(null);
   const value = /^\d+$/.test(price) ? Number(price) : NaN,
     valid = Number.isSafeInteger(value) && value >= 1 && value <= 1_000_000_000;
+  const confirmed = !!estimate && estimate.price === value;
+  const policy = commercialSurface && confirmed ? { policy: estimate.policy } : {};
   const restriction = !own
     ? "Only the current owner can sell this card."
     : !listing && own.listed
@@ -355,19 +360,21 @@ function ListingForm({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (valid && !restriction)
+          if (confirmed && valid && !restriction)
             void send(
               listing
                 ? {
                     kind: "reprice-listing",
                     listing: listing.id,
                     price: value,
+                    ...policy,
                     expectedRevision: listing.revision,
                   }
                 : {
                     kind: "list",
                     card: card.id,
                     price: value,
+                    ...policy,
                     preference: "sell",
                   },
             );
@@ -393,7 +400,7 @@ function ListingForm({
             Enter a whole-credit price from 1 to 1,000,000,000.
           </p>
         )}
-        <FeeBreakdown price={value} />
+        <FeeBreakdown price={value} onQuote={setEstimate} />
         {restriction && <p role="alert">{restriction}</p>}
         {error && <p role="alert">{error}</p>}
         {pending && !busy ? (
@@ -416,7 +423,7 @@ function ListingForm({
             </button>
             <button
               className="button primary"
-              disabled={busy || !valid || !!restriction}
+              disabled={busy || !confirmed || !valid || !!restriction}
             >
               {busy ? "Confirming…" : listing ? "Save price" : "List card"}
             </button>
