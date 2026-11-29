@@ -9,6 +9,8 @@ import { CommercialMemberView } from "../src/server/commercial-member-view";
 import type { CommercialMarketLedger } from "../src/server/commercial-market-ledger";
 import { sellerQuote, commercialSaleFeePolicy } from "../src/core/credits-policy";
 import type { Sql } from "postgres";
+import { readConversations, writeConversation } from "../src/server/market-conversation";
+import { conversationInput } from "../src/core/market-conversation";
 /** Only disposable native PostgreSQL and loopback HTTP. No hosted auth bypass. */
 export async function commercialMarketBrowser(
   ledger: CommercialMarketLedger,
@@ -19,6 +21,7 @@ export async function commercialMarketBrowser(
   listing: string,
   swapTargetCard: string,
   coreOnly = false,
+  privateOnly = false,
 ) {
   assert.equal(ledger.environment, "acceptance");
   assert.equal(
@@ -85,7 +88,7 @@ export async function commercialMarketBrowser(
           result = await ledger.command(
             member,
             JSON.parse(Buffer.concat(chunks).toString()),
-            access(member),
+            {...access(member),privateOffers:privateOnly},
           );
         } else assert.equal(req.method, "GET");
         const state = await new CommercialMarketView(
@@ -97,6 +100,33 @@ export async function commercialMarketBrowser(
         ).read(Object.fromEntries(u.searchParams));
         timings.push(Math.round(performance.now() - start));
         return json({ state, result });
+      }
+      if (privateOnly && u.pathname === "/api/marketplace/conversations") {
+        const result = await ledger.sql.begin(async (raw) => {
+          const tx = raw as unknown as Sql;
+          await access(member).actor(tx);
+          if (req.method === "GET")
+            return readConversations(
+              tx,
+              member,
+              { terms: version, privacy: version },
+              u.searchParams.get("room") ?? undefined,
+            );
+          assert.equal(req.method, "POST");
+          assert.equal(req.headers.origin, origin);
+          const chunks: Buffer[] = [];
+          for await (const c of req) chunks.push(c);
+          return writeConversation(
+            tx,
+            member,
+            ledger.environment,
+            conversationInput.parse(
+              JSON.parse(Buffer.concat(chunks).toString()),
+            ),
+            access(member).party,
+          );
+        });
+        return json({ member, result });
       }
       if (u.pathname === "/fixture.js") {
         res.setHeader("Content-Type", "text/javascript");
@@ -163,6 +193,75 @@ export async function commercialMarketBrowser(
           ? route.continue()
           : route.abort(),
       );
+    }
+    if (privateOnly) {
+      const starting = (await ledger.wallet(buyer)).balance;
+      await buyerPage.goto(
+        origin + "/fantasy/market?sport=nfl&listing=" + listing,
+      );
+      await buyerPage
+        .getByRole("button", { name: "Message seller", exact: true })
+        .click();
+      await buyerPage
+        .getByLabel("Message", { exact: true })
+        .fill("Would you take 800 credits?");
+      await buyerPage
+        .getByRole("button", { name: "Send message", exact: true })
+        .click();
+      await expect(
+        buyerPage.getByText("Would you take 800 credits?", { exact: true }),
+      ).toBeVisible();
+      await sellerPage.goto(origin + "/fantasy/market?sport=nfl");
+      await sellerPage
+        .getByRole("button", { name: "Marketplace messages", exact: true })
+        .click();
+      await sellerPage
+        .locator(".market-thread-link")
+        .filter({ hasText: "Open listing" })
+        .first()
+        .click();
+      await expect(
+        sellerPage.getByText("Would you take 800 credits?", { exact: true }),
+      ).toBeVisible();
+      await sellerPage
+        .getByText("Offer this buyer a private price", { exact: true })
+        .click();
+      await sellerPage.getByLabel("Private price in credits").fill("800");
+      await sellerPage
+        .getByRole("button", { name: "Confirm private price" })
+        .click();
+      await expect(
+        sellerPage.getByText("800 credits · private offer", { exact: true }),
+      ).toBeVisible();
+      await buyerPage.bringToFront();
+      await buyerPage
+        .getByRole("button", { name: "Review private purchase" })
+        .click({ timeout: 45000 });
+      await expect(
+        buyerPage.getByText("You pay 800 Docked Credits."),
+      ).toBeVisible();
+      await expect(
+        buyerPage.getByRole("button", {
+          name: "Confirm purchase",
+          exact: true,
+        }),
+      ).toBeEnabled();
+      assert.equal((await ledger.wallet(buyer)).balance, starting);
+      await buyerPage.screenshot({
+        path: output + "/private-purchase-review.png",
+      });
+      await buyerPage
+        .getByRole("button", { name: "Confirm purchase", exact: true })
+        .click();
+      await expect(
+        buyerPage.getByRole("button", {
+          name: "Continue Browsing",
+          exact: true,
+        }),
+      ).toBeVisible();
+      assert.equal((await ledger.wallet(buyer)).balance, starting - 800);
+      assert.deepEqual(errors, []);
+      return;
     }
     if (coreOnly) {
       await sellerPage.goto(origin + "/fantasy/cards?sport=nfl");

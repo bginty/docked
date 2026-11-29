@@ -16,6 +16,8 @@ import { BillingOpsMonitor } from "./billing-ops-monitor";
 import type { Sql } from "postgres";
 import { CommercialMarketView } from "./commercial-market-view";
 import { CommercialMarketRejected } from "./commercial-market-ledger";
+import { readConversations, writeConversation } from "./market-conversation";
+import type { ConversationInput } from "../core/market-conversation";
 /** Ordinary authenticated member; body never contains a customer, balance, price
  * or credited amount. TEST admission and synthetic identities are not reused. */
 export class CommercialRateLimit extends Error {}
@@ -95,6 +97,29 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
   };
   return {
     member: who.user.id,
+    conversation: async (
+      input?: ConversationInput,
+      room?: string,
+      before?: string,
+    ) => {
+      if (!marketEnabled || process.env.DOCKED_MARKET_CONVERSATIONS !== "true")
+        throw Error("Conversations disabled");
+      if (input) assertTransactionIdentity();
+      return ledger.sql.begin(async (raw) => {
+        const tx = raw as unknown as Sql;
+        await marketActor(tx);
+        await marketParty(tx, who.user.id);
+        if (input)
+          return writeConversation(
+            tx,
+            who.user.id,
+            ledger.environment,
+            input,
+            marketParty,
+          );
+        return readConversations(tx, who.user.id, versions, room, before);
+      });
+    },
     rewardSession: async <T>(work: (tx: Sql, member: string) => Promise<T>) => {
       if (isolatedReadOnly || acceptance) throw Error("Public reward member required");
       return ledger.sql.begin(async (raw) => {
@@ -136,6 +161,7 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
         actor: marketActor,
         party: marketParty,
         tradingEnabled: marketEnabled,
+        privateOffers: process.env.DOCKED_MARKET_CONVERSATIONS === "true",
       });
     },
     wallet: () => ledger.wallet(who.user.id),

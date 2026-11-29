@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavigationShortcut } from "./navigation-shortcut";
 import { MarketSwapOffer, SwapCardFace } from "./market-swap-offer";
+import { MarketConversations } from "./market-conversations";
 import type { MarketplaceView } from "@/core/marketplace";
 import { boundedFetch } from "@/core/bounded-request";
 import { rarities, rarityLabel } from "@/core/card-rarity";
@@ -27,6 +28,9 @@ type Review = {
   net: number;
   policy: string;
   expires: number;
+  privateOffer?: string;
+  availableCredits?: number;
+  cardSnapshot?: { name: string; serial: number };
 };
 const tabs = [
   ["browse", "Browse"],
@@ -41,6 +45,7 @@ export function Marketplace({ member }: { member: string }) {
 }
 function MemberMarketplace({ member }: { member: string }) {
   const { commercialSurface } = useEnvironmentPresentation();
+  const [chat, setChat] = useState<{ target?: { listing: string; name: string } } | null>(null);
   const [acquisition, setAcquisition] = useState<CompletedAcquisition | null>(
     null,
   );
@@ -136,7 +141,7 @@ function MemberMarketplace({ member }: { member: string }) {
           },
       );
     }
-    if (c.kind === "review-buy") setReview(r as Review);
+    if (c.kind === "review-buy") setReview({ ...r, availableCredits: confirmed.wallet.spendable } as Review);
     else {
       if (c.kind === "offer-swap" && r.status === "OPEN") {
         const inbox = new URLSearchParams({ sport, tab: "swaps" });
@@ -294,6 +299,14 @@ function MemberMarketplace({ member }: { member: string }) {
             </button>
           ))}
       </nav>
+      {data?.conversationsEnabled && (
+        <button className="button" onClick={() => setChat({})}>
+          Marketplace messages
+        </button>
+      )}
+      {!selected && commandError && !pending && (
+        <p role="alert">{commandError}</p>
+      )}
       {data?.marketUpdate && (
         <p role="status" className="market-private-update">
           {data.marketUpdate.kind === "sale"
@@ -726,7 +739,7 @@ function MemberMarketplace({ member }: { member: string }) {
           }}
         />
       )}
-      {selected && (
+      {selected && !chat && !review?.privateOffer && (
         <FantasySheet
           title={selected.card.name}
           historyEntry
@@ -744,6 +757,18 @@ function MemberMarketplace({ member }: { member: string }) {
             {rarityLabel(selected.card.tier)} · {cardIdentity(selected.card)}
           </p>
           <p>Seller: {selected.seller}</p>
+          {!selected.own && data?.conversationsEnabled && (
+            <button
+              className="button"
+              onClick={() =>
+                setChat({
+                  target: { listing: selected.id, name: selected.card.name },
+                })
+              }
+            >
+              Message seller
+            </button>
+          )}
           {commercialSurface && selected.card.tier === "CORE" ? <p>Swap only</p> : <><strong className="market-price">
             {(review?.price ?? selected.price).toLocaleString()} Docked Credits
           </strong>
@@ -835,6 +860,52 @@ function MemberMarketplace({ member }: { member: string }) {
               )}
             </>
           )}
+        </FantasySheet>
+      )}
+      {chat && (
+        <MarketConversations
+          member={member}
+          target={chat.target}
+          close={() => setChat(null)}
+          review={(listing, privateOffer) => {
+            setChat(null);
+            close();
+            void send({ kind: "review-buy", listing, privateOffer });
+          }}
+        />
+      )}
+      {review?.privateOffer && (
+        <FantasySheet
+          title="Confirm private purchase"
+          onClose={() => setReview(null)}
+        >
+          <h3>
+            {review.cardSnapshot?.name} · Copy #{review.cardSnapshot?.serial}
+          </h3>
+          <p>You pay {review.price.toLocaleString()} Docked Credits.</p>
+          <p>
+            Available at review: {review.availableCredits?.toLocaleString()}{" "}
+            credits
+          </p>
+          <button
+            className="button primary"
+            disabled={
+              busy || !!pending || (review.availableCredits ?? 0) < review.price
+            }
+            onClick={() =>
+              void send({
+                kind: "buy",
+                listing: review.listing,
+                review: review.review,
+                privateOffer: review.privateOffer,
+                expectedPrice: review.price,
+                policy: review.policy,
+                confirmed: true,
+              })
+            }
+          >
+            Confirm purchase
+          </button>
         </FantasySheet>
       )}
       {card && <CollectibleViewer card={card} onClose={() => setCard(null)} />}

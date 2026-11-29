@@ -618,3 +618,11 @@
     max-width: 200px;
   }
 }
+.market-thread-link { display:grid; width:100%; text-align:left; gap:.25rem; margin-block:.4rem; }
+.market-thread-link span,.market-chat-note small { color:var(--muted,#b9cadd); font-size:.8rem; }
+.market-conversation-log { display:grid; gap:.55rem; max-height:45dvh; overflow:auto; }
+.market-chat-note { justify-self:start; min-width:0; max-width:88%; padding:.65rem .85rem; border-radius:12px; background:#152940; overflow-wrap:anywhere; }
+.market-chat-note[data-mine=true] { justify-self:end; background:#153d62; }
+.market-chat-note p { margin:.2rem 0; white-space:pre-wrap; }
+.market-chat-note strong,.market-chat-note small { display:block; }
+.market-chat-note summary { font-size:.8rem; cursor:pointer; }

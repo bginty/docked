@@ -10,9 +10,11 @@ import { commercialCard } from "../core/commercial-presentation";
 import { commercialSports, integer } from "../core/commercial-billing";
 import { sellerQuote, commercialSaleFeePolicy } from "../core/credits-policy";
 import { digest } from "../core/scoring-engine";
+import { confirmedSellerPrice, ConversationUnavailable } from "./market-conversation";
 
 type Access = {
   tradingEnabled: boolean;
+  privateOffers?: boolean;
   /** Recheck verified session and set its claims on this exact transaction. */
   actor(tx: Sql): Promise<void>;
   /** Both parties' live eligibility and block visibility, evaluated in SQL. */
@@ -313,10 +315,22 @@ export class CommercialMarketLedger extends CommercialLedger {
             >[0],
             false,
           );
-          const quote = sellerQuote(integer(listing.price), listing.fee_policy);
+          const privateOffer = command.privateOffer;
+          if (privateOffer && !access.privateOffers)
+            throw new CommercialMarketRejected(
+              "Private offers are unavailable.",
+            );
+          const price = privateOffer
+            ? await confirmedSellerPrice(tx, member, privateOffer, listing.id)
+            : integer(listing.price);
+          const quote = sellerQuote(
+            price,
+            privateOffer ? commercialSaleFeePolicy : listing.fee_policy,
+          );
           if (command.kind === "review-buy") {
             result = {
               review: envelope.request,
+              ...(privateOffer ? { privateOffer } : {}),
               listing: listing.id,
               card: listing.card,
               revision: listing.revision,
@@ -333,6 +347,7 @@ export class CommercialMarketLedger extends CommercialLedger {
               accepted?.listing !== listing.id ||
               accepted.card !== listing.card ||
               accepted.revision !== listing.revision ||
+              accepted.privateOffer !== privateOffer ||
               accepted.price !== quote.price ||
               accepted.policy !== quote.policy ||
               command.policy !== quote.policy ||
@@ -344,12 +359,18 @@ export class CommercialMarketLedger extends CommercialLedger {
               throw new CommercialMarketRejected(
                 "Purchase review changed or expired; review the current listing again.",
               );
+            // The seller's immutable offer and buyer's reviewed confirmation bind this adjustment.
+            // Both updates commit together. Other buyers can only see the public ask or a closed sale.
+            if (privateOffer) {
+              await tx`update commercial_billing.listings set price=${price},fee_policy=${commercialSaleFeePolicy},
+                revision=revision+1 where id=${listing.id}`;
+            }
             const sale = await this.settleListing(
               tx,
               member,
               listing.id,
               quote.price,
-              listing.revision,
+              listing.revision + (privateOffer ? 1 : 0),
               async (transaction) => access.actor(transaction),
             );
             const [settled] =
@@ -361,6 +382,9 @@ export class CommercialMarketLedger extends CommercialLedger {
               ...sale,
               receipt: {
                 reference: "sale:" + listing.id,
+                ...(privateOffer
+                  ? { privateOffer, askingPrice: integer(listing.price) }
+                  : {}),
                 at: new Date(settled.sold_at).getTime(),
                 ...quote,
                 cardSnapshot: snapshot,
@@ -377,6 +401,7 @@ export class CommercialMarketLedger extends CommercialLedger {
       });
       return result;
     }).catch((error: unknown) => {
+      if (error instanceof ConversationUnavailable) throw new CommercialMarketRejected(error.message);
       if (error instanceof Error && error.message === "Verified in-app credit purchase required for each trading member")
         throw new CommercialMarketRejected("Both members need a verified in-app credit purchase to trade.");
       throw error;

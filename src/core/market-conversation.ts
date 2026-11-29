@@ -1,0 +1,57 @@
+import { z } from "zod";
+import { messageText } from "./locker-room";
+
+export const conversationInput = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("message"),
+    listing: z.uuid(),
+    room: z.uuid().optional(),
+    request: z.uuid(),
+    body: messageText.refine((text) => text.length > 0),
+  }),
+  z.strictObject({
+    kind: z.literal("price"),
+    room: z.uuid(),
+    request: z.uuid(),
+    price: z.number().int().positive().max(1_000_000_000),
+    revision: z.number().int().positive(),
+  }),
+  z.strictObject({
+    kind: z.literal("withdraw"),
+    room: z.uuid(),
+    request: z.uuid(),
+  }),
+  z.strictObject({
+    kind: z.enum(["report", "block"]),
+    message: z.uuid(),
+    reason: z.enum(["spam", "scam", "harassment", "privacy", "other"]),
+  }),
+]);
+export type ConversationInput = z.infer<typeof conversationInput>;
+export interface MarketConversation {
+  id: string;
+  listing: string;
+  name: string;
+  serial: number;
+  selling: boolean;
+  otherName: string;
+  sport: "afl" | "nfl" | "nrl";
+  asking: number;
+  revision: number;
+  open: boolean;
+  updated: string;
+}
+export interface MarketMessage {
+  id: string;
+  mine: boolean;
+  kind: "message" | "price" | "withdraw";
+  body: string | null;
+  price: number | null;
+  active: boolean;
+  sent: string;
+}
+export interface ConversationView {
+  rooms: MarketConversation[];
+  messages: MarketMessage[];
+  more: boolean;
+}

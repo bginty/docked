@@ -510,6 +510,7 @@ export type MarketplaceView = ReturnType<typeof marketplaceView> & {
   seasonalSwaps?: boolean;
   freePeriodEnd?: string | null;
   swapInboxAvailable?: boolean;
+  conversationsEnabled?: boolean;
   marketUpdate?: {
     reference: string;
     kind: "sale" | "swap" | "offer";

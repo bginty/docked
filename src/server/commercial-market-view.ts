@@ -252,6 +252,7 @@ export class CommercialMarketView {
           seasonalSwaps: period.revision > 0,
           freePeriodEnd: period.revision && period.is_open ? period.last_day : null,
           swapInboxAvailable: hasSwaps,
+          conversationsEnabled: this.tradingGate && process.env.DOCKED_MARKET_CONVERSATIONS === "true",
           marketUpdate: notice
             ? {
                 reference: notice.reference,

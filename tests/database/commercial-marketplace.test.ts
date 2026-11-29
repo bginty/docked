@@ -4,6 +4,8 @@ import { randomUUID, randomBytes, createHash } from "node:crypto";
 import postgres, { type Sql } from "postgres";
 import { multiSportDatabase } from "../fixtures/multi-sport-db";
 import { CommercialMarketLedger } from "../../src/server/commercial-market-ledger";
+import { readConversations, writeConversation } from "../../src/server/market-conversation";
+import { conversationInput } from "../../src/core/market-conversation";
 import { CommercialMarketView } from "../../src/server/commercial-market-view";
 import { CommercialMemberView } from "../../src/server/commercial-member-view";
 import {
@@ -831,6 +833,16 @@ test(
               assert.equal(Number(saved?.serial),card.serial);
             }
             const waitingCore = await command(a,{kind:"list-core-swap",card:aCore[1].id});
+            const coreChat = await sql!.begin(async raw => {
+              const tx = raw as unknown as Sql;
+              await access(b).actor(tx);
+              return writeConversation(tx, b, "acceptance", {kind:"message", request:randomUUID(), listing:waitingCore.listing, body:"Would you swap for another Core midfielder?"}, access(b).party);
+            });
+            await assert.rejects(sql!.begin(async raw => {
+              const tx = raw as unknown as Sql;
+              await access(a).actor(tx);
+              return writeConversation(tx, a, "acceptance", {kind:"price", request:randomUUID(), room:coreChat.room!, price:10, revision:1}, access(a).party);
+            }), /sale listing/i);
             const waitingOffer = await command(b,{kind:"offer-swap",offered:bCore[1].id,requested:aCore[1].id,fee:0});
             await assert.rejects(schedule(1, false), /reload/);
             assert.equal((await view(a).read({sport: "nfl"})).purchaseRequired, false);
@@ -899,6 +911,248 @@ test(
             assert.equal((await view(buyer).read({sport:"nfl"})).tradingEnabled,true);
             assert.equal((await view(buyer).read({sport:"nfl"})).offersEnabled,false);
           });
+          await promoTest.test(
+            "private discussion, named buyer confirmation and competing public purchase",
+            async () => {
+              const seller = d.user,
+                [buyer, other] = unfunded;
+              const { listing } = await command(seller, {
+                ...listingCommand,
+                card: original[2].id,
+                price: 1000,
+                policy: saleFeePolicy,
+              });
+              for (const member of [buyer, other])
+                await fundMember(member, "-private");
+              const run = <T>(u: string, fn: (tx: Sql) => Promise<T>) =>
+                sql!.begin(async (raw) => {
+                  const tx = raw as unknown as Sql;
+                  await access(u).actor(tx);
+                  return fn(tx);
+                });
+              const send = (u: string, input: unknown) =>
+                run(u, (tx) =>
+                  writeConversation(
+                    tx,
+                    u,
+                    "acceptance",
+                    conversationInput.parse(input),
+                    access(u).party,
+                  ),
+                );
+              const read = (u: string, room: string) =>
+                run(u, (tx) =>
+                  readConversations(
+                    tx,
+                    u,
+                    { terms: version, privacy: version },
+                    room,
+                  ),
+                );
+              const msg = {
+                kind: "message",
+                listing,
+                request: randomUUID(),
+                body: "Would you swap for my midfielder, or take 800 credits?",
+              };
+              const room = (await send(buyer, msg)).room!;
+              assert.equal((await send(buyer, msg)).room, room);
+              assert.equal((await read(seller, room)).messages.length, 1);
+              await assert.rejects(read(other, room));
+              assert.equal(
+                (
+                  await run(
+                    other,
+                    (tx) =>
+                      tx`select id from commercial_billing.market_messages where room=${room}`,
+                  )
+                ).length,
+                0,
+              );
+              await assert.rejects(
+                send(other, { ...msg, room, request: randomUUID() }),
+              );
+              const propose = {
+                kind: "price",
+                room,
+                request: randomUUID(),
+                price: 800,
+                revision: 1,
+              };
+              await assert.rejects(send(buyer, propose));
+              await send(seller, propose);
+              const offer = (await read(buyer, room)).messages.find(
+                (m) => m.active,
+              )!.id;
+              const market = (u: string, c: object, key = randomUUID()) =>
+                ledger.command(
+                  u,
+                  { request: key, command: c },
+                  { ...access(u), privateOffers: true },
+                );
+              const preview = {
+                kind: "review-buy",
+                listing,
+                privateOffer: offer,
+              };
+              await assert.rejects(command(buyer, preview), /unavailable/i);
+              await assert.rejects(market(other, preview), /unavailable/i);
+              const first = await market(buyer, preview);
+              assert.equal(first.price, 800);
+              assert.equal(first.fee, 40);
+              assert.equal(first.net, 760);
+              assert.equal(
+                Number(
+                  (
+                    await native`select price from commercial_billing.listings where id=${listing}`
+                  )[0].price,
+                ),
+                1000,
+              );
+              assert.equal(
+                (
+                  await native`select owner_id from commercial_billing.cards where id=${original[2].id}`
+                )[0].owner_id,
+                seller,
+              );
+              const purchase = (r: Record<string, any>) => ({
+                kind: "buy",
+                listing,
+                review: r.review,
+                expectedPrice: r.price,
+                policy: r.policy,
+                confirmed: true,
+                ...(r.privateOffer ? { privateOffer: r.privateOffer } : {}),
+              });
+              await send(seller, {
+                kind: "withdraw",
+                room,
+                request: randomUUID(),
+              });
+              await assert.rejects(
+                market(buyer, purchase(first)),
+                /expired|changed/i,
+              );
+              await send(seller, { ...propose, request: randomUUID() });
+              const second = (await read(buyer, room)).messages.find(
+                (m) => m.active,
+              )!.id;
+              const valid = await market(buyer, {
+                ...preview,
+                privateOffer: second,
+              });
+              const publicReview = await market(other, {
+                kind: "review-buy",
+                listing,
+              });
+              assert.equal(publicReview.price, 1000);
+              const key = randomUUID();
+              const paid = await market(buyer, purchase(valid), key);
+              assert.deepEqual(await market(buyer, purchase(valid), key), paid);
+              assert.equal(paid.receipt.price, 800);
+              assert.equal(paid.receipt.askingPrice, 1000);
+              await assert.rejects(
+                market(other, purchase(publicReview)),
+                /available/i,
+              );
+              assert.equal(
+                (
+                  await native`select count(*)::int n from commercial_billing.ownership_events where reference=${"sale:" + listing}`
+                )[0].n,
+                1,
+              );
+              assert.equal(
+                (
+                  await native`select sum(amount)::int total from commercial_billing.lines where journal=${"sale:" + listing}`
+                )[0].total,
+                0,
+              );
+              if (process.env.DOCKED_PRIVATE_MARKET_BROWSER === "true") {
+                const next = await command(buyer, {
+                  ...listingCommand,
+                  card: original[2].id,
+                  price: 1000,
+                  policy: saleFeePolicy,
+                });
+                await commercialMarketBrowser(
+                  ledger,
+                  buyer,
+                  other,
+                  access,
+                  version,
+                  next.listing,
+                  original[2].id,
+                  false,
+                  true,
+                );
+              }
+              const message = (await read(seller, room)).messages[0].id;
+              const raceSeller =
+                process.env.DOCKED_PRIVATE_MARKET_BROWSER === "true"
+                  ? other
+                  : buyer;
+              const publicBuyer = raceSeller === other ? buyer : other;
+              await fundMember(seller, "-private-race");
+              const raceListing = (
+                await command(raceSeller, {
+                  ...listingCommand,
+                  card: original[2].id,
+                  price: 180,
+                  policy: saleFeePolicy,
+                })
+              ).listing;
+              const secondRoom = (
+                await send(seller, {
+                  ...msg,
+                  listing: raceListing,
+                  request: randomUUID(),
+                })
+              ).room!;
+              await send(raceSeller, {
+                ...propose,
+                room: secondRoom,
+                price: 140,
+                request: randomUUID(),
+              });
+              const privateId = (await read(seller, secondRoom)).messages.find(
+                (m) => m.active,
+              )!.id;
+              const [privateReview, fullPriceReview] = await Promise.all([
+                market(seller, {
+                  kind: "review-buy",
+                  listing: raceListing,
+                  privateOffer: privateId,
+                }),
+                market(publicBuyer, {
+                  kind: "review-buy",
+                  listing: raceListing,
+                }),
+              ]);
+              const competing = await Promise.allSettled([
+                market(seller, {
+                  ...purchase(privateReview),
+                  listing: raceListing,
+                }),
+                market(publicBuyer, {
+                  ...purchase(fullPriceReview),
+                  listing: raceListing,
+                }),
+              ]);
+              assert.equal(
+                competing.filter((r) => r.status === "fulfilled").length,
+                1,
+              );
+              assert.equal(
+                (
+                  await native`select count(*)::int n from commercial_billing.ownership_events where reference=${"sale:" + raceListing}`
+                )[0].n,
+                1,
+              );
+              await send(seller, { kind: "report", message, reason: "other" });
+              await send(seller, { kind: "block", message, reason: "other" });
+              await assert.rejects(read(buyer, room));
+            },
+          );
         },
       );
       await native`update auth.sessions set not_after=now()-interval '1 second' where id=${sessions[d.user]}`;

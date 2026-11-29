@@ -31,12 +31,13 @@ export const commercialMarketCommand = z.discriminatedUnion("kind", [
       expectedRevision: revision.optional(),
     })
     .strict(),
-  z.object({ kind: z.literal("review-buy"), listing: id }).strict(),
+  z.object({ kind: z.literal("review-buy"), listing: id, privateOffer: id.optional() }).strict(),
   z
     .object({
       kind: z.literal("buy"),
       listing: id,
       review: id,
+      privateOffer: id.optional(),
       expectedPrice: price,
       policy: z.string().max(100),
       confirmed: z.literal(true),
