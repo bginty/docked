@@ -174,12 +174,11 @@ export async function commercialMarketBrowser(
         sellerPage.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/marketplace"),
         sellerPage.getByRole("button",{name:"Confirm swap-only listing"}).click(),
       ]);
-      const postedResult = await submission.json();
-      assert.equal(submission.status(),200,postedResult.error);
-      assert.equal(postedResult.result.preference,"swap");
+      assert.equal(submission.status(), 200);
       await sellerPage.waitForURL("**/fantasy/market?tab=listings&sport=nfl&listing=*");
       await expect(sellerPage.getByText("Swap only",{exact:true}).first()).toBeVisible();
-      const [posted]=await ledger.sql`select id from commercial_billing.listings where card=${swapTargetCard} and state='OPEN'`;
+      const [posted] = await ledger.sql`select id from commercial_billing.listings where card=${swapTargetCard} and price=0 and state='OPEN'`;
+      assert.equal(new URL(sellerPage.url()).searchParams.get("listing"), posted.id);
       await buyerPage.goto(origin + "/fantasy/market?sport=nfl&listing="+posted.id);
       await expect(buyerPage.getByRole("button",{name:"Review purchase"})).toHaveCount(0);
       await buyerPage.getByText("Offer a card swap",{exact:true}).click();
