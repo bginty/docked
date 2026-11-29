@@ -1,15 +1,40 @@
 import type { PGlite, Transaction } from "@electric-sql/pglite";
 import type { Sql } from "postgres";
+
+class FixtureQuery {
+  constructor(
+    private pg: PGlite | Transaction,
+    private strings: TemplateStringsArray,
+    private args: unknown[],
+  ) {}
+
+  compile(parameters: unknown[]): string {
+    let sql = this.strings[0];
+    this.args.forEach((value, i) => {
+      sql +=
+        value instanceof FixtureQuery
+          ? value.compile(parameters)
+          : "$" + parameters.push(value);
+      sql += this.strings[i + 1];
+    });
+    return sql;
+  }
+
+  then(
+    resolve: (rows: unknown[]) => unknown,
+    reject: (error: unknown) => unknown,
+  ) {
+    const parameters: unknown[] = [];
+    return this.pg
+      .query(this.compile(parameters), parameters)
+      .then((result) => resolve(result.rows), reject);
+  }
+}
 /** Test transport only: production repository SQL executes unchanged in PGlite.
  * Concurrency/isolation acceptance additionally runs against native PostgreSQL. */
 export function pgliteSql(pg: PGlite | Transaction, nested = false): Sql {
-  const tag = async (strings: TemplateStringsArray, ...args: unknown[]) => {
-    const query = strings.reduce(
-      (s, part, i) => s + (i ? `$${i}` : "") + part,
-      "",
-    );
-    return (await pg.query(query, args)).rows;
-  };
+  const tag = (strings: TemplateStringsArray, ...args: unknown[]) =>
+    new FixtureQuery(pg, strings, args);
   const transaction = async (fn: (tx: Sql) => Promise<unknown>) => {
     if (!nested && "transaction" in pg)
       return pg.transaction((tx) => fn(pgliteSql(tx, true)));

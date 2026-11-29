@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import { multiSportDatabase } from "../fixtures/multi-sport-db";
 import {
   aflConfiguration,
@@ -15,12 +14,12 @@ for (const sport of [aflConfiguration, nrlConfiguration])
   test(`${sport.label}: commercial owned inventory reuses saved lineup validation without changing other rounds`, async () => {
     const d = await multiSportDatabase(sport, false, undefined, true, true);
     try {
-      await d.pg.exec(
-        await readFile(
-          "supabase/migrations/20261102010000_commercial_lineup_inventory.sql",
-          "utf8",
-        ),
-      );
+      for (const member of [d.user, d.other]) {
+        await d.q(
+          "insert into public.profiles(id,country,state,age_attested,accepted_version) values($1,'AU','NSW',true,'isolated-lineup')",
+          [member],
+        );
+      }
       const cid = d.rounds.OPEN1,
         old = d.inventories[d.user];
       const before = await d.q(

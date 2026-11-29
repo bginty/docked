@@ -618,6 +618,27 @@
   letter-spacing: -0.05em;
   margin: 24px 0;
 }
+.public-account-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 24px);
+  flex-shrink: 0;
+}
+.public-account-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.fantasy-public > header > a {
+  min-width: 0;
+}
+.fantasy-public > header img {
+  max-width: 100%;
+  height: auto;
+}
+.fantasy-mode .release-policy .eyebrow {
+  color: #9bcbe2;
+}
 .fantasy-public footer {
   background: transparent;
   padding: 30px 0;

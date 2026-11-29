@@ -146,18 +146,24 @@ export function AppAuthForm({
       data-api-ready={String(ready)}
     >
       {setup && (
-        <AppAuthField
-          label={customerSetup ? "Display name" : "Username"}
-          name="username"
-          autoComplete="username"
-          autoCapitalize="none"
-          spellCheck={false}
-          minLength={3}
-          maxLength={24}
-          pattern="[A-Za-z][A-Za-z0-9_]{2,23}"
-          title="3–24 letters, numbers or underscores; start with a letter"
-          required
-        />
+        <>
+          <AppAuthField
+            label={customerSetup ? "Display name" : "Username"}
+            name="username"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            minLength={3}
+            maxLength={24}
+            pattern="[A-Za-z][A-Za-z0-9_]{2,23}"
+            title="3–24 letters, numbers or underscores; start with a letter"
+            aria-describedby="signup-name-help"
+            required
+          />
+          <p className="app-auth-hint" id="signup-name-help">
+            Start with a letter. Use 3–24 letters, numbers or underscores.
+          </p>
+        </>
       )}
       {mode !== "reset" && mode !== "complete" && (
         <AppAuthField
@@ -377,6 +383,9 @@ export function AppAuthForm({
       <p className="app-auth-message" role="status" aria-live="polite">
         {message}
       </p>
+      {message && setup && (
+        <a href="mailto:support@docked.com.au">Contact Docked support</a>
+      )}
       <noscript>
         Enable JavaScript to securely use your Docked account.
       </noscript>
@@ -425,7 +434,9 @@ export function AppOnboardingForm({
   void fantasyProduction;
   const essentialsRequired = legalRequired || usernameRequired;
   const lastStep = essentialsOnly ? 0 : 3;
-  const [step, setStep] = useState(essentialsOnly || essentialsRequired ? 0 : 1),
+  const [step, setStep] = useState(
+      essentialsOnly || essentialsRequired ? 0 : 1,
+    ),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");

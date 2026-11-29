@@ -68,7 +68,7 @@ test("desktop and phone composition preserves data, formation, verified-number j
         expect(rects[5].top).toBe(rects[6].top);
       } else {
         await expect(
-          page.getByRole("link", { name: "Open packs (0)" }),
+          page.getByRole("link", { name: "Open packs", exact: true }),
         ).toBeVisible();
       }
       await page.screenshot({
@@ -140,8 +140,11 @@ test("collection rarity counts, paging, filtering, list and empty states are sou
   ]);
   await page.goto(base + "/fantasy/cards?scenario=packs");
   await expect(
-    page.getByRole("link", { name: "Open packs (3)" }),
-  ).toHaveAttribute("href", "/fantasy/test-wallet?view=packs#packs");
+    page.getByRole("link", { name: "Open packs", exact: true }),
+  ).toHaveAttribute("href", "/fantasy/cards?tab=packs&sport=nfl&packs=mine");
+  await expect(
+    page.getByRole("button", { name: "Open pack", exact: true }),
+  ).toBeVisible();
 });
 test("incomplete invalid entered and partially locked states remain honest in both modes", async ({
   page,
@@ -176,9 +179,6 @@ test("incomplete invalid entered and partially locked states remain honest in bo
           .click();
         await page
           .getByRole("dialog")
-          .getByText("Card details & rules", { exact: true })
-          .click();
-        await page
           .getByRole("button", { name: "Remove from lineup", exact: true })
           .click();
       }
@@ -203,8 +203,8 @@ test("incomplete invalid entered and partially locked states remain honest in bo
       ).toHaveCount(0);
       await page.keyboard.press("Escape");
     }
-    await page.getByRole("button", { name: "Open", exact: true }).click();
-    await expect(page.locator(".seven-budget")).toContainText("No Salary Cap");
+    await page.getByRole("button", { name: /^All-Star/i }).click();
+    await expect(page.locator(".seven-budget")).toContainText(/no salary cap/i);
     await expect(page.locator(".lineup-salary")).toHaveCount(0);
     await noOverflow(page);
   }
@@ -227,7 +227,10 @@ test("enlarged text and reduced motion keep card data and actions readable", asy
   await page.goto(base + "/fantasy/reveal");
   await page.getByRole("button", { name: "Open nine-card preview" }).click();
   await noMarks(page);
-  const bounds = await page.locator(".pack-case").boundingBox();
+  const bounds = await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Reveal card", exact: true })
+    .boundingBox();
   expect(bounds!.y).toBeGreaterThanOrEqual(0);
   expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(740);
 });

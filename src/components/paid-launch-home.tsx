@@ -1,6 +1,14 @@
 import Link from "next/link";
 import { FantasyHero, FantasyLogo } from "./fantasy-brand";
 import { brand } from "../brand/brand";
+import { commercialProducts } from "../core/commercial-billing";
+
+const topUps = [...commercialProducts]
+  .sort((a, b) => a.credits - b.credits)
+  .map(
+    (product) =>
+      `A$${product.audCents / 100} for ${product.credits.toLocaleString("en-AU")} credits`,
+  );
 
 export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
   return (
@@ -9,9 +17,14 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
         <Link href="/" aria-label="Docked home">
           <FantasyLogo />
         </Link>
-        <Link className="button" href="/app/login">
-          Log in
-        </Link>
+        <nav aria-label="Account" className="public-account-actions">
+          <Link href="/app/login">Log in</Link>
+          {canRegister && (
+            <Link className="button" href="/app/signup">
+              Sign up
+            </Link>
+          )}
+        </nav>
       </header>
       <section className="fantasy-welcome">
         <FantasyHero />
@@ -37,6 +50,9 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
             <Link href="/commercial-policy">
               Pack prices and rarity probabilities
             </Link>
+            <a href="https://play.google.com/store/apps/details?id=docked.fantasy&amp;gl=AU">
+              Get Docked on Google Play
+            </a>
           </div>
           <p className="small-note">
             Australian residents aged 18 or older. Email and an Australian
@@ -50,10 +66,10 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
           <h2>Choose your credits</h2>
           <p>
             {canRegister ? "Buy" : "At launch, buy"} Docked Credits through
-            Google Play in the Android app. Your wallet shows the packages available
-            on your device and their prices, including GST, before checkout.
-            Existing options include A$49 for 4,900 credits and A$99 for 9,900 credits.
-            Credits cannot be withdrawn.
+            Google Play in the Android app. Your wallet shows the packages
+            available on your device and their prices, including GST, before
+            checkout. Australian top-ups include {topUps.join(", ")}. Credits
+            cannot be withdrawn.
           </p>
         </div>
         <div>
@@ -64,8 +80,9 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
             The same prices apply to NFL, AFL and NRL.
           </p>
           <p>
-            One A$49 purchase provides exactly 4,900 Docked Credits for a Premium
-            nine-card pack.
+            Starting with a zero balance, A$7 covers a Standard nine-card pack.
+            One A$49 purchase provides exactly 4,900 Docked Credits for a
+            Premium nine-card pack.
           </p>
         </div>
         <div>
@@ -76,9 +93,9 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
             after a reload. Find your collection in My Cards.
           </p>
           <p>
-            Marketplace trading and swaps are unavailable. Practice competitions
-            remain closed. No prizes, withdrawals or scored competitions are
-            open.
+            Build a practice team from your collection. Check Market for current
+            fixed-price listings and open swap periods. Core cards can be
+            swapped during an open period. Practice results earn no prizes.
           </p>
         </div>
       </section>

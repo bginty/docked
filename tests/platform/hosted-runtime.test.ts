@@ -199,7 +199,7 @@ test("serverless database pool is opt-in and actual driver receives bounded sett
   try {
     assert.equal(driver.options.max, 1);
     assert.equal(driver.options.prepare, false);
-    assert.equal(driver.options.idle_timeout, 20);
+    assert.equal(driver.options.idle_timeout, 5);
     assert.equal(driver.options.connect_timeout, 10);
   } finally {
     await driver.end();

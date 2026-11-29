@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import postgres from "postgres";
 import { multiSportDatabase } from "../fixtures/multi-sport-db";
 test("Commercial social: authoritative owned/opened cards, privacy, session and transfer locking", async () => {
@@ -9,12 +9,6 @@ test("Commercial social: authoritative owned/opened cards, privacy, session and 
   const checks: string[] = [];
   let concurrent: ReturnType<typeof postgres> | undefined;
   try {
-    await d.pg.exec(
-      await readFile(
-        "supabase/migrations/20261102023100_commercial_social_inventory.sql",
-        "utf8",
-      ),
-    );
     const profiles: Record<string, string> = {};
     await d.q(
       "insert into private.region_policies(country,state,version,effective_from,effective_to,review_at,approved,minimum_age,evidence,features) values('AU','NSW','isolated-social-v1','2020-01-01','2100-01-01','2100-01-01',true,18,'Isolated synthetic social projection test',array['public_profiles','community_social'])",
@@ -111,6 +105,26 @@ test("Commercial social: authoritative owned/opened cards, privacy, session and 
     await d.pg.exec("reset role");
     checks.push(
       "narrow runtime reads own opened commercial cards; no legacy sandbox grants",
+    );
+    await d.q(
+      "update commercial_billing.market_modes set listings=true where singleton",
+    );
+    await d.q(
+      "insert into private.market_period_revisions(kind,revision,enabled,first_day,last_day) values('swaps',1,true,current_date-1,current_date+1)",
+    );
+    await d.q(
+      "update public_gameplay.policy set enabled=true,terms_version='isolated-social-v1',privacy_version='isolated-social-v1',valid_until='2099-01-01',authority='isolated synthetic social projection test'",
+    );
+    await d.q(
+      `update commercial_billing.control set approvals=approvals || '{"marketplaceTerms":"isolated-social-v1"}'::jsonb`,
+    );
+    await d.q(
+      "update auth.users set phone='61400000001',phone_confirmed_at=now() where id=$1",
+      [d.user],
+    );
+    await d.q(
+      "insert into private.consent_events(user_id,purpose,granted,version,actor) values($1,'privacy',true,'isolated-social-v1','isolated social test')",
+      [d.user],
     );
     await d.q(
       "insert into commercial_billing.listings(card,seller,price)values($1,$2,100)",

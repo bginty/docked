@@ -14,7 +14,7 @@ export function ReleasePolicyPage({ id }: { id: string }) {
       ? document.date
       : policies.date;
   return (
-    <article className="page narrow" aria-labelledby="policy-title">
+    <article className="page narrow release-policy" aria-labelledby="policy-title">
       <p className="eyebrow">Docked policies</p>
       <h1 id="policy-title">{document.title}</h1>
       <p>{document.status}</p>

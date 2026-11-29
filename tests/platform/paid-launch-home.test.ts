@@ -26,6 +26,8 @@ test("paid launch landing preserves product/pack prices and clear exclusions", (
   assert.match(html, /href="\/app\/signup"/);
   for (const text of [
     "A$49 for 4,900",
+    "A$7 for 700",
+    "A$19 for 1,900",
     "A$99 for 9,900",
     "including GST",
     "1 card for 100",
@@ -40,12 +42,13 @@ test("paid launch landing preserves product/pack prices and clear exclusions", (
     "NRL",
     "18 or older",
     "Australian mobile",
-    "Marketplace trading and swaps are unavailable",
-    "Practice competitions",
+    "fixed-price listings",
+    "Practice results earn no prizes",
     "does not claim endorsement",
   ])
     assert(html.includes(text), text);
   assert(!html.includes("NBA"));
+  assert(!html.includes("Marketplace trading and swaps are unavailable"));
   for (const href of [
     "/commercial-policy",
     "/refund-policy",

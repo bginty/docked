@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
+import { hostedAuthAndRealtime } from "../fixtures/supabase-hosted-objects";
 import { readFile, readdir } from "node:fs/promises";
 import { memberReadIsolation } from "../../src/server/member-read-isolation";
 
@@ -16,12 +17,14 @@ test("member snapshots support real admission row locks without weakening access
       create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
       grant usage on schema auth to authenticated;
     `);
+    await pg.exec(hostedAuthAndRealtime);
     for (const file of (await readdir("supabase/migrations"))
       .filter((f) => f.endsWith(".sql"))
       .sort())
       await pg.exec(await readFile(`supabase/migrations/${file}`, "utf8"));
     // Use installed security functions unchanged: transport stubs missed this bug.
-    const query = "select beta_private.admitted(null::uuid) allowed";
+    // The retirement gate rejects null before checking admission or taking a lock.
+    const query = "select beta_private.admitted('4317eb96-0c6e-43bb-8fd3-29bac4aa13ee'::uuid) allowed";
     await pg.exec("begin isolation level repeatable read read only");
     await assert.rejects(pg.query(query), { code: "25006" });
     await pg.exec("rollback");

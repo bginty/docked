@@ -19,11 +19,14 @@ export default async function AppCheckEmail({
         {production && !emailAvailable
           ? "Verification and recovery email are not enabled. This page does not confirm that a message was sent."
           : recovery
-            ? "If your account exists and delivery is approved, open the reset link to choose a new password."
+            ? "If you have a Docked account, check your inbox and spam folder for the password reset email. Open the newest link to choose a new password."
             : production
               ? "If your signup request was accepted, open your verification link to continue. Check your spam folder if needed."
               : "Open your verification link to continue. In this Preview, authentication messages are held in the approved test mailbox."}
       </p>
+      {recovery && emailAvailable && (
+        <Link href="/app/forgot-password">Request another reset email</Link>
+      )}
       {!recovery && (
         <details>
           <summary>Need another verification link?</summary>

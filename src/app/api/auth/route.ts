@@ -8,7 +8,7 @@ import { z } from "zod";
 import { authClient, identity, sameOrigin } from "@/server/auth";
 import { postBetaOwnerDestination } from "@/core/post-beta-owner";
 import { config } from "@/server/config";
-import { db, rateLimit } from "@/server/db";
+import { db, rateLimit, rateLimitStatus } from "@/server/db";
 import { hash } from "@/core/canonical-hash";
 import { recordAnalytics } from "@/server/analytics";
 import { previewAuthEmailAllowed } from "@/server/preview-auth";
@@ -119,14 +119,30 @@ export async function POST(request: Request) {
       request.headers.get("x-vercel-forwarded-for") ??
       request.headers.get("x-forwarded-for") ??
       "unknown";
-    if (
-      !(await rateLimit(`public-signup-source:${hash(source)}`, 20, 3600)) ||
-      !(await rateLimit("public-signup:global", 100, 3600))
-    )
+    const sourceLimit = await rateLimitStatus(
+      `public-signup-source:${hash(source)}`,
+      20,
+      3600,
+    );
+    const limit = sourceLimit.allowed
+      ? await rateLimitStatus("public-signup:global", 100, 3600)
+      : sourceLimit;
+    if (!limit.allowed) {
+      const seconds = Math.max(1, limit.retryAfterSeconds);
+      const minutes = Math.ceil(seconds / 60);
       return NextResponse.json(
-        { error: "Registration is busy. Please try again later." },
-        { status: 429, headers: { "Cache-Control": "no-store" } },
+        {
+          error: `Registration is busy. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`,
+        },
+        {
+          status: 429,
+          headers: {
+            "Cache-Control": "no-store",
+            "Retry-After": String(seconds),
+          },
+        },
       );
+    }
   }
   if (ownerSetup) {
     if (

@@ -188,6 +188,7 @@ export function AppShell({
             {activeNav.map((n) => (
               <Link
                 key={n.href}
+                prefetch={false}
                 href={sportHref(n.href)}
                 aria-current={destination === n.href ? "page" : undefined}
               >
@@ -316,6 +317,7 @@ export function AppShell({
           {activeNav.map((n) => (
             <Link
               key={n.href}
+              prefetch={false}
               href={sportHref(n.href)}
               aria-current={destination === n.href ? "page" : undefined}
             >
