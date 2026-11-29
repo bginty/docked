@@ -5,12 +5,10 @@ import Privacy from "../../src/app/privacy/page";
 import Refunds from "../../src/app/refund-policy/page";
 import { legalConsentRequired } from "../../src/core/auth-readiness";
 
-const params = Promise.resolve({});
-
 test("Apple privacy and refunds are publicly readable, link to each other and provide real support routes", async () => {
   const searchParams = Promise.resolve({ store: "apple" });
-  const privacy = renderToStaticMarkup(await Privacy({ params, searchParams }));
-  const refunds = renderToStaticMarkup(await Refunds({ params, searchParams }));
+  const privacy = renderToStaticMarkup(await Privacy({ searchParams }));
+  const refunds = renderToStaticMarkup(await Refunds({ searchParams }));
   assert.match(privacy, /id="apple-purchase-notice"/);
   assert.match(privacy, /account token/);
   assert.match(
@@ -31,7 +29,7 @@ test("ordinary web, Google and ambiguous store URLs retain the existing legal pa
   for (const store of [undefined, "google", ["apple", "google"]]) {
     const searchParams = Promise.resolve({ store });
     for (const page of [Privacy, Refunds]) {
-      const html = renderToStaticMarkup(await page({ params, searchParams }));
+      const html = renderToStaticMarkup(await page({ searchParams }));
       assert.doesNotMatch(html, /id="apple-purchase-notice"|\?store=apple/);
       assert.match(html, /Google/);
     }
