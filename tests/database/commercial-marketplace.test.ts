@@ -679,6 +679,10 @@ test(
             },
             async (tx) => {
               await tx`set local role docked_commercial_app`;
+              // A generic plan used to check the daily-reward table grant even on a promotional draw.
+              await tx`set local plan_cache_mode = force_generic_plan`;
+              const [acl] = await tx`select has_table_privilege(current_user,'commercial_billing.core_rewards','select') permitted`;
+              assert.equal(acl.permitted, false);
               await tx`select set_config('request.jwt.claim.sub',${owner},true),set_config('request.jwt.claims',${JSON.stringify({ sub: owner, session_id: session, aal: "aal2" })},true)`;
             },
             { terms: version, privacy: version },
