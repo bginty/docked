@@ -2,14 +2,20 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
-const cleanTransition = process.argv.includes("--clean-transition");
-const container = cleanTransition
+const recurring = process.argv.includes("--recurring");
+const cleanTransition = recurring || process.argv.includes("--clean-transition");
+const container = recurring
+    ? process.env.DOCKED_SMS_TEST_CONTAINER
+    : cleanTransition
     ? "docked-commercial-restore-20261117e"
     : "docked-batch1-synthetic-20261116",
-  database = cleanTransition
+  database = recurring
+    ? "sms_budget_recurring_synthetic"
+    : cleanTransition
     ? "sms_budget_clean_20261117"
     : "sms_budget_guard_20261117";
 if (cleanTransition) {
+  assert.match(container, /^docked-commercial-restore-[0-9]{8}[a-z]$/);
   const inspected = JSON.parse(
     execFileSync("docker", ["inspect", container], {
       encoding: "utf8",
@@ -82,6 +88,9 @@ try {
   assert(identityGuard, "Installed transition identity guard required");
   query(identityGuard);
   query(readFileSync(migration, "utf8"));
+  if (recurring) {
+    query(readFileSync("supabase/migrations/20261129003908_recurring_verification_sms_budget.sql", "utf8"));
+  }
   assert.equal(query("select count(*) from sms_delivery.windows"), "0");
   passed.push("Migration inactive, no window/provider/settings mutations");
   query(window("race", 5000));
@@ -178,7 +187,49 @@ try {
     assert.equal(query(reserve("global", n)), "send");
   assert.equal(query(reserve("global", 40)), "denied");
   passed.push("Global 30/hour bound enforced inside database lock");
-  writeFileSync(
+  if (recurring) {
+    query(window("public-root"));
+    query(`update sms_delivery.windows set starts_at=now()-interval '14 days', expires_at=now()-interval '7 days' where id='public-root';
+      insert into sms_delivery.recurring_budgets(root_id,enabled,starts_at,budget_aud_cents,authority_reference,price_evidence_reference)
+      select id,true,now()-interval '168 hours 30 seconds',5000,authority_reference,price_evidence_reference from sms_delivery.windows where id='public-root';`);
+    for (const n of [3,4,5,6,7,8,71]) assert.equal(query(reserve("public-root",n)), "denied");
+    const groups = query(`select has_function_privilege('docked_app','sms_delivery.reserve_bounded(text,text,uuid)','execute'),
+      has_function_privilege('docked_app','sms_delivery.finish_bounded(text,text,boolean)','execute'),
+      has_table_privilege('docked_app','sms_delivery.recurring_budgets','update'),
+      has_function_privilege('authenticated','sms_delivery.reserve(text,text,uuid)','execute');`);
+    assert.equal(groups,"f|f|f|f");
+    passed.push("Standing policy retains identity filters and restricted permissions");
+    query(`insert into sms_delivery.windows(id,recurring_root,enabled,starts_at,expires_at,budget_aud_cents,authority_reference,price_evidence_reference)
+      select 'week:prior','public-root',true,starts_at,starts_at+interval '168 hours',5000,authority_reference,price_evidence_reference from sms_delivery.recurring_budgets;
+      insert into sms_delivery.attempts(window_id,fingerprint,user_id,reserved_at,state)
+      select 'week:prior',lpad(to_hex(i),64,'0'),'${user(55)}',now()-interval '2 days','uncertain' from generate_series(101,148)i;
+      insert into sms_delivery.attempts(window_id,fingerprint,user_id,reserved_at,state)
+      values ('week:prior','${fp(149)}','${user(56)}',now()-interval '45 seconds','accepted'),
+             ('week:prior','${fp(150)}','${user(56)}',now()-interval '168 hours 10 seconds','accepted');
+      update sms_delivery.windows set reserved_aud_cents=5000 where id='week:prior';`);
+    assert.equal(query(reserve("public-root",149,56)),"accepted");
+    assert.equal(query(reserve("public-root",151,56)),"denied");
+    const results=await Promise.all(Array.from({length:12},(_,i)=>concurrent(reserve("public-root",200+i,10+i))));
+    assert.equal(results.filter(x=>x==="send").length,1);
+    assert.equal(results.filter(x=>x==="denied").length,11);
+    const winner=results.indexOf("send"), child=query("select id from sms_delivery.windows where recurring_root='public-root' and id<>'week:prior'");
+    assert.equal(query(reserve(child,400,42)),"denied");
+    assert.equal(query(reserve("public-root",200+winner,10+winner)),"pending");
+    assert.equal(query("select reserved_aud_cents from sms_delivery.windows where id='public-root'"),"0");
+    passed.push("Rollover generates one bucket, preserves history and enforces rolling cap and cooldown under concurrent claims");
+    query("update sms_delivery.recurring_budgets set enabled=false where root_id='public-root'");
+    query(`set role docked_app;select sms_delivery.finish('public-root','${fp(200+winner)}',false);`);
+    assert.equal(query(`select state from sms_delivery.attempts where window_id='${child}'`),"uncertain");
+    assert.equal(query(reserve("public-root",499,42)),"denied");
+    query("update sms_delivery.recurring_budgets set enabled=true where root_id='public-root';update sms_delivery.attempts set reserved_at=now()-interval '8 days' where window_id='week:prior'");
+    const repeated=await Promise.all(Array.from({length:10},()=>concurrent(reserve("public-root",500,45))));
+    assert.equal(repeated.filter(x=>x==="send").length,1);
+    assert.equal(repeated.filter(x=>x==="pending").length,9);
+    query(`set role docked_app;select sms_delivery.finish('public-root','${fp(500)}',true);`);
+    assert.equal(query(reserve("public-root",500,45)),"accepted");
+    passed.push("Shutdown preserves in-flight settlement and aged-out reservations replenish rolling capacity; duplicate dispatch blocked");
+    console.log(JSON.stringify({checks:passed}));
+  } else writeFileSync(
     cleanTransition
       ? "docs/qa/final-public-runtime-20261117/sms-budget-database-tests.json"
       : "docs/qa/final-release-decision-20261117/sms-budget-database-tests.json",

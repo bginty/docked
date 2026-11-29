@@ -73,16 +73,18 @@ function hash(value) {
 }
 export function productionRecipientAllowed(address, env) {
   if (typeof address !== "string") return false;
-  // Signed Auth messages can serve ordinary customers only after a separate,
-  // time-bounded public-email activation. Existing beta admission is unchanged.
+  // The public mail policy is either a bounded window or an explicit standing activation.
   if (env.DOCKED_GRAPH_RECIPIENT_MODE === "public-customers") {
     if (
       env.SUPABASE_URL !== projectUrl ||
       env.DOCKED_GRAPH_PUBLIC_AUTH_READY !== "true"
     )
       return false;
-    const until = Date.parse(env.DOCKED_GRAPH_PUBLIC_AUTH_UNTIL ?? "");
-    if (!Number.isFinite(until) || until <= Date.now()) return false;
+    const policy = env.DOCKED_GRAPH_PUBLIC_AUTH_UNTIL;
+    if (policy !== "until-revoked") {
+      const until = Date.parse(policy ?? "");
+      if (!Number.isFinite(until) || until <= Date.now()) return false;
+    }
     try {
       email(address);
       return true;

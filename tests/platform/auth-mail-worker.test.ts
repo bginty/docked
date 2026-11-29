@@ -16,7 +16,7 @@ import {
 } from "../../supabase/functions/docked-auth-email/mail.mjs";
 import { authenticationLink } from "../../supabase/functions/docked-auth-email/presentation.mjs";
 let pg: PGlite;
-test("ordinary customer mail requires explicit unexpired public activation; beta stays scoped", () => {
+test("public customer mail requires a current window or explicit standing activation", () => {
   const e = {
     SUPABASE_URL: projectUrl,
     DOCKED_GRAPH_RECIPIENT_MODE: "public-customers",
@@ -24,6 +24,13 @@ test("ordinary customer mail requires explicit unexpired public activation; beta
     DOCKED_GRAPH_PUBLIC_AUTH_UNTIL: new Date(Date.now() + 60000).toISOString(),
   };
   assert.equal(productionRecipientAllowed("member@example.test", e), true);
+  const standing = { ...e, DOCKED_GRAPH_PUBLIC_AUTH_UNTIL: "until-revoked" };
+  assert.equal(productionRecipientAllowed("member@example.test", standing), true);
+  for (const patch of [
+    { DOCKED_GRAPH_PUBLIC_AUTH_READY: "false" },
+    { DOCKED_GRAPH_RECIPIENT_MODE: "support-test" },
+    { SUPABASE_URL: "https://other.supabase.co" },
+  ]) assert.equal(productionRecipientAllowed("member@example.test", { ...standing, ...patch }), false);
   for (const patch of [
     { DOCKED_GRAPH_PUBLIC_AUTH_READY: "false" },
     { DOCKED_GRAPH_PUBLIC_AUTH_READY: undefined },
