@@ -28,5 +28,8 @@ export function spendableCreditLot(
 ) {
   const marketLot = eligibleMarketLot(sql, environment);
   if (marketOnly) return marketLot;
-  return sql`(l.source not like 'closed-loop-v1:%' or ${marketLot})`;
+  return sql`((l.source not like 'closed-loop-v1:%' and not exists (
+    select 1 from commercial_billing.receipts ar where ar.key=l.receipt and ar.provider='apple'
+      and (ar.state<>'PURCHASED' or ar.apple_net_refund_cents<>0)
+  )) or ${marketLot})`;
 }

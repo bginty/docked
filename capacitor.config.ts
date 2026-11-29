@@ -22,6 +22,7 @@ const config: CapacitorConfig = {
   zoomEnabled: true,
   ios: {
     path: "ios",
+    appendUserAgent: "DockedIOS",
     scheme: "App",
     contentInset: "automatic",
     webContentsDebuggingEnabled: false,

@@ -11,10 +11,22 @@ export function creditTopUpPlan(
   balance: number,
   available: number[],
 ) {
+  if (!commercialPackOffers.some((p) => p.priceCredits === cost)) return null;
+  return quotedCreditTopUpPlan(cost, balance, available);
+}
+
+/** A current price returned by the pack catalogue for this account/sport. */
+export function quotedCreditTopUpPlan(
+  cost: number,
+  balance: number,
+  available: number[],
+) {
   if (
+    !Number.isSafeInteger(cost) ||
+    cost < 1 ||
+    cost > 100_000 ||
     !Number.isSafeInteger(balance) ||
-    balance < 0 ||
-    !commercialPackOffers.some((p) => p.priceCredits === cost)
+    balance < 0
   )
     return null;
   const need = Math.max(0, cost - balance);

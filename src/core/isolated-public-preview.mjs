@@ -1,5 +1,22 @@
-// Existing free Preview only. This does not authorise public Production signup.
-const ref = "bckkllmndoxzpzdqrevb";
+const sharedPreviewProject = "bckkllmndoxzpzdqrevb";
+export const appleReviewProject = "xwgsypmskdstvqzvtkpd";
+export const appleReviewOrigin = "https://apple-review.docked.com.au";
+export function isolatedProjectRef(env) {
+  return firstPartyApplePreview(env) ? appleReviewProject : sharedPreviewProject;
+}
+/** Only the site origin exception. Callers must also validate the full isolated project. */
+export function firstPartyApplePreview(env) {
+  return (
+    env.SITE_URL === appleReviewOrigin &&
+    env.DOCKED_APPLE_REVIEW_ORIGIN === appleReviewOrigin &&
+    env.DOCKED_APPLE_REVIEW_FULL_PREVIEW === "true" &&
+    env.DOCKED_APPLE_REVIEW_SANDBOX === "true" &&
+    env.REGISTRATION_ENABLED === "false" &&
+    env.DOCKED_ISOLATED_GOOGLE_TEST !== "true" &&
+    env.DOCKED_ISOLATED_PHONE_TEST !== "true" &&
+    /^dpl_[A-Za-z0-9]{16,64}$/.test(env.VERCEL_DEPLOYMENT_ID ?? "")
+  );
+}
 /** Existing-account SMS acceptance only; never a signup or production bypass. */
 export function isolatedPhoneTestIdentity(env, userId, now = Date.now()) {
   if (env.DOCKED_ISOLATED_PHONE_TEST !== "true") return false;
@@ -43,6 +60,7 @@ export function isolatedPreviewReadOnlyIdentity(env, email) {
 export function assertIsolatedPublicPreview(env, now = Date.now()) {
   if (!env.DOCKED_ISOLATED_PUBLIC || env.DOCKED_ISOLATED_PUBLIC === "false")
     return false;
+  const ref = isolatedProjectRef(env);
   const fail = () => {
     throw Error("Isolated public acceptance target mismatch");
   };
@@ -91,9 +109,10 @@ export function assertIsolatedPublicPreview(env, now = Date.now()) {
   )
     fail();
   if (
-    !/^https:\/\/docked-preview-[a-z0-9-]+\.vercel\.app$/.test(
-      env.SITE_URL ?? "",
-    ) ||
+    (!firstPartyApplePreview(env) &&
+      !/^https:\/\/docked-preview-[a-z0-9-]+\.vercel\.app$/.test(
+        env.SITE_URL ?? "",
+      )) ||
     !/^docked-preview-[a-z0-9-]+\.vercel\.app$/.test(env.VERCEL_URL ?? "")
   )
     fail();

@@ -7,6 +7,7 @@ import {
   isolatedPhoneTestIdentity,
 } from "../../src/core/isolated-public-preview.mjs";
 import { customerEmailEnabled } from "../../src/core/customer-email-readiness";
+import { appleFullPreview } from "../../src/core/apple-review-window";
 import { assertDeploymentEnvironment } from "../../src/core/deployment-environment";
 import {
   authUiReadiness,
@@ -25,6 +26,63 @@ import {
   authSessionsRelation,
 } from "../../src/core/auth-relations";
 const ref = "bckkllmndoxzpzdqrevb";
+test("full Apple pack acceptance requires exact Preview origin, independent role and closed customer checkout", () => {
+  const now = Date.now();
+  const apple = {
+    ...env,
+    DOCKED_APPLE_REVIEW_FULL_PREVIEW: "true",
+    DOCKED_APPLE_REVIEW_SANDBOX: "true",
+    SITE_URL: `https://${env.VERCEL_URL}`,
+    DOCKED_APPLE_REVIEW_ORIGIN: `https://${env.VERCEL_URL}`,
+    DOCKED_APPLE_REVIEW_MEMBER: "146c619d-b0d3-4185-9ea8-641d5b81ad52",
+    DOCKED_APPLE_REVIEW_EMAIL: "test@example.invalid",
+    DOCKED_APPLE_REVIEW_START: new Date(now - 1000).toISOString(),
+    DOCKED_APPLE_REVIEW_UNTIL: new Date(now + 60000).toISOString(),
+    REGISTRATION_ENABLED: "false",
+    DOCKED_COMMERCIAL_CHECKOUT: "false",
+    DOCKED_APPLE_REVIEW_DATABASE_URL: `postgres://docked_apple_review.${ref}:fixture@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres`,
+    DOCKED_COMMERCIAL_DATABASE_URL: `postgres://docked_isolated_commercial.${ref}:fixture@aws-0-ap-southeast-2.pooler.supabase.com:5432/postgres`,
+  };
+  assert.equal(appleFullPreview(apple, now), true);
+  const origin = "https://apple-review.docked.com.au";
+  const sydney = "xwgsypmskdstvqzvtkpd";
+  const review = {
+    ...apple,
+    NEXT_PUBLIC_SUPABASE_URL: `https://${sydney}.supabase.co`,
+    DATABASE_URL: env.DATABASE_URL.replace(ref, sydney),
+    DOCKED_COMMERCIAL_DATABASE_URL: apple.DOCKED_COMMERCIAL_DATABASE_URL.replace(ref, sydney),
+    DOCKED_APPLE_REVIEW_DATABASE_URL: apple.DOCKED_APPLE_REVIEW_DATABASE_URL.replace(ref, sydney),
+    SITE_URL: origin,
+    DOCKED_APPLE_REVIEW_ORIGIN: origin,
+    VERCEL_DEPLOYMENT_ID: "dpl_a1b2c3d4e5f6a1b2c3d4",
+  };
+  assert.equal(appleFullPreview(review, now), true);
+  assert.equal(commercialLedgerEnvironment(review), "acceptance");
+  assert.equal(config(review).siteUrl, origin);
+  assert.equal(sameApplicationOrigin(origin, review), true);
+  assert.equal(sameApplicationOrigin("https://docked.com.au", review), false);
+  for (const changes of [
+    { NEXT_PUBLIC_SUPABASE_URL: env.NEXT_PUBLIC_SUPABASE_URL },
+    { DATABASE_URL: env.DATABASE_URL },
+    { DOCKED_COMMERCIAL_DATABASE_URL: apple.DOCKED_COMMERCIAL_DATABASE_URL },
+    { DOCKED_APPLE_REVIEW_DATABASE_URL: apple.DOCKED_APPLE_REVIEW_DATABASE_URL },
+    { VERCEL_DEPLOYMENT_ID: "" },
+    { VERCEL_ORG_ID: "wrong" },
+    { VERCEL_PROJECT_ID: "wrong" },
+    { SITE_URL: "https://apple-review.docked.com.au.example.invalid" },
+    { DOCKED_APPLE_REVIEW_SANDBOX: "false" },
+  ])
+    assert.throws(() => appleFullPreview({ ...review, ...changes }, now));
+  for (const changes of [
+    { VERCEL_ENV: "production" },
+    { DOCKED_APPLE_REVIEW_ORIGIN: "https://elsewhere.invalid" },
+    { REGISTRATION_ENABLED: "true" },
+    { DOCKED_ISOLATED_GOOGLE_TEST: "true" },
+    { DOCKED_COMMERCIAL_CHECKOUT: "true" },
+    { DOCKED_COMMERCIAL_DATABASE_URL: apple.DOCKED_APPLE_REVIEW_DATABASE_URL },
+  ])
+    assert.throws(() => appleFullPreview({ ...apple, ...changes }, now));
+});
 const env: Record<string, string> = {
   DOCKED_ISOLATED_PUBLIC: "true",
   VERCEL: "1",

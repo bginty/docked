@@ -3,6 +3,29 @@ const id =
   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 const community = new RegExp(`^/community/(posts)/(${id})$`);
 const shortPost = new RegExp(`^/community/(${id})$`);
+/** Both the WebView and browser fallback use the user's explicit confirmation POST. */
+export function iosVerificationPath(value: string, origin: string): string | null {
+  if (origin !== "https://docked.com.au") return null;
+  const match = /^https:\/\/docked\.com\.au\/auth\/verify\?(?:type=signup&token_hash=([A-Za-z0-9_-]{20,256})|token_hash=([A-Za-z0-9_-]{20,256})&type=signup)$/.exec(value);
+  if (!match || match[0] !== value) return null;
+  return "/auth/verify?type=signup&token_hash=" + (match[1] ?? match[2]);
+}
+
+// Capacitor keeps the last launch URL even after an email has been confirmed.
+// Persist only its digest in this WebView tab, so a reload cannot reopen it.
+export async function openIosVerification(
+  path: string,
+  fromLaunchUrl: boolean,
+  currentPath: string,
+  storage: Pick<Storage, "getItem" | "setItem">,
+) {
+  const key = "docked-ios-verification-link";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(path));
+  const fingerprint = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+  const handled = storage.getItem(key) === fingerprint;
+  storage.setItem(key, fingerprint);
+  return path !== currentPath && !(fromLaunchUrl && handled);
+}
 const staticPaths = new Set([
   "/fantasy/play",
   "/fantasy/cards",

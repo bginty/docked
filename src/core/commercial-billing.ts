@@ -1,8 +1,10 @@
 import draft from "../../config/store-credit-package-drafts.json";
 import affordable from "../../config/affordable-credit-products.json";
+import apple from "../../config/apple-store-product-drafts.json";
 import { commercialPackOffers, paidPackWeights } from "./paid-pack-catalogue";
 import { digest } from "./scoring-engine";
 export type BillingEnvironment = "commercial" | "acceptance";
+export type CommercialProvider = "google" | "apple";
 export type CommercialProduct = {
   id: string;
   credits: number;
@@ -26,16 +28,25 @@ export const commercialPolicyVersion = "commercial-closed-loop-2026-11-01-v1";
 export const standingGoogleCreditSales = "until-revoked:" + digest(commercialProducts);
 export const purchaserMarketTerms = "2026-11-28-seasonal-market-v4";
 export const standingMarketplaceTrading = "until-revoked:" + purchaserMarketTerms;
+export const commercialAppleProducts: CommercialProduct[] = apple.products.map(
+  (p) => ({
+    id: p.suggestedId,
+    credits: p.credits,
+    audCents: Math.round(Number(p.targetPriceAUD) * 100),
+    version: "au-apple-credits-2026-11-24-v1",
+  }),
+);
 export const commercialSports = ["nfl", "afl", "nrl"] as const;
 export type CommercialSport = (typeof commercialSports)[number];
 export type CommercialReceipt = {
+  provider?: CommercialProvider;
   key: string;
   account: string;
   environment: BillingEnvironment;
   product: CommercialProduct;
   state: "PENDING" | "PURCHASED" | "CANCELLED" | "REVOKED" | "REVIEW";
   consumed: boolean;
-  reviewReason?: "account-unavailable";
+  reviewReason?: "account-unavailable" | "refund-reversed";
   paid: boolean;
   orderId: string | null;
   grossCents: number | null;
@@ -78,7 +89,7 @@ export function assertCommercialApproval(
     approvals: Record<string, unknown>;
   },
   environment: BillingEnvironment,
-  scope?: "dailyCoreValidUntil" | "paidPackValidUntil" | "googlePlayCreditSales" | "marketplaceTrading",
+  scope?: "dailyCoreValidUntil" | "paidPackValidUntil" | "googlePlayCreditSales" | "appleCreditSalesValidUntil" | "marketplaceTrading",
 ) {
   if (
     c.environment !== environment ||

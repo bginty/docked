@@ -40,7 +40,7 @@ function Trend({
       ) : (
         <p>
           {field === "sales"
-            ? "No Google charges recorded in this period."
+            ? "No credit purchases recorded in this period."
             : "No customers registered in this period."}
         </p>
       )}
@@ -148,7 +148,7 @@ export function PublicOwnerDashboard({
             <Trend
               days={summary.days}
               field="sales"
-              label="Gross Google credit sales"
+              label="Gross credit sales"
             />
             <Trend
               days={summary.days}
@@ -160,7 +160,7 @@ export function PublicOwnerDashboard({
             <h2>Payments and refunds</h2>
             <dl className="commercial-facts">
               <div>
-                <dt>Refunds recorded this period</dt>
+                <dt>Net refunds this period</dt>
                 <dd>
                   {money(summary.days.reduce((n, d) => n + d.refunds, 0))}
                 </dd>

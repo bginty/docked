@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
+import Link from "next/link";
 import type { CommercialSport } from "@/core/commercial-billing";
 import type { PackShopState } from "@/core/pack-shop-state";
 import type { AwardedCard, PackReceipt } from "@/core/pack-opening";
@@ -9,6 +11,7 @@ import { PackShop } from "./pack-shop";
 import PackOpening from "./pack-opening-lazy";
 import { CollectibleViewer } from "./collectible-viewer";
 import { GoogleCommercialCredits } from "./google-test-credits";
+import { AppleCommercialCredits } from "./apple-test-credits";
 import { NavigationShortcut } from "./navigation-shortcut";
 import { packShopHref } from "@/core/pack-presentation";
 import { LightSweep } from "./startup-loading";
@@ -34,6 +37,16 @@ export function CommercialMember({
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [attempt, setAttempt] = useState(0);
+  const [store, setStore] = useState<"apple" | "default" | null>(null);
+  useEffect(() => {
+    setStore(
+      Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios"
+        ? "apple"
+        : "default",
+    );
+  }, []);
+  const WalletCredits =
+    store === "apple" ? AppleCommercialCredits : GoogleCommercialCredits;
   const [pack, setPack] = useState<string | null>(null),
     [locatedPack, setLocatedPack] = useState<View["packs"][number] | null>(
       null,
@@ -315,17 +328,36 @@ export function CommercialMember({
               <p role="status">Loading balance…</p>
             )}
           </section>
-          <GoogleCommercialCredits
-            creditPack={creditPack}
-            spendable={
-              wallet && !wallet.reviewRequired ? wallet.spendable : undefined
-            }
-            member={member}
-            onSettled={async () => {
-              await refreshWallet();
-              await refresh();
-            }}
-          />
+          {store && (
+            <WalletCredits
+              creditPack={creditPack}
+              packQuote={view?.products.find(
+                (p) =>
+                  p.available &&
+                  p.sport === sport &&
+                  p.tier + "-" + p.cards === creditPack,
+              )}
+              spendable={
+                wallet && !wallet.reviewRequired ? wallet.spendable : undefined
+              }
+              member={member}
+              onSettled={async () => {
+                await refreshWallet();
+                await refresh();
+              }}
+            />
+          )}
+          {store === "apple" && (
+            <nav aria-label="App Store purchase information">
+              <Link href="/refund-policy?store=apple#apple-purchase-notice">
+                App Store purchases and refunds
+              </Link>
+              {" · "}
+              <Link href="/privacy?store=apple#apple-purchase-notice">
+                Purchase privacy
+              </Link>
+            </nav>
+          )}
           <div className="actions">
             <NavigationShortcut href={packShopHref(sport)}>
               Buy packs
@@ -354,6 +386,7 @@ export function CommercialMember({
       )}
       {surface === "packs" && view && (
         <PackShop
+          creditStore={store}
           state={view}
           sport={sport}
           busy={busy}

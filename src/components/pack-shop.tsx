@@ -14,6 +14,7 @@ import {
 import { FantasySheet } from "./fantasy-player-sheet";
 import { PackArtwork } from "./pack-artwork";
 import { GoogleCommercialCredits } from "./google-test-credits";
+import { AppleCommercialCredits } from "./apple-test-credits";
 import { RollingCoreReward } from "./rolling-core-reward";
 import { WeeklyCorePanel } from "./weekly-core-panel";
 import { StarterPackHistory } from "./starter-pack-history";
@@ -95,6 +96,7 @@ function FamilyDisclosures({
   );
 }
 export function PackShop({
+  creditStore = "default",
   sport = "nfl",
   state: s,
   busy,
@@ -111,6 +113,7 @@ export function PackShop({
   busy: boolean;
   recovery: boolean;
   recover?: () => Promise<unknown>;
+  creditStore?: "apple" | "default" | null;
   purchase: (product: Product, coupon?: CouponQuote) => Promise<unknown>;
   refresh: () => Promise<PackShopState>;
   open: (id: string, replay: boolean) => void;
@@ -672,16 +675,30 @@ export function PackShop({
                   {credits(shortfall)} more. After topping up, confirm the pack
                   separately.
                 </p>
-                <GoogleCommercialCredits
-                  member={s.member}
-                  spendable={s.wallet.spendable}
-                  creditPack={
-                    reviewCoupon ? undefined : `${review.tier}-${review.cards}`
-                  }
-                  onSettled={async () => {
-                    await refresh();
-                  }}
-                />
+                {creditStore === "apple" ? (
+                  <AppleCommercialCredits
+                    member={s.member}
+                    spendable={s.wallet.spendable}
+                    packQuote={{
+                      name: title(review),
+                      price: reviewCoupon?.charge ?? review.price,
+                    }}
+                    onSettled={async () => {
+                      await refresh();
+                    }}
+                  />
+                ) : creditStore === "default" ? (
+                  <GoogleCommercialCredits
+                    member={s.member}
+                    spendable={s.wallet.spendable}
+                    creditPack={
+                      reviewCoupon ? undefined : `${review.tier}-${review.cards}`
+                    }
+                    onSettled={async () => {
+                      await refresh();
+                    }}
+                  />
+                ) : <p role="status">Loading store prices…</p>}
               </>
             ) : submitting ? (
               <PurchaseTransition state="processing" />

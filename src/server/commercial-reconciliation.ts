@@ -39,7 +39,7 @@ export class CommercialReconciliation {
     return this.ledger.sql.begin(async (transaction) => {
       const tx = transaction as unknown as Sql;
       const rows =
-        await tx`select key from commercial_billing.receipts where state in('PENDING','PURCHASED','REVIEW') and next_reconcile_at<=clock_timestamp() order by next_reconcile_at,key limit 50 for update skip locked`;
+        await tx`select key from commercial_billing.receipts where provider='google' and environment=${this.ledger.environment} and state in('PENDING','PURCHASED','REVIEW') and next_reconcile_at<=clock_timestamp() order by next_reconcile_at,key limit 50 for update skip locked`;
       for (const r of rows) {
         await tx`insert into commercial_billing.jobs(id,receipt,kind) values(${`periodic:${r.key}:${randomUUID()}`},${r.key},'verify')`;
         await tx`update commercial_billing.receipts set next_reconcile_at=clock_timestamp()+interval '6 hours' where key=${r.key}`;
@@ -75,7 +75,7 @@ export class CommercialReconciliation {
       id = `consume:${receipt}`;
     const [existing] = await sql`select j.state,r.state receipt_state
       from commercial_billing.jobs j join commercial_billing.receipts r on r.key=j.receipt
-      where j.id=${id} and j.kind='consume' and r.key=${receipt} and r.member_id=${member}`;
+      where j.id=${id} and j.kind='consume' and r.provider='google' and r.key=${receipt} and r.member_id=${member}`;
     if (!existing || existing.receipt_state !== "PURCHASED") return false;
     if (existing.state === "done") return true;
     const [job] = await sql<
@@ -83,7 +83,7 @@ export class CommercialReconciliation {
     >`update commercial_billing.jobs set state='working',lease=${lease},lease_until=clock_timestamp()+interval '3 minutes',attempts=attempts+1
       where id=${id} and receipt=${receipt} and kind='consume' and attempts<12
       and ((state='pending' and next_attempt_at<=clock_timestamp()) or (state='working' and lease_until<clock_timestamp()))
-      and exists(select 1 from commercial_billing.receipts r where r.key=${receipt} and r.member_id=${member} and r.state='PURCHASED') returning *`;
+      and exists(select 1 from commercial_billing.receipts r where r.key=${receipt} and r.provider='google' and r.member_id=${member} and r.state='PURCHASED') returning *`;
     if (!job) return false;
     return this.process(job, lease);
   }

@@ -141,6 +141,7 @@ async function main() {
         "utf8",
       ),
     );
+    await sql.unsafe(readFileSync("supabase/migrations/20261124150000_apple_commercial_receipts.sql", "utf8"));
     await sql.unsafe(
       readFileSync(
         "supabase/migrations/20261109231834_commercial_lifetime_supply_guards.sql",

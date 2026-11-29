@@ -40,7 +40,8 @@ export class CreditsSandboxStore {
     private schema:
       | "credits_sandbox"
       | "store_billing_acceptance"
-      | "store_member_acceptance" = "credits_sandbox",
+      | "store_member_acceptance"
+      | "apple_review_sandbox" = "credits_sandbox",
   ) {}
   async execute(
     actor: Operator,

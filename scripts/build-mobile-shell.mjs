@@ -34,18 +34,30 @@ function brandShell(template) {
     );
 }
 export function renderPublicOfflineShell() {
-  return brandShell(
-    readFileSync("mobile/pwa-offline.template.html", "utf8"),
-  ).replace("{{STYLE}}", shellStyle()).replace(/\r\n?/g, "\n");
+  return brandShell(readFileSync("mobile/pwa-offline.template.html", "utf8"))
+    .replace("{{STYLE}}", shellStyle())
+    .replace(/\r\n?/g, "\n");
 }
 export function renderOfflineShell(target) {
   const style = shellStyle();
   const script = readFileSync("mobile/www/offline.js", "utf8")
     .replace(/\r\n?/g, "\n")
     .trim()
-    .replace("__DOCKED_RETRY_URL__", JSON.stringify(target.entryUrl));
+    .replace("__DOCKED_RETRY_URL__", JSON.stringify(target.entryUrl))
+    .replace(
+      "__DOCKED_RETRY_STATUS__",
+      JSON.stringify(
+        target.platform === "ios"
+          ? "Opening Docked…"
+          : "Opening Docked Preview…",
+      ),
+    );
   const csp = `default-src 'none'; img-src data:; style-src 'sha256-${hash(style)}'; script-src 'sha256-${hash(script)}'; base-uri 'none'; form-action 'none'`;
-  return brandShell(readFileSync("mobile/offline.template.html", "utf8"))
+  const template =
+    target.platform === "ios"
+      ? "ios/App/StoreOffline.template.html"
+      : "mobile/offline.template.html";
+  return brandShell(readFileSync(template, "utf8"))
     .replace("{{CSP}}", csp)
     .replace("{{STYLE}}", style)
     .replace("{{SCRIPT}}", script)
@@ -76,7 +88,7 @@ export function buildMobileShell(target = resolveAndroidTarget()) {
       : brandShell(readFileSync("mobile/www/index.html", "utf8")),
   );
   writeFileSync(`${target.webDir}/shell.css`, shellStyle());
-  if (target.manifest)
+  if (target.manifest && target.platform !== "ios")
     writeFileSync(
       `${target.webDir}/preview-environment.json`,
       JSON.stringify(target.manifest, null, 2) + "\n",

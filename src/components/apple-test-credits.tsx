@@ -1,51 +1,44 @@
 "use client";
-import {
-  Capacitor,
-  registerPlugin,
-  type PluginListenerHandle,
-} from "@capacitor/core";
+import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { useEffect, useRef, useState } from "react";
+import { quotedCreditTopUpPlan } from "@/core/credit-top-up";
+import {
+  appleStoreBilling as apple,
+  purchaseDisplayedAppleOffer,
+  type AppleStoreSession,
+  type AppleStoreProduct as Item,
+} from "../lib/apple-store-billing";
 
-type Session = {
-  enabled: boolean;
-  environment: "test";
-  member?: string;
-  accountBinding?: string;
-};
-type Item = {
-  id: string;
-  name: string;
-  price: string;
-  currency: string;
-  credits: number;
-};
-const apple = registerPlugin<{
-  capabilities(): Promise<Session>;
-  products(): Promise<{ products: Item[] }>;
-  purchase(input: {
-    productId: string;
-    accountBinding: string;
-  }): Promise<{ state: string }>;
-  reconcile(): Promise<{ checked: boolean }>;
-  addListener(
-    event: "purchaseSettled",
-    callback: () => void,
-  ): Promise<PluginListenerHandle>;
-}>("DockedAppleBilling");
+type Session = Extract<AppleStoreSession, { enabled: true }>;
 
-/** Hidden unless the native sandbox build and authenticated server admission
- * both permit this exact member. No checkout SDK or requests on Android/web. */
-export function AppleTestCredits({
-  member,
-  onSettled,
-}: {
+type Props = {
   member: string;
   onSettled: () => Promise<void>;
-}) {
+  packQuote?: { name: string; price: number };
+  spendable?: number;
+};
+
+export function AppleTestCredits(props: Props) {
+  return <AppleCredits key={props.member} {...props} surface="test" />;
+}
+
+export function AppleCommercialCredits(props: Props) {
+  return <AppleCredits key={props.member} {...props} surface="wallet" />;
+}
+
+function AppleCredits({
+  member,
+  onSettled,
+  surface,
+  packQuote,
+  spendable,
+}: Props & { surface: "test" | "wallet" }) {
   const [session, setSession] = useState<Session | null>(null),
     [items, setItems] = useState<Item[]>([]);
   const [busy, setBusy] = useState(false),
-    [message, setMessage] = useState("");
+    [message, setMessage] = useState(""),
+    [loaded, setLoaded] = useState(false),
+    [attempt, setAttempt] = useState(0);
   const running = useRef(false),
     active = useRef(true),
     settled = useRef(onSettled);
@@ -62,7 +55,7 @@ export function AppleTestCredits({
         if (
           stopped ||
           !s.enabled ||
-          s.environment !== "test" ||
+          (surface === "test" && s.environment !== "test") ||
           s.member !== member ||
           !s.accountBinding
         )
@@ -73,6 +66,26 @@ export function AppleTestCredits({
         setItems(result.products.filter((p) => p.currency === "AUD"));
         listener = await apple.addListener("purchaseSettled", () => {
           if (stopped) return;
+          if (s.environment === "test") {
+            void apple
+              .capabilities()
+              .then((next) => {
+                if (
+                  !stopped &&
+                  next.enabled &&
+                  next.environment === "test" &&
+                  next.member === member &&
+                  next.accountBinding === s.accountBinding
+                )
+                  setSession(next);
+              })
+              .catch(() => {
+                if (!stopped)
+                  setMessage(
+                    "Refresh your test wallet to see its latest balance.",
+                  );
+              });
+          }
           void settled
             .current()
             .then(() => {
@@ -86,50 +99,85 @@ export function AppleTestCredits({
                 );
             });
         });
-        if (stopped) await listener.remove();
-      })().catch(() => {
-        if (!stopped) {
-          setSession(null);
-          setItems([]);
+        if (stopped) {
+          await listener.remove();
+          return;
         }
-      });
+        try {
+          await apple.reconcile();
+        } catch {
+          if (!stopped)
+            setMessage(
+              "An earlier purchase needs verification. Choose Check purchases to retry.",
+            );
+        }
+      })()
+        .catch(() => {
+          if (!stopped) {
+            setSession(null);
+            setItems([]);
+          }
+        })
+        .finally(() => {
+          if (!stopped) setLoaded(true);
+        });
     }
     return () => {
       stopped = true;
       active.current = false;
       void listener?.remove();
     };
-  }, [member]);
-  if (!session || session.member !== member) return null;
+  }, [member, attempt, surface]);
+  if (!session || session.member !== member) {
+    if (surface === "test") return null;
+    return (
+      <section className="panel">
+        <h2>Add Docked Credits</h2>
+        <p role="status">
+          {loaded
+            ? "App Store purchases are unavailable for this account."
+            : "Checking App Store availability…"}
+        </p>
+        {loaded && (
+          <button
+            onClick={() => {
+              setLoaded(false);
+              setAttempt((n) => n + 1);
+            }}
+          >
+            Refresh App Store prices
+          </button>
+        )}
+        {loaded && (
+          <button disabled={busy} onClick={() => void run()}>
+            Check unfinished purchases
+          </button>
+        )}
+        {message && <p role="status">{message}</p>}
+      </section>
+    );
+  }
+  const sandbox = session.environment === "test";
+  const plan =
+    !sandbox && packQuote && spendable !== undefined
+      ? quotedCreditTopUpPlan(
+          packQuote.price,
+          spendable,
+          items.map((item) => item.credits),
+        )
+      : null;
   async function run(item?: Item) {
     if (running.current) return;
     running.current = true;
     setBusy(true);
     setMessage("");
     try {
-      const fresh = await apple.capabilities();
-      if (
-        !fresh.enabled ||
-        fresh.member !== member ||
-        fresh.environment !== "test" ||
-        fresh.accountBinding !== session!.accountBinding
-      )
-        throw Error(
-          "Your purchase session changed. Sign in and check purchases again.",
-        );
       if (item) {
-        const available = (await apple.products()).products.some(
-          (p) => p.id === item.id && p.currency === "AUD",
-        );
-        if (!available) throw Error("This product is currently unavailable.");
-        const result = await apple.purchase({
-          productId: item.id,
-          accountBinding: fresh.accountBinding!,
-        });
+        const result = await purchaseDisplayedAppleOffer(apple, session!, item);
         if (active.current)
           setMessage(
             result.state === "verified"
-              ? "Apple test purchase verified."
+              ? "Purchase verified. Check your wallet for the updated balance."
               : result.state === "pending"
                 ? "Approval pending. No credits have been added."
                 : "Purchase cancelled.",
@@ -151,12 +199,36 @@ export function AppleTestCredits({
     }
   }
   return (
-    <section className="panel" aria-labelledby="apple-test-title">
-      <h2 id="apple-test-title">Apple sandbox purchases</h2>
+    <section className="panel" aria-labelledby="apple-credits-title">
+      <h2 id="apple-credits-title">
+        {sandbox ? "Apple sandbox purchases" : "Add Docked Credits"}
+      </h2>
+      {sandbox && typeof session.sandboxBalance === "number" && (
+        <p>
+          Test wallet: {session.sandboxBalance.toLocaleString("en-AU")} credits
+          available.
+        </p>
+      )}
       <p>
-        Authorised testing only. Continue only when Apple identifies this as a
-        sandbox purchase.
+        {sandbox
+          ? "These are test credits in an isolated wallet. Continue only when Apple identifies a sandbox purchase."
+          : "The App Store confirms the price before you pay. Spend Docked Credits within Docked."}
       </p>
+      {packQuote && plan && (
+        <p aria-live="polite">
+          {packQuote.name} costs {packQuote.price.toLocaleString("en-AU")}{" "}
+          credits before any coupon.{" "}
+          {plan.amounts.length
+            ? "Lowest available outlay: " +
+              plan.amounts
+                .map((n) => items.find((item) => item.credits === n)!.price)
+                .join(" + ") +
+              "."
+            : "Your balance covers this pack."}{" "}
+          {plan.remaining.toLocaleString("en-AU")} credits remain after the pack
+          purchase.
+        </p>
+      )}
       {items.map((item) => (
         <button
           key={item.id}
@@ -164,10 +236,14 @@ export function AppleTestCredits({
           disabled={busy}
           onClick={() => void run(item)}
         >
-          {item.credits.toLocaleString("en-AU")} test credits · {item.price}
+          {item.credits.toLocaleString("en-AU")}{" "}
+          {sandbox ? "test credits" : "Docked Credits"} · {item.price}
+          {plan?.amounts[0] === item.credits
+            ? " · Suggested for your pack"
+            : ""}
         </button>
       ))}
-      {!items.length && <p>No sandbox products are available.</p>}
+      {!items.length && <p>No App Store products are available.</p>}
       <button disabled={busy} onClick={() => void run()}>
         Check purchases
       </button>

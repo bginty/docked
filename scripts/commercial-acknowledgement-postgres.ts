@@ -130,6 +130,7 @@ async function main() {
       "utf8",
     ),
   );
+  await sql.unsafe(readFileSync("supabase/migrations/20261124150000_apple_commercial_receipts.sql", "utf8"));
   const approvals = Object.fromEntries(
     [
       "owner",

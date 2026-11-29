@@ -93,7 +93,7 @@ export function CommercialBillingReview() {
     <section className="scoring-review">
       <h1>Commercial billing review</h1>
       <p>
-        Customer charges and refunds are provider observations. Google payouts,
+        Customer charges and refunds are provider observations. Store payouts,
         fees and recognised revenue require separate settlement reconciliation.
       </p>
       {error && <p role="alert">{error}</p>}

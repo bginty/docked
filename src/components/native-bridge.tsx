@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { usePathname, useRouter } from "next/navigation";
 import {
   nativeAppRoute,
   nativeAuthCallback,
+  iosVerificationPath,
+  openIosVerification,
   nativeDeepLink,
   nativeSessionDestination,
   nativeAuthenticationScreen,
@@ -82,7 +85,21 @@ export function NativeBridge() {
       import("@capacitor/splash-screen"),
     ])
       .then(async ([{ App }, { Network }, { SplashScreen }]) => {
-        function open(value: string) {
+        async function open(value: string, fromLaunchUrl = false) {
+          if (Capacitor.getPlatform() === "ios") {
+            const verification = iosVerificationPath(value, window.location.origin);
+            if (verification) {
+              const current = iosVerificationPath(window.location.href, window.location.origin) ?? currentPath.current;
+              try {
+                if (await openIosVerification(verification, fromLaunchUrl, current, window.sessionStorage) && alive)
+                  window.location.replace(verification);
+              } catch {
+                // Without tab storage a retained cold URL cannot safely be replayed.
+                if (!fromLaunchUrl && current !== verification && alive) window.location.replace(verification);
+              }
+              return;
+            }
+          }
           const route = nativeDeepLink(value, window.location.origin);
           if (route) router.push(route);
           else {
@@ -98,10 +115,10 @@ export function NativeBridge() {
         await Promise.all([
           listeners.track(
             App.addListener("appUrlOpen", ({ url }) => {
-              if (alive) open(url);
+              if (alive) void open(url);
             }),
           ),
-          listeners.track(
+          Capacitor.getPlatform() === "android" && listeners.track(
             App.addListener("backButton", ({ canGoBack }) => {
               if (!alive) return;
               const panel =
@@ -156,7 +173,7 @@ export function NativeBridge() {
         setOnline(connection.connected);
         const launch = await App.getLaunchUrl();
         if (!alive) return;
-        if (launch?.url) open(launch.url);
+        if (launch?.url) await open(launch.url, true);
         await SplashScreen.hide();
       })
       .catch(() => {
@@ -215,7 +232,7 @@ export function NativeBridge() {
   }, [pathname, router]);
   if (!native || (online && !message)) return null;
   return (
-    <aside className="native-status" aria-label="Android connection status">
+    <aside className="native-status" aria-label="App connection status">
       {!online && (
         <p role="alert">
           Offline. Current prices and private content cannot be verified.
@@ -244,7 +261,7 @@ export function NativeAppSettings() {
       className="native-app-settings app-panel"
       aria-labelledby="native-settings-title"
     >
-      <h2 id="native-settings-title">Android settings</h2>
+      <h2 id="native-settings-title">App settings</h2>
       <p className="form-help">
         Push and app badges: NOT_CONFIGURED. No device registration or
         notification permission is requested.

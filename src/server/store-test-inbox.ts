@@ -5,6 +5,7 @@ import {
   createHash,
 } from "node:crypto";
 import postgres, { type Sql } from "postgres";
+import { assertAppleReviewRole } from "./apple-review-access";
 import { CreditsSandboxStore } from "./credits-sandbox-store";
 import { settleStoreTestReceipt } from "./store-test-settlement";
 import type { StoreReceipt } from "./store-purchase-verification";
@@ -32,8 +33,10 @@ export class StoreTestInbox {
   }
   readonly sql: ReturnType<typeof postgres>;
   private schema:
-    "credits_sandbox" | "store_billing_acceptance" | "store_member_acceptance" =
-    "credits_sandbox";
+    | "credits_sandbox"
+    | "store_billing_acceptance"
+    | "store_member_acceptance"
+    | "apple_review_sandbox" = "credits_sandbox";
   private admission?: Promise<void>;
   private transactionAdmission?: TransactionAdmission;
   private memberWallet = false;
@@ -45,10 +48,19 @@ export class StoreTestInbox {
           memberAcceptance?: boolean;
           authorize?: TransactionAdmission;
         }
-      | { memberTestWallet: Sql; authorize: TransactionAdmission },
+      | { memberTestWallet: Sql; authorize: TransactionAdmission }
+      | { appleReviewWallet: Sql; authorize: TransactionAdmission },
     private encryptionKey: Buffer,
   ) {
     if (typeof url !== "string") {
+      if ("appleReviewWallet" in url) {
+        if (typeof url.authorize !== "function" || encryptionKey.length !== 32)
+          throw Error("Apple Sandbox authorization and encryption required");
+        this.schema = "apple_review_sandbox";
+        this.sql = url.appleReviewWallet;
+        this.transactionAdmission = url.authorize;
+        return;
+      }
       if ("memberTestWallet" in url) {
         if (typeof url.authorize !== "function" || encryptionKey.length !== 32)
           throw Error("Member transaction admission and encryption required");
@@ -83,6 +95,10 @@ export class StoreTestInbox {
       return (this.admission ??= this.assertHostedRole());
   }
   private async assertHostedRole() {
+    if (this.schema === "apple_review_sandbox") {
+      await assertAppleReviewRole(this.sql);
+      return;
+    }
     const [role] = await this.sql`select current_user as name,
       has_schema_privilege(current_user,'credits_sandbox','USAGE') as customer_access`;
     if (role.name !== "docked_billing_test" || role.customer_access)

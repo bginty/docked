@@ -1,0 +1,76 @@
+{
+  "identifier": "AFD31B8A-9FCA-4628-9C61-D99D205B7A86",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "7.00",
+      "familyShareable": false,
+      "internalID": "B82EAB7F-6604-41B6-AE52-6E74B197E010",
+      "localizations": [
+        {
+          "description": "700 credits for the simulator fixture.",
+          "displayName": "700 Docked Credits",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "au.com.docked.credits700.v1",
+      "referenceName": "700 Docked Credits",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "19.00",
+      "familyShareable": false,
+      "internalID": "B82EAB7F-6604-41B6-AE52-6E74B197E011",
+      "localizations": [
+        {
+          "description": "1900 credits for the simulator fixture.",
+          "displayName": "1900 Docked Credits",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "au.com.docked.credits1900.v1",
+      "referenceName": "1900 Docked Credits",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "49.00",
+      "familyShareable": false,
+      "internalID": "B82EAB7F-6604-41B6-AE52-6E74B197E012",
+      "localizations": [
+        {
+          "description": "4900 credits for the simulator fixture.",
+          "displayName": "4900 Docked Credits",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "au.com.docked.credits4900.v1",
+      "referenceName": "4900 Docked Credits",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "99.00",
+      "familyShareable": false,
+      "internalID": "B82EAB7F-6604-41B6-AE52-6E74B197E013",
+      "localizations": [
+        {
+          "description": "9900 credits for the simulator fixture.",
+          "displayName": "9900 Docked Credits",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "au.com.docked.credits9900.v1",
+      "referenceName": "9900 Docked Credits",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_locale": "en_US",
+    "_storefront": "AUS",
+    "_failTransactionsEnabled": false
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}
