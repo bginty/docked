@@ -25,6 +25,7 @@ export function useMarketCommand(
     command: Record<string, unknown>,
     state: MarketplaceView,
   ) => void,
+  { refreshOnClose = false }: { refreshOnClose?: boolean } = {},
 ) {
   const { commercialSurface } = useEnvironmentPresentation();
   const [busy, setBusy] = useState(false),
@@ -34,6 +35,7 @@ export function useMarketCommand(
       command: Record<string, unknown>;
     } | null>(null);
   const lock = useRef(false),
+    refreshDue = useRef(false),
     alive = useRef(true),
     success = useRef(onSuccess);
   success.current = onSuccess;
@@ -50,8 +52,18 @@ export function useMarketCommand(
     }
     return () => {
       alive.current = false;
+      if (refreshDue.current) {
+        refreshDue.current = false;
+        marketChanged();
+      }
     };
   }, [key]);
+  function refreshMarket() {
+    // Refreshing the collection closes its viewer. Let this sheet show the
+    // outcome first, including when the server has rejected a stale choice.
+    if (refreshOnClose && alive.current) refreshDue.current = true;
+    else marketChanged();
+  }
   const send = async (command: Record<string, unknown>, retry = false) => {
     if (lock.current || (pending && !retry)) return;
     lock.current = true;
@@ -87,7 +99,7 @@ export function useMarketCommand(
             setPending(null);
             success.current(saved.result, envelope.command, state);
           }
-          marketChanged();
+          refreshMarket();
           return;
         }
       }
@@ -101,7 +113,7 @@ export function useMarketCommand(
         if (d.outcome === "rejected") {
           localStorage.removeItem(key);
           setPending(null);
-          marketChanged();
+          refreshMarket();
         }
         throw Error(d.error || "Unable to confirm this request.");
       }
@@ -112,7 +124,7 @@ export function useMarketCommand(
         setPending(null);
         success.current(d.result, envelope.command, d.state);
       }
-      marketChanged();
+      refreshMarket();
     } catch (e) {
       if (alive.current)
         setError(

@@ -1,6 +1,7 @@
 "use client";
 import { PackPullShare } from "./pack-pull-share";
 import { MarketListingDialog } from "./market-listing-dialog";
+import { CollectionSwapPicker } from "./collection-swap-picker";
 import { useEffect, useId, useRef, useState } from "react";
 import type { AwardedCard } from "@/core/pack-opening";
 import { rarityStyle, rarityPresentation } from "@/core/rarity-theme";
@@ -258,8 +259,11 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
   const { commercialSurface } = useEnvironmentPresentation();
   const coreSwap = commercialSurface && card.tier === "CORE";
   const [selling, setSelling] = useState(false);
+  const [swapping, setSwapping] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [eligibility, setEligibility] = useState<{
+      member?: string;
+      cardId?: string;
       allowed: boolean;
       swap: boolean;
       reason: string;
@@ -292,6 +296,8 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
                       : "");
         if (!controller.signal.aborted)
           setEligibility({
+            member: state.member,
+            cardId: card.id,
             allowed: !reason,
             reason,
             swap:
@@ -318,13 +324,18 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
           onSaved={() => setRefresh((v) => v + 1)}
         />
       )}
-      {eligibility?.swap && (
-        <a
+      {swapping && eligibility?.member && eligibility.cardId === card.id && (
+        <CollectionSwapPicker card={card} member={eligibility.member}
+          onClose={() => { setSwapping(false); setRefresh((v) => v + 1); }} />
+      )}
+      {eligibility?.swap && eligibility.member && eligibility.cardId === card.id && (
+        <button type="button"
           className="pack-control primary"
-          href={`/fantasy/market?sport=${encodeURIComponent(card.sport)}&give=${encodeURIComponent(card.id)}`}
+          aria-haspopup="dialog"
+          onClick={() => setSwapping(true)}
         >
           Offer this card in a swap
-        </a>
+        </button>
       )}
       {coreSwap ? (
         <>
