@@ -300,7 +300,7 @@ function ListingForm({
     });
     onSaved?.();
     if (c.kind === "list-core-swap" && c.card === card.id && r.status === "OPEN") {
-      window.location.assign(`/fantasy/market?tab=listings&sport=${encodeURIComponent(card.sport ?? "nfl")}&listing=${encodeURIComponent(String(r.listing))}`);
+      window.dispatchEvent(new Event("docked-core-listed-for-swaps"));
     }
   });
   const { commercialSurface } = useEnvironmentPresentation();

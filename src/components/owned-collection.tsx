@@ -204,6 +204,8 @@ function CollectionInventory({
     const resume = () => {
       if (document.visibilityState === "visible") invalidate();
     };
+    const listedForSwaps = () => setNotice("Card listed for swaps. You can manage it in Market → My Listings.");
+    window.addEventListener("docked-core-listed-for-swaps", listedForSwaps);
     for (const event of [
       "docked-app-resume",
       "docked-market-changed",
@@ -231,6 +233,7 @@ function CollectionInventory({
       ])
         window.removeEventListener(event, resume);
       document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("docked-core-listed-for-swaps", listedForSwaps);
     };
   }, []);
   useEffect(() => {

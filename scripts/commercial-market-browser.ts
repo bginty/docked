@@ -175,10 +175,9 @@ export async function commercialMarketBrowser(
         sellerPage.getByRole("button",{name:"Confirm swap-only listing"}).click(),
       ]);
       assert.equal(submission.status(), 200);
-      await sellerPage.waitForURL("**/fantasy/market?tab=listings&sport=nfl&listing=*");
-      await expect(sellerPage.getByText("Swap only",{exact:true}).first()).toBeVisible();
+      await expect(sellerPage.getByText("Card listed for swaps. You can manage it in Market → My Listings.")).toBeVisible();
       const [posted] = await ledger.sql`select id from commercial_billing.listings where card=${swapTargetCard} and price=0 and state='OPEN'`;
-      assert.equal(new URL(sellerPage.url()).searchParams.get("listing"), posted.id);
+      assert.ok(posted?.id);
       await buyerPage.goto(origin + "/fantasy/market?sport=nfl&listing="+posted.id);
       await expect(buyerPage.getByRole("button",{name:"Review purchase"})).toHaveCount(0);
       await buyerPage.getByText("Offer a card swap",{exact:true}).click();
@@ -190,6 +189,7 @@ export async function commercialMarketBrowser(
       await incoming.getByRole("button",{name:"Accept this exchange"}).click();
       await expect(sellerPage.getByRole("heading",{name:"Incoming · COMPLETED"})).toBeVisible();
       assert.deepEqual(errors,[]);
+      writeFileSync(output + "/core-swap-browser.json", JSON.stringify({members: 2, widths: [390,1440], listingPrice: 0, posted: true, accepted: true, browserErrors: errors.length, environment: ledger.environment}));
       return;
     }
     await sellerPage.goto(origin + "/fantasy/market?tab=listings&sport=nfl");
