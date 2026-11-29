@@ -66,6 +66,7 @@ async function main() {
     "fantasy-play",
     "pack-opening",
     "pack-cinematic",
+    "pack-cinema-v2",
     "pack-pull-share",
     "scoring",
     "test-wallet",
