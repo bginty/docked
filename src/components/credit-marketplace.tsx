@@ -561,10 +561,10 @@ function MemberMarketplace({ member }: { member: string }) {
                     {rarityLabel(l.card.tier)} · {cardIdentity(l.card)}
                   </span>
                   <strong className="market-price">
-                    {commercialSurface && l.card.tier === "CORE" ? (l.price > 0 ? "Sale unavailable" : "Swap only") : `${l.price.toLocaleString()} credits`}
+                    {commercialSurface && l.price === 0 ? "Swap only" : commercialSurface && l.card.tier === "CORE" ? "Sale unavailable" : `${l.price.toLocaleString()} credits`}
                   </strong>
                   <span className="market-status">
-                    {commercialSurface && l.card.tier === "CORE" && (l.price > 0 || !data.offersEnabled) ? "Inactive" : "Active"} {l.own ? "· Your listing" : ""}
+                    {commercialSurface && ((l.price === 0 && !data.offersEnabled) || (l.price > 0 && l.card.tier === "CORE")) ? "Inactive" : "Active"} {l.own ? "· Your listing" : ""}
                   </span>
                   <span>Seller: {l.seller}</span>
                   {tab === "listings" ? (
@@ -580,7 +580,7 @@ function MemberMarketplace({ member }: { member: string }) {
                         setReview(null);
                       }}
                     >
-                      {l.own ? "View listing" : commercialSurface && l.card.tier === "CORE" ? "Offer a swap" : "Buy card"}
+                      {l.own ? "View listing" : commercialSurface && (l.price === 0 || l.card.tier === "CORE") ? "Offer a swap" : "Buy card"}
                     </button>
                   )}
                   {tab !== "listings" && !l.own && data.conversationsEnabled && l.price > 1 && l.card.tier !== "CORE" && (
@@ -779,7 +779,7 @@ function MemberMarketplace({ member }: { member: string }) {
               listing: selected.id, name: selected.card.name, asking: selected.price, suggestPrice: true,
             } })}>Make a lower offer</button>
           )}
-          {commercialSurface && selected.card.tier === "CORE" ? <p>Swap only</p> : <><strong className="market-price">
+          {commercialSurface && (selected.price === 0 || selected.card.tier === "CORE") ? <p>Swap only</p> : <><strong className="market-price">
             {(review?.price ?? selected.price).toLocaleString()} Docked Credits
           </strong>
           <p>No buyer commission.</p></>}
@@ -809,7 +809,7 @@ function MemberMarketplace({ member }: { member: string }) {
                 My Listings
               </button>
             </>
-          ) : commercialSurface && selected.card.tier === "CORE" ? (
+          ) : commercialSurface && (selected.price === 0 || selected.card.tier === "CORE") ? (
             commandError && <p role="alert">{commandError}</p>
           ) : (
             <>

@@ -58,11 +58,14 @@ for (const [device, width, height] of [
         return route.fulfill({
           json: {
             state: {
+              member: "fixture-owner",
               purchaseRequired: restricted,
               offersEnabled: !restricted,
               tradingEnabled: true,
               inventory: [card],
               swapCards: restricted ? [] : [card],
+              rows: [],
+              swapFee: 0,
             },
           },
         });
@@ -89,7 +92,7 @@ for (const [device, width, height] of [
     const modal = page.locator("dialog.collectible-viewer");
     const actions = [
       modal.getByRole("button", { name: "Share Josh Allen" }),
-      modal.getByRole("link", { name: "Offer this card in a swap" }),
+      modal.getByRole("button", { name: "Offer this card in a swap" }),
       modal.getByRole("button", { name: "Sell card" }),
     ];
     await expect(actions[2]).toBeEnabled();
@@ -101,10 +104,14 @@ for (const [device, width, height] of [
       await expect(action).toHaveCSS("border-top-color", "rgb(37, 143, 255)");
       expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
-    await expect(actions[1]).toHaveAttribute(
-      "href",
-      "/fantasy/market?sport=nfl&give=example-copy",
-    );
+    await actions[1].click();
+    const picker = page.getByRole("dialog", { name: "Choose a card to receive" });
+    await expect(picker.getByText(/No NFL cards are available/)).toBeVisible();
+    await expect(picker.getByRole("button", { name: "Send swap offer" })).toBeDisabled();
+    await picker.getByLabel("Sport", { exact: true }).selectOption("afl");
+    await expect(picker.getByText(/No AFL cards are available/)).toBeVisible();
+    await picker.getByRole("button", { name: "Close panel" }).click();
+    await expect(picker).toHaveCount(0);
     await actions[0].focus();
     await page.keyboard.press("Tab");
     await expect(actions[1]).toBeFocused();

@@ -115,7 +115,7 @@ export class CommercialMarketView {
      (${q.tab}='activity' and ((l.state='SOLD' and (l.seller=${this.member} or l.buyer=${this.member})) or (l.state='CANCELLED' and l.seller=${this.member})))
      or (${q.tab}='listings' and l.seller=${this.member} and l.state='OPEN')
      or (${q.tab}='browse' and l.state='OPEN' and not c.locked and c.owner_id=l.seller
-       and (d.rarity<>'CORE' or (l.price=0 and ${!!modes?.swaps && period.revision>0 && period.is_open}))
+       and ((l.price>0 and d.rarity<>'CORE') or (l.price=0 and ${!!modes?.swaps && period.revision>0 && period.is_open}))
        and ${eligibleMarketPack(sql, this.ledger.environment)} and commercial_billing.market_party_allowed(${this.member}::uuid,l.seller,${this.versions.terms},${this.versions.privacy})))`;
         const filtered = sql`select * from (${base}) r where
     (${q.listing}='' or id::text=${q.listing}) and (${q.sale}='' or id::text=${q.sale})
@@ -179,7 +179,7 @@ export class CommercialMarketView {
             own: r.seller === this.member,
             seller: "Docked member",
             price: integer(r.price),
-            preference: r.rarity === "CORE" && integer(r.price) === 0 ? "swap" : "sell",
+            preference: integer(r.price) === 0 ? "swap" : "sell",
             status: r.state,
             version: r.revision,
             createdAt: new Date(r.created_at).getTime(),
@@ -196,7 +196,13 @@ export class CommercialMarketView {
             direction: r.seller === this.member ? "Sale" : "Purchase",
           }));
         const inventory: MarketplaceView["inventory"] = [];
+        let outgoingSwap = false;
         if (q.sell) {
+          if (hasSwaps) {
+            const [offer] = await sql`select exists(select 1 from commercial_billing.card_swaps
+              where maker=${this.member} and offered::text=${q.sell} and state='OPEN' and expires>clock_timestamp()) pending`;
+            outgoingSwap = offer.pending;
+          }
           const [r] =
             await sql`select c.id,c.definition,c.serial,c.owner_id,c.locked,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot,(select id from commercial_billing.listings where card=c.id and state='OPEN') listing_id from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id::text=${q.sell} and c.owner_id=${this.member} and d.sport=${q.sport} and ${eligibleMarketPack(sql, this.ledger.environment)}`;
           if (r)
@@ -244,6 +250,7 @@ export class CommercialMarketView {
             : [];
         return {
           member: this.member,
+          outgoingSwap,
           purchaseRequired,
           tradingEnabled: trading && modes?.listings === true,
           purchaseEnabled: trading && modes?.purchases === true,

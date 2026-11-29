@@ -25,6 +25,7 @@ export function useMarketCommand(
     command: Record<string, unknown>,
     state: MarketplaceView,
   ) => void,
+  { refreshOnClose = false }: { refreshOnClose?: boolean } = {},
 ) {
   const { commercialSurface } = useEnvironmentPresentation();
   const [busy, setBusy] = useState(false),
@@ -34,6 +35,7 @@ export function useMarketCommand(
       command: Record<string, unknown>;
     } | null>(null);
   const lock = useRef(false),
+    refreshDue = useRef(false),
     alive = useRef(true),
     success = useRef(onSuccess);
   success.current = onSuccess;
@@ -50,8 +52,18 @@ export function useMarketCommand(
     }
     return () => {
       alive.current = false;
+      if (refreshDue.current) {
+        refreshDue.current = false;
+        marketChanged();
+      }
     };
   }, [key]);
+  function refreshMarket() {
+    // Refreshing the collection closes its viewer. Let this sheet show the
+    // outcome first, including when the server has rejected a stale choice.
+    if (refreshOnClose && alive.current) refreshDue.current = true;
+    else marketChanged();
+  }
   const send = async (command: Record<string, unknown>, retry = false) => {
     if (lock.current || (pending && !retry)) return;
     lock.current = true;
@@ -87,7 +99,7 @@ export function useMarketCommand(
             setPending(null);
             success.current(saved.result, envelope.command, state);
           }
-          marketChanged();
+          refreshMarket();
           return;
         }
       }
@@ -101,7 +113,7 @@ export function useMarketCommand(
         if (d.outcome === "rejected") {
           localStorage.removeItem(key);
           setPending(null);
-          marketChanged();
+          refreshMarket();
         }
         throw Error(d.error || "Unable to confirm this request.");
       }
@@ -112,7 +124,7 @@ export function useMarketCommand(
         setPending(null);
         success.current(d.result, envelope.command, d.state);
       }
-      marketChanged();
+      refreshMarket();
     } catch (e) {
       if (alive.current)
         setError(
@@ -198,11 +210,13 @@ export function FeeBreakdown({ price, onQuote }: { price: number; onQuote?: (q: 
 export function MarketListingDialog({
   card,
   listing,
+  swapOnly = false,
   onClose,
   onSaved,
 }: {
   card: ViewerCard;
   listing?: MarketplaceView["rows"][number];
+  swapOnly?: boolean;
   onClose: () => void;
   onSaved?: () => void;
 }) {
@@ -229,7 +243,7 @@ export function MarketListingDialog({
   }, [card.id, card.sport]);
   return (
     <FantasySheet
-      title={listing ? "Manage listing" : "Confirm listing"}
+      title={listing ? "Manage listing" : swapOnly ? "List for swaps" : "Confirm listing"}
       className="market-listing-sheet"
       historyEntry
       onClose={onClose}
@@ -244,9 +258,10 @@ export function MarketListingDialog({
           member={state.member}
           card={card}
           listing={listing}
+          swapOnly={swapOnly || listing?.price === 0}
           own={state.inventory.find((c) => c.id === card.id)}
           trading={state.tradingEnabled}
-          swapListingAllowed={state.tradingEnabled && state.offersEnabled && !!state.swapCards?.some((c) => c.id === card.id)}
+          swapListingAllowed={!!state.seasonalSwaps && state.tradingEnabled && state.offersEnabled && !!state.swapCards?.some((c) => c.id === card.id)}
           price={price}
           setPrice={setPrice}
           remove={remove}
@@ -264,6 +279,7 @@ function ListingForm({
   member,
   card,
   listing,
+  swapOnly,
   own,
   trading,
   swapListingAllowed,
@@ -279,6 +295,7 @@ function ListingForm({
   member: string;
   card: ViewerCard;
   listing?: MarketplaceView["rows"][number];
+  swapOnly: boolean;
   own: MarketplaceView["inventory"][number] | undefined;
   trading: boolean;
   swapListingAllowed: boolean;
@@ -299,12 +316,12 @@ function ListingForm({
         c.card === card.id || (!!listing && c.listing === listing.id),
     });
     onSaved?.();
-    if (c.kind === "list-core-swap" && c.card === card.id && r.status === "OPEN") {
-      window.dispatchEvent(new Event("docked-core-listed-for-swaps"));
+    if ((c.kind === "list-core-swap" || c.kind === "list-for-swaps") && c.card === card.id && r.status === "OPEN") {
+      window.dispatchEvent(new Event("docked-card-listed-for-swaps"));
     }
   });
   const { commercialSurface } = useEnvironmentPresentation();
-  const coreSwap = commercialSurface && card.tier === "CORE";
+  const swapListing = commercialSurface && (swapOnly || card.tier === "CORE");
   const [estimate, setEstimate] = useState<ReturnType<typeof sellerQuote> | null>(null);
   const value = /^\d+$/.test(price) ? Number(price) : NaN,
     valid = Number.isSafeInteger(value) && value >= 1 && value <= 1_000_000_000;
@@ -352,7 +369,7 @@ function ListingForm({
     );
   return (
     <>
-      <p>{coreSwap ? "Core cards can only be swapped during open trade periods." : "Sell for Docked Credits"}</p>
+      <p>{swapListing ? "Show this card in the Marketplace for other members to offer a card in return. You choose which offer to accept." : "Sell for Docked Credits"}</p>
       <div className={listing ? "market-manage-card" : "market-confirm-card"}>
         <div className="market-listing-artwork">
           <FantasyCardArtwork card={card} faceOnly />
@@ -364,10 +381,10 @@ function ListingForm({
           </p>
         </div>
       </div>
-      {coreSwap ? (
+      {swapListing ? (
         <>
           {!listing && <button className="button primary" disabled={busy || !!pending || !!restriction || !swapListingAllowed}
-            onClick={() => void send({kind: "list-core-swap", card: card.id})}>Confirm swap-only listing</button>}
+            onClick={() => void send({kind: "list-for-swaps", card: card.id})}>Confirm swap-only listing</button>}
           {restriction && !listing && <p role="status">{restriction}</p>}
           {error && <p role="alert">{error}</p>}
           {pending && !busy && <button className="button" onClick={() => void send(pending.command, true)}>Check original request</button>}

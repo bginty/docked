@@ -502,6 +502,7 @@ export type MemberSwap = {
   fee: number;
 };
 export type MarketplaceView = ReturnType<typeof marketplaceView> & {
+  outgoingSwap?: boolean;
   swapCards?: SwapChoice[];
   moreSwapCards?: boolean;
   swaps?: MemberSwap[];

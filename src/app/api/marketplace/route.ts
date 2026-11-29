@@ -63,6 +63,7 @@ export async function POST(req: Request) {
             kind: z.enum([
               "list",
               "list-core-swap",
+              "list-for-swaps",
               "reprice-listing",
               "cancel-listing",
               "review-buy",
