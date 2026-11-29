@@ -8,10 +8,10 @@ import type {
 import { commercialSaleFeePolicy, sellerQuote } from "@/core/credits-policy";
 import { FantasySheet } from "./fantasy-sheet";
 
-type Target = { listing: string; name: string };
+export type MarketChatTarget = { listing: string; name: string; asking: number; suggestPrice?: boolean };
 type Props = {
   member: string;
-  target?: Target;
+  target?: MarketChatTarget;
   close: () => void;
   review: (listing: string, offer: string) => void;
 };
@@ -20,6 +20,8 @@ export function MarketConversations({ member, target, close, review }: Props) {
     [view, setView] = useState<ConversationView>(),
     [body, setBody] = useState(""),
     [price, setPrice] = useState(""),
+    [suggestion, setSuggestion] = useState(""),
+    [showSuggestion, setShowSuggestion] = useState(target?.suggestPrice === true),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
@@ -98,10 +100,11 @@ export function MarketConversations({ member, target, close, review }: Props) {
     setBefore(undefined);
     setBody("");
     setPrice("");
+    setSuggestion("");
     setError("");
     setNotice("");
   };
-  const write = async (command: Record<string, unknown>) => {
+  const write = async (command: Record<string, unknown>, sentPriceSuggestion = false) => {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
@@ -128,6 +131,11 @@ export function MarketConversations({ member, target, close, review }: Props) {
       setBefore(undefined);
       if (result.room && result.room !== room) changeRoom(result.room);
       else await refresh();
+      if (sentPriceSuggestion) {
+        setSuggestion("");
+        setShowSuggestion(false);
+        setNotice("Offer sent to the seller. If they confirm a private price, you can review and accept it here.");
+      }
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Unable to confirm. Try again.",
@@ -137,6 +145,9 @@ export function MarketConversations({ member, target, close, review }: Props) {
       setBusy(false);
     }
   };
+  const asking = conversation?.asking ?? target?.asking ?? 0;
+  const proposedPrice = Number(suggestion);
+  const validSuggestion = /^\d+$/.test(suggestion) && Number.isSafeInteger(proposedPrice) && proposedPrice > 0 && proposedPrice < asking;
   const offerPrice = Number(price),
     quote =
       Number.isSafeInteger(offerPrice) &&
@@ -294,6 +305,27 @@ export function MarketConversations({ member, target, close, review }: Props) {
                 >
                   View card and trade options
                 </a>
+              )}
+              {!conversation?.selling && asking > 1 && (
+                showSuggestion ? (
+                  <form onSubmit={(event) => {
+                    event.preventDefault();
+                    if (validSuggestion) void write({
+                      kind: "message", listing, ...(room ? { room } : {}),
+                      body: `Would you accept ${proposedPrice.toLocaleString("en-AU")} Docked Credits for this card?`,
+                    }, true);
+                  }}>
+                    <label>
+                      Your offer in Docked Credits
+                      <input type="number" inputMode="numeric" min={1} max={asking - 1} step={1}
+                        value={suggestion} onChange={(event) => setSuggestion(event.target.value)} />
+                    </label>
+                    <p>Asking price {asking.toLocaleString("en-AU")} credits. Only the seller sees your offer. You pay after you both confirm.</p>
+                    <button className="button primary" disabled={busy || !validSuggestion}>Send price offer</button>
+                  </form>
+                ) : (
+                  <button className="button" onClick={() => setShowSuggestion(true)}>Suggest a lower price</button>
+                )
               )}
               <form
                 onSubmit={(e) => {

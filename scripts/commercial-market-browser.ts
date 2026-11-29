@@ -200,17 +200,20 @@ export async function commercialMarketBrowser(
         origin + "/fantasy/market?sport=nfl&listing=" + listing,
       );
       await buyerPage
-        .getByRole("button", { name: "Message seller", exact: true })
+        .getByRole("dialog").getByRole("button", { name: "Make a lower offer", exact: true })
         .click();
-      await buyerPage
-        .getByLabel("Message", { exact: true })
-        .fill("Would you take 800 credits?");
-      await buyerPage
-        .getByRole("button", { name: "Send message", exact: true })
-        .click();
+      const priceField = buyerPage.getByLabel("Your offer in Docked Credits");
+      const sendPrice = buyerPage.getByRole("button", { name: "Send price offer" });
+      await priceField.fill("0");
+      await expect(sendPrice).toBeDisabled();
+      await priceField.fill(await priceField.evaluate((field: HTMLInputElement) => String(Number(field.max) + 1)));
+      await expect(sendPrice).toBeDisabled();
+      await priceField.fill("800");
+      await sendPrice.click();
       await expect(
-        buyerPage.getByText("Would you take 800 credits?", { exact: true }),
+        buyerPage.getByText("Would you accept 800 Docked Credits for this card?", { exact: true }),
       ).toBeVisible();
+      assert.equal((await ledger.wallet(buyer)).balance, starting);
       await sellerPage.goto(origin + "/fantasy/market?sport=nfl");
       await sellerPage
         .getByRole("button", { name: "Marketplace messages", exact: true })
@@ -221,7 +224,7 @@ export async function commercialMarketBrowser(
         .first()
         .click();
       await expect(
-        sellerPage.getByText("Would you take 800 credits?", { exact: true }),
+        sellerPage.getByText("Would you accept 800 Docked Credits for this card?", { exact: true }),
       ).toBeVisible();
       await sellerPage
         .getByText("Offer this buyer a private price", { exact: true })

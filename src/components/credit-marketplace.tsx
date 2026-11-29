@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavigationShortcut } from "./navigation-shortcut";
 import { MarketSwapOffer, SwapCardFace } from "./market-swap-offer";
-import { MarketConversations } from "./market-conversations";
+import { MarketConversations, type MarketChatTarget } from "./market-conversations";
 import type { MarketplaceView } from "@/core/marketplace";
 import { boundedFetch } from "@/core/bounded-request";
 import { rarities, rarityLabel } from "@/core/card-rarity";
@@ -45,7 +45,7 @@ export function Marketplace({ member }: { member: string }) {
 }
 function MemberMarketplace({ member }: { member: string }) {
   const { commercialSurface } = useEnvironmentPresentation();
-  const [chat, setChat] = useState<{ target?: { listing: string; name: string } } | null>(null);
+  const [chat, setChat] = useState<{ target?: MarketChatTarget } | null>(null);
   const [acquisition, setAcquisition] = useState<CompletedAcquisition | null>(
     null,
   );
@@ -583,6 +583,11 @@ function MemberMarketplace({ member }: { member: string }) {
                       {l.own ? "View listing" : commercialSurface && l.card.tier === "CORE" ? "Offer a swap" : "Buy card"}
                     </button>
                   )}
+                  {tab !== "listings" && !l.own && data.conversationsEnabled && l.price > 1 && l.card.tier !== "CORE" && (
+                    <button className="button" onClick={() => setChat({ target: {
+                      listing: l.id, name: l.card.name, asking: l.price, suggestPrice: true,
+                    } })}>Make a lower offer</button>
+                  )}
                 </div>
               </article>
             ))}
@@ -762,12 +767,17 @@ function MemberMarketplace({ member }: { member: string }) {
               className="button"
               onClick={() =>
                 setChat({
-                  target: { listing: selected.id, name: selected.card.name },
+                  target: { listing: selected.id, name: selected.card.name, asking: selected.card.tier === "CORE" ? 0 : selected.price },
                 })
               }
             >
               Message seller
             </button>
+          )}
+          {!selected.own && data?.conversationsEnabled && !review && selected.price > 1 && selected.card.tier !== "CORE" && (
+            <button className="button" onClick={() => setChat({ target: {
+              listing: selected.id, name: selected.card.name, asking: selected.price, suggestPrice: true,
+            } })}>Make a lower offer</button>
           )}
           {commercialSurface && selected.card.tier === "CORE" ? <p>Swap only</p> : <><strong className="market-price">
             {(review?.price ?? selected.price).toLocaleString()} Docked Credits
