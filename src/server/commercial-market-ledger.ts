@@ -221,7 +221,7 @@ export class CommercialMarketLedger extends CommercialLedger {
       if ((command.kind === "list" || command.kind === "reprice-listing") &&
           (command.policy !== undefined || command.price > 40000) && command.policy !== commercialSaleFeePolicy)
         throw new CommercialMarketRejected("Review the current 5% seller fee before confirming this price.");
-      if (command.kind === "list" || command.kind === "list-core-swap") {
+      if (command.kind === "list" || command.kind === "list-core-swap" || command.kind === "list-for-swaps") {
         await this.accounts(tx, [member]);
         const [card] =
           await tx`select c.id,d.sport,d.rarity from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id=${command.card} and c.owner_id=${member} and not c.locked and ${eligibleMarketPack(tx, this.environment)} for update of c`;
@@ -229,12 +229,12 @@ export class CommercialMarketLedger extends CommercialLedger {
           throw new CommercialMarketRejected(
             "Only an owned, opened commercial card can be listed.",
           );
-        const swapOnly = command.kind === "list-core-swap";
-        if ((card.rarity === "CORE") !== swapOnly)
+        const swapOnly = command.kind !== "list";
+        if ((card.rarity === "CORE" && !swapOnly) || (card.rarity !== "CORE" && command.kind === "list-core-swap"))
           throw new CommercialMarketRejected("Core cards can only be listed for swaps.");
         if (swapOnly && !(await tx`select 1 from commercial_billing.market_period('swaps') p
           join commercial_billing.market_modes m on m.singleton where m.swaps and p.revision>0 and p.is_open`).length)
-          throw new CommercialMarketRejected("Core swaps require an open trade period.");
+          throw new CommercialMarketRejected("Swap listings require an open trade period.");
         if (
           (
             await tx`select id from commercial_billing.listings where card=${command.card} and state='OPEN'`
@@ -280,6 +280,8 @@ export class CommercialMarketLedger extends CommercialLedger {
               revision: listing.revision,
             };
           } else {
+            if (integer(listing.price) === 0)
+              throw new CommercialMarketRejected("Remove this swap listing before setting a sale price.");
             const [owned] =
               await tx`select id from commercial_billing.cards where id=${listing.card} and owner_id=${member} and not locked for update`;
             if (!owned) throw new CommercialMarketRejected("Card unavailable.");
@@ -295,6 +297,8 @@ export class CommercialMarketLedger extends CommercialLedger {
             };
           }
         } else {
+          if (integer(listing.price) === 0)
+            throw new CommercialMarketRejected("This card is available for swaps only.");
           if (listing.seller === member || listing.state !== "OPEN")
             throw new CommercialMarketRejected(
               "Listing is no longer available for purchase.",

@@ -258,7 +258,7 @@ export function FlippableCard({
 export function CardSellAction({ card }: { card: ViewerCard }) {
   const { commercialSurface } = useEnvironmentPresentation();
   const coreSwap = commercialSurface && card.tier === "CORE";
-  const [selling, setSelling] = useState(false);
+  const [listingMode, setListingMode] = useState<"sale" | "swap" | null>(null);
   const [swapping, setSwapping] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [eligibility, setEligibility] = useState<{
@@ -266,6 +266,9 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
       cardId?: string;
       allowed: boolean;
       swap: boolean;
+      publicSwaps?: boolean;
+      outgoing?: boolean;
+      listed?: boolean;
       reason: string;
     } | null>(null),
     id = useId();
@@ -286,6 +289,8 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
               ? "Buy Docked Credits in the app to unlock member trading."
             : !own
               ? "This copy is unavailable for trading on your account."
+              : state.outgoingSwap
+                ? "Your swap offer is waiting for the other member to respond."
               : own.listed
                 ? "Already listed. Manage it through My Listings."
                 : own.transferReason ||
@@ -300,6 +305,9 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
             cardId: card.id,
             allowed: !reason,
             reason,
+            outgoing: state.outgoingSwap === true,
+            listed: !!own?.listed,
+            publicSwaps: state.seasonalSwaps === true,
             swap:
               state.offersEnabled === true &&
               state.swapCards?.some((c: { id: string }) => c.id === card.id),
@@ -317,10 +325,11 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
   }, [card.id, card.sport, refresh]);
   return (
     <div className="collectible-sell-action">
-      {selling && (
+      {listingMode && (
         <MarketListingDialog
           card={card}
-          onClose={() => setSelling(false)}
+          swapOnly={listingMode === "swap"}
+          onClose={() => setListingMode(null)}
           onSaved={() => setRefresh((v) => v + 1)}
         />
       )}
@@ -337,15 +346,25 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
           Offer this card in a swap
         </button>
       )}
-      {coreSwap ? (
+      {commercialSurface && eligibility?.cardId === card.id && eligibility?.swap && eligibility.publicSwaps && eligibility.allowed && (
         <>
-          {eligibility?.swap && eligibility.allowed && (
-            <button className="pack-control primary" onClick={() => setSelling(true)}>List for swaps</button>
-          )}
+          <button type="button" className="pack-control primary" onClick={() => setListingMode("swap")}>List for swaps</button>
+          <p>List for swaps to invite offers from any eligible member. Offer this card in a swap to send one member a proposal.</p>
+        </>
+      )}
+      {eligibility?.outgoing ? (
+        <>
+          <p role="status">{eligibility.reason}</p>
+          <a className="pack-control primary" href={`/fantasy/market?sport=${card.sport}&tab=swaps`}>View outgoing offer</a>
+        </>
+      ) : eligibility?.listed ? (
+        <a className="pack-control primary" href={`/fantasy/market?sport=${card.sport}&tab=listings`}>View my listings</a>
+      ) : coreSwap ? (
+        <>
           <p role="status">{eligibility?.reason || "Core cards can only be swapped during open trade periods."}</p>
         </>
       ) : eligibility?.allowed ? (
-        <button className="pack-control primary" onClick={() => setSelling(true)}>
+        <button className="pack-control primary" onClick={() => setListingMode("sale")}>
           Sell card
         </button>
       ) : (

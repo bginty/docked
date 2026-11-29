@@ -6,6 +6,7 @@ const revision = z.number().int().min(1);
  * other than the seller's asking price and the buyer's reviewed-price check. */
 export const commercialMarketCommand = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("list-core-swap"), card: id }),
+  z.strictObject({ kind: z.literal("list-for-swaps"), card: id }),
   z
     .object({
       kind: z.literal("list"),

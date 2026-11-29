@@ -101,9 +101,9 @@ export function CollectionSwapPicker({
         <div role="status">
           <h3>Swap offer sent</h3>
           <p>
-            Waiting for the other member to accept. You can check your offer in
-            the Trade inbox.
+            Waiting for the other member to accept. Only you and the recipient can see this proposal.
           </p>
+          <a className="button primary" href={`/fantasy/market?sport=${card.sport}&tab=swaps`}>View outgoing offer</a>
           <button type="button" className="button" onClick={onClose}>
             Done
           </button>

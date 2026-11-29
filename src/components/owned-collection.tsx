@@ -7,6 +7,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 import { AverageScoreFilter } from "./average-score-filter";
 import { averageLabel, type AverageFilter } from "@/core/average-score";
@@ -173,7 +174,7 @@ function CollectionInventory({
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [denied, setDenied] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<ReactNode>("");
   const current = result?.key === key ? result.page : cached?.page;
   const page = denied ? undefined : current;
   const summary = denied ? undefined : (page ?? result?.page);
@@ -204,8 +205,8 @@ function CollectionInventory({
     const resume = () => {
       if (document.visibilityState === "visible") invalidate();
     };
-    const listedForSwaps = () => setNotice("Card listed for swaps. You can manage it in Market → My Listings.");
-    window.addEventListener("docked-core-listed-for-swaps", listedForSwaps);
+    const listedForSwaps = () => setNotice(<>Card listed for swaps. You can manage it in Market → <Link href={`/fantasy/market?sport=${sport}&tab=listings`}>My Listings</Link>.</>);
+    window.addEventListener("docked-card-listed-for-swaps", listedForSwaps);
     for (const event of [
       "docked-app-resume",
       "docked-market-changed",
@@ -233,9 +234,9 @@ function CollectionInventory({
       ])
         window.removeEventListener(event, resume);
       document.removeEventListener("visibilitychange", resume);
-      window.removeEventListener("docked-core-listed-for-swaps", listedForSwaps);
+      window.removeEventListener("docked-card-listed-for-swaps", listedForSwaps);
     };
-  }, []);
+  }, [sport]);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);

@@ -811,11 +811,24 @@ test(
             await assert.rejects(command(a,{...list,card:aCore[0].id}),/only.*swap/i);
             await assert.rejects(command(b,postCore),/owned/i);
             await assert.rejects(command(a,{kind:"list-core-swap",card:freePack.cards[0].id}),/Core/i);
+            const limitedCard = freePack.cards[0].id;
+            const swapListing = await command(a,{kind:"list-for-swaps",card:limitedCard});
+            const publicSwap = (await view(b).read({sport:"nfl",listing:swapListing.listing})).rows[0];
+            assert.equal(publicSwap.card.id,limitedCard);
+            assert.equal(publicSwap.price,0);
+            assert.equal(publicSwap.preference,"swap");
+            await assert.rejects(command(b,{kind:"review-buy",listing:swapListing.listing}),/swaps only/i);
+            await assert.rejects(command(a,{kind:"reprice-listing",listing:swapListing.listing,price:250,expectedRevision:1}),/remove/i);
+            const offerForLimited = await command(b,{kind:"offer-swap",offered:bCore[1].id,requested:limitedCard,fee:0});
+            assert.equal((await view(b).read({sport:"nfl",sell:bCore[1].id})).outgoingSwap,true);
+            assert.equal((await view(a).read({sport:"nfl",sell:bCore[1].id})).outgoingSwap,false);
+            await command(b,{kind:"cancel-swap",offer:offerForLimited.offer});
+            await command(a,{kind:"cancel-listing",listing:swapListing.listing,expectedRevision:1});
             const coreListing = await command(a,postCore);
             const browseCore = await view(b).read({sport:"nfl", listing:coreListing.listing});
             assert.equal(browseCore.rows[0].preference,"swap");
             await assert.rejects(command(b,{kind:"review-buy",listing:coreListing.listing}),/swaps only/i);
-            await assert.rejects(command(a,{kind:"reprice-listing",listing:coreListing.listing,price:250,expectedRevision:1}),/cannot be repriced/i);
+            await assert.rejects(command(a,{kind:"reprice-listing",listing:coreListing.listing,price:250,expectedRevision:1}),/remove/i);
             await assert.rejects(native`update commercial_billing.listings set price=250,revision=2 where id=${coreListing.listing}`,/swap only/i);
             const coreOffer = await command(b,{kind:"offer-swap",offered:bCore[0].id,requested:aCore[0].id,fee:0});
             const confirmCore = {kind:"accept-swap",offer:coreOffer.offer,fee:0};
@@ -894,7 +907,7 @@ test(
             assert.equal(new Set(eligible.map(c => c.id)).size, eligible.length);
             assert(!eligible.some(c => c.id === aCore[2].id));
             if (process.env.DOCKED_CORE_SWAP_BROWSER === "true")
-              await commercialMarketBrowser(ledger,a,outsider,access,version,visualCards[2].id,aCore[2].id,true);
+              await commercialMarketBrowser(ledger,a,outsider,access,version,visualCards[2].id,aCore[2].id,true,bCard);
             await schedule(4, false);
             assert.equal((await view(buyer).read({sport:"nfl"})).tradingEnabled,true);
             assert.equal((await view(buyer).read({sport:"nfl"})).offersEnabled,false);
