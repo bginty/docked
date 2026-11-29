@@ -425,6 +425,8 @@ test(
         fee: 50,
       };
       const first = await command(buyer, proposal);
+      await assert.rejects(command(buyer, { kind: "accept-swap", offer: first.offer, fee: 50 }), /only the recipient/i);
+      await assert.rejects(command(outsider, { kind: "accept-swap", offer: first.offer, fee: 50 }));
       await assert.rejects(
         command(buyer, { ...list, card: opened.cards[0].id }),
         /reserved/i,
@@ -445,6 +447,7 @@ test(
         requested: opened.cards[0].id,
         fee: 50,
       });
+      await assert.rejects(command(d.user, { kind: "accept-swap", offer: counter.offer, fee: 50 }), /only the recipient/i);
       await assert.rejects(
         command(d.user, { kind: "accept-swap", offer: seed.offer, fee: 50 }),
         /no longer open/,
@@ -794,18 +797,16 @@ test(
             assert.equal((await schedule(0, true, tomorrow)).is_open, false);
             assert.equal((await schedule(1, true)).is_open, true);
             await native`update commercial_billing.control set rolling_core_enabled=true where id`;
-            const claimCore = async (member: string) => {
+            const claimCore = async (member: string, previous: string | null = null) => {
               const pack = await sql!.begin(async raw => {
                 const tx = raw as unknown as Sql;
                 await access(member).actor(tx);
                 await tx`select set_config('docked.reward_terms',${version},true),set_config('docked.reward_privacy',${version},true)`;
-                return (await tx`select commercial_billing.claim_rolling_core(${member},'nfl',null) id`)[0].id;
+                return (await tx`select commercial_billing.claim_rolling_core(${member},'nfl',${previous}) id`)[0].id;
               });
               return (await ledger.openPack(member,pack,async()=>{})).cards;
             };
             const [aCore, bCore] = await Promise.all([claimCore(a),claimCore(b)]);
-            if (process.env.DOCKED_CORE_SWAP_BROWSER === "true")
-              await commercialMarketBrowser(ledger,a,b,access,version,bCore[2].id,aCore[2].id,true);
             const postCore = {kind:"list-core-swap",card:aCore[0].id};
             await assert.rejects(command(a,{...list,card:aCore[0].id}),/only.*swap/i);
             await assert.rejects(command(b,postCore),/owned/i);
@@ -868,6 +869,32 @@ test(
             assert.equal(sold.receipt.net, 76000);
             assert.equal(sold.receipt.fee, 4000);
             assert.equal((await native`select amount::int amount from commercial_billing.lines where journal=${"sale:"+large.listing} and account='system:sale-fees'`)[0].amount,4000);
+            // Seed four prior days on the disposable database using the normal
+            // member claim. Each immutable receipt starts with its fixture date.
+            await native.unsafe(`create function public.fixture_swap_claim_day() returns trigger language plpgsql as $$
+              begin new.created_at := clock_timestamp() - (4 - (select count(*) from commercial_billing.core_rewards where member_id=new.member_id)) * interval '25 hours'; return new; end $$;
+              create trigger fixture_swap_claim_day before insert on commercial_billing.core_rewards for each row execute function public.fixture_swap_claim_day()`).simple();
+            let priorPack: string | null = null;
+            try {
+              for (let i = 0; i < 4; i++) {
+                await claimCore(outsider, priorPack);
+                priorPack = (await native`select id from commercial_billing.core_rewards where member_id=${outsider} order by created_at desc limit 1`)[0].id;
+              }
+            } finally {
+              await native.unsafe("drop trigger fixture_swap_claim_day on commercial_billing.core_rewards; drop function public.fixture_swap_claim_day()").simple();
+            }
+            const visualCards = await claimCore(outsider, priorPack);
+            const firstPage = await view(outsider).read({ sport: "nfl", swapPage: 0 });
+            const secondPage = await view(outsider).read({ sport: "nfl", swapPage: 1 });
+            assert.equal(firstPage.swapCards?.length, 12);
+            assert.equal(firstPage.moreSwapCards, true);
+            assert.ok(secondPage.swapCards?.length);
+            assert.equal(secondPage.moreSwapCards, false);
+            const eligible = [...firstPage.swapCards!, ...secondPage.swapCards!];
+            assert.equal(new Set(eligible.map(c => c.id)).size, eligible.length);
+            assert(!eligible.some(c => c.id === aCore[2].id));
+            if (process.env.DOCKED_CORE_SWAP_BROWSER === "true")
+              await commercialMarketBrowser(ledger,a,outsider,access,version,visualCards[2].id,aCore[2].id,true);
             await schedule(4, false);
             assert.equal((await view(buyer).read({sport:"nfl"})).tradingEnabled,true);
             assert.equal((await view(buyer).read({sport:"nfl"})).offersEnabled,false);

@@ -181,13 +181,43 @@ export async function commercialMarketBrowser(
       await buyerPage.goto(origin + "/fantasy/market?sport=nfl&listing="+posted.id);
       await expect(buyerPage.getByRole("button",{name:"Review purchase"})).toHaveCount(0);
       await buyerPage.getByText("Offer a card swap",{exact:true}).click();
-      await buyerPage.getByLabel("You give").selectOption(listing);
+      const choices = buyerPage.getByRole("group", { name: "Choose the card you give" });
+      const nextPage = choices.getByRole("button", { name: "Next" });
+      await nextPage.click();
+      await expect(choices.getByText("Page 2")).toBeVisible();
+      await expect(choices.locator(".swap-card-option").first()).toBeVisible();
+      await choices.getByRole("button", {name: "Previous"}).click();
+      const tile = choices.locator(`button[data-card-id="${listing}"]`);
+      while (!(await tile.count()) && await choices.getByRole("button", {name:"Next"}).isEnabled({timeout:1000}).catch(() => false)) {
+        await Promise.all([
+          buyerPage.waitForResponse(r => new URL(r.url()).searchParams.has("swapPage")),
+          choices.getByRole("button", {name:"Next"}).click(),
+        ]);
+        await expect(choices.locator(".swap-card-grid")).toHaveAttribute("aria-busy","false");
+      }
+      await expect(tile.locator("[data-card-design]")).toBeVisible();
+      await tile.click();
+      await expect(tile).toHaveAttribute("aria-pressed","true");
+      await tile.scrollIntoViewIfNeeded();
+      assert(await buyerPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+      await buyerPage.screenshot({path: output + "/visual-swap-picker-mobile.png"});
       await buyerPage.getByRole("button",{name:"Send swap offer"}).click();
-      await expect(buyerPage.getByRole("heading",{name:"Request confirmed"})).toBeVisible();
+      await expect(buyerPage.getByRole("heading",{name:"Swap offer sent"})).toBeVisible();
+      await expect(buyerPage.getByRole("button",{name:"Accept this exchange"})).toHaveCount(0);
+      const [pending] = await ledger.sql`select id from commercial_billing.card_swaps where offered=${listing} and requested=${swapTargetCard} and state='OPEN'`;
+      assert.ok(pending);
+      const owners = async () => ledger.sql`select id,owner_id from commercial_billing.cards where id in (${listing},${swapTargetCard})`;
+      const original = await owners();
+      assert.equal(original.find(c => c.id === listing)?.owner_id,buyer);
+      assert.equal(original.find(c => c.id === swapTargetCard)?.owner_id,seller);
       await sellerPage.goto(origin + "/fantasy/market?tab=swaps&sport=nfl");
       const incoming=sellerPage.getByRole("article").filter({hasText:"Incoming · OPEN"});
+      await expect(incoming.locator(".swap-review-pair [data-card-design]")).toHaveCount(2);
       await incoming.getByRole("button",{name:"Accept this exchange"}).click();
-      await expect(sellerPage.getByRole("heading",{name:"Incoming · COMPLETED"})).toBeVisible();
+      await expect(sellerPage.getByText("Receipt · swap:" + pending.id, { exact: true })).toBeVisible();
+      const settled = await owners();
+      assert.equal(settled.find(c => c.id === listing)?.owner_id,seller);
+      assert.equal(settled.find(c => c.id === swapTargetCard)?.owner_id,buyer);
       assert.deepEqual(errors,[]);
       writeFileSync(output + "/core-swap-browser.json", JSON.stringify({members: 2, widths: [390,1440], listingPrice: 0, posted: true, accepted: true, browserErrors: errors.length, environment: ledger.environment}));
       return;
@@ -299,11 +329,11 @@ export async function commercialMarketBrowser(
       .first()
       .click();
     await buyerPage.getByText("Offer a card swap", { exact: true }).click();
-    await expect(buyerPage.getByLabel("You give")).toHaveValue(purchased.card);
+    await expect(buyerPage.locator(`.swap-card-option[data-card-id="${purchased.card}"]`)).toHaveAttribute("aria-pressed","true");
     const makerBalance = (await ledger.wallet(buyer)).balance;
     await buyerPage.getByRole("button", { name: "Send swap offer" }).click();
     await expect(
-      buyerPage.getByRole("heading", { name: "Request confirmed" }),
+      buyerPage.getByRole("heading", { name: "Swap offer sent" }),
     ).toBeVisible();
     assert.equal((await ledger.wallet(buyer)).balance, makerBalance);
     await sellerPage.goto(origin + "/fantasy/market?tab=swaps&sport=nfl");

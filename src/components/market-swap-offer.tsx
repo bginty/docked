@@ -1,9 +1,29 @@
 "use client";
-import { useState } from "react";
-import type { SwapChoice } from "@/core/marketplace";
+import { useEffect, useState } from "react";
+import { boundedFetch } from "@/core/bounded-request";
+import { rarityLabel } from "@/core/card-rarity";
+import type { MarketplaceView, SwapChoice } from "@/core/marketplace";
+import { CollectibleFace } from "./collectible-face";
+
+export function SwapCardFace({ card }: { card: SwapChoice }) {
+  return (
+    <span className="swap-card-face">
+      <CollectibleFace
+        card={{ ...card, tier: card.rarity }}
+        variant="compact"
+      />
+      <span className="swap-copy">
+        {card.sport.toUpperCase()} · Copy #{card.serial}
+      </span>
+    </span>
+  );
+}
 
 export function MarketSwapOffer({
   cards,
+  moreCards,
+  member,
+  sport,
   fee,
   requested,
   name,
@@ -13,6 +33,9 @@ export function MarketSwapOffer({
   send,
 }: {
   cards: SwapChoice[];
+  moreCards: boolean;
+  member: string;
+  sport: string;
   fee: number;
   requested: string;
   name: string;
@@ -24,39 +47,156 @@ export function MarketSwapOffer({
   const [give, setGive] = useState(
     () => cards.find((c) => c.id === initialCard)?.id ?? "",
   );
+  const [open, setOpen] = useState(false);
+  const [page, setPage] = useState(0);
+  const [retry, setRetry] = useState(0);
+  const [result, setResult] = useState<{
+    page: number;
+    cards: SwapChoice[];
+    more: boolean;
+  } | null>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    if (!open || page === 0) return;
+    const controller = new AbortController();
+    const query = new URLSearchParams({ sport, swapPage: String(page) });
+    if (initialCard) query.set("give", initialCard);
+    void (async () => {
+      try {
+        const response = await boundedFetch(`/api/marketplace?${query}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw Error();
+        const { state }: { state: MarketplaceView } = await response.json();
+        if (state.member !== member || !state.offersEnabled) throw Error();
+        if (!controller.signal.aborted)
+          setResult({
+            page,
+            cards: state.swapCards ?? [],
+            more: !!state.moreSwapCards,
+          });
+      } catch {
+        if (!controller.signal.aborted) setError(true);
+      }
+    })();
+    return () => controller.abort();
+  }, [open, page, retry, member, sport, initialCard]);
+  const visible =
+    page === 0 ? cards : result?.page === page ? result.cards : [];
+  const more = page === 0 ? moreCards : result?.page === page && result.more;
+  const loading = page > 0 && !error && result?.page !== page;
+  const selected = visible.find((card) => card.id === give);
+  function turnPage(next: number) {
+    setGive("");
+    setError(false);
+    setResult(null);
+    setPage(next);
+  }
   return (
-    <details>
+    <details
+      className="swap-picker"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
       <summary>{parent ? "Make counteroffer" : "Offer a card swap"}</summary>
-      <p>
-        You receive {name}. {fee ? `You pay ${fee} credits if the other member accepts.` : "This swap is free."}
-      </p>
-      <label>
-        You give{" "}
-        <select value={give} onChange={(e) => setGive(e.target.value)}>
-          <option value="">Choose your card</option>
-          {cards.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name} · {c.rarity} #{c.serial}
-            </option>
-          ))}
-        </select>
-      </label>
-      {!cards.length && <p>No eligible unreserved cards available.</p>}
-      <button
-        className="button"
-        disabled={busy || !cards.some((c) => c.id === give)}
-        onClick={() =>
-          send({
-            kind: "offer-swap",
-            offered: give,
-            requested,
-            fee,
-            ...(parent ? { parent } : {}),
-          })
-        }
-      >
-        {parent ? "Send counteroffer" : "Send swap offer"}
-      </button>
+      {open && (
+        <>
+          <p>
+            You receive <strong>{name}</strong> if the other member accepts.{" "}
+            {fee
+              ? `You pay ${fee} credits on completion.`
+              : "This swap is free."}
+          </p>
+          <fieldset className="swap-choices" disabled={busy}>
+            <legend>Choose the card you give</legend>
+            <div className="swap-card-grid" aria-busy={loading}>
+              {visible.map((card) => (
+                <button
+                  type="button"
+                  className="swap-card-option"
+                  key={card.id}
+                  data-card-id={card.id}
+                  aria-pressed={selected?.id === card.id}
+                  aria-label={`${card.name}, ${rarityLabel(card.rarity)}, ${card.sport.toUpperCase()}, copy #${card.serial}`}
+                  onClick={() => setGive(card.id)}
+                >
+                  <SwapCardFace card={card} />
+                  {selected?.id === card.id && (
+                    <span className="swap-check" aria-hidden="true">
+                      ✓
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+            {loading && <p role="status">Loading your cards…</p>}
+            {error && (
+              <p role="alert">
+                Couldn’t load your cards.{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(false);
+                    setRetry(retry + 1);
+                  }}
+                >
+                  Try again
+                </button>
+              </p>
+            )}
+            {!loading && !error && !visible.length && (
+              <p>
+                {page
+                  ? "No more available cards."
+                  : "You have no available cards to offer."}
+              </p>
+            )}
+            {(page > 0 || more) && (
+              <div className="swap-pages">
+                <button
+                  type="button"
+                  className="button"
+                  disabled={page === 0}
+                  onClick={() => turnPage(page - 1)}
+                >
+                  Previous
+                </button>
+                <span>Page {page + 1}</span>
+                <button
+                  type="button"
+                  className="button"
+                  disabled={!more}
+                  onClick={() => turnPage(page + 1)}
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </fieldset>
+          {selected && (
+            <p role="status">
+              You give <strong>{selected.name}</strong> ·{" "}
+              {rarityLabel(selected.rarity)} #{selected.serial}
+            </p>
+          )}
+          <button
+            type="button"
+            className="button primary"
+            disabled={busy || !selected || error}
+            onClick={() =>
+              send({
+                kind: "offer-swap",
+                offered: give,
+                requested,
+                fee,
+                ...(parent ? { parent } : {}),
+              })
+            }
+          >
+            {parent ? "Send counteroffer" : "Send swap offer"}
+          </button>
+        </>
+      )}
     </details>
   );
 }

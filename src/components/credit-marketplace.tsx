@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavigationShortcut } from "./navigation-shortcut";
-import { MarketSwapOffer } from "./market-swap-offer";
+import { MarketSwapOffer, SwapCardFace } from "./market-swap-offer";
 import type { MarketplaceView } from "@/core/marketplace";
 import { boundedFetch } from "@/core/bounded-request";
 import { rarities, rarityLabel } from "@/core/card-rarity";
@@ -138,6 +138,11 @@ function MemberMarketplace({ member }: { member: string }) {
     }
     if (c.kind === "review-buy") setReview(r as Review);
     else {
+      if (c.kind === "offer-swap" && r.status === "OPEN") {
+        const inbox = new URLSearchParams({ sport, tab: "swaps" });
+        history.replaceState({}, "", `?${inbox}`);
+        setParams(inbox);
+      }
       setAcquisition(completedAcquisition(r, c));
       setReceipt(r);
       setReview(null);
@@ -331,7 +336,10 @@ function MemberMarketplace({ member }: { member: string }) {
       )}
       {receipt && !acquisition && (
         <section className="market-confirmed" role="status">
-          <h2>Request confirmed</h2>
+          <h2>{receipt.offer && receipt.status === "OPEN" ? "Swap offer sent" : "Request confirmed"}</h2>
+          {receipt.offer && receipt.status === "OPEN" ? (
+            <p>Waiting for the other member to accept. Both cards stay with their current owners until then.</p>
+          ) : <>
           {receipt.price !== undefined && (
             <p>{Number(receipt.price).toLocaleString()} Docked Credits</p>
           )}
@@ -348,6 +356,7 @@ function MemberMarketplace({ member }: { member: string }) {
           >
             View activity
           </button>
+          </>}
         </section>
       )}
       {tab === "browse" && params.has("give") && data && (
@@ -456,16 +465,19 @@ function MemberMarketplace({ member }: { member: string }) {
               <h3>
                 {s.incoming ? "Incoming" : "Outgoing"} · {s.status}
               </h3>
-              <p>
+              {s.status === "OPEN" ? <div className="swap-review-pair">
+                <div><strong>You give</strong><SwapCardFace card={s.given} /></div>
+                <div><strong>You receive</strong><SwapCardFace card={s.received} /></div>
+              </div> : <p>
                 You give {s.given.name} #{s.given.serial}. You receive{" "}
                 {s.received.name} #{s.received.serial}.
-              </p>
+              </p>}
               <p>
                 {s.fee === 0 ? "No swap fee." : `${s.incoming ? "The other member pays" : "You pay"} ${s.fee} credits on completion.`}
               </p>
               {s.status === "OPEN" && (
                 <>
-                  <p>Expires {new Date(s.expires).toLocaleString()}</p>
+                  <p>{s.incoming ? "Waiting for your decision." : "Waiting for the other member to accept."} Expires {new Date(s.expires).toLocaleString()}</p>
                   {s.incoming && data.offersEnabled && (
                     <>
                       <button
@@ -483,7 +495,10 @@ function MemberMarketplace({ member }: { member: string }) {
                       </button>
                       <MarketSwapOffer
                         cards={data.swapCards ?? []}
-                fee={data.swapFee ?? 50}
+                        moreCards={!!data.moreSwapCards}
+                        member={member}
+                        sport={sport}
+                        fee={data.swapFee ?? 50}
                         requested={s.received.id}
                         name={s.received.name}
                         parent={s.id}
@@ -736,7 +751,10 @@ function MemberMarketplace({ member }: { member: string }) {
           {!selected.own && data?.offersEnabled && (
             <MarketSwapOffer
               cards={data.swapCards ?? []}
-                fee={data.swapFee ?? 50}
+              moreCards={!!data.moreSwapCards}
+              member={member}
+              sport={sport}
+              fee={data.swapFee ?? 50}
               key={selected.card.id + (params.get("give") ?? "")}
               initialCard={params.get("give") ?? undefined}
               requested={selected.card.id}

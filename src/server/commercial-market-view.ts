@@ -2,7 +2,7 @@ import { eligibleMarketLot, eligibleMarketPack } from "./market-funding";
 import type { Sql } from "postgres";
 import { z } from "zod";
 import { createHash } from "node:crypto";
-import { commercialCard } from "../core/commercial-presentation";
+import { commercialCard, commercialCardSnapshot } from "../core/commercial-presentation";
 import {
   assertCommercialApproval,
   commercialSports,
@@ -75,31 +75,32 @@ export class CommercialMarketView {
         const [notice] = hasSwaps
           ? await sql`select reference, kind, created_at from commercial_billing.market_outbox where recipient=${this.member} order by created_at desc, reference desc limit 1`
           : [];
-        const choice = (r: Record<string, any>): SwapChoice => ({
-          id: r.id,
-          name: r.name,
-          rarity: r.rarity,
-          serial: integer(r.serial),
-        });
+        const choice = (r: Record<string, any>): SwapChoice => {
+          const { name, team, position, colour, accentColour, verifiedJerseyNumber } = commercialCardSnapshot.parse(r.snapshot);
+          return { id: r.id, name, team, position, colour, accentColour, verifiedJerseyNumber,
+            rarity: r.rarity, sport: r.sport, serial: integer(r.serial), max_supply: r.lifetime_cap ?? 0 };
+        };
+        const choicePageSize = 12;
         const choices =
           trading &&
           modes?.swaps && period.is_open &&
-          (q.tab === "swaps" || q.listing || q.sell || q.give)
-            ? await sql`select c.id,d.snapshot->>'name' name,d.rarity,c.serial
+          (q.tab === "swaps" || q.listing || q.sell || q.give || q.swapPage !== undefined)
+            ? await sql`select c.id,d.snapshot,d.rarity,d.sport,d.lifetime_cap,c.serial
           from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack join commercial_billing.definitions d on d.id=c.definition
           where c.owner_id=${this.member} and not c.locked and d.sport in ('afl','nfl','nrl') and ${eligibleMarketPack(sql, this.ledger.environment)}
           and (d.rarity<>'CORE' or ${period.revision>0})
           and not exists(select 1 from commercial_billing.listings l where l.card=c.id and l.state='OPEN')
           and not exists(select 1 from commercial_billing.card_swaps s where s.offered=c.id and s.state='OPEN' and s.expires>clock_timestamp())
           and (${q.sell || ""} = '' or c.id::text=${q.sell || ""})
-          order by (c.id::text=${q.give || ""}) desc,name,c.id limit 150`
+          order by (c.id::text=${q.give || ""}) desc,d.snapshot->>'name',c.id
+          limit ${choicePageSize + 1} offset ${(q.swapPage ?? 0) * choicePageSize}`
             : [];
         const swaps =
           q.tab === "swaps" && hasSwaps
             ? await sql`select s.id,s.taker=${this.member} incoming,s.fee,s.expires,
           case when s.state='OPEN' and s.expires<=clock_timestamp() then 'EXPIRED' else s.state end status,
-          jsonb_build_object('id',a.id,'name',da.snapshot->>'name','rarity',da.rarity,'serial',a.serial) a,
-          jsonb_build_object('id',b.id,'name',db.snapshot->>'name','rarity',db.rarity,'serial',b.serial) b
+          jsonb_build_object('id',a.id,'sport',da.sport,'snapshot',da.snapshot,'rarity',da.rarity,'lifetime_cap',da.lifetime_cap,'serial',a.serial) a,
+          jsonb_build_object('id',b.id,'sport',db.sport,'snapshot',db.snapshot,'rarity',db.rarity,'lifetime_cap',db.lifetime_cap,'serial',b.serial) b
           from commercial_billing.card_swaps s join commercial_billing.cards a on a.id=s.offered join commercial_billing.cards b on b.id=s.requested
           join commercial_billing.definitions da on da.id=a.definition join commercial_billing.definitions db on db.id=b.definition
           where s.maker=${this.member} or s.taker=${this.member} order by s.created_at desc,s.id limit 100`
@@ -258,7 +259,8 @@ export class CommercialMarketView {
                 at: new Date(notice.created_at).toISOString(),
               }
             : null,
-          swapCards: choices.map(choice),
+          swapCards: choices.slice(0, choicePageSize).map(choice),
+          moreSwapCards: choices.length > choicePageSize,
           swaps: swaps.map((s) => ({
             id: s.id,
             incoming: s.incoming,
