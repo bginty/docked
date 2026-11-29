@@ -5,6 +5,7 @@ const revision = z.number().int().min(1);
 /** Fixed-price commercial commands only. No swaps, cash-out or client amounts
  * other than the seller's asking price and the buyer's reviewed-price check. */
 export const commercialMarketCommand = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("list-core-swap"), card: id }),
   z
     .object({
       kind: z.literal("list"),

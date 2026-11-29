@@ -246,6 +246,7 @@ export function MarketListingDialog({
           listing={listing}
           own={state.inventory.find((c) => c.id === card.id)}
           trading={state.tradingEnabled}
+          swapListingAllowed={state.tradingEnabled && state.offersEnabled && !!state.swapCards?.some((c) => c.id === card.id)}
           price={price}
           setPrice={setPrice}
           remove={remove}
@@ -265,6 +266,7 @@ function ListingForm({
   listing,
   own,
   trading,
+  swapListingAllowed,
   price,
   setPrice,
   remove,
@@ -279,6 +281,7 @@ function ListingForm({
   listing?: MarketplaceView["rows"][number];
   own: MarketplaceView["inventory"][number] | undefined;
   trading: boolean;
+  swapListingAllowed: boolean;
   price: string;
   setPrice: (s: string) => void;
   remove: boolean;
@@ -296,8 +299,12 @@ function ListingForm({
         c.card === card.id || (!!listing && c.listing === listing.id),
     });
     onSaved?.();
+    if (c.kind === "list-core-swap" && c.card === card.id && r.status === "OPEN") {
+      window.location.assign(`/fantasy/market?tab=listings&sport=${encodeURIComponent(card.sport ?? "nfl")}&listing=${encodeURIComponent(String(r.listing))}`);
+    }
   });
   const { commercialSurface } = useEnvironmentPresentation();
+  const coreSwap = commercialSurface && card.tier === "CORE";
   const [estimate, setEstimate] = useState<ReturnType<typeof sellerQuote> | null>(null);
   const value = /^\d+$/.test(price) ? Number(price) : NaN,
     valid = Number.isSafeInteger(value) && value >= 1 && value <= 1_000_000_000;
@@ -345,7 +352,7 @@ function ListingForm({
     );
   return (
     <>
-      <p>Sell for Docked Credits</p>
+      <p>{coreSwap ? "Core cards can only be swapped during open trade periods." : "Sell for Docked Credits"}</p>
       <div className={listing ? "market-manage-card" : "market-confirm-card"}>
         <div className="market-listing-artwork">
           <FantasyCardArtwork card={card} faceOnly />
@@ -357,7 +364,15 @@ function ListingForm({
           </p>
         </div>
       </div>
-      <form
+      {coreSwap ? (
+        <>
+          {!listing && <button className="button primary" disabled={busy || !!pending || !!restriction || !swapListingAllowed}
+            onClick={() => void send({kind: "list-core-swap", card: card.id})}>Confirm swap-only listing</button>}
+          {restriction && !listing && <p role="status">{restriction}</p>}
+          {error && <p role="alert">{error}</p>}
+          {pending && !busy && <button className="button" onClick={() => void send(pending.command, true)}>Check original request</button>}
+        </>
+      ) : <form
         onSubmit={(e) => {
           e.preventDefault();
           if (confirmed && valid && !restriction)
@@ -429,7 +444,7 @@ function ListingForm({
             </button>
           </div>
         )}
-      </form>
+      </form>}
       {listing && (
         <div className="market-remove">
           {remove ? (

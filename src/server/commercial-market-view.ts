@@ -88,6 +88,7 @@ export class CommercialMarketView {
             ? await sql`select c.id,d.snapshot->>'name' name,d.rarity,c.serial
           from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack join commercial_billing.definitions d on d.id=c.definition
           where c.owner_id=${this.member} and not c.locked and d.sport in ('afl','nfl','nrl') and ${eligibleMarketPack(sql, this.ledger.environment)}
+          and (d.rarity<>'CORE' or ${period.revision>0})
           and not exists(select 1 from commercial_billing.listings l where l.card=c.id and l.state='OPEN')
           and not exists(select 1 from commercial_billing.card_swaps s where s.offered=c.id and s.state='OPEN' and s.expires>clock_timestamp())
           and (${q.sell || ""} = '' or c.id::text=${q.sell || ""})
@@ -112,7 +113,9 @@ export class CommercialMarketView {
     where d.sport=${q.sport} and p.opened_at is not null and (
      (${q.tab}='activity' and ((l.state='SOLD' and (l.seller=${this.member} or l.buyer=${this.member})) or (l.state='CANCELLED' and l.seller=${this.member})))
      or (${q.tab}='listings' and l.seller=${this.member} and l.state='OPEN')
-     or (${q.tab}='browse' and l.state='OPEN' and not c.locked and c.owner_id=l.seller and ${eligibleMarketPack(sql, this.ledger.environment)} and commercial_billing.market_party_allowed(${this.member}::uuid,l.seller,${this.versions.terms},${this.versions.privacy})))`;
+     or (${q.tab}='browse' and l.state='OPEN' and not c.locked and c.owner_id=l.seller
+       and (d.rarity<>'CORE' or (l.price=0 and ${!!modes?.swaps && period.revision>0 && period.is_open}))
+       and ${eligibleMarketPack(sql, this.ledger.environment)} and commercial_billing.market_party_allowed(${this.member}::uuid,l.seller,${this.versions.terms},${this.versions.privacy})))`;
         const filtered = sql`select * from (${base}) r where
     (${q.listing}='' or id::text=${q.listing}) and (${q.sale}='' or id::text=${q.sale})
     and (${q.q}='' or strpos(lower(snapshot->>'name'),lower(${q.q}))>0)
@@ -175,7 +178,7 @@ export class CommercialMarketView {
             own: r.seller === this.member,
             seller: "Docked member",
             price: integer(r.price),
-            preference: "sell",
+            preference: r.rarity === "CORE" && integer(r.price) === 0 ? "swap" : "sell",
             status: r.state,
             version: r.revision,
             createdAt: new Date(r.created_at).getTime(),
@@ -184,7 +187,7 @@ export class CommercialMarketView {
               : null,
             quote: r.state === "SOLD"
               ? { price: integer(r.price), fee: integer(r.fee), net: integer(r.net), policy: r.fee_policy }
-              : sellerQuote(integer(r.price), r.fee_policy),
+              : integer(r.price) === 0 ? { price: 0, fee: 0, net: 0, policy: r.fee_policy } : sellerQuote(integer(r.price), r.fee_policy),
             receipt:
               r.seller === this.member || r.buyer === this.member
                 ? r.receipt

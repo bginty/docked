@@ -18,6 +18,7 @@ export async function commercialMarketBrowser(
   version: string,
   listing: string,
   swapTargetCard: string,
+  coreOnly = false,
 ) {
   assert.equal(ledger.environment, "acceptance");
   assert.equal(
@@ -162,6 +163,35 @@ export async function commercialMarketBrowser(
           ? route.continue()
           : route.abort(),
       );
+    }
+    if (coreOnly) {
+      await sellerPage.goto(origin + "/fantasy/cards?sport=nfl");
+      await sellerPage.locator(`[data-card-id="${swapTargetCard}"]`).getByRole("button").click();
+      await expect(sellerPage.getByRole("button",{name:"Sell card",exact:true})).toHaveCount(0);
+      await sellerPage.getByRole("button",{name:"List for swaps",exact:true}).click();
+      await expect(sellerPage.getByLabel("Your asking price")).toHaveCount(0);
+      const [submission] = await Promise.all([
+        sellerPage.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/marketplace"),
+        sellerPage.getByRole("button",{name:"Confirm swap-only listing"}).click(),
+      ]);
+      const postedResult = await submission.json();
+      assert.equal(submission.status(),200,postedResult.error);
+      assert.equal(postedResult.result.preference,"swap");
+      await sellerPage.waitForURL("**/fantasy/market?tab=listings&sport=nfl&listing=*");
+      await expect(sellerPage.getByText("Swap only",{exact:true}).first()).toBeVisible();
+      const [posted]=await ledger.sql`select id from commercial_billing.listings where card=${swapTargetCard} and state='OPEN'`;
+      await buyerPage.goto(origin + "/fantasy/market?sport=nfl&listing="+posted.id);
+      await expect(buyerPage.getByRole("button",{name:"Review purchase"})).toHaveCount(0);
+      await buyerPage.getByText("Offer a card swap",{exact:true}).click();
+      await buyerPage.getByLabel("You give").selectOption(listing);
+      await buyerPage.getByRole("button",{name:"Send swap offer"}).click();
+      await expect(buyerPage.getByRole("heading",{name:"Request confirmed"})).toBeVisible();
+      await sellerPage.goto(origin + "/fantasy/market?tab=swaps&sport=nfl");
+      const incoming=sellerPage.getByRole("article").filter({hasText:"Incoming · OPEN"});
+      await incoming.getByRole("button",{name:"Accept this exchange"}).click();
+      await expect(sellerPage.getByRole("heading",{name:"Incoming · COMPLETED"})).toBeVisible();
+      assert.deepEqual(errors,[]);
+      return;
     }
     await sellerPage.goto(origin + "/fantasy/market?tab=listings&sport=nfl");
     await expect(

@@ -835,7 +835,7 @@ export class CommercialLedger {
       await authorize(tx, member);
       await this.noHold(tx, member);
       const [c] =
-        await tx`select c.* from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack where c.id=${card} and c.owner_id=${member} and not c.locked and ${eligibleMarketPack(tx, this.environment)} for update of c`;
+        await tx`select c.* from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack join commercial_billing.definitions d on d.id=c.definition where c.id=${card} and c.owner_id=${member} and not c.locked and d.rarity<>'CORE' and ${eligibleMarketPack(tx, this.environment)} for update of c`;
       if (!c) throw Error("Owned, opened, unlocked card required");
       const [listing] =
         await tx`insert into commercial_billing.listings(card,seller,fee_policy,price) values(${card},${member},${commercialSaleFeePolicy},${price}) returning id`;
@@ -892,7 +892,7 @@ export class CommercialLedger {
     )
       throw Error("Listing changed; review again");
     const [card] =
-      await tx`select c.id from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack where c.id=${l.card} and c.owner_id=${l.seller} and not c.locked and ${eligibleMarketPack(tx, this.environment)} for update of c`;
+      await tx`select c.id from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack join commercial_billing.definitions d on d.id=c.definition where c.id=${l.card} and c.owner_id=${l.seller} and not c.locked and d.rarity<>'CORE' and ${eligibleMarketPack(tx, this.environment)} for update of c`;
     if (!card) throw Error("Card unavailable");
     const quote = sellerQuote(price, l.fee_policy),
       funding = await this.spend(tx, member, price, true);

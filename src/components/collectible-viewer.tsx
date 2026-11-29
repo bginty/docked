@@ -255,6 +255,8 @@ export function FlippableCard({
   );
 }
 export function CardSellAction({ card }: { card: ViewerCard }) {
+  const { commercialSurface } = useEnvironmentPresentation();
+  const coreSwap = commercialSurface && card.tier === "CORE";
   const [selling, setSelling] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [eligibility, setEligibility] = useState<{
@@ -324,7 +326,14 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
           Offer this card in a swap
         </a>
       )}
-      {eligibility?.allowed ? (
+      {coreSwap ? (
+        <>
+          {eligibility?.swap && eligibility.allowed && (
+            <button className="pack-control primary" onClick={() => setSelling(true)}>List for swaps</button>
+          )}
+          <p role="status">{eligibility?.reason || "Core cards can only be swapped during open trade periods."}</p>
+        </>
+      ) : eligibility?.allowed ? (
         <button className="pack-control primary" onClick={() => setSelling(true)}>
           Sell card
         </button>

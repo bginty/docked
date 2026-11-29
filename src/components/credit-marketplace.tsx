@@ -251,6 +251,7 @@ function MemberMarketplace({ member }: { member: string }) {
         </p>
       </header>
       {data?.seasonalSwaps && <p role="status">{data.freePeriodEnd ? `Free trade through ${data.freePeriodEnd} (Sydney). Eligible members can trade without a prior purchase.` : "Card swaps are closed until the next trade period."}</p>}
+      {commercialSurface && <p>Core cards can only be swapped during open trade periods.</p>}
       {data?.purchaseRequired && <p role="status">To sell or trade cards, first buy Docked Credits in the app. Both members need a verified purchase.</p>}
       <nav
         className="period-tabs market-tabs"
@@ -532,10 +533,10 @@ function MemberMarketplace({ member }: { member: string }) {
                     {rarityLabel(l.card.tier)} · {cardIdentity(l.card)}
                   </span>
                   <strong className="market-price">
-                    {l.price.toLocaleString()} credits
+                    {commercialSurface && l.card.tier === "CORE" ? (l.price > 0 ? "Sale unavailable" : "Swap only") : `${l.price.toLocaleString()} credits`}
                   </strong>
                   <span className="market-status">
-                    Active {l.own ? "· Your listing" : ""}
+                    {commercialSurface && l.card.tier === "CORE" && (l.price > 0 || !data.offersEnabled) ? "Inactive" : "Active"} {l.own ? "· Your listing" : ""}
                   </span>
                   <span>Seller: {l.seller}</span>
                   {tab === "listings" ? (
@@ -551,7 +552,7 @@ function MemberMarketplace({ member }: { member: string }) {
                         setReview(null);
                       }}
                     >
-                      {l.own ? "View listing" : "Buy card"}
+                      {l.own ? "View listing" : commercialSurface && l.card.tier === "CORE" ? "Offer a swap" : "Buy card"}
                     </button>
                   )}
                 </div>
@@ -728,10 +729,10 @@ function MemberMarketplace({ member }: { member: string }) {
             {rarityLabel(selected.card.tier)} · {cardIdentity(selected.card)}
           </p>
           <p>Seller: {selected.seller}</p>
-          <strong className="market-price">
+          {commercialSurface && selected.card.tier === "CORE" ? <p>Swap only</p> : <><strong className="market-price">
             {(review?.price ?? selected.price).toLocaleString()} Docked Credits
           </strong>
-          <p>No buyer commission.</p>
+          <p>No buyer commission.</p></>}
           {!selected.own && data?.offersEnabled && (
             <MarketSwapOffer
               cards={data.swapCards ?? []}
@@ -755,6 +756,8 @@ function MemberMarketplace({ member }: { member: string }) {
                 My Listings
               </button>
             </>
+          ) : commercialSurface && selected.card.tier === "CORE" ? (
+            commandError && <p role="alert">{commandError}</p>
           ) : (
             <>
               {selected.card.transferReason && (
