@@ -96,8 +96,14 @@ export function assertCommercialApproval(
     )
       throw Error("Marketplace trading approval pending");
   } else {
-    const expiry = Date.parse(String(c.approvals[approvalKey] ?? ""));
-    if (!Number.isFinite(expiry) || expiry <= Date.now())
+    const value = c.approvals[approvalKey];
+    // PostgreSQL's card guard already supports an unbounded timestamptz.
+    // Only the two explicit pack authorisations may use that representation.
+    const ongoingPack =
+      (approvalKey === "dailyCoreValidUntil" || approvalKey === "paidPackValidUntil") &&
+      value === "infinity";
+    const expiry = Date.parse(String(value ?? ""));
+    if (!ongoingPack && (!Number.isFinite(expiry) || expiry <= Date.now()))
       throw Error("Commercial approval expired or pending");
   }
   for (const key of [

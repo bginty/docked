@@ -188,6 +188,7 @@ export async function weeklyCoreChecks(f: {
     ),
   );
   await admin.unsafe(readFileSync("supabase/migrations/20261127223415_pack_issuance_windows.sql", "utf8"));
+  await admin.unsafe(readFileSync("supabase/migrations/20261129032440_isolate_daily_core_reward_lookup.sql", "utf8"));
   const rollingStatus = () => member((tx) => rollingCoreStatus(tx, recipient));
   const rollingClaim = (previous: string | null, sport = "nfl") =>
     member((tx) => claimRollingCore(tx, recipient, sport, previous));
@@ -204,6 +205,8 @@ export async function weeklyCoreChecks(f: {
   const [policy] = await admin`select approvals->>'validUntil' as expiry from commercial_billing.control where id`;
   const setExpiry = (value: string) =>
     admin`update commercial_billing.control set approvals=jsonb_set(approvals,'{validUntil}',to_jsonb(${value}::text)) where id`;
+  await setExpiry("infinity");
+  assert.equal((await rollingStatus()).issuancePaused, true);
   await setExpiry("2000-01-01T00:00:00Z");
   const paused = await rollingStatus();
   assert.equal(paused.issuancePaused, true);
@@ -211,7 +214,7 @@ export async function weeklyCoreChecks(f: {
   assert.equal(paused.packId, id);
   await assert.rejects(rollingClaim(id), /Commercial approvals required/);
   assert.equal((await rollingStatus()).packId, id);
-  await admin`update commercial_billing.control set approvals=approvals||jsonb_build_object('dailyCoreValidUntil',${policy.expiry}::text) where id`;
+  await admin`update commercial_billing.control set approvals=approvals||jsonb_build_object('dailyCoreValidUntil','infinity') where id`;
   assert.equal((await rollingStatus()).canClaim, true);
   await assert.rejects(f.award(), /Pack issuance is currently unavailable/);
   await assert.rejects(rollingClaim(null), /claim changed/);
@@ -258,7 +261,7 @@ export async function weeklyCoreChecks(f: {
   const buy = (key: string = request) => f.ledger.buyPack(other, key,
     {sport:"nfl", family:"STANDARD", size:1, configurationHash:product.configurationHash, confirmed:true}, async () => {});
   await assert.rejects(buy(), /approval expired/);
-  await admin`update commercial_billing.control set approvals=approvals||jsonb_build_object('paidPackValidUntil',${policy.expiry}::text) where id`;
+  await admin`update commercial_billing.control set approvals=approvals||jsonb_build_object('paidPackValidUntil','infinity') where id`;
   assert.equal((await rollingStatus()).issuancePaused,true);
   await assert.rejects(f.fund(recipient), /approval expired/);
   await assert.rejects(f.award(), /Pack issuance is currently unavailable/);
@@ -267,6 +270,9 @@ export async function weeklyCoreChecks(f: {
   assert.equal((await buy()).id,purchase.id);
   assert.equal((await f.ledger.wallet(other)).spendable,before.spendable-product.priceCredits);
   assert.equal((await f.ledger.openPack(other,purchase.id,async()=>{})).cards.length,1);
+  await admin`update commercial_billing.control set approvals=jsonb_set(approvals,'{paidPackValidUntil}','"2000-01-01T00:00:00Z"'::jsonb) where id`;
+  await assert.rejects(buy(randomUUID()), /approval expired/);
+  await admin`update commercial_billing.control set approvals=jsonb_set(approvals,'{paidPackValidUntil}','"infinity"'::jsonb) where id`;
   await f.refund(other, funded);
   assert.equal((await f.ledger.wallet(other)).reviewRequired, true);
   await assert.rejects(buy(randomUUID()), /Account review required/);
