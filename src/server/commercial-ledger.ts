@@ -101,7 +101,7 @@ export class CommercialLedger {
   }
   protected async control(
     tx: Sql,
-    scope?: "sales_enabled" | "issuance_enabled" | "transfers_enabled" | "paid_pack",
+    scope?: "sales_enabled" | "owner_pack_award" | "transfers_enabled" | "paid_pack",
     provider: CommercialProvider = "google",
   ) {
     const [c] = await tx`select * from commercial_billing.lock_control()`;
@@ -113,9 +113,9 @@ export class CommercialLedger {
         this.environment,
         scope === "sales_enabled" ? (provider === "apple" ? "appleCreditSalesValidUntil" : "googlePlayCreditSales") :
           scope === "transfers_enabled" ? "marketplaceTrading" :
-          scope === "paid_pack" ? "paidPackValidUntil" : undefined,
+          scope === "paid_pack" ? "paidPackValidUntil" : "ownerPackAwardValidUntil",
       );
-      if (c[scope === "paid_pack" ? "issuance_enabled" : scope] !== true)
+      if (c[scope === "paid_pack" || scope === "owner_pack_award" ? "issuance_enabled" : scope] !== true)
         throw Error("Commercial feature disabled");
     }
     return c;
@@ -726,6 +726,7 @@ export class CommercialLedger {
         assertCommercialApproval(
           control as Parameters<typeof assertCommercialApproval>[0],
           this.environment,
+          "ownerPackAwardValidUntil",
         );
       } catch {
         enabled = false;
@@ -800,7 +801,7 @@ export class CommercialLedger {
           return receipt;
         }
         priorAbsent = true;
-        const control = await this.control(tx, "issuance_enabled");
+        const control = await this.control(tx, "owner_pack_award");
         await this.accounts(tx, [command.member]);
         await tx`select commercial_billing.pack_award_recipient(${actor}::uuid,${command.member}::uuid,${versions.terms},${versions.privacy})`;
         await this.noHold(tx, command.member);

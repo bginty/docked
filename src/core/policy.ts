@@ -28,17 +28,12 @@ export function eligible(
   )
     return false;
   const t = Date.parse(now);
-  if (
-    !Number.isFinite(t) ||
-    ![policy.effectiveFrom, policy.effectiveTo, policy.reviewAt].every((s) =>
-      Number.isFinite(Date.parse(s)),
-    )
-  )
-    return false;
+  const effectiveTo = policy.effectiveTo === "infinity" ? Infinity : Date.parse(policy.effectiveTo);
+  const reviewAt = policy.reviewAt === "infinity" ? Infinity : Date.parse(policy.reviewAt);
   return (
     t >= Date.parse(policy.effectiveFrom) &&
-    t < Date.parse(policy.effectiveTo) &&
-    t < Date.parse(policy.reviewAt) &&
+    t < effectiveTo &&
+    t < reviewAt &&
     policy.features.includes(feature) &&
     (!operator || policy.operators.includes(operator))
   );

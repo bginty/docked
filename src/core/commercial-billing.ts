@@ -36,6 +36,7 @@ export const commercialAppleProducts: CommercialProduct[] = apple.products.map(
     version: "au-apple-credits-2026-11-24-v1",
   }),
 );
+export const standingAppleCreditSales = "until-revoked:" + digest(commercialAppleProducts);
 export const commercialSports = ["nfl", "afl", "nrl"] as const;
 export type CommercialSport = (typeof commercialSports)[number];
 export type CommercialReceipt = {
@@ -89,17 +90,25 @@ export function assertCommercialApproval(
     approvals: Record<string, unknown>;
   },
   environment: BillingEnvironment,
-  scope?: "dailyCoreValidUntil" | "paidPackValidUntil" | "googlePlayCreditSales" | "appleCreditSalesValidUntil" | "marketplaceTrading",
+  scope?: "dailyCoreValidUntil" | "paidPackValidUntil" | "ownerPackAwardValidUntil" | "googlePlayCreditSales" | "appleCreditSalesValidUntil" | "marketplaceTrading",
 ) {
   if (
     c.environment !== environment ||
     c.policy_version !== commercialPolicyVersion
   )
     throw Error("Billing environment or policy mismatch");
-  const approvalKey = scope && Object.hasOwn(c.approvals, scope) ? scope : "validUntil";
+  let approvalKey: string = scope && Object.hasOwn(c.approvals, scope) ? scope : "validUntil";
+  if (scope === "appleCreditSalesValidUntil" && Object.hasOwn(c.approvals, "appleCreditSales")) {
+    approvalKey = "appleCreditSales";
+  } else if (environment === "commercial" && (scope === "appleCreditSalesValidUntil" || scope === "ownerPackAwardValidUntil")) {
+    approvalKey = scope;
+  }
   if (approvalKey === "googlePlayCreditSales") {
     if (c.approvals[approvalKey] !== standingGoogleCreditSales)
       throw Error("Google Play credit catalogue approval pending");
+  } else if (approvalKey === "appleCreditSales") {
+    if (c.approvals[approvalKey] !== standingAppleCreditSales)
+      throw Error("Apple credit catalogue approval pending");
   } else if (approvalKey === "marketplaceTrading") {
     if (
       c.approvals.marketplaceTrading !== standingMarketplaceTrading ||
@@ -109,9 +118,9 @@ export function assertCommercialApproval(
   } else {
     const value = c.approvals[approvalKey];
     // PostgreSQL's card guard already supports an unbounded timestamptz.
-    // Only the two explicit pack authorisations may use that representation.
+    // Only explicit pack authorisations may use that representation.
     const ongoingPack =
-      (approvalKey === "dailyCoreValidUntil" || approvalKey === "paidPackValidUntil") &&
+      (approvalKey === "dailyCoreValidUntil" || approvalKey === "paidPackValidUntil" || approvalKey === "ownerPackAwardValidUntil") &&
       value === "infinity";
     const expiry = Date.parse(String(value ?? ""));
     if (!ongoingPack && (!Number.isFinite(expiry) || expiry <= Date.now()))

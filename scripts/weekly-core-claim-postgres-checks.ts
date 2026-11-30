@@ -19,7 +19,7 @@ export async function weeklyCoreChecks(f: {
   fingerprint: (financialOnly?: boolean) => Promise<Record<string, string>>;
   fund: (member: string, credits?: number) => Promise<CommercialReceipt>;
   refund: (member: string, receipt: CommercialReceipt) => Promise<unknown>;
-  award: () => Promise<unknown>;
+  award: () => ReturnType<CommercialLedger["awardPacks"]>;
 }) {
   const { admin, runtime, recipient, other } = f;
   const session = randomUUID();
@@ -189,6 +189,7 @@ export async function weeklyCoreChecks(f: {
   );
   await admin.unsafe(readFileSync("supabase/migrations/20261127223415_pack_issuance_windows.sql", "utf8"));
   await admin.unsafe(readFileSync("supabase/migrations/20261129032440_isolate_daily_core_reward_lookup.sql", "utf8"));
+  await admin.unsafe(readFileSync("supabase/migrations/20261130221950_owner_pack_award_window.sql", "utf8"));
   const rollingStatus = () => member((tx) => rollingCoreStatus(tx, recipient));
   const rollingClaim = (previous: string | null, sport = "nfl") =>
     member((tx) => claimRollingCore(tx, recipient, sport, previous));
@@ -272,6 +273,19 @@ export async function weeklyCoreChecks(f: {
   assert.equal((await f.ledger.openPack(other,purchase.id,async()=>{})).cards.length,1);
   await admin`update commercial_billing.control set approvals=jsonb_set(approvals,'{paidPackValidUntil}','"2000-01-01T00:00:00Z"'::jsonb) where id`;
   await assert.rejects(buy(randomUUID()), /approval expired/);
+  await admin`update commercial_billing.control set approvals=approvals||jsonb_build_object('ownerPackAwardValidUntil','infinity') where id`;
+  const beforeAward = await f.fingerprint(true);
+  const awarded = await f.award();
+  for (const pack of awarded.packs) {
+    const opened = await f.ledger.openPack(recipient, pack.id, async () => {});
+    assert.equal(opened.cards.length, pack.size);
+  }
+  assert.deepEqual(await f.fingerprint(true), beforeAward);
+  await assert.rejects(buy(randomUUID()), /approval expired/);
+  await assert.rejects(f.fund(recipient), /approval expired/);
+  await admin`update commercial_billing.control set approvals=approvals-'ownerPackAwardValidUntil' where id`;
+  await assert.rejects(f.award(), /Pack issuance is currently unavailable/);
+  console.log("PASS Owner-only award scope, member opens awarded packs, paid purchases remain gated, unchanged wallets");
   await admin`update commercial_billing.control set approvals=jsonb_set(approvals,'{paidPackValidUntil}','"infinity"'::jsonb) where id`;
   await f.refund(other, funded);
   assert.equal((await f.ledger.wallet(other)).reviewRequired, true);
