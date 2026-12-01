@@ -4,7 +4,8 @@ import { PaidLaunchHome } from "@/components/paid-launch-home";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "NFL, AFL and NRL collectible cards",
+  title: "Docked Fantasy – AFL, NRL and NFL collectible cards",
+  itunes: { appId: "6838915065" },
   alternates: { canonical: "/" },
 };
 

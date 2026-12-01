@@ -328,6 +328,9 @@ export function CommercialMember({
               <p role="status">Loading balance…</p>
             )}
           </section>
+          <div className="actions">
+            <a className="button" href="/refund-help">Email support about a refund</a>
+          </div>
           {store && (
             <WalletCredits
               creditPack={creditPack}

@@ -50,10 +50,11 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
             <Link href="/commercial-policy">
               Pack prices and rarity probabilities
             </Link>
-            <a href="https://play.google.com/store/apps/details?id=docked.fantasy&amp;gl=AU">
-              Get Docked on Google Play
-            </a>
           </div>
+          <nav id="get-app" className="actions" aria-label="Download Docked Fantasy">
+            <a className="button" href="https://apps.apple.com/au/app/docked-fantasy/id6838915065">Download on the App Store</a>
+            <a className="button" href="https://play.google.com/store/apps/details?id=docked.fantasy&amp;gl=AU">Get it on Google Play</a>
+          </nav>
           <p className="small-note">
             Australian residents aged 18 or older. Email and an Australian
             mobile number must be verified. Beta credits, cards and packs do not
@@ -66,7 +67,7 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
           <h2>Choose your credits</h2>
           <p>
             {canRegister ? "Buy" : "At launch, buy"} Docked Credits through
-            Google Play in the Android app. Your wallet shows the packages
+            the App Store on iPhone and iPad or Google Play on Android. Your wallet shows the packages
             available on your device and their prices, including GST, before
             checkout. Australian top-ups include {topUps.join(", ")}. Credits
             cannot be withdrawn.

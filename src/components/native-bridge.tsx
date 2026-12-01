@@ -52,6 +52,14 @@ export function NativeBridge() {
         return;
       }
       if (url.origin === location.origin) {
+        // Open the contact page in a browser that can hand mailto links to a mail app.
+        if (url.pathname === "/refund-help") {
+          event.preventDefault();
+          void import("@capacitor/browser")
+            .then(({ Browser }) => Browser.open({ url: url.href, toolbarColor: brand.colors.navy }))
+            .catch(() => router.push("/refund-help"));
+          return;
+        }
         const appRoute = nativeAppRoute(url.pathname);
         if (appRoute) {
           event.preventDefault();
