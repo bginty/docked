@@ -1,7 +1,7 @@
 import "server-only";
 import { createSign } from "node:crypto";
 /** Server credential only; neither tokens nor Google's error bodies are logged. */
-export function googlePlayOAuth(email: string, privateKey: string) {
+export function googlePlayOAuth(email: string, privateKey: string, scope: "androidpublisher" | "firebase.messaging" = "androidpublisher") {
   if (
     !email.endsWith(".iam.gserviceaccount.com") ||
     !privateKey.includes("PRIVATE KEY")
@@ -18,7 +18,7 @@ export function googlePlayOAuth(email: string, privateKey: string) {
       "." +
       encode({
         iss: email,
-        scope: "https://www.googleapis.com/auth/androidpublisher",
+        scope: "https://www.googleapis.com/auth/" + scope,
         aud: "https://oauth2.googleapis.com/token",
         iat: now,
         exp: now + 3600,

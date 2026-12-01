@@ -19,8 +19,8 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // v31 includes DockedPullImage; v30 cannot share generated card images.
-        versionCode commercialCandidateBuild ? 34 : (memberTestBuild ? 28 : (storeCandidateBuild ? 29 : (billingQaBuild ? 26 : 23)))
-        versionName commercialCandidateBuild ? "1.33" : (memberTestBuild ? "1.27" : (storeCandidateBuild ? "1.28" : (billingQaBuild ? "1.25" : "1.22")))
+        versionCode commercialCandidateBuild ? 35 : (memberTestBuild ? 28 : (storeCandidateBuild ? 29 : (billingQaBuild ? 26 : 23)))
+        versionName commercialCandidateBuild ? "1.34" : (memberTestBuild ? "1.27" : (storeCandidateBuild ? "1.28" : (billingQaBuild ? "1.25" : "1.22")))
         buildConfigField 'String', 'DOCKED_MEMBER_TEST_PRODUCTS', '""'
         buildConfigField 'String', 'DOCKED_COMMERCIAL_PRODUCTS', '""'
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -44,6 +44,14 @@ android {
         // product activation remain independently mandatory. Never uses TEST wallet.
         storeCommercialCandidate {
             initWith release
+            // Firebase's client SDK reads these public identifiers at startup.
+            def firebase = new groovy.json.JsonSlurper().parse(file('src/storeCommercialCandidate/google-services.json'))
+            def client = firebase.client.find { it.client_info.android_client_info.package_name == 'docked.fantasy' }
+            if (firebase.project_info.project_id != 'docked-locker-room-au' || !client) throw new GradleException('Unexpected Docked Firebase project')
+            resValue 'string', 'google_app_id', client.client_info.mobilesdk_app_id
+            resValue 'string', 'google_api_key', client.api_key[0].current_key
+            resValue 'string', 'gcm_defaultSenderId', firebase.project_info.project_number
+            resValue 'string', 'project_id', firebase.project_info.project_id
             buildConfigField 'String', 'DOCKED_COMMERCIAL_PRODUCTS', '"' + creditProducts + ',' + newCreditProducts + '"'
             signingConfig signingConfigs.closedTestUpload
             debuggable false
@@ -197,4 +205,3 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
-// Firebase is intentionally absent. Adding a file must not silently enable push.

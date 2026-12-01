@@ -2,6 +2,8 @@ import { timingSafeEqual, createHash } from "node:crypto";
 import postgres from "postgres";
 import webpush from "web-push";
 import { safePushEndpoint } from "@/core/web-push";
+import { readNativeEndpoint } from "@/core/lounge-native-push";
+import { sendNativeReply } from "@/server/lounge-native-push";
 import { databaseConnectionOptions } from "@/server/database-tls";
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -25,7 +27,7 @@ export async function GET(req: Request) {
   const publicKey = process.env.WEB_PUSH_VAPID_PUBLIC_KEY,
     privateKey = process.env.WEB_PUSH_VAPID_PRIVATE_KEY,
     subject = process.env.WEB_PUSH_VAPID_SUBJECT;
-  if (!url || !publicKey || !privateKey || !subject)
+  if (!url)
     return new Response(null, { status: 503 });
   const sql = postgres(url, {
     ...databaseConnectionOptions(url),
@@ -39,8 +41,10 @@ export async function GET(req: Request) {
       jobs.map(async (j) => {
         let outcome = "retry";
         try {
-          if (!safePushEndpoint(j.endpoint)) outcome = "expired";
-          else {
+          const device = readNativeEndpoint(j.endpoint);
+          if (device) outcome = await sendNativeReply(device, {channel:j.channel,message:j.message});
+          else if (!safePushEndpoint(j.endpoint)) outcome = "expired";
+          else if (subject && publicKey && privateKey) {
             await webpush.sendNotification(
               { endpoint: j.endpoint, keys: j.keys },
               JSON.stringify({

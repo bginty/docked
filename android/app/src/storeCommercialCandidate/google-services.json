@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "389306509601",
+    "project_id": "docked-locker-room-au",
+    "storage_bucket": "docked-locker-room-au.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:389306509601:android:f712d201692c3e196f7660",
+        "android_client_info": {
+          "package_name": "docked.fantasy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA4ROD6Fi8i9rFahFi-OFjijscRN6BDPCo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

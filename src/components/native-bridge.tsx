@@ -15,6 +15,7 @@ import {
 import { brand } from "@/brand/brand";
 import { topModal } from "@/core/modal-lifecycle";
 import { nativeListenerScope } from "@/core/native-listener-scope";
+import { nativeReplyHref } from "@/core/lounge-native-push";
 export function isDockedNative() {
   return (
     typeof window !== "undefined" &&
@@ -86,6 +87,17 @@ export function NativeBridge() {
         );
     };
     document.addEventListener("click", external);
+    if (Capacitor.isPluginAvailable("PushNotifications")) {
+      void import("@capacitor/push-notifications").then(({PushNotifications}) =>
+        listeners.track(PushNotifications.addListener("pushNotificationActionPerformed", action => {
+          if (alive && action.notification.data?.kind === "lounge-reply") router.push(nativeReplyHref(action.notification.data));
+        }))
+      ).catch(() => {});
+      const registerDevice = () => { void import("./native-lounge-alerts").then(m => m.refreshNativeLoungeDevice()).catch(() => {}); };
+      registerDevice();
+      window.addEventListener("docked-app-resume", registerDevice);
+      cleanup.push(() => window.removeEventListener("docked-app-resume", registerDevice));
+    }
     cleanup.push(() => document.removeEventListener("click", external));
     void Promise.all([
       import("@capacitor/app"),
@@ -271,8 +283,7 @@ export function NativeAppSettings() {
     >
       <h2 id="native-settings-title">App settings</h2>
       <p className="form-help">
-        Push and app badges: NOT_CONFIGURED. No device registration or
-        notification permission is requested.
+        Manage reply alerts in Locker Room preferences.
       </p>
       <label className="check">
         <input

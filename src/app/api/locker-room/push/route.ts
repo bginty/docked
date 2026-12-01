@@ -3,6 +3,11 @@ import { sameOrigin } from "@/server/auth";
 import { boundedCommunityBody } from "@/core/community-social";
 import { withCommunityActor } from "@/server/community-social";
 import { pushSubscriptionSchema } from "@/core/web-push";
+import { nativeEndpoint, nativeRegistration } from "@/core/lounge-native-push";
+import { nativeSenderReady } from "@/server/lounge-native-push";
+function nativeAvailable(provider: "fcm" | "apns") {
+  return process.env.DOCKED_LOUNGE_PUSH === "true" && Boolean(process.env.LOUNGE_PUSH_DATABASE_URL && process.env.CRON_SECRET) && nativeSenderReady(provider);
+}
 const headers = { "Cache-Control": "private, no-store" };
 function configured() {
   return (
@@ -27,6 +32,8 @@ export async function GET() {
       return Response.json(
         {
           available: configured(),
+          fcm: nativeAvailable("fcm"),
+          apns: nativeAvailable("apns"),
           publicKey: configured()
             ? process.env.WEB_PUSH_VAPID_PUBLIC_KEY
             : null,
@@ -45,21 +52,24 @@ export async function POST(request: Request) {
     const q = z
       .strictObject({
         action: z.enum(["enable", "disable", "status"]),
-        subscription: pushSubscriptionSchema,
+        subscription: z.union([pushSubscriptionSchema, nativeRegistration]),
       })
       .parse(
         JSON.parse(
           new TextDecoder().decode(await boundedCommunityBody(request, 5000)),
         ),
       );
-    if (q.action === "enable" && !configured())
+    const subscription = q.subscription;
+    const native = "provider" in subscription;
+    if (q.action === "enable" && !(native ? nativeAvailable(subscription.provider) : configured()))
       return new Response(null, { status: 503, headers });
     return await withCommunityActor(
       "community_social",
       false,
       async (tx) => {
-        const [r] =
-          await tx`select private.lounge_device(${q.subscription.endpoint},${tx.json(q.subscription.keys)},${q.action}) enabled`;
+        const [r] = native
+          ? await tx`select private.lounge_native_reply_device(${nativeEndpoint(subscription)},${q.action}) enabled`
+          : await tx`select private.lounge_device(${subscription.endpoint},${tx.json(subscription.keys)},${q.action}) enabled`;
         return Response.json({ enabled: r.enabled }, { headers });
       },
       { scope: "lounge:device", limit: 10 },

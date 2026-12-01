@@ -82,6 +82,7 @@ export default async function FantasyPage({
     channel?: string;
     focus?: string;
     shareCard?: string;
+    settings?: string;
     tab?: string;
     sport?: string;
     cursor?: string;
@@ -245,6 +246,8 @@ export default async function FantasyPage({
   }
   // Social has its own authenticated data path; inventory/scoring availability must not hide the feed.
   if (tab === "social") {
+    const query = await searchParams;
+    const deviceSettings = query.settings === "alerts";
     try {
       await requireIdentity();
     } catch {
@@ -253,11 +256,10 @@ export default async function FantasyPage({
           <StartupReady />
           <h1>Social</h1>
           <p>Sign in to see your feed.</p>
-          <Link href="/app/login">Sign in</Link>
+          <Link href={deviceSettings ? "/app/login?next=%2Ffantasy%2Fsocial%3Fsettings%3Dalerts" : "/app/login?next=%2Ffantasy%2Fsocial"}>Sign in</Link>
         </main>
       );
     }
-    const query = await searchParams;
     if (await canEnterLounge()) {
       const channel = channelSchema.safeParse(query.channel).data ?? "main";
       const focus = z.uuid().safeParse(query.focus).data;
@@ -267,6 +269,7 @@ export default async function FantasyPage({
           <LockerRoom
             key={initial.viewer + channel + String(focus ?? "")}
             channel={channel}
+            deviceSettings={deviceSettings}
             focus={focus}
             initial={initial}
             sharedCard={z.uuid().safeParse(query.shareCard).data}

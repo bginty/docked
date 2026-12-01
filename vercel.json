@@ -4,7 +4,8 @@
   "regions": ["syd1"],
   "crons": [
     { "path": "/api/store/google/scheduled", "schedule": "*/5 * * * *" },
-    { "path": "/api/store/apple/scheduled", "schedule": "*/5 * * * *" }
+    { "path": "/api/store/apple/scheduled", "schedule": "*/5 * * * *" },
+    { "path": "/api/locker-room/push-worker", "schedule": "* * * * *" }
   ],
   "buildCommand": "node scripts/guard-hosted-build.mjs && npm run build",
   "installCommand": "npm ci",

@@ -10,6 +10,9 @@ import {
 } from "@/core/locker-room";
 import type { AwardedCard } from "@/core/pack-opening";
 import { AppIcon } from "./app-icon";
+import { WebPushSettings } from "./web-push-settings";
+import { NativeLoungeAlerts } from "./native-lounge-alerts";
+import { Capacitor } from "@capacitor/core";
 import { CollectibleViewer } from "./collectible-viewer";
 import { FantasyCardArtwork } from "./fantasy-card-artwork";
 import styles from "./locker-room.module.css";
@@ -135,11 +138,13 @@ export function LockerRoom({
   initial,
   sharedCard,
   focus,
+  deviceSettings = false,
 }: {
   channel: LoungeChannel;
   initial: Page;
   sharedCard?: string;
   focus?: string;
+  deviceSettings?: boolean;
 }) {
   const [rows, setRows] = useState(initial.messages),
     [more, setMore] = useState(initial.more),
@@ -149,6 +154,8 @@ export function LockerRoom({
     [body, setBody] = useState(""),
     [cardId, setCardId] = useState(sharedCard);
   const [unread, setUnread] = useState(initial.unread);
+  const [native, setNative] = useState(false);
+  useEffect(() => setNative(Capacitor.isNativePlatform()), []);
   const pageAnchor = useRef(focus ? "&focus=" + encodeURIComponent(focus) : "");
   const acknowledged = useRef("");
   const [selectedId, setSelectedId] = useState<string | null>(null),
@@ -164,7 +171,7 @@ export function LockerRoom({
     initial.preferences?.guidelines === loungeGuidelines,
   );
   const [prefs, setPrefs] = useState(initial.preferences),
-    [options, setOptions] = useState(!initial.preferences);
+    [options, setOptions] = useState(deviceSettings || !initial.preferences);
   const [announcement, setAnnouncement] = useState<Preferences["announcement"]>(
     initial.preferences?.announcement ?? "anonymous",
   );
@@ -388,51 +395,74 @@ export function LockerRoom({
       </nav>
       {warning && <p role="status">Message from a moderator: {warning}</p>}
       {options && (
-        <form
-          className={styles.options}
-          onSubmit={(e) => {
-            e.preventDefault();
-            void run(async () => {
-              await command("preferences", {
-                guidelines: loungeGuidelines,
-                announcement,
-                replies: prefs?.replies ?? false,
-                rarePulls: prefs?.rare_pulls ?? false,
-                community: prefs?.community ?? false,
+        <section className={styles.options} aria-label="Lounge preferences">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const replies = new FormData(e.currentTarget).has("replies");
+              void run(async () => {
+                await command("preferences", {
+                  guidelines: loungeGuidelines,
+                  announcement,
+                  replies,
+                  rarePulls: prefs?.rare_pulls ?? false,
+                  community: prefs?.community ?? false,
+                });
+                setPrefs({
+                  guidelines: loungeGuidelines,
+                  announcement,
+                  replies,
+                  rare_pulls: prefs?.rare_pulls ?? false,
+                  community: prefs?.community ?? false,
+                });
+                setOptions(replies);
+                refresh.current();
               });
-              setOptions(false);
-              refresh.current();
-            });
-          }}
-        >
-          <p>
-            Respect other members. Report harassment, spam, scams or offers to
-            transact outside Docked. Share only your own Docked cards.
-          </p>
-          <label>
-            <input
-              type="checkbox"
-              required
-              checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-            />
-            I accept the Lounge community guidelines.
-          </label>
-          <label>
-            When I reveal a Legendary or Icon{" "}
-            <select
-              value={announcement}
-              onChange={(e) =>
-                setAnnouncement(e.target.value as Preferences["announcement"])
-              }
-            >
-              <option value="anonymous">Announce anonymously</option>
-              <option value="off">Keep my pulls private</option>
-              <option value="named">Include my public display name</option>
-            </select>
-          </label>
-          <button disabled={pending || !agreed}>Save preferences</button>
-        </form>
+            }}
+          >
+            <p>
+              Respect other members. Report harassment, spam, scams or offers to
+              transact outside Docked. Share only your own Docked cards.
+            </p>
+            <label>
+              <input
+                type="checkbox"
+                required
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+              />
+              I accept the Lounge community guidelines.
+            </label>
+            <label>
+              When I reveal a Legendary or Icon{" "}
+              <select
+                value={announcement}
+                onChange={(e) =>
+                  setAnnouncement(e.target.value as Preferences["announcement"])
+                }
+              >
+                <option value="anonymous">Announce anonymously</option>
+                <option value="off">Keep my pulls private</option>
+                <option value="named">Include my public display name</option>
+              </select>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                name="replies"
+                defaultChecked={prefs?.replies ?? false}
+              />
+              Notify me when someone replies to my message
+            </label>
+            <button disabled={pending || !agreed}>Save preferences</button>
+          </form>
+            {prefs && (native ? <NativeLoungeAlerts replies={prefs.replies} /> : (
+            <WebPushSettings
+              lounge
+              allowEnable={prefs.replies || prefs.rare_pulls || prefs.community}
+              />
+            ))}
+        </section>
       )}
       <div className={styles.transcript}>
         <ChatWallpaper />

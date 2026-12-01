@@ -156,6 +156,13 @@ test("Lounge migration: verified member admission, consent, ownership of message
       "update private.lounge_preferences set replies=true where profile_id=$1",
       [ids[0]],
     );
+    const apns = "native:apns:" + "ab".repeat(32);
+    const fcm = "native:fcm:" + "x".repeat(1024);
+    const register = (endpoint: string, operation: string) =>
+      d.q("select private.lounge_native_reply_device($1,$2) enabled", [endpoint, operation]);
+    assert.equal((await register(apns, "enable"))[0].enabled, true);
+    assert.equal((await register(fcm, "enable"))[0].enabled, true);
+    await assert.rejects(register(fcm + "x", "enable"), /Invalid device/);
     await login(d.other);
     await d.q(
       "insert into private.lounge_preferences(profile_id,guidelines) values($1,'locker-room-v1')",
@@ -165,16 +172,18 @@ test("Lounge migration: verified member admission, consent, ownership of message
     await d.pg.exec("reset role");
     await d.pg.exec("set role docked_lounge_push");
     const jobs = await d.q("select * from private.claim_lounge_push()");
-    assert.equal(jobs.length, 1);
+    assert.deepEqual(jobs.map(j => j.endpoint).sort(), [apns, fcm, "https://fcm.googleapis.com/fake"].sort());
     assert.equal(
       (await d.q("select * from private.claim_lounge_push()")).length,
       0,
     );
-    await d.q("select private.finish_lounge_push($1,$2,'expired')", [
-      jobs[0].id,
-      jobs[0].lease,
-    ]);
+    for (const job of jobs)
+      await d.q("select private.finish_lounge_push($1,$2,'expired')", [job.id, job.lease]);
+    await login(d.other);
+    await d.q("update private.lounge_preferences set replies=true where profile_id=$1", [ids[1]]);
+    assert.equal((await register(fcm, "enable"))[0].enabled, true);
     await login(d.user);
+    assert.equal((await register(fcm, "status"))[0].enabled, false);
     assert.equal(
       (
         await d.q(
