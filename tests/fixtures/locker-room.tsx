@@ -5,6 +5,7 @@ createRoot(document.getElementById("fixture-root")!).render(
     channel="main"
     initial={{
       viewer: "fixture",
+      personalNameForOfficial: new URLSearchParams(location.search).has("founder") ? "BGFC" : null,
       messages: [],
       more: false,
       unread: [],

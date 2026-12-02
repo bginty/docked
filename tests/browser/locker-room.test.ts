@@ -108,6 +108,7 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
     });
   }
   await page.addScriptTag({ content: script });
+  await expect(page.getByLabel("Post and react as")).toHaveCount(0);
   await expect(
     page.getByRole("heading", { name: "The Locker Room", exact: true }),
   ).toBeVisible();
@@ -194,4 +195,50 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
+});
+
+test("founder chooses Docked or BGFC for a normal post and a reaction", async ({page}) => {
+  const script = await bundleCommunityFixture("tests/fixtures/locker-room.tsx");
+  const row: LoungeMessage = {
+    id: crypto.randomUUID(), channel: "main", body: "Another member's card",
+    profileId: "other", displayName: "Other member", created: new Date().toISOString(),
+    replyTo: null, card: null, announcement: false, reactions: [],
+  };
+  const commands: {action: string; input: {asDocked?: boolean; selected?: boolean; body?: string}}[] = [];
+  await page.route("https://fixture.invalid/**", async route => {
+    const req = route.request(), path = new URL(req.url()).pathname;
+    if (path.endsWith("/events")) return route.fulfill({contentType: "text/event-stream", body:"data: ready\n\n"});
+    if (path === "/api/locker-room") {
+      if (req.method() === "POST") {
+        const cmd = req.postDataJSON();
+        if (["reaction","send"].includes(cmd.action)) commands.push(cmd);
+        if (cmd.action === "reaction") row.reactions = [{emoji:"👍",total:1,mine:true,mineAsDocked:!!cmd.input.asDocked}];
+        return route.fulfill({json:{ok:true}});
+      }
+      return route.fulfill({json:{viewer:"fixture",personalNameForOfficial:"BGFC",unread:[],messages:[row],more:false,preferences:{guidelines:"locker-room-v1"}}});
+    }
+    return route.fulfill({contentType:"text/html",body:'<div id="fixture-root"></div>'});
+  });
+  await page.goto("https://fixture.invalid/fantasy/social?founder");
+  await page.addScriptTag({content:script});
+  const chooser = page.getByLabel("Post and react as");
+  await expect(chooser).toHaveValue("personal");
+  await chooser.selectOption("docked");
+  await page.getByRole("textbox").fill("From Docked");
+  await page.getByRole("button",{name:"Send",exact:true}).click();
+  const message = page.getByRole("button",{name:row.body,exact:true});
+  const thumb = page.getByRole("button",{name:"👍",exact:true});
+  await message.click();
+  await thumb.click();
+  await expect(page.getByRole("button",{name:"👍 1, see who reacted"})).toBeVisible();
+  await chooser.selectOption("personal");
+  await message.click();
+  await expect(thumb).toHaveAttribute("aria-pressed","false");
+  await thumb.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("textbox").fill("From BGFC");
+  await page.getByRole("button",{name:"Send",exact:true}).click();
+  await expect.poll(() => commands.map(c => [c.action, !!c.input.asDocked, c.input.selected ?? c.input.body])).toEqual([
+    ["send",true,"From Docked"],["reaction",true,true],["reaction",false,true],["send",false,"From BGFC"],
+  ]);
 });

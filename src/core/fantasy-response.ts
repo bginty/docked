@@ -1,6 +1,8 @@
 /** A database error reporting a rolled-back transaction can release a retry key.
  * Transport failures, disconnects and response serialization errors cannot. */
 export function fantasyFailureOutcome(error: unknown) {
+  if (error instanceof Error && error.message === "Docked team name reserved")
+    return { status: 409, outcome: "rejected" as const, error: "That name is reserved for Docked. Choose another team name." };
   const code =
     error && typeof error === "object" && "code" in error ? error.code : null;
   const rolledBack =

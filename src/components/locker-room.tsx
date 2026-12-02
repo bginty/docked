@@ -120,6 +120,7 @@ type Preferences = {
 };
 type Page = {
   viewer: string;
+  personalNameForOfficial?: string | null;
   unread: string[];
   warning: string | null;
   messages: LoungeMessage[];
@@ -157,6 +158,8 @@ export function LockerRoom({
     [body, setBody] = useState(""),
     [cardId, setCardId] = useState(sharedCard);
   const [unread, setUnread] = useState(initial.unread);
+  const [asDocked, setAsDocked] = useState(false);
+  const [personalName, setPersonalName] = useState(initial.personalNameForOfficial);
   const [native, setNative] = useState(false);
   useEffect(() => setNative(Capacitor.isNativePlatform()), []);
   const pageAnchor = useRef(focus ? "&focus=" + encodeURIComponent(focus) : "");
@@ -241,6 +244,8 @@ export function LockerRoom({
         );
         if (!r.ok) {
           if ([401, 403, 404].includes(r.status)) {
+            setAsDocked(false);
+            setPersonalName(null);
             setRows([]);
             setReply(null);
             setViewer(null);
@@ -256,6 +261,8 @@ export function LockerRoom({
         const page: Page = await r.json();
         if (stop.signal.aborted) return;
         if (page.viewer && page.viewer !== initial.viewer) {
+          setAsDocked(false);
+          setPersonalName(null);
           setRows([]);
           setPrefs(null);
           setViewer(null);
@@ -266,6 +273,10 @@ export function LockerRoom({
         }
         setUnread(page.unread);
         if (!history || anchor !== pageAnchor.current) return;
+        if ("personalNameForOfficial" in page) {
+          setPersonalName(page.personalNameForOfficial);
+          if (!page.personalNameForOfficial) setAsDocked(false);
+        }
         const end = page.messages.at(-1)?.id;
         // Replace the visible page to apply blocks/removals, including while reconnecting.
         setRows(page.messages);
@@ -420,6 +431,16 @@ export function LockerRoom({
           </Link>
         ))}
       </nav>
+      {personalName && (
+        <label className={styles.identity}>
+          Post and react as
+          <select value={asDocked ? "docked" : "personal"} disabled={pending}
+            onChange={(e) => { setAsDocked(e.target.value === "docked"); clearDraftKey(); }}>
+            <option value="personal">{personalName}</option>
+            <option value="docked">Docked</option>
+          </select>
+        </label>
+      )}
       {warning && <p role="status">Message from a moderator: {warning}</p>}
       {!joined && !options && (
         <button className={styles.join} onClick={reviewGuidelines}>
@@ -555,13 +576,13 @@ export function LockerRoom({
             return (
               <article
                 data-pull={m.announcement || undefined}
-                data-own={m.profileId === initial.viewer || undefined}
+                data-own={m.ownOfficialPost || m.profileId === initial.viewer || undefined}
                 id={"message-" + m.id}
                 key={m.id}
               >
                 {startsDay && <span className={styles.dateLabel}>{day}</span>}
                 <div className={styles.messageRow}>
-                  {m.profileId !== initial.viewer && (
+                  {!m.ownOfficialPost && m.profileId !== initial.viewer && (
                     <span className={styles.avatar} aria-hidden="true">
                       {m.displayName.trim().slice(0, 2).toLocaleUpperCase()}
                     </span>
@@ -601,7 +622,7 @@ export function LockerRoom({
                           .map((r) => (
                             <button
                               key={r.emoji}
-                              data-mine={r.mine || undefined}
+                              data-mine={(r.mine && Boolean(r.mineAsDocked) === asDocked) || undefined}
                               aria-label={
                                 r.emoji + " " + r.total + ", see who reacted"
                               }
@@ -696,9 +717,8 @@ export function LockerRoom({
                 {!joined && <button className={styles.join} onClick={reviewGuidelines}>Review guidelines to react</button>}
                 <div className={styles.emojis} aria-label="Reactions">
                   {emojis.map((emoji) => {
-                    const mine = !!selected.reactions.find(
-                      (r) => r.emoji === emoji,
-                    )?.mine;
+                    const reaction = selected.reactions.find((r) => r.emoji === emoji);
+                    const mine = !!reaction?.mine && Boolean(reaction.mineAsDocked) === asDocked;
                     return (
                       <button
                         key={emoji}
@@ -710,6 +730,7 @@ export function LockerRoom({
                               messageId: selected.id,
                               emoji,
                               selected: !mine,
+                              ...(asDocked && { asDocked }),
                             });
                             dismiss();
                             refresh.current();
@@ -733,7 +754,7 @@ export function LockerRoom({
                   >
                     Reply
                   </button>
-                  {selected.profileId !== initial.viewer && (
+                  {!selected.ownOfficialPost && selected.profileId !== initial.viewer && (
                     <>
                       <button onClick={() => setAction("report-message")}>
                         Report message
@@ -789,6 +810,7 @@ export function LockerRoom({
                   body.trim(),
                   reply?.id ?? null,
                   cardId ?? null,
+                  ...(asDocked ? ["docked"] : []),
                 ]),
               ),
             );
@@ -815,6 +837,7 @@ export function LockerRoom({
             await command("send", {
               channel,
               requestId: key.current,
+              ...(asDocked && { asDocked }),
               body,
               replyTo: reply?.id ?? null,
               cardId: cardId ?? null,

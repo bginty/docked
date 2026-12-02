@@ -30,6 +30,15 @@
   gap: 0.5rem;
   padding: 0.2rem 0.25rem;
 }
+.identity {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.identity select {
+  width: auto;
+  max-width: 65%;
+}
 .roomIcon,
 .avatar {
   display: grid;

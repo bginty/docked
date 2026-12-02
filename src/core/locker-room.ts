@@ -27,6 +27,7 @@ export const messageInput = z
   .strictObject({
     channel: channelSchema,
     requestId: z.uuid(),
+    asDocked: z.boolean().default(false),
     body: messageText,
     replyTo: z.uuid().nullable().default(null),
     cardId: z.uuid().nullable().default(null),
@@ -39,6 +40,7 @@ export const emojiInput = z.strictObject({
   messageId: z.uuid(),
   emoji: z.enum(emojis),
   selected: z.boolean(),
+  asDocked: z.boolean().default(false),
 });
 export const loungeGuidelines = "locker-room-v1";
 export type LoungeMessage = {
@@ -48,11 +50,12 @@ export type LoungeMessage = {
   channel: LoungeChannel;
   displayName: string;
   profileId: string;
+  ownOfficialPost?: boolean;
   created: string;
   body: string;
   replyTo: string | null;
   card: AwardedCard | null;
-  reactions: { emoji: (typeof emojis)[number]; total: number; mine: boolean }[];
+  reactions: { emoji: (typeof emojis)[number]; total: number; mine: boolean; mineAsDocked?: boolean }[];
 };
 export function eligibleAnnouncement(
   tier: string,

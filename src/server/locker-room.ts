@@ -31,6 +31,13 @@ function rateBudget(
 function checkFlag() {
   if (process.env.DOCKED_LOCKER_ROOM !== "true") throw Error("Lounge closed");
 }
+const officialProfileId = "00000000-0000-4000-8000-000000000001";
+async function authorizePersona(tx: TransactionSql, asDocked: boolean) {
+  if (asDocked) {
+    const [actor] = await tx`select private.can_speak_as_docked() allowed`;
+    if (!actor.allowed) throw Error("Docked identity unavailable");
+  }
+}
 async function admit(tx: TransactionSql, profile: string, posting: boolean) {
   const [row] = await tx`select private.enter_member_lounge(${posting}) as id`;
   if (row?.id !== profile) throw Error("Access denied");
@@ -74,11 +81,12 @@ export async function loungeReactors(message: string, emoji: (typeof emojis)[num
     await admit(tx, profile, false);
     // The existing Lounge policies scope both the message and its reactions to this viewer.
     const rows = await tx<{ id: string; name: string }[]>`
-      select p.id, p.display_name as name
+      select public_actor.id, case when r.as_docked then 'Docked' else p.display_name end as name
       from private.lounge_reactions r join private.social_profiles p on p.id=r.profile_id
+      cross join lateral (select case when r.as_docked then ${officialProfileId}::uuid else p.id end as id) public_actor
       where r.message_id=${message}::uuid and r.emoji=${emoji}
-        ${after ? tx`and r.profile_id>${after}::uuid` : tx``}
-      order by r.profile_id limit 51`;
+        ${after ? tx`and public_actor.id>${after}::uuid` : tx``}
+      order by public_actor.id limit 51`;
     const page = rows.slice(0, 50);
     return { names: page.map(row => row.name), next: rows.length > 50 ? page[49].id : null };
   });
@@ -108,19 +116,23 @@ export async function loungeHistory(
           giveaway_opt_in_at is not null as giveaways from private.lounge_preferences where profile_id=${profile}`;
       const rows = await tx<LoungeMessage[]>`
       select m.id,m.channel,m.announcement,m.important,
-        case when m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named') then 'DOCKED' else p.display_name end as "displayName",
-        case when m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named') then '00000000-0000-4000-8000-000000000001'::uuid else p.id end as "profileId",
+        case when m.as_docked then 'Docked' when m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named') then 'DOCKED' else p.display_name end as "displayName",
+        case when m.as_docked or (m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named')) then ${officialProfileId}::uuid else p.id end as "profileId",
+        (m.as_docked and m.author_id=${profile}) as "ownOfficialPost",
         to_char(m.created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as created, m.body,m.card,parent.id as "replyTo",
-        coalesce((select jsonb_agg(jsonb_build_object('emoji',r.emoji,'total',r.total,'mine',r.mine) order by r.emoji)
-          from (select emoji,count(*) total,bool_or(profile_id=${profile}) mine from private.lounge_reactions
+        coalesce((select jsonb_agg(jsonb_build_object('emoji',r.emoji,'total',r.total,'mine',r.mine,'mineAsDocked',r.mine_as_docked) order by r.emoji)
+          from (select emoji,count(*) total,bool_or(profile_id=${profile}) mine,
+            bool_or(profile_id=${profile} and as_docked) mine_as_docked from private.lounge_reactions
             where message_id=m.id group by emoji) r),'[]'::jsonb) as reactions
       from private.lounge_messages m join private.social_profiles p on p.id=m.author_id
       left join private.lounge_messages parent on parent.id=m.reply_to
       where m.channel=${channel} ${anchor ? (focus ? tx`and (m.created_at,m.id)<=(${anchor.created}::timestamptz,${anchor.id}::uuid)` : tx`and (m.created_at,m.id)<(${anchor.created}::timestamptz,${anchor.id}::uuid)`) : tx``}
       order by m.created_at desc,m.id desc limit 41`;
-      const [notice] = await tx`select private.lounge_warning() warning`;
+      const [notice] = await tx`select private.lounge_warning() warning, case when private.can_speak_as_docked()
+        then (select display_name from private.social_profiles where id=${profile}) end as personal_name`;
       return {
         viewer: profile,
+        personalNameForOfficial: notice.personal_name as string | null,
         unread: await readUnread(tx, profile),
         warning: notice.warning as string | null,
         messages: rows.slice(0, 40).reverse(),
@@ -167,12 +179,14 @@ export async function sendLoungeMessage(input: unknown) {
     true,
     async (tx, who, id) => {
       await admit(tx, id, true);
+      await authorizePersona(tx, p.asDocked);
       const [old] =
-        await tx`select id,channel,body,reply_to,card->>'id' as card_id from private.lounge_messages where author_id=${id} and request_id=${p.requestId}`;
+        await tx`select id,channel,body,as_docked,reply_to,card->>'id' as card_id from private.lounge_messages where author_id=${id} and request_id=${p.requestId}`;
       if (old) {
         if (
           old.channel !== p.channel ||
           old.body !== p.body ||
+          old.as_docked !== p.asDocked ||
           old.reply_to !== p.replyTo ||
           old.card_id !== p.cardId
         )
@@ -203,8 +217,8 @@ export async function sendLoungeMessage(input: unknown) {
       )
         throw Error("Card unavailable in this channel");
       const [row] =
-        await tx`insert into private.lounge_messages(channel,author_id,request_id,body,card,reply_to)
-      values(${p.channel},${id},${p.requestId},${p.body},${card ? tx.json(JSON.parse(JSON.stringify(card))) : null},${p.replyTo}) returning id`;
+        await tx`insert into private.lounge_messages(channel,author_id,request_id,body,card,reply_to,as_docked)
+      values(${p.channel},${id},${p.requestId},${p.body},${card ? tx.json(JSON.parse(JSON.stringify(card))) : null},${p.replyTo},${p.asDocked}) returning id`;
       return row.id as string;
     },
     {
@@ -222,10 +236,14 @@ export async function reactInLounge(input: unknown) {
     true,
     async (tx, _who, id) => {
       await admit(tx, id, true);
+      await authorizePersona(tx, r.asDocked);
+      // Moving a reaction changes its public name while keeping one vote per member.
+      await tx`select pg_advisory_xact_lock(hashtextextended(${[r.messageId, id, r.emoji].join("/")}, 0))`;
+      await tx`delete from private.lounge_reactions where message_id=${r.messageId} and profile_id=${id}
+        and emoji=${r.emoji} and as_docked=${r.selected ? !r.asDocked : r.asDocked}`;
       if (r.selected)
-        await tx`insert into private.lounge_reactions(message_id,profile_id,emoji) values(${r.messageId},${id},${r.emoji}) on conflict do nothing`;
-      else
-        await tx`delete from private.lounge_reactions where message_id=${r.messageId} and profile_id=${id} and emoji=${r.emoji}`;
+        await tx`insert into private.lounge_reactions(message_id,profile_id,emoji,as_docked)
+          values(${r.messageId},${id},${r.emoji},${r.asDocked}) on conflict do nothing`;
     },
     {
       scope: "lounge:react",
@@ -264,10 +282,10 @@ export async function loungeSafety(input: unknown) {
     async (tx, _who, id) => {
       await admit(tx, id, false);
       const [msg] =
-        await tx`select author_id,announcement,(identify_sharer and private.lounge_pull_visibility(author_id)='named') identify_sharer from private.lounge_messages where id=${p.message}`;
+        await tx`select author_id,as_docked,announcement,(identify_sharer and private.lounge_pull_visibility(author_id)='named') identify_sharer from private.lounge_messages where id=${p.message}`;
       if (!msg || msg.author_id === id) throw Error("Message unavailable");
       if (p.action === "block") {
-        if (msg.announcement && !msg.identify_sharer)
+        if (msg.as_docked || (msg.announcement && !msg.identify_sharer))
           throw Error("Message unavailable");
         await tx`insert into private.social_blocks(actor_id,target_id) values(${id},${msg.author_id}) on conflict do nothing`;
       } else

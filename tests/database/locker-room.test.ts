@@ -225,6 +225,41 @@ test("Lounge migration: verified member admission, consent, ownership of message
     await login(d.other);
     const next = (await notice(randomUUID(), true))[0].result;
     assert.deepEqual((await claimGiveaway()).map(j => [j.category,j.message,j.endpoint]), [["giveaway",next.id,apns]]);
+    // Both members have the owner role for this check. Only the designated
+    // account with its second factor can use the public Docked identity.
+    await d.pg.exec("reset role");
+    await d.q("insert into private.roles(user_id,role) values($1,'owner') on conflict(user_id) do update set role='owner'", [d.user]);
+    await d.q("insert into private.lounge_official_member(user_id) values($1)", [d.other]);
+    const canSpeak = async () => (await d.q("select private.can_speak_as_docked() ok"))[0].ok;
+    const officialPost = (id: string) => d.q("insert into private.lounge_messages(channel,author_id,request_id,body,as_docked) values('afl',$1,$2,'Fixture official reply',true) returning id,announcement,important", [id, randomUUID()]);
+    const officialLike = (id: string) => d.q("insert into private.lounge_reactions(message_id,profile_id,emoji,as_docked) values($1,$2,'👍',true)", [mid,id]);
+    await login(d.user);
+    assert.equal(await canSpeak(), false);
+    await assert.rejects(officialPost(ids[0]), /row-level security/);
+    await assert.rejects(officialLike(ids[0]), /row-level security/);
+    await assert.rejects(d.q("update private.lounge_official_member set user_id=$1", [d.user]), /permission denied/);
+    await d.pg.exec("reset role");
+    await assert.rejects(d.q("insert into beta_fantasy.team_names(user_id,name) values($1,'DOCKED Fantasy')", [d.user]), /Docked team name reserved/);
+    await login(d.other);
+    assert.equal(await canSpeak(), true);
+    await d.q("select set_config('request.jwt.claims',jsonb_build_object('sub',$1::uuid,'session_id',$2::uuid,'aal','aal1')::text,false)", [d.other,d.sessions[d.other]]);
+    assert.equal(await canSpeak(), false);
+    await login(d.other);
+    await d.q("insert into private.lounge_preferences(profile_id,guidelines) values($1,'locker-room-v1') on conflict(profile_id) do nothing", [ids[1]]);
+    const official = (await officialPost(ids[1]))[0];
+    assert.equal(official.announcement, false);
+    assert.equal(official.important, false);
+    await d.q("delete from private.lounge_reactions where message_id=$1 and profile_id=$2 and emoji='👍'", [mid,ids[1]]);
+    await officialLike(ids[1]);
+    await assert.rejects(officialLike(ids[1]), /duplicate key/);
+    const likes = await d.q("select case when r.as_docked then 'Docked' else p.display_name end as name from private.lounge_reactions r join private.social_profiles p on p.id=r.profile_id where r.message_id=$1 and r.profile_id=$2 and r.emoji='👍'", [mid,ids[1]]);
+    assert.deepEqual(likes, [{name:"Docked"}]);
+    await d.pg.exec("reset role");
+    await d.q("insert into beta_fantasy.team_names(user_id,name) values($1,'Docked')", [d.other]);
+    await d.q("delete from private.roles where user_id=$1", [d.other]);
+    await login(d.other);
+    assert.equal(await canSpeak(), false);
+    await assert.rejects(officialPost(ids[1]), /row-level security/);
     await d.pg.exec("reset role");
     await d.q(
       "insert into private.social_blocks(actor_id,target_id) values($1,$2)",

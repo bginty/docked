@@ -89,6 +89,7 @@ export async function multiSportDatabase(
   );
   // Hosted Auth/Realtime objects normally supplied by Supabase. This records
   // committed broadcast hints in the isolated fixture and never delivers push.
+  await pg.exec("alter table auth.users add column raw_app_meta_data jsonb");
   await pg.exec(hostedAuthAndRealtime);
   for (const f of (await readdir("supabase/migrations"))
     .filter((f) => f.endsWith(".sql"))
