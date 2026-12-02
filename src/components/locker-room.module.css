@@ -361,6 +361,23 @@
   background: #111e30;
   border-radius: 0.7rem;
 }
+.options h2 {
+  font-size: 1.15rem;
+  margin: 0 0 .25rem;
+}
+.options > p {
+  margin: 0 0 .5rem;
+}
+.lounge button.join {
+  color: white;
+  font-weight: 650;
+  background: linear-gradient(135deg, #0066da, #0877ef);
+  border-color: #588dff;
+  min-height: 44px;
+}
+.lounge button.join:disabled {
+  opacity: .65;
+}
 .options label {
   display: block;
   margin: 0.45rem 0;

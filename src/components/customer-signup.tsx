@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AppAuthField } from "./app-auth-forms";
+import { passwordHint, passwordMinimum, passwordPattern } from "@/core/member-password";
 export function CustomerSignup() {
   const router = useRouter();
   const submitting = useRef(false);
@@ -89,17 +90,19 @@ export function CustomerSignup() {
           name="password"
           type="password"
           required
-          minLength={12}
+          minLength={passwordMinimum}
+          pattern={passwordPattern}
+          title={passwordHint}
           maxLength={128}
           autoComplete="new-password"
         />
-        <p className="app-auth-hint">Use at least 12 characters.</p>
+        <p className="app-auth-hint">{passwordHint}</p>
         <AppAuthField
           label="Confirm password"
           name="confirm"
           type="password"
           required
-          minLength={12}
+          minLength={passwordMinimum}
           maxLength={128}
           autoComplete="new-password"
         />

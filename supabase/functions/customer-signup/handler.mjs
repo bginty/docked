@@ -8,7 +8,8 @@ export async function customerSignup(input, deps) {
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email) ||
     !/^[a-f0-9]{64}$/.test(input.invitation ?? "") ||
     typeof input.password !== "string" ||
-    input.password.length < 12 ||
+    [...input.password].length < 6 ||
+    !/[A-Za-z]/.test(input.password) || !/[0-9]/.test(input.password) ||
     input.password.length > 128
   )
     throw Error("Invalid signup");

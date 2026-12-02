@@ -7,13 +7,14 @@ import { rateLimit } from "@/server/db";
 import { hash } from "@/core/canonical-hash";
 import { boundedCommunityBody } from "@/core/community-social";
 import { z } from "zod";
+import { validNewPassword } from "@/core/member-password";
 const schema = z
   .object({
     email: z
       .email()
       .max(254)
       .transform((s) => s.trim().toLowerCase()),
-    password: z.string().min(12).max(128),
+    password: z.string().max(128).refine(validNewPassword),
   })
   .strict();
 const headers = { "Cache-Control": "private, no-store" };

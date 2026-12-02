@@ -171,7 +171,7 @@ for (const scenario of ["allow", "already allowed", "decline", "opt out", "unava
     if (scenario === "opt out" || scenario === "giveaways only") await replies.uncheck();
     if (scenario === "giveaways only") await giveaways.check();
     await page.getByLabel("I accept the Lounge community guidelines.").check();
-    await page.getByRole("button", {name: "Save preferences"}).click();
+    await page.getByRole("button", {name: "Join the Lounge"}).click();
     await expect.poll(() => prefs?.replies).toBe(scenario !== "opt out" && scenario !== "giveaways only");
     await expect.poll(() => prefs?.giveaways === true).toBe(scenario === "giveaways only");
     if (scenario === "decline" || scenario === "unavailable") {

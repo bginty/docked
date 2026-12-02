@@ -1,6 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { passwordResetFailure } from "../../src/core/auth-policy";
+import { signupFailure, validNewPassword } from "../../src/core/member-password";
+
+test("new member passwords need six characters, a letter and a number", () => {
+  for (const choice of ["J3f8xZ", "twig9!", "Mosaic7 river!!"])
+    assert.equal(validNewPassword(choice), true);
+  for (const choice of ["abcd7", "words!", "987654"])
+    assert.equal(validNewPassword(choice), false);
+});
+
+test("a breached signup password tells the member to choose another immediately", () => {
+  const failure = signupFailure({ code: "weak_password", reasons: ["pwned"] });
+  assert.equal(failure.status, 422);
+  assert.match(failure.error, /Choose a different password/);
+  assert.match(signupFailure({ message: "Password is known to be weak and easy to guess." }).error, /different password/);
+  assert.equal(signupFailure({ status: 429 }).status, 429);
+});
 
 test("actual recovery MFA denial asks for existing factor without replacing the email/session", () => {
   const message = passwordResetFailure({ code: "insufficient_aal" });

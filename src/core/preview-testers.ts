@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validNewPassword } from "./member-password";
 import { previewCommunityContext } from "./preview-community";
 import { protectedIdentity } from "./community-social";
 export const previewCapabilities = [
@@ -36,7 +37,7 @@ export const previewSignupSchema = z.object({
     .email()
     .max(254)
     .transform((v) => v.toLowerCase()),
-  password: z.string().min(12).max(128),
+  password: z.string().max(128).refine(validNewPassword),
   username: signupUsername,
   invitationCode: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
   country: z.string().regex(/^[A-Z]{2}$/),

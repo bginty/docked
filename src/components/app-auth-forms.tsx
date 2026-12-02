@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { appSports } from "@/core/app-auth";
+import { passwordHint, passwordMinimum, passwordPattern } from "@/core/member-password";
 import { australianRegions } from "@/core/australian-region";
 import { referralPeriod, type ReferralCampaign } from "@/core/referral-rewards";
 import { useEnvironmentPresentation } from "./environment-context";
@@ -191,7 +192,9 @@ export function AppAuthForm({
           name="password"
           type="password"
           autoComplete={mode === "login" ? "current-password" : "new-password"}
-          minLength={12}
+          minLength={mode === "login" ? undefined : passwordMinimum}
+          pattern={mode === "login" ? undefined : passwordPattern}
+          title={mode === "login" ? undefined : passwordHint}
           maxLength={128}
           required
         />
@@ -223,13 +226,13 @@ export function AppAuthForm({
       )}
       {(mode === "signup" || mode === "reset") && (
         <>
-          <p className="app-auth-hint">Use at least 12 characters.</p>
+          <p className="app-auth-hint">{passwordHint}</p>
           <AppAuthField
             label="Confirm password"
             name="confirmPassword"
             type="password"
             autoComplete="new-password"
-            minLength={12}
+            minLength={passwordMinimum}
             maxLength={128}
             required
           />

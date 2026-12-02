@@ -29,6 +29,7 @@ import type { TransactionSql } from "postgres";
 import { productionInvitationsEnabled } from "@/core/auth-invitation";
 import { verifiedInvitedUser } from "@/core/invitation-setup";
 import { passwordResetFailure } from "@/core/auth-policy";
+import { passwordHint, signupFailure, validNewPassword } from "@/core/member-password";
 import { mfaFlow } from "@/server/mfa-flow";
 import { consentRenewalDestination } from "@/core/mfa-flow";
 import { verifiedSessionClaims } from "@/core/auth-policy";
@@ -67,7 +68,7 @@ const schema = z.object({
   referralCampaign: z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/).optional(),
   privacy: z.boolean().optional(),
   marketing: z.boolean().optional(),
-  password: z.string().min(12).max(128).optional(),
+  password: z.string().min(1).max(128).optional(),
   country: z
     .string()
     .regex(/^[A-Z]{2}$/)
@@ -115,11 +116,13 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Check the required fields. Passwords need at least 12 characters.",
+          "Check the required fields and try again.",
       },
       { status: 400 },
     );
   const v = parsed.data;
+  if ((v.action === "signup" || v.action === "reset") && !validNewPassword(v.password ?? ""))
+    return NextResponse.json({ error: passwordHint }, { status: 400 });
   // Public signup cannot evade all limits simply by rotating email addresses.
   // Global quota also bounds requests when an upstream IP header is unavailable.
   if (publicCustomersEnabled() && v.action === "signup") {
@@ -476,11 +479,15 @@ export async function POST(request: Request) {
       emailRedirectTo: `${config().siteUrl}/auth/callback${v.app ? "?next=/app/verified" : ""}`,
     },
   });
-  if (error || !data.user)
-    return NextResponse.json(
-      { error: "Unable to create account. Try again later." },
-      { status: 400 },
-    );
+  if (error?.code === "user_already_exists" || error?.code === "email_exists")
+    return NextResponse.json({
+      ok: true, message: "Check your email for account instructions.",
+      ...(v.app ? { redirect: "/app/check-email?type=verification" } : {}),
+    });
+  if (error || !data.user) {
+    const failure = signupFailure(error);
+    return NextResponse.json({ error: failure.error }, { status: failure.status });
+  }
   // Supabase may deliberately return an obfuscated existing user; never overwrite a profile or consents.
   if (existingIdentity || data.user.identities?.length === 0)
     return NextResponse.json({

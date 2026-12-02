@@ -1,3 +1,4 @@
+import { weakPasswordMessage } from "./member-password";
 export const staffRoles = [
   "owner",
   "admin",
@@ -13,7 +14,7 @@ export function passwordResetFailure(error: { code?: string; name?: string }) {
   if (error.code === "same_password")
     return "Choose a password different from your current password.";
   if (error.code === "weak_password")
-    return "Choose a stronger password with at least 12 characters.";
+    return weakPasswordMessage(error);
   if (
     error.name === "AuthSessionMissingError" ||
     ["session_not_found", "refresh_token_not_found", "bad_jwt"].includes(

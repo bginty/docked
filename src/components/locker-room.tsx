@@ -175,7 +175,10 @@ export function LockerRoom({
     initial.preferences?.guidelines === loungeGuidelines,
   );
   const [prefs, setPrefs] = useState(initial.preferences),
-    [options, setOptions] = useState(deviceSettings || !initial.preferences);
+    [options, setOptions] = useState(deviceSettings || initial.preferences?.guidelines !== loungeGuidelines);
+  const joined = prefs?.guidelines === loungeGuidelines;
+  const guidelinesField = useRef<HTMLInputElement>(null);
+  const returnToMessage = useRef<string | null>(null);
   const [giveawayChange, setGiveawayChange] = useState<boolean | null>(null);
   const [announcement, setAnnouncement] = useState<Preferences["announcement"]>(
     initial.preferences?.announcement ?? "anonymous",
@@ -194,6 +197,12 @@ export function LockerRoom({
     setSelectedId(id);
   };
   const dismiss = () => sheet.current?.close();
+  function reviewGuidelines() {
+    returnToMessage.current = selectedId;
+    dismiss();
+    setOptions(true);
+    requestAnimationFrame(() => guidelinesField.current?.focus());
+  }
   const box = useRef<HTMLDivElement>(null),
     key = useRef<string | null>(null),
     latest = useRef(rows.at(-1)?.id),
@@ -412,8 +421,15 @@ export function LockerRoom({
         ))}
       </nav>
       {warning && <p role="status">Message from a moderator: {warning}</p>}
+      {!joined && !options && (
+        <button className={styles.join} onClick={reviewGuidelines}>
+          Accept the guidelines to post and react
+        </button>
+      )}
       {options && (
         <section className={styles.options} aria-label="Lounge preferences">
+          {!joined && <h2>Join the conversation</h2>}
+          {!joined && <p>Accept the community guidelines to post, reply and react.</p>}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -437,6 +453,10 @@ export function LockerRoom({
                   giveaways,
                 });
                 setGiveawayChange(null);
+                if (!joined && returnToMessage.current) {
+                  setSelectedId(returnToMessage.current);
+                  returnToMessage.current = null;
+                }
                 refresh.current();
                 if (native && ((replies && !prefs?.replies) || (giveawayChange === true && !prefs?.giveaways))) {
                   try {
@@ -458,11 +478,13 @@ export function LockerRoom({
               <input
                 type="checkbox"
                 required
+                ref={guidelinesField}
                 checked={agreed}
                 onChange={(e) => setAgreed(e.target.checked)}
               />
               I accept the Lounge community guidelines.
             </label>
+            {!joined && <button className={styles.join} disabled={pending || !agreed}>Join the Lounge</button>}
             <label>
               When I reveal a Legendary or Icon{" "}
               <select
@@ -489,7 +511,7 @@ export function LockerRoom({
                 onChange={(e) => setGiveawayChange(e.target.checked)} />
               Notify me about giveaways and promotional offers from Docked by push notification
             </label>
-            <button disabled={pending || !agreed}>Save preferences</button>
+            {joined && <button disabled={pending || !agreed}>Save preferences</button>}
           </form>
             {prefs && (native ? <NativeLoungeAlerts allowEnable={prefs.replies || !!prefs.giveaways} /> : (
             <WebPushSettings
@@ -671,6 +693,7 @@ export function LockerRoom({
               </>
             ) : (
               <>
+                {!joined && <button className={styles.join} onClick={reviewGuidelines}>Review guidelines to react</button>}
                 <div className={styles.emojis} aria-label="Reactions">
                   {emojis.map((emoji) => {
                     const mine = !!selected.reactions.find(
@@ -680,9 +703,9 @@ export function LockerRoom({
                       <button
                         key={emoji}
                         aria-pressed={mine}
-                        disabled={pending || !prefs}
+                        disabled={pending}
                         onClick={() =>
-                          void run(async () => {
+                          !joined ? reviewGuidelines() : void run(async () => {
                             await command("reaction", {
                               messageId: selected.id,
                               emoji,
@@ -751,6 +774,10 @@ export function LockerRoom({
         className={styles.composer}
         onSubmit={(e) => {
           e.preventDefault();
+          if (!joined) {
+            reviewGuidelines();
+            return;
+          }
           void run(async () => {
             const slot =
               "docked:lounge:pending:" + initial.viewer + ":" + channel;
@@ -852,7 +879,7 @@ export function LockerRoom({
             }}
           />
         </label>
-        <button disabled={pending || !prefs || !(body.trim() || cardId)}>
+        <button disabled={pending || !(body.trim() || cardId)}>
           <AppIcon name="arrow" />
           <span className={styles.srOnly}>Send</span>
         </button>

@@ -114,7 +114,6 @@ export function Field({
         required={required}
         defaultValue={value}
         placeholder={placeholder}
-        minLength={type === "password" ? 12 : undefined}
         autoComplete={
           type === "password"
             ? "current-password"

@@ -27,7 +27,8 @@ enable_manual_linking = false
 jwt_expiry = 900
 enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10
-minimum_password_length = 12
+minimum_password_length = 6
+password_requirements = "letters_digits"
 
 [auth.email]
 enable_signup = false
