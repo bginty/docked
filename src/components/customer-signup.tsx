@@ -96,7 +96,6 @@ export function CustomerSignup() {
           maxLength={128}
           autoComplete="new-password"
         />
-        <p className="app-auth-hint">{passwordHint}</p>
         <AppAuthField
           label="Confirm password"
           name="confirm"

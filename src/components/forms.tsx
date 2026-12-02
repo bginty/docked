@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { MemberPasswordField } from "./member-password-field";
 export function ApiForm({
   endpoint,
   action,
@@ -105,6 +106,8 @@ export function Field({
   value?: string;
   placeholder?: string;
 }) {
+  if (type === "password" && name === "password")
+    return <MemberPasswordField label={label} name={name} required={required} autoComplete="current-password" defaultValue={value} />;
   return (
     <label>
       {label}

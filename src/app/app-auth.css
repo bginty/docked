@@ -88,6 +88,31 @@ body:has(.app-auth-surface) > main {
   color: var(--app-text-secondary);
   opacity: 1;
 }
+.member-password-label, .member-password-input {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.member-password-input input {
+  flex: 1;
+  min-width: 0;
+}
+.member-password-input button, .member-password-label button {
+  min-height: 44px;
+  color: #99ddff;
+  background: transparent;
+  padding: .35rem .65rem;
+  border: 1px solid #405671;
+  border-radius: .5rem;
+}
+.member-password-label button {
+  min-width: 44px;
+  border: 0;
+}
+.member-password small { color: #bacbe1; }
+.member-password small[hidden] { display: none; }
+.recovery-method { margin: 0 0 1rem; padding: .7rem; border: 1px solid #405671; border-radius: .65rem; }
+.recovery-method label { display: inline-flex; align-items: center; min-height: 44px; gap: .4rem; margin-right: 1rem; }
 .app-auth-surface :focus-visible {
   outline: 3px solid var(--focus-ring-on-dark);
   outline-offset: 3px;

@@ -9,6 +9,7 @@ import {
 import { useRouter } from "next/navigation";
 import { appSports } from "@/core/app-auth";
 import { passwordHint, passwordMinimum, passwordPattern } from "@/core/member-password";
+import { MemberPasswordField } from "./member-password-field";
 import { australianRegions } from "@/core/australian-region";
 import { referralPeriod, type ReferralCampaign } from "@/core/referral-rewards";
 import { useEnvironmentPresentation } from "./environment-context";
@@ -21,6 +22,8 @@ export function AppAuthField({
   label,
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+  if (props.type === "password" && ["password", "confirmPassword", "confirm"].includes(props.name ?? ""))
+    return <MemberPasswordField label={label} {...props} />;
   return (
     <label className="app-auth-field">
       <span>{label}</span>
@@ -226,7 +229,6 @@ export function AppAuthForm({
       )}
       {(mode === "signup" || mode === "reset") && (
         <>
-          <p className="app-auth-hint">{passwordHint}</p>
           <AppAuthField
             label="Confirm password"
             name="confirmPassword"
