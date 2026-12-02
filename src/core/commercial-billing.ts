@@ -90,7 +90,7 @@ export function assertCommercialApproval(
     approvals: Record<string, unknown>;
   },
   environment: BillingEnvironment,
-  scope?: "dailyCoreValidUntil" | "paidPackValidUntil" | "ownerPackAwardValidUntil" | "googlePlayCreditSales" | "appleCreditSalesValidUntil" | "marketplaceTrading",
+  scope?: "referralPackValidUntil" | "dailyCoreValidUntil" | "paidPackValidUntil" | "ownerPackAwardValidUntil" | "googlePlayCreditSales" | "appleCreditSalesValidUntil" | "marketplaceTrading",
 ) {
   if (
     c.environment !== environment ||
@@ -100,7 +100,7 @@ export function assertCommercialApproval(
   let approvalKey: string = scope && Object.hasOwn(c.approvals, scope) ? scope : "validUntil";
   if (scope === "appleCreditSalesValidUntil" && Object.hasOwn(c.approvals, "appleCreditSales")) {
     approvalKey = "appleCreditSales";
-  } else if (environment === "commercial" && (scope === "appleCreditSalesValidUntil" || scope === "ownerPackAwardValidUntil")) {
+  } else if (environment === "commercial" && (scope === "appleCreditSalesValidUntil" || scope === "ownerPackAwardValidUntil" || scope === "referralPackValidUntil")) {
     approvalKey = scope;
   }
   if (approvalKey === "googlePlayCreditSales") {
@@ -120,7 +120,7 @@ export function assertCommercialApproval(
     // PostgreSQL's card guard already supports an unbounded timestamptz.
     // Only explicit pack authorisations may use that representation.
     const ongoingPack =
-      (approvalKey === "dailyCoreValidUntil" || approvalKey === "paidPackValidUntil" || approvalKey === "ownerPackAwardValidUntil") &&
+      (approvalKey === "referralPackValidUntil" || approvalKey === "dailyCoreValidUntil" || approvalKey === "paidPackValidUntil" || approvalKey === "ownerPackAwardValidUntil") &&
       value === "infinity";
     const expiry = Date.parse(String(value ?? ""));
     if (!ongoingPack && (!Number.isFinite(expiry) || expiry <= Date.now()))

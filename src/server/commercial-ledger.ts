@@ -101,7 +101,7 @@ export class CommercialLedger {
   }
   protected async control(
     tx: Sql,
-    scope?: "sales_enabled" | "owner_pack_award" | "transfers_enabled" | "paid_pack",
+    scope?: "sales_enabled" | "owner_pack_award" | "referral_pack" | "transfers_enabled" | "paid_pack",
     provider: CommercialProvider = "google",
   ) {
     const [c] = await tx`select * from commercial_billing.lock_control()`;
@@ -113,9 +113,10 @@ export class CommercialLedger {
         this.environment,
         scope === "sales_enabled" ? (provider === "apple" ? "appleCreditSalesValidUntil" : "googlePlayCreditSales") :
           scope === "transfers_enabled" ? "marketplaceTrading" :
+          scope === "referral_pack" ? "referralPackValidUntil" :
           scope === "paid_pack" ? "paidPackValidUntil" : "ownerPackAwardValidUntil",
       );
-      if (c[scope === "paid_pack" || scope === "owner_pack_award" ? "issuance_enabled" : scope] !== true)
+      if (c[scope === "paid_pack" || scope === "referral_pack" || scope === "owner_pack_award" ? "issuance_enabled" : scope] !== true)
         throw Error("Commercial feature disabled");
     }
     return c;
@@ -640,7 +641,7 @@ export class CommercialLedger {
       .parse(prize.count);
     if (prize.id !== spin || prize.type !== "STANDARD" || prize.sport !== sport)
       throw Error("Referral reservation does not match the earned pack");
-    const control = await this.control(tx, "issuance_enabled");
+    const control = await this.control(tx, "referral_pack");
     await this.accounts(tx, [member]);
     await this.noHold(tx, member);
     const product = commercialPack(sport, "STANDARD", size);
