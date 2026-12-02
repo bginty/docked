@@ -116,7 +116,7 @@ export class CommercialMemberView {
             ),
         );
         const rows =
-          await sql`select p.id,p.product,p.price,p.created_at,p.opened_at,a.id award_id,a.reason award_reason from commercial_billing.packs p left join commercial_billing.pack_awards a on a.id=p.award_id where p.member_id=${this.member} ${packId ? sql`and p.id=${packId}::uuid` : sql``} order by p.created_at desc,p.id desc limit 51 offset ${offset}`;
+          await sql`select p.id,p.product,p.price,p.created_at,p.opened_at,to_jsonb(p)->>'referral_spin_id' referral_spin_id,a.id award_id,a.reason award_reason from commercial_billing.packs p left join commercial_billing.pack_awards a on a.id=p.award_id where p.member_id=${this.member} ${packId ? sql`and p.id=${packId}::uuid` : sql``} order by p.created_at desc,p.id desc limit 51 offset ${offset}`;
         const history =
           await sql`select j.id,j.created_at,j.reason,sum(l.amount)::text amount from commercial_billing.lines l join commercial_billing.journals j on j.id=l.journal where l.account=${"member:" + this.member} and j.unit='CREDITS' group by j.id order by j.created_at desc,j.id desc limit 50`;
         const wallet = await this.ledger.wallet(this.member, sql);
@@ -134,6 +134,7 @@ export class CommercialMemberView {
             sport: r.product.sport,
             purchasedAt: new Date(r.created_at).getTime(),
             paidCredits: Number(r.price),
+            referralReward: Boolean(r.referral_spin_id),
             award: r.award_id
               ? { id: r.award_id, reason: r.award_reason }
               : null,

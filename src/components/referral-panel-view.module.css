@@ -1,0 +1,68 @@
+.panel {
+  display: grid;
+  gap: 0.9rem;
+}
+.panel h2,
+.panel p {
+  margin: 0;
+}
+.panel header,
+.rewards > div {
+  display: grid;
+  gap: 0.35rem;
+}
+.panel p {
+  line-height: 1.4;
+}
+.invite,
+.rewards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.invite code {
+  letter-spacing: 0.075em;
+  font-weight: 700;
+}
+.pointer {
+  position: relative;
+  flex: 0 0 106px;
+}
+.pointer::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 45px;
+  border-inline: 8px solid transparent;
+  border-top: 14px solid #ffd273;
+}
+.wheel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 106px;
+  height: 106px;
+  border-radius: 50%;
+  border: 3px solid #e2b767;
+  box-sizing: border-box;
+  transition: transform 1s ease-out;
+}
+.wheel::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffe6ab;
+}
+.wheel span {
+  position: absolute;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel {
+    transition: none;
+  }
+}

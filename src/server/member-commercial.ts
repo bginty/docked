@@ -8,6 +8,7 @@ import { commercialPolicyVersion } from "../core/commercial-billing";
 import { commercialRuntime } from "./commercial-runtime";
 import { storeAccountId } from "./store-purchase-verification";
 import { currentConsentVersions } from "../core/auth-readiness";
+import type { CommercialLedger } from "./commercial-ledger";
 import { CommercialMemberView } from "./commercial-member-view";
 import { commercialCard } from "../core/commercial-presentation";
 import {
@@ -149,7 +150,7 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
         return readConversations(tx, who.user.id, versions, room, before);
       });
     },
-    rewardSession: async <T>(work: (tx: Sql, member: string) => Promise<T>) => {
+    rewardSession: async <T>(work: (tx: Sql, member: string, rewards: CommercialLedger) => Promise<T>) => {
       if (isolatedReadOnly || acceptance) throw Error("Public reward member required");
       return ledger.sql.begin(async (raw) => {
         const tx = raw as unknown as Sql;
@@ -159,7 +160,7 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
         await tx`select set_config('docked.reward_terms',${versions.terms},true),set_config('docked.reward_privacy',${versions.privacy},true)`;
         const [eligibility] = await tx`select commercial_billing.reward_member(${who.user.id}::uuid) allowed`;
         if (eligibility?.allowed !== true) throw Error("Reward eligibility required");
-        return work(tx, who.user.id);
+        return work(tx, who.user.id, ledger);
       });
     },
     applePurchaseAccess: () => {

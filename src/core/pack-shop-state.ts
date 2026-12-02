@@ -6,6 +6,7 @@ export type PackShopState = Pick<
 > & {
   packs: (Omit<MemberTestView["packs"][number], "type"> & {
     type: MemberTestView["packs"][number]["type"] | "CORE";
+    referralReward?: boolean;
     award?: { id: string; reason: "PROMOTION" | "PRIZE" } | null;
   })[];
   products: (Omit<

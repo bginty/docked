@@ -1,4 +1,5 @@
 import { publicCustomersEnabled } from "@/core/public-customer";
+import { referralProgramEnabled } from "@/core/referral-rewards";
 import { customerOnboardingEnabled } from "@/core/customer-onboarding.mjs";
 import { memberReturnPath } from "@/core/member-access-recovery";
 import { ownerViewCookie } from "@/core/owner-view";
@@ -57,6 +58,13 @@ const schema = z.object({
   scope: z.enum(["local", "global"]).optional(),
   username: signupUsername.optional(),
   invitationCode: z.string().max(100).optional(),
+  referralCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[0-9A-F]{16}$/)
+    .optional(),
+  referralCampaign: z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/).optional(),
   privacy: z.boolean().optional(),
   marketing: z.boolean().optional(),
   password: z.string().min(12).max(128).optional(),
@@ -441,8 +449,22 @@ export async function POST(request: Request) {
       { error: "Username is unavailable. Choose another name." },
       { status: 409 },
     );
-  // An existing Auth identity (including an unconfirmed one without an app profile)
-  // must not gain attacker-supplied consent/preferences through another signup.
+  if (
+    v.referralCode &&
+    (!v.referralCampaign || !referralProgramEnabled() ||
+      !(
+        await sql`select private.referral_code_available(${v.referralCode},${v.state!}) and
+          private.referral_campaign_status()->>'version' = ${v.referralCampaign} valid`
+      )[0]?.valid)
+  )
+    return NextResponse.json(
+      {
+        error:
+          "This referral code is unavailable. Check the code or clear it to continue.",
+      },
+      { status: 400 },
+    );
+  // An existing Auth identity must not gain consent, preferences or a referral through another signup.
   const existingIdentity =
     (
       await sql`select 1 from ${sql.unsafe(authUsersRelation())} where lower(email)=lower(${v.email}) limit 1`
@@ -468,8 +490,8 @@ export async function POST(request: Request) {
     });
   let provisioned;
   try {
-    provisioned = await sql.begin(async (tx) =>
-      persistSignupProfile(
+    provisioned = await sql.begin(async (tx) => {
+      const result = await persistSignupProfile(
         signupTransaction(tx),
         data.user!.id,
         {
@@ -483,8 +505,15 @@ export async function POST(request: Request) {
           edgeAlerts: v.edgeAlerts,
         },
         versions,
-      ),
-    );
+      );
+      const referralExpired =
+        result.created && v.referralCode
+          ? !(
+              await tx`select private.bind_signup_referral(${data.user!.id}::uuid,${v.referralCode},${v.referralCampaign!}) bound`
+            )[0]?.bound
+          : false;
+      return { ...result, referralExpired };
+    });
   } catch {
     // Creation can have an uncertain outcome. Never delete an Auth identity to
     // compensate; an operator may reconcile it only after ownership is proven.
@@ -507,6 +536,12 @@ export async function POST(request: Request) {
     ok: true,
     message:
       "Check your email to verify your account. Age self-attestation does not verify identity or regional eligibility.",
-    ...(v.app ? { redirect: "/app/check-email?type=verification" } : {}),
+    ...(v.app
+      ? {
+          redirect:
+            "/app/check-email?type=verification" +
+            (provisioned.referralExpired ? "&referral=unavailable" : ""),
+        }
+      : {}),
   });
 }

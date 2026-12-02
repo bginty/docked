@@ -19,6 +19,7 @@ import { PrivateSportPage } from "@/components/private-sport-page";
 import { OwnedCollection } from "@/components/owned-collection";
 import { commercialSurfaceEnabled } from "@/core/commercial-presentation";
 import { publicCustomersEnabled } from "@/core/public-customer";
+import { ReferralRewards } from "@/components/referral-rewards";
 import { ProfileOverview } from "@/components/profile-overview";
 import { db } from "@/server/db";
 import { NavigationShortcut } from "@/components/navigation-shortcut";
@@ -150,6 +151,9 @@ export default async function FantasyPage({
             }}
             account={{ ...account, ...social }}
           />
+          {(selectedSport === "afl" || selectedSport === "nfl" || selectedSport === "nrl") && (
+            <ReferralRewards sport={selectedSport} />
+          )}
         </AppShell>
       );
     } catch (error) {

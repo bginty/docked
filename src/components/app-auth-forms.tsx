@@ -9,6 +9,7 @@ import {
 import { useRouter } from "next/navigation";
 import { appSports } from "@/core/app-auth";
 import { australianRegions } from "@/core/australian-region";
+import { referralPeriod, type ReferralCampaign } from "@/core/referral-rewards";
 import { useEnvironmentPresentation } from "./environment-context";
 import {
   namedTesterNotice,
@@ -49,11 +50,15 @@ export function AppAuthForm({
   customerSetup = false,
   next,
   namedTester = null,
+  referralCode,
+  referralCampaign,
 }: {
   mode: "login" | "signup" | "recover" | "reset" | "resend" | "complete";
   customerSetup?: boolean;
   next?: string;
   namedTester?: NamedTesterSetup | null;
+  referralCode?: string;
+  referralCampaign?: ReferralCampaign;
 }) {
   const router = useRouter();
   const environment = useEnvironmentPresentation();
@@ -104,6 +109,8 @@ export function AppAuthForm({
     }
     if (!invited || !environment.invitationAllowed || environment.production)
       delete body.invitationCode;
+    if (!body.referralCode) delete body.referralCode;
+    else if (referralCampaign) body.referralCampaign = referralCampaign.version;
     setBusy(true);
     setMessage("");
     try {
@@ -188,6 +195,31 @@ export function AppAuthForm({
           maxLength={128}
           required
         />
+      )}
+      {mode === "signup" && referralCode !== undefined && referralCampaign && (
+        <>
+          <AppAuthField
+            label="Referral code (optional)"
+            name="referralCode"
+            defaultValue={referralCode}
+            pattern="[0-9A-Fa-f]{16}"
+            maxLength={16}
+            autoComplete="off"
+            spellCheck={false}
+            title="Enter the 16-character code from your friend"
+          />
+          <p className="app-auth-hint">
+            Both members must be adults in {referralCampaign.states.join(", ")}.
+            Your friend earns one free spin when you verify your new account’s
+            email and eligible Australian mobile. Each verified number can
+            qualify once. No purchase is required. Each spin wins a Standard
+            pack: five of the nine slots award one card, three award three
+            cards, and one awards nine cards.{" "}
+            Entry period runs from {referralPeriod(referralCampaign)} and closes early at {referralCampaign.limit.toLocaleString("en-AU")} eligible referrals.{" "}
+            <Link href={referralCampaign.rulesPath}>Dated promotion rules</Link> ·{" "}
+            <Link href="/rewards">Dates, eligibility and privacy</Link>
+          </p>
+        </>
       )}
       {(mode === "signup" || mode === "reset") && (
         <>

@@ -341,6 +341,16 @@ async function bootstrap() {
 
 async function main() {
   await bootstrap();
+  if (process.env.DOCKED_DAILY_CORE_CHECK === "1") {
+    const { dailyCoreChecks } = await import("./daily-core-postgres-checks");
+    await dailyCoreChecks({ admin, runtime, ledger, recipient, other, versions, fingerprint, authorise });
+    if (process.env.DOCKED_REFERRAL_CAMPAIGN_CHECK === "1") {
+      assert.equal(process.env.DOCKED_REFERRAL_CORE_CHECK, "1");
+      const { referralCampaignChecks } = await import("./referral-campaign-postgres-checks");
+      await referralCampaignChecks({ admin, runtime, ledger, identity, authorise, versions });
+    }
+    return;
+  }
   if (process.env.DOCKED_WEEKLY_CORE_CHECK === "1") {
     await admin.unsafe(actualFunction(
       "supabase/migrations/20261117091440_public_owner_support.sql",

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sameOrigin } from "@/server/auth";
 import { publicPhoneCommand } from "@/server/public-phone";
+import { referralProgramEnabled } from "@/core/referral-rewards";
 import { boundedCommunityBody } from "@/core/community-social";
 import {
   publicPhoneErrorMessage,
@@ -17,7 +18,19 @@ export async function POST(request: Request) {
     const text = new TextDecoder().decode(
       await boundedCommunityBody(request, 1024),
     );
-    return NextResponse.json(await publicPhoneCommand(JSON.parse(text)), {
+    const result = await publicPhoneCommand(JSON.parse(text));
+    if (result.verified && referralProgramEnabled()) {
+      // A later panel read retries from authoritative verification records.
+      // A reward service failure must never invalidate a completed Auth challenge.
+      try {
+        const { confirmSignupReferral } =
+          await import("@/server/referral-rewards");
+        await confirmSignupReferral();
+      } catch {
+        console.warn("referral_qualification_deferred");
+      }
+    }
+    return NextResponse.json(result, {
       headers,
     });
   } catch (error) {

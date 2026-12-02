@@ -4,9 +4,10 @@ import { environmentPresentation } from "@/server/presentation";
 export default async function AppCheckEmail({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string }>;
+  searchParams: Promise<{ type?: string; referral?: string }>;
 }) {
-  const recovery = (await searchParams).type === "recovery";
+  const query = await searchParams;
+  const recovery = query.type === "recovery";
   const { production, emailAvailable } = await environmentPresentation();
   return (
     <div className="app-auth-state">
@@ -26,6 +27,12 @@ export default async function AppCheckEmail({
       </p>
       {recovery && emailAvailable && (
         <Link href="/app/forgot-password">Request another reset email</Link>
+      )}
+      {!recovery && query.referral === "unavailable" && (
+        <p>
+          Your referral code became unavailable during signup. You can still
+          verify your account.
+        </p>
       )}
       {!recovery && (
         <details>

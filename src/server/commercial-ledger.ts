@@ -586,11 +586,14 @@ export class CommercialLedger {
     draw: ReturnType<CommercialLedger["drawPack"]>,
     funding: Funding,
     policy: string,
-    award?: { id: string; index: number },
+    grant?: { id: string; index: number } | { referralSpin: string },
   ) {
-    const id = randomUUID();
-    if (award)
-      await tx`insert into commercial_billing.packs(id,member_id,request,product,price,funding,draw_evidence,policy_version,award_id,award_index) values(${id},${member},${request},${tx.json(product)},0,'[]'::jsonb,${tx.json(draw.evidence)},${policy},${award.id},${award.index})`;
+    const id =
+      grant && "referralSpin" in grant ? grant.referralSpin : randomUUID();
+    if (grant && "referralSpin" in grant)
+      await tx`insert into commercial_billing.packs(id,member_id,request,product,price,funding,draw_evidence,policy_version,referral_spin_id) values(${id},${member},${request},${tx.json(product)},0,'[]'::jsonb,${tx.json(draw.evidence)},${policy},${grant.referralSpin})`;
+    else if (grant)
+      await tx`insert into commercial_billing.packs(id,member_id,request,product,price,funding,draw_evidence,policy_version,award_id,award_index) values(${id},${member},${request},${tx.json(product)},0,'[]'::jsonb,${tx.json(draw.evidence)},${policy},${grant.id},${grant.index})`;
     else
       await tx`insert into commercial_billing.packs(id,member_id,request,product,price,funding,draw_evidence,policy_version) values(${id},${member},${request},${tx.json(product)},${product.priceCredits},${tx.json(funding)},${tx.json(draw.evidence)},${policy})`;
     for (const [slot, definition] of draw.chosen.entries()) {
@@ -603,6 +606,44 @@ export class CommercialLedger {
       definition.issued = serial;
     }
     return id;
+  }
+  async redeemReferral(
+    tx: Sql,
+    member: string,
+    spin: string,
+    sport: CommercialSport,
+    versions: { terms: string; privacy: string },
+  ) {
+    const [row] =
+      await tx`select commercial_billing.redeem_referral_spin(${spin}::uuid,${sport},${versions.terms},${versions.privacy}) result`;
+    const prize = row.result;
+    if (prize.standardPending !== true) return prize;
+    const size = z
+      .union([z.literal(1), z.literal(3), z.literal(9)])
+      .parse(prize.count);
+    if (prize.id !== spin || prize.type !== "STANDARD" || prize.sport !== sport)
+      throw Error("Referral reservation does not match the earned pack");
+    const control = await this.control(tx, "issuance_enabled");
+    await this.accounts(tx, [member]);
+    await this.noHold(tx, member);
+    const product = commercialPack(sport, "STANDARD", size);
+    const draw = this.drawPack(product, await this.packPool(tx, [sport]));
+    await this.allocatePack(
+      tx,
+      member,
+      spin,
+      product,
+      draw,
+      [],
+      control.policy_version,
+      { referralSpin: spin },
+    );
+    await this.audit(tx, member, "standard-referral-pack-issued", spin, {
+      sport,
+      cards: size,
+      configuration: product.configurationHash,
+    });
+    return { id: spin, count: size, sport, type: "STANDARD", slot: prize.slot };
   }
   async buyPack(
     member: string,
@@ -627,7 +668,7 @@ export class CommercialLedger {
       await this.accounts(tx, [member]);
       await authorize(tx, member);
       const [prior] =
-        await tx`select * from commercial_billing.packs where member_id=${member} and request=${request}`;
+        await tx`select p.id,p.price,p.product,to_jsonb(p)->>'award_id' award_id from commercial_billing.packs p where p.member_id=${member} and p.request=${request}`;
       if (prior) {
         if (
           integer(prior.price) === 0 ||
@@ -894,7 +935,7 @@ export class CommercialLedger {
       await this.accounts(tx, [member]);
       await authorize(tx, member);
       const [pack] =
-        await tx`select * from commercial_billing.packs where id=${id} and member_id=${member} for update`;
+        await tx`select opened_at,product from commercial_billing.packs where id=${id} and member_id=${member} for update`;
       if (!pack) throw Error("Pack not found");
       if (!pack.opened_at) {
         await this.noHold(tx, member);

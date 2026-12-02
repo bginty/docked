@@ -616,7 +616,9 @@ export function PackShop({
                     : "Date unavailable"}
                   {p.award
                     ? ` · ${p.award.reason === "PROMOTION" ? "Promotion" : "Prize"} · Free`
-                    : p.paidCredits !== null
+                    : p.referralReward
+                      ? " · Referral reward · Free"
+                      : p.paidCredits !== null
                       ? ` · ${credits(p.paidCredits)} ${creditLabel}`
                       : ""}
                 </p>
