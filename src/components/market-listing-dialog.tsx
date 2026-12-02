@@ -379,6 +379,7 @@ function ListingForm({
           <p>
             {rarityLabel(card.tier)} · {cardIdentity(card)}
           </p>
+          {listing && <p className="market-seller">Seller: {listing.seller}</p>}
         </div>
       </div>
       {swapListing ? (

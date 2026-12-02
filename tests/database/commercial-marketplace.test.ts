@@ -167,6 +167,14 @@ test(
       );
       assert(results.every((r) => r.listing === results[0].listing));
       const listing = results[0].listing;
+      const saleSeller = async () =>
+        (await view(d.other).read({ sport: "nfl", listing })).rows[0].seller;
+      assert.equal(await saleSeller(), "@qa" + d.user.replaceAll("-", "").slice(0, 16));
+      await native`update private.social_profiles set handle='renamed_seller' where id=${profiles[d.user]}`;
+      assert.equal(await saleSeller(), "@renamed_seller");
+      await native`update private.social_profiles set visibility='private' where id=${profiles[d.user]}`;
+      assert.equal(await saleSeller(), "Docked member");
+      await native`update private.social_profiles set visibility='members' where id=${profiles[d.user]}`;
       assert.equal(
         (
           await native`select count(*)::int n from commercial_billing.audit where action='market-request' and reference=${"market:" + request}`
@@ -833,6 +841,7 @@ test(
             const coreListing = await command(a,postCore);
             const browseCore = await view(b).read({sport:"nfl", listing:coreListing.listing});
             assert.equal(browseCore.rows[0].preference,"swap");
+            assert.equal(browseCore.rows[0].seller, "@qa" + a.replaceAll("-", "").slice(0, 16));
             await assert.rejects(command(b,{kind:"review-buy",listing:coreListing.listing}),/swaps only/i);
             await assert.rejects(command(a,{kind:"reprice-listing",listing:coreListing.listing,price:250,expectedRevision:1}),/remove/i);
             await assert.rejects(native`update commercial_billing.listings set price=250,revision=2 where id=${coreListing.listing}`,/swap only/i);

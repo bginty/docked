@@ -166,19 +166,20 @@ export function CollectionSwapPicker({
                   </p>
                 )}
                 <div className="swap-card-grid">
-                  {rows.map(({ card: target }) => (
+                  {rows.map(({ card: target, seller }) => (
                     <button
                       key={target.id}
                       type="button"
                       className="swap-card-option"
                       data-card-id={target.id}
-                      aria-label={`${target.name}, ${rarityLabel(target.tier)}, copy #${target.serial}`}
+                      aria-label={`${target.name}, ${rarityLabel(target.tier)}, copy #${target.serial}, listed by ${seller}`}
                       aria-pressed={selectedId === target.id}
                       onClick={() => setSelectedId(target.id)}
                     >
                       <span className="swap-card-face">
                         <CollectibleFace card={target} variant="compact" />
                         <span className="swap-copy">Copy #{target.serial}</span>
+                        <span className="market-seller">Listed by {seller}</span>
                       </span>
                       {selectedId === target.id && (
                         <span className="swap-check" aria-hidden="true">
@@ -221,7 +222,7 @@ export function CollectionSwapPicker({
               {selected && (
                 <p role="status">
                   You receive <strong>{selected.card.name}</strong> · Copy #
-                  {selected.card.serial}.{" "}
+                  {selected.card.serial} from {selected.seller}.{" "}
                   {fee === 0
                     ? "This swap is free."
                     : typeof fee === "number"

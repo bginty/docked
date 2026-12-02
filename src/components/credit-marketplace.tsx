@@ -566,7 +566,7 @@ function MemberMarketplace({ member }: { member: string }) {
                   <span className="market-status">
                     {commercialSurface && ((l.price === 0 && !data.offersEnabled) || (l.price > 0 && l.card.tier === "CORE")) ? "Inactive" : "Active"} {l.own ? "· Your listing" : ""}
                   </span>
-                  <span>Seller: {l.seller}</span>
+                  <span className="market-seller">Seller: {l.seller}</span>
                   {tab === "listings" ? (
                     <button className="button" onClick={() => setManage(l)}>
                       Manage listing
@@ -761,7 +761,7 @@ function MemberMarketplace({ member }: { member: string }) {
           <p>
             {rarityLabel(selected.card.tier)} · {cardIdentity(selected.card)}
           </p>
-          <p>Seller: {selected.seller}</p>
+          <p className="market-seller">Seller: {selected.seller}</p>
           {!selected.own && data?.conversationsEnabled && (
             <button
               className="button"

@@ -141,7 +141,8 @@ export class CommercialMarketView {
                   "case rarity when 'ICON' then 6 when 'LEGENDARY' then 5 when 'ULTRA_RARE' then 4 when 'ELITE' then 3 else 2 end desc,id",
               }[q.sort];
         const records =
-          await sql`select * from (${filtered}) f order by ${sql.unsafe(order)} limit ${q.limit + 1} offset ${page.offset}`;
+          await sql`select f.*, commercial_billing.market_listing_seller_handle(f.id) as seller_handle
+            from (${filtered}) f order by ${sql.unsafe(order)} limit ${q.limit + 1} offset ${page.offset}`;
         const [facets] =
           await sql`select coalesce(jsonb_agg(distinct snapshot->>'team'),'[]') teams,coalesce(jsonb_agg(distinct snapshot->>'position'),'[]') positions from (${base}) f`;
         const [balance] =
@@ -177,7 +178,7 @@ export class CommercialMarketView {
             card: decorate(r),
             revision: r.revision,
             own: r.seller === this.member,
-            seller: "Docked member",
+            seller: r.seller_handle ? `@${r.seller_handle}` : "Docked member",
             price: integer(r.price),
             preference: integer(r.price) === 0 ? "swap" : "sell",
             status: r.state,
