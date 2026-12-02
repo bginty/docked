@@ -10,6 +10,7 @@ import {
 } from "@/core/locker-room";
 import type { AwardedCard } from "@/core/pack-opening";
 import { AppIcon } from "./app-icon";
+import { boundedFetch } from "@/core/bounded-request";
 import { LoungeReactors } from "./lounge-reactors";
 import { WebPushSettings } from "./web-push-settings";
 import { enableNativeLoungeAlerts, NativeLoungeAlerts } from "./native-lounge-alerts";
@@ -223,7 +224,7 @@ export function LockerRoom({
       needHistory = false;
       const anchor = pageAnchor.current;
       try {
-        const r = await fetch(
+        const r = await boundedFetch(
           "/api/locker-room?channel=" +
             channel +
             (history ? anchor : "&scope=unread"),
@@ -301,18 +302,29 @@ export function LockerRoom({
         void sync();
       }, 160);
     };
+    let stopFallback = () => {};
     const start = () => {
+      stopFallback();
       events?.close();
       clearTimeout(timer);
       timer = undefined;
       if (document.hidden) return;
+      let streamReady = false;
+      const fallback = setInterval(() => {
+        if (!streamReady && !document.hidden) schedule(true);
+      }, 8000);
+      stopFallback = () => clearInterval(fallback);
       events = new EventSource("/api/locker-room/events?channel=" + channel);
       events.onmessage = (e) => {
+        streamReady = true;
         setConnected(true);
         if (pageAnchor.current && e.data === "changed") setNew(true);
         schedule(e.data !== "unread");
       };
-      events.onerror = () => setConnected(false);
+      events.onerror = () => {
+        streamReady = false;
+        setConnected(false);
+      };
     };
     refresh.current = schedule;
     start();
@@ -323,6 +335,7 @@ export function LockerRoom({
     window.addEventListener("online", start);
     return () => {
       stop.abort();
+      stopFallback();
       clearTimeout(timer);
       events?.close();
       document.removeEventListener("visibilitychange", start);

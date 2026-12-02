@@ -58,12 +58,11 @@ export async function GET(request: Request) {
       }
       request.signal.addEventListener("abort", close, { once: true });
       write("retry: 3000\n\n");
-      let joined = 0;
       for (const { name, channel } of subscriptions) {
         channel.on("broadcast", { event: "changed" }, () => {
           write(name === ch.data ? "data: changed\n\n" : "data: unread\n\n");
         }).subscribe((state) => {
-          if (state === "SUBSCRIBED" && ++joined === subscriptions.length) {
+          if (state === "SUBSCRIBED" && name === ch.data) {
             write("data: ready\n\n");
           } else if (state === "CHANNEL_ERROR" || state === "TIMED_OUT" || state === "CLOSED") {
             close();
