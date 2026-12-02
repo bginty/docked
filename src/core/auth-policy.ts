@@ -20,7 +20,7 @@ export function passwordResetFailure(error: { code?: string; name?: string }) {
       error.code ?? "",
     )
   )
-    return "Your recovery session is unavailable. Use the same browser where you requested the email, or contact support.";
+    return "Your recovery session is unavailable. Request a fresh reset email and finish setting your password in the browser where you open the link.";
   return "The password update was not confirmed. Contact support before requesting another recovery email.";
 }
 export type StaffRole = (typeof staffRoles)[number];

@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  hasRecoveryVerifier,
   recoveryRequest,
+  type RecoveryResult,
 } from "../../src/core/auth-recovery";
-const origin = "https://docked-production-fixture.vercel.app",
-  token = "pkce_" + "a".repeat(64);
+
+const origin = "https://docked-production-fixture.vercel.app";
+const token = "pkce_" + "a".repeat(64);
 const link = origin + "/auth/recovery?type=recovery&token_hash=" + token;
 const post = (
   body = new URLSearchParams({ type: "recovery", token_hash: token }),
@@ -16,87 +17,54 @@ const post = (
     headers: { Origin: from },
     body,
   });
-test("isolated recovery keeps its own provider, CSP and verifier cookie without changing Production", async () => {
-  const siteUrl = "https://docked-preview-s24-briant-ginty.vercel.app";
-  const request = new Request(siteUrl + "/auth/recovery", {
-    method: "POST",
-    headers: { Origin: siteUrl },
-    body: new URLSearchParams({ type: "recovery", token_hash: token }),
-  });
-  const r = await recoveryRequest(request, {
-    enabled: true,
-    siteUrl,
-    isolatedPreview: true,
-    canContinue: async () => "ready",
-  });
-  assert.equal(r.status, 303);
-  assert.equal(
-    new URL(r.headers.get("location")!).origin,
-    "https://bckkllmndoxzpzdqrevb.supabase.co",
-  );
-  assert.match(
-    r.headers.get("content-security-policy")!,
-    /bckkllmndoxzpzdqrevb/,
-  );
-  const cookie = {
-    name: "sb-bckkllmndoxzpzdqrevb-auth-token-code-verifier.0",
-    value: "fixture",
-  };
-  assert.equal(hasRecoveryVerifier([cookie], true), true);
-  assert.equal(hasRecoveryVerifier([cookie]), false);
-  assert.equal(
-    hasRecoveryVerifier(
-      [
-        {
-          ...cookie,
-          name: cookie.name.replace(
-            "bckkllmndoxzpzdqrevb",
-            "pojoymtniryarxxunyvz",
-          ),
-        },
-      ],
-      true,
-    ),
-    false,
-  );
-});
-test("recovery link scanners cannot consume tokens; only explicit POST reaches provider", async () => {
+
+test("mail previews leave the token unused and a fresh browser can finish on the same origin", async () => {
   let calls = 0;
   const deps = {
     enabled: true,
     siteUrl: origin,
-    canContinue: async () => {
-      calls++;
-      return "ready" as const;
+    verify: async (value: string): Promise<RecoveryResult> => {
+      assert.equal(value, token);
+      return ++calls === 1 ? "confirmed" : "invalid";
     },
   };
   for (const method of ["GET", "GET", "HEAD", "OPTIONS"]) {
-    const r = await recoveryRequest(new Request(link, { method }), deps);
-    assert.equal(r.status, method === "GET" ? 200 : 405);
-    assert.equal(r.headers.get("location"), null);
-    assert.match(r.headers.get("cache-control")!, /no-store/);
-    assert.equal(r.headers.get("referrer-policy"), "strict-origin");
+    const result = await recoveryRequest(new Request(link, { method }), deps);
+    assert.equal(result.status, method === "OPTIONS" ? 405 : 200);
+    assert.equal(result.headers.get("location"), null);
+    assert.match(result.headers.get("cache-control")!, /no-store/);
+    assert.equal(result.headers.get("referrer-policy"), "strict-origin");
     assert.match(
-      r.headers.get("content-security-policy")!,
-      /form-action 'self' https:\/\/pojoymtniryarxxunyvz\.supabase\.co\/auth\/v1\/verify;/,
+      result.headers.get("content-security-policy")!,
+      /form-action 'self';/,
     );
-    const html = await r.text();
-    assert.doesNotMatch(html, /supabase\.co|<script|http-equiv/i);
-    if (method === "GET") assert.match(html, /method="post"/);
+    if (method === "GET") assert.match(await result.text(), /method="post"/);
   }
   assert.equal(calls, 0);
-  const r = await recoveryRequest(post(), deps);
-  assert.equal(calls, 1);
-  assert.equal(r.status, 303);
-  const target = new URL(r.headers.get("location")!);
-  assert.equal(target.origin, "https://pojoymtniryarxxunyvz.supabase.co");
-  assert.equal(target.pathname, "/auth/v1/verify");
-  assert.equal(target.searchParams.get("token"), token);
-  assert.equal(target.searchParams.get("type"), "recovery");
-  assert.equal(
-    target.searchParams.get("redirect_to"),
-    origin + "/auth/callback?next=/app/reset-password",
-  );
+  const result = await recoveryRequest(post(), deps);
+  assert.equal(result.status, 303);
+  assert.equal(result.headers.get("location"), origin + "/app/reset-password");
+  const used = await recoveryRequest(post(), deps);
+  assert.equal(used.status, 400);
+  assert.match(await used.text(), /expired or was already used/);
+});
+test("unavailable, rate-limited and disabled recovery never give a success redirect", async () => {
+  for (const outcome of ["limited", "unavailable"] as const) {
+    const r = await recoveryRequest(post(), {
+      enabled: true,
+      siteUrl: origin,
+      verify: async () => outcome,
+    });
+    assert.equal(r.status, outcome === "limited" ? 429 : 503);
+    assert.equal(r.headers.get("location"), null);
+    assert.doesNotMatch(await r.text(), new RegExp(token));
+  }
+  const disabled = await recoveryRequest(post(), {
+    enabled: false,
+    siteUrl: origin,
+    verify: () => assert.fail(),
+  });
+  assert.equal(disabled.status, 503);
 });
 test("recovery rejects cross-origin, duplicated, wrong-action and oversized requests before continuation", async () => {
   let calls = 0;
@@ -126,60 +94,13 @@ test("recovery rejects cross-origin, duplicated, wrong-action and oversized requ
     const r = await recoveryRequest(request, {
       enabled: true,
       siteUrl: origin,
-      canContinue: async () => {
+      verify: async () => {
         calls++;
-        return "ready";
+        return "confirmed";
       },
     });
     assert.ok(r.status >= 400);
     assert.equal(r.headers.get("location"), null);
   }
   assert.equal(calls, 0);
-});
-test("missing PKCE cookie, unavailable service and closed gate never consume token or claim expiry", async () => {
-  for (const state of ["missing-browser", "unavailable"] as const) {
-    const r = await recoveryRequest(post(), {
-      enabled: true,
-      siteUrl: origin,
-      canContinue: async () => state,
-    });
-    assert.equal(r.status, state === "missing-browser" ? 409 : 503);
-    assert.equal(r.headers.get("location"), null);
-    const html = await r.text();
-    assert.doesNotMatch(html, new RegExp(token));
-    assert.match(html, /has not used your link/);
-  }
-  const deps = {
-    siteUrl: origin,
-    canContinue: async () => {
-      throw Error("private");
-    },
-  };
-  assert.equal(
-    (await recoveryRequest(post(), { ...deps, enabled: false })).status,
-    503,
-  );
-  const r = await recoveryRequest(post(), { ...deps, enabled: true });
-  assert.equal(r.status, 503);
-  assert.doesNotMatch(await r.text(), /private/);
-});
-test("recovery verifier presence is bound to the dedicated project and supports SSR chunks", () => {
-  const name = "sb-pojoymtniryarxxunyvz-auth-token-code-verifier";
-  assert.equal(hasRecoveryVerifier([]), false);
-  assert.equal(hasRecoveryVerifier([{ name, value: "" }]), false);
-  assert.equal(
-    hasRecoveryVerifier([
-      { name: "sb-other-auth-token-code-verifier", value: "fixture" },
-    ]),
-    false,
-  );
-  assert.equal(
-    hasRecoveryVerifier([{ name: name + ".evil", value: "fixture" }]),
-    false,
-  );
-  for (const suffix of ["", ".0", ".1"])
-    assert.equal(
-      hasRecoveryVerifier([{ name: name + suffix, value: "fixture" }]),
-      true,
-    );
 });

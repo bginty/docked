@@ -127,7 +127,7 @@ test("public signup and recovery emails open on the reviewed stable runtime with
         : await recoveryRequest(request, {
             enabled,
             siteUrl: origin,
-            canContinue: unexpected,
+            verify: unexpected,
           });
     assert.equal(result.status, 200);
     const body = await result.text();

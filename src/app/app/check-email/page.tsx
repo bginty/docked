@@ -20,7 +20,7 @@ export default async function AppCheckEmail({
         {production && !emailAvailable
           ? "Verification and recovery email are not enabled. This page does not confirm that a message was sent."
           : recovery
-            ? "If you have a Docked account, check your inbox and spam folder for the password reset email. Open the newest link to choose a new password."
+            ? "Check your inbox and junk folder for “Reset your Docked password”. Open the newest email on any device and choose your new password in the browser it opens."
             : production
               ? "If your signup request was accepted, open your verification link to continue. Check your spam folder if needed."
               : "Open your verification link to continue. In this Preview, authentication messages are held in the approved test mailbox."}
