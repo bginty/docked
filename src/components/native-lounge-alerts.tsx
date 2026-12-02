@@ -17,7 +17,7 @@ async function device(action: "enable" | "status" | "disable", token: string) {
       subscription: { provider: provider(), token },
     }),
   });
-  if (!res.ok) throw Error("Docked could not update reply alerts. Try again.");
+  if (!res.ok) throw Error("Docked could not update phone alerts. Try again.");
   return (await res.json()).enabled === true;
 }
 let registering: Promise<string> | undefined;
@@ -65,10 +65,10 @@ export async function enableNativeLoungeAlerts() {
   if (receive === "prompt" || receive === "prompt-with-rationale")
     ({ receive } = await PushNotifications.requestPermissions());
   if (receive !== "granted")
-    throw Error("Reply alerts are off on this phone. You can allow Docked notifications in your phone settings.");
+    throw Error("Notifications are off on this phone. You can allow Docked notifications in your phone settings.");
   const token = await register();
   if (!(await device("enable", token)))
-    throw Error("Reply alerts could not be enabled on this phone.");
+    throw Error("Notifications could not be enabled on this phone.");
   const previous = localStorage.getItem(saved);
   localStorage.setItem(saved, token);
   if (previous && previous !== token) await device("disable", previous);
@@ -91,7 +91,7 @@ export async function refreshNativeLoungeDevice() {
   localStorage.setItem(saved, updated);
   await device("disable", previous);
 }
-export function NativeLoungeAlerts({ replies }: { replies: boolean }) {
+export function NativeLoungeAlerts({ allowEnable }: { allowEnable: boolean }) {
   const [enabled, setEnabled] = useState(false),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(true);
@@ -134,11 +134,11 @@ export function NativeLoungeAlerts({ replies }: { replies: boolean }) {
           throw Error("Please retry disabling alerts.");
         localStorage.removeItem(saved);
         setEnabled(false);
-        setMessage("Reply alerts are off on this device.");
+        setMessage("Lounge alerts are off on this device.");
       } else {
         await enableNativeLoungeAlerts();
         setEnabled(true);
-        setMessage("Reply alerts are on for this device.");
+        setMessage("Lounge alerts are on for this device.");
       }
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Please try again.");
@@ -148,14 +148,14 @@ export function NativeLoungeAlerts({ replies }: { replies: boolean }) {
   }
   return (
     <section className="app-panel">
-      <h2>Phone alerts for replies</h2>
+      <h2>Phone notifications</h2>
       <p role="status">
         {message ||
-          (replies
-            ? "Get an alert when someone replies to you in the Locker Room."
-            : "Save your reply preference to enable alerts on this device.")}
+          (allowEnable
+            ? "Receive your selected Lounge alerts on this device."
+            : "Select and save the alerts you want to receive.")}
       </p>
-      {(enabled || (ready && replies)) && (
+      {(enabled || (ready && allowEnable)) && (
         <button
           type="button"
           className="button"
@@ -165,8 +165,8 @@ export function NativeLoungeAlerts({ replies }: { replies: boolean }) {
           {busy
             ? "Saving…"
             : enabled
-              ? "Turn off reply alerts"
-              : "Enable reply alerts"}
+              ? "Turn off alerts on this device"
+              : "Enable alerts on this device"}
         </button>
       )}
     </section>

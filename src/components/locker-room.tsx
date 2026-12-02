@@ -10,6 +10,7 @@ import {
 } from "@/core/locker-room";
 import type { AwardedCard } from "@/core/pack-opening";
 import { AppIcon } from "./app-icon";
+import { LoungeReactors } from "./lounge-reactors";
 import { WebPushSettings } from "./web-push-settings";
 import { enableNativeLoungeAlerts, NativeLoungeAlerts } from "./native-lounge-alerts";
 import { Capacitor } from "@capacitor/core";
@@ -114,6 +115,7 @@ type Preferences = {
   replies: boolean;
   rare_pulls: boolean;
   community: boolean;
+  giveaways?: boolean;
 };
 type Page = {
   viewer: string;
@@ -159,6 +161,7 @@ export function LockerRoom({
   const pageAnchor = useRef(focus ? "&focus=" + encodeURIComponent(focus) : "");
   const acknowledged = useRef("");
   const [selectedId, setSelectedId] = useState<string | null>(null),
+    [reactionList, setReactionList] = useState<(typeof emojis)[number] | null>(null),
     [action, setAction] = useState<
       "report-message" | "report-member" | "block" | null
     >(null),
@@ -172,6 +175,7 @@ export function LockerRoom({
   );
   const [prefs, setPrefs] = useState(initial.preferences),
     [options, setOptions] = useState(deviceSettings || !initial.preferences);
+  const [giveawayChange, setGiveawayChange] = useState<boolean | null>(null);
   const [announcement, setAnnouncement] = useState<Preferences["announcement"]>(
     initial.preferences?.announcement ?? "anonymous",
   );
@@ -182,7 +186,8 @@ export function LockerRoom({
     if (selected && !sheet.current?.open) sheet.current?.showModal();
     if (!selected && sheet.current?.open) sheet.current.close();
   }, [selected]);
-  const openActions = (id: string) => {
+  const openActions = (id: string, emoji: (typeof emojis)[number] | null = null) => {
+    setReactionList(emoji);
     setAction(null);
     setReason("spam");
     setSelectedId(id);
@@ -367,7 +372,7 @@ export function LockerRoom({
           <h1>The Locker Room</h1>
           <span>{channels[channel]}</span>
         </div>
-        <button onClick={() => setOptions((v) => !v)} aria-expanded={options}>
+        <button onClick={() => { setGiveawayChange(null); setOptions((v) => !v); }} aria-expanded={options}>
           <AppIcon name="settings" />
           <span className={styles.srOnly}>Preferences</span>
         </button>
@@ -400,6 +405,7 @@ export function LockerRoom({
             onSubmit={(e) => {
               e.preventDefault();
               const replies = new FormData(e.currentTarget).has("replies");
+              const giveaways = giveawayChange ?? prefs?.giveaways ?? false;
               void run(async () => {
                 await command("preferences", {
                   guidelines: loungeGuidelines,
@@ -407,6 +413,7 @@ export function LockerRoom({
                   replies,
                   rarePulls: prefs?.rare_pulls ?? false,
                   community: prefs?.community ?? false,
+                  ...(giveawayChange === null ? {} : { giveaways }),
                 });
                 setPrefs({
                   guidelines: loungeGuidelines,
@@ -414,9 +421,11 @@ export function LockerRoom({
                   replies,
                   rare_pulls: prefs?.rare_pulls ?? false,
                   community: prefs?.community ?? false,
+                  giveaways,
                 });
+                setGiveawayChange(null);
                 refresh.current();
-                if (native && replies && !prefs?.replies) {
+                if (native && ((replies && !prefs?.replies) || (giveawayChange === true && !prefs?.giveaways))) {
                   try {
                     await enableNativeLoungeAlerts();
                   } catch (error) {
@@ -424,7 +433,7 @@ export function LockerRoom({
                     throw error;
                   }
                 }
-                setOptions(!native && replies);
+                setOptions(!native && (replies || giveaways));
               });
             }}
           >
@@ -462,12 +471,17 @@ export function LockerRoom({
               />
               Notify me when someone replies to my message
             </label>
+            <label>
+              <input type="checkbox" checked={giveawayChange ?? prefs?.giveaways ?? false}
+                onChange={(e) => setGiveawayChange(e.target.checked)} />
+              Notify me about giveaways and promotional offers from Docked by push notification
+            </label>
             <button disabled={pending || !agreed}>Save preferences</button>
           </form>
-            {prefs && (native ? <NativeLoungeAlerts replies={prefs.replies} /> : (
+            {prefs && (native ? <NativeLoungeAlerts allowEnable={prefs.replies || !!prefs.giveaways} /> : (
             <WebPushSettings
               lounge
-              allowEnable={prefs.replies || prefs.rare_pulls || prefs.community}
+              allowEnable={prefs.replies || !!prefs.giveaways || prefs.rare_pulls || prefs.community}
               />
             ))}
         </section>
@@ -554,10 +568,10 @@ export function LockerRoom({
                               key={r.emoji}
                               data-mine={r.mine || undefined}
                               aria-label={
-                                r.emoji + " " + r.total + ", message actions"
+                                r.emoji + " " + r.total + ", see who reacted"
                               }
                               aria-haspopup="dialog"
-                              onClick={() => openActions(m.id)}
+                              onClick={() => openActions(m.id, r.emoji)}
                             >
                               {r.emoji} {r.total}
                             </button>
@@ -671,6 +685,7 @@ export function LockerRoom({
                     );
                   })}
                 </div>
+                {reactionList && <LoungeReactors key={selected.id + reactionList} message={selected.id} emoji={reactionList} />}
                 <div className={styles.actions}>
                   <button
                     onClick={() => {

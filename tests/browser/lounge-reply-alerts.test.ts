@@ -14,6 +14,7 @@ test("a saved opt-out is preserved and browser push requires device permission",
     guidelines: "locker-room-v1",
     announcement: "anonymous",
     replies: false,
+    giveaways: false,
     community: false,
     rare_pulls: false,
   };
@@ -52,7 +53,10 @@ test("a saved opt-out is preserved and browser push requires device permission",
     if (pathname === "/api/locker-room") {
       if (req.method() === "POST") {
         const { action, input } = req.postDataJSON();
-        if (action === "preferences") prefs.replies = input.replies;
+        if (action === "preferences") {
+          prefs.replies = input.replies;
+          if (input.giveaways !== undefined) prefs.giveaways = input.giveaways;
+        }
         return route.fulfill({ json: { ok: true } });
       }
       return route.fulfill({
@@ -82,9 +86,12 @@ test("a saved opt-out is preserved and browser push requires device permission",
   await expect(
     page.getByRole("button", { name: "Enable push on this device" }),
   ).toHaveCount(0);
-  await page.getByLabel("Notify me when someone replies to my message").check();
+  const giveaways = page.getByLabel(/Notify me about giveaways/);
+  await expect(giveaways).not.toBeChecked();
+  await giveaways.check();
   await page.getByRole("button", { name: "Save preferences" }).click();
-  await expect.poll(() => prefs.replies).toBe(true);
+  await expect.poll(() => prefs.giveaways).toBe(true);
+  expect(prefs.replies).toBe(false);
   expect(actions).not.toContain("enable");
   await page
     .getByRole("button", { name: "Enable push on this device" })
@@ -99,9 +106,12 @@ test("a saved opt-out is preserved and browser push requires device permission",
     page.getByRole("button", { name: "Enable push on this device" }),
   ).toBeVisible();
   expect(actions.filter((a) => a !== "status")).toEqual(["enable", "disable"]);
+  await giveaways.uncheck();
+  await page.getByRole("button", { name: "Save preferences" }).click();
+  await expect.poll(() => prefs.giveaways).toBe(false);
 });
 
-for (const scenario of ["allow", "already allowed", "decline", "opt out", "unavailable"] as const) {
+for (const scenario of ["allow", "already allowed", "decline", "opt out", "unavailable", "giveaways only"] as const) {
   test(`new Lounge member on a phone: ${scenario}`, async ({ page }) => {
     const resolve = createRequire(path.resolve("package.json")).resolve;
     const permission = scenario === "already allowed" ? "granted" : "prompt";
@@ -138,7 +148,7 @@ for (const scenario of ["allow", "already allowed", "decline", "opt out", "unava
           json: {apns: platform === "ios", fcm: platform === "android" && scenario !== "unavailable"},
         });
         const {action} = request.postDataJSON();
-        if (action === "enable") enabled.push(prefs?.replies === true);
+        if (action === "enable") enabled.push(prefs?.replies === true || prefs?.giveaways === true);
         return route.fulfill({json: {enabled: enabled.length > 0}});
       }
       if (pathname === "/api/locker-room") {
@@ -156,19 +166,23 @@ for (const scenario of ["allow", "already allowed", "decline", "opt out", "unava
     await page.addScriptTag({content: script});
     const replies = page.getByLabel("Notify me when someone replies to my message");
     await expect(replies).toBeChecked();
-    if (scenario === "opt out") await replies.uncheck();
+    const giveaways = page.getByLabel(/Notify me about giveaways/);
+    await expect(giveaways).not.toBeChecked();
+    if (scenario === "opt out" || scenario === "giveaways only") await replies.uncheck();
+    if (scenario === "giveaways only") await giveaways.check();
     await page.getByLabel("I accept the Lounge community guidelines.").check();
     await page.getByRole("button", {name: "Save preferences"}).click();
-    await expect.poll(() => prefs?.replies).toBe(scenario !== "opt out");
+    await expect.poll(() => prefs?.replies).toBe(scenario !== "opt out" && scenario !== "giveaways only");
+    await expect.poll(() => prefs?.giveaways === true).toBe(scenario === "giveaways only");
     if (scenario === "decline" || scenario === "unavailable") {
       await expect(page.getByRole("alert")).toHaveText(/off on this phone|currently unavailable/);
     } else {
       await expect(replies).toHaveCount(0);
     }
     expect(await page.evaluate(() => Reflect.get(window, "promptCount"))).toBe(
-      scenario === "allow" || scenario === "decline" ? 1 : 0,
+      scenario === "allow" || scenario === "decline" || scenario === "giveaways only" ? 1 : 0,
     );
-    expect(enabled).toEqual(scenario === "allow" || scenario === "already allowed" ? [true] : []);
+    expect(enabled).toEqual(scenario === "allow" || scenario === "already allowed" || scenario === "giveaways only" ? [true] : []);
     if (scenario === "allow") {
       const preferences = page.getByRole("button", {name: "Preferences"});
       const save = page.getByRole("button", {name: "Save preferences"});
@@ -250,6 +264,14 @@ test("a background browser push shows one private Lounge notification linked to 
       ]);
     await client.send("ServiceWorker.deliverPushMessage", push);
     await expect.poll(async () => (await notifications()).length).toBe(1);
+    const giveawayId = crypto.randomUUID();
+    await client.send("ServiceWorker.deliverPushMessage", {...push, data: JSON.stringify({
+      kind: "lounge", channel: "main", id: giveawayId, message, giveaway: true,
+    })});
+    await expect.poll(notifications).toContainEqual({
+      title: "Docked giveaways & offers", body: "Open the Main Lounge to see the latest offer.",
+      url: `/fantasy/social?channel=main&focus=${message}#message-${message}`, tag: "lounge-" + giveawayId,
+    });
   } finally {
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));

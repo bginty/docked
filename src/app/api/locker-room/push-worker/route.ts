@@ -3,7 +3,7 @@ import postgres from "postgres";
 import webpush from "web-push";
 import { safePushEndpoint } from "@/core/web-push";
 import { readNativeEndpoint } from "@/core/lounge-native-push";
-import { sendNativeReply } from "@/server/lounge-native-push";
+import { sendNativeLoungeAlert } from "@/server/lounge-native-push";
 import { databaseConnectionOptions } from "@/server/database-tls";
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -36,19 +36,21 @@ export async function GET(req: Request) {
     connect_timeout: 5,
   });
   try {
-    const jobs = await sql`select * from private.claim_lounge_push()`;
+    const jobs = await sql`select * from private.claim_lounge_notifications(true)`;
     await Promise.all(
       jobs.map(async (j) => {
         let outcome = "retry";
         try {
           const device = readNativeEndpoint(j.endpoint);
-          if (device) outcome = await sendNativeReply(device, {channel:j.channel,message:j.message});
+          const giveaway = j.category === "giveaway";
+          if (device) outcome = await sendNativeLoungeAlert(device, {channel:j.channel,message:j.message}, giveaway);
           else if (!safePushEndpoint(j.endpoint)) outcome = "expired";
           else if (subject && publicKey && privateKey) {
             await webpush.sendNotification(
               { endpoint: j.endpoint, keys: j.keys },
               JSON.stringify({
                 kind: "lounge",
+                giveaway,
                 id: j.id,
                 channel: j.channel,
                 message: j.message,

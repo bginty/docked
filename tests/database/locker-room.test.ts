@@ -193,6 +193,38 @@ test("Lounge migration: verified member admission, consent, ownership of message
       false,
     );
     await checkLoungePulls(d, ids[0]);
+    await login(d.user);
+    await d.q("update private.lounge_preferences set replies=false where profile_id=$1", [ids[0]]);
+    const notice = (key: string, giveaway: boolean) => d.q(
+      "select private.lounge_community_notice($1,'Pack giveaway',$2) result", [key, giveaway]);
+    await assert.rejects(notice(randomUUID(), true), /Owner MFA/);
+    await assert.rejects(register(apns, "enable"), /Select a Lounge alert/);
+    await login(d.other);
+    assert.equal((await notice(randomUUID(), true))[0].result.devices, 0);
+    await login(d.user);
+    const consent = (on: boolean) => d.q("update private.lounge_preferences set giveaway_opt_in_at=case when $2 then now() end where profile_id=$1", [ids[0], on]);
+    await consent(true);
+    assert.equal((await register(apns, "enable"))[0].enabled, true);
+    await login(d.other);
+    assert.equal((await notice(randomUUID(), false))[0].result.devices, 0);
+    const key = randomUUID(), published = (await notice(key, true))[0].result;
+    assert.equal(published.devices, 1);
+    assert.deepEqual((await notice(key, true))[0].result, published);
+    await assert.rejects(notice(key, false), /Request conflict/);
+    const claimGiveaway = async () => {
+      await d.pg.exec("reset role; set role docked_lounge_push");
+      assert.equal((await d.q("select * from private.claim_lounge_push() where message=$1", [published.id])).length, 0);
+      return d.q("select category,message,endpoint from private.claim_lounge_notifications(true) where category='giveaway'");
+    };
+    await login(d.user);
+    await consent(false);
+    assert.equal((await claimGiveaway()).length, 0);
+    await login(d.user);
+    await consent(true);
+    assert.equal((await claimGiveaway()).length, 0, "re-enabling cannot revive an earlier giveaway");
+    await login(d.other);
+    const next = (await notice(randomUUID(), true))[0].result;
+    assert.deepEqual((await claimGiveaway()).map(j => [j.category,j.message,j.endpoint]), [["giveaway",next.id,apns]]);
     await d.pg.exec("reset role");
     await d.q(
       "insert into private.social_blocks(actor_id,target_id) values($1,$2)",

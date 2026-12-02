@@ -19,6 +19,11 @@ const replyTarget = z.object({
   message: z.uuid(),
 });
 export type ReplyTarget = z.infer<typeof replyTarget>;
+export function loungePushCopy(giveaway: boolean) {
+  return giveaway
+    ? { title: "Docked giveaways & offers", body: "Open the Main Lounge to see the latest offer.", kind: "lounge-giveaway" }
+    : { title: "Docked Locker Room", body: "Someone replied to your message.", kind: "lounge-reply" };
+}
 export function nativeReplyHref(data: unknown) {
   const target = replyTarget.safeParse(data);
   if (!target.success) return "/fantasy/social";

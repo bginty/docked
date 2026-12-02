@@ -76,6 +76,18 @@ export function ReleasePolicyPage({
           ))}
         </section>
       ))}
+      {id === "privacy" && (
+        <section>
+          <h2>Giveaway and promotional notifications</h2>
+          <p>
+            If you choose giveaway alerts, Docked records your choice on your account
+            and uses your registered device or browser push token to send Docked
+            giveaways and promotional offers. Apple, Google or your browser’s push
+            service delivers the notification. You can withdraw this permission at
+            any time in <Link href="/fantasy/social?settings=alerts">Locker Room preferences</Link>.
+          </p>
+        </section>
+      )}
       {privateOffers && id === "commercial-policy" && (
         <section>
           <h2>Private prices and swap discussions</h2>

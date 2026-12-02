@@ -20,7 +20,7 @@ const moderationInput = z.strictObject({
   reason: z.string().trim().min(12).max(500),
   minutes: z.number().int().min(1).max(43200).nullable(),
 });
-const input=z.union([moderationInput,z.strictObject({action:z.literal("announce"),key:z.uuid(),body:messageText.pipe(z.string().min(1))})]);
+const input=z.union([moderationInput,z.strictObject({action:z.literal("announce"),key:z.uuid(),body:messageText.pipe(z.string().min(1)),giveaway:z.boolean().optional()})]);
 async function review(request?: Request) {
   if (process.env.DOCKED_LOCKER_ROOM !== "true")
     return new Response(null, { status: 404, headers });
@@ -39,7 +39,10 @@ async function review(request?: Request) {
       await setCommunityClaims(tx, who);
       if (!command)
         return (await tx`select private.lounge_review() result`)[0].result;
-      if(command.action==="announce") return (await tx`select private.lounge_community_notice(${command.key},${command.body}) result`)[0].result;
+      if (command.action === "announce") {
+        if (command.giveaway) return (await tx`select private.lounge_community_notice(${command.key},${command.body},true) result`)[0].result;
+        return (await tx`select private.lounge_community_notice(${command.key},${command.body}) result`)[0].result;
+      }
       const c = command;
       return (
         await tx`select private.lounge_moderate(${c.report},${c.key},${c.action},${c.reason},${c.minutes}) result`

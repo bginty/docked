@@ -1,10 +1,11 @@
 import { z } from "zod";
-import { channelSchema } from "@/core/locker-room";
+import { channelSchema, emojis } from "@/core/locker-room";
 import { boundedCommunityBody } from "@/core/community-social";
 import { memberAccessFailure } from "@/core/member-access-recovery";
 import { sameOrigin } from "@/server/auth";
 import {
   loungeHistory,
+  loungeReactors,
   loungeUnread,
   markLoungeRead,
   loungeSafety,
@@ -51,6 +52,10 @@ export async function GET(req: Request) {
   try {
     const q = new URL(req.url).searchParams;
     if (q.get("scope") === "unread") return reply(await loungeUnread());
+    if (q.get("scope") === "reactions") {
+      return reply(await loungeReactors(z.uuid().parse(q.get("message")),
+        z.enum(emojis).parse(q.get("emoji")), q.has("after") ? z.uuid().parse(q.get("after")) : undefined));
+    }
     const channel = channelSchema.parse(q.get("channel") ?? "main");
     const before =
       q.has("before") || q.has("id")

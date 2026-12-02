@@ -6,12 +6,11 @@ import type {
   ReplyTarget,
 } from "@/core/lounge-native-push";
 import { googlePlayOAuth } from "./google-play-oauth";
+import { loungePushCopy } from "@/core/lounge-native-push";
 
 const project = "docked-locker-room-au";
 const sender = "docked-lounge-sender@" + project + ".iam.gserviceaccount.com";
 const topic = "au.com.docked.app";
-const title = "Docked Locker Room";
-const body = "Someone replied to your message.";
 type Outcome = "retry" | "expired" | "sent";
 
 export function nativeSenderReady(provider: NativeRegistration["provider"]) {
@@ -24,7 +23,9 @@ let googleToken: (() => Promise<string>) | undefined;
 async function sendAndroid(
   token: string,
   target: ReplyTarget,
+  giveaway: boolean,
 ): Promise<Outcome> {
+  const { title, body, kind } = loungePushCopy(giveaway);
   googleToken ??= googlePlayOAuth(
     sender,
     process.env.LOUNGE_FCM_PRIVATE_KEY!.replaceAll("\\n", "\n"),
@@ -45,7 +46,7 @@ async function sendAndroid(
         message: {
           token,
           notification: { title, body },
-          data: { kind: "lounge-reply", ...target },
+          data: { kind, ...target },
           android: { ttl: "300s", notification: { tag: target.message } },
         },
       }),
@@ -78,7 +79,8 @@ function appleAuthorization() {
   };
   return appleToken.value;
 }
-function sendApple(device: string, target: ReplyTarget): Promise<Outcome> {
+function sendApple(device: string, target: ReplyTarget, giveaway: boolean): Promise<Outcome> {
+  const { title, body, kind } = loungePushCopy(giveaway);
   const authorization = appleAuthorization();
   return new Promise((resolve) => {
     const session = connect("https://api.push.apple.com");
@@ -128,18 +130,19 @@ function sendApple(device: string, target: ReplyTarget): Promise<Outcome> {
           sound: "default",
           "thread-id": "locker-room",
         },
-        kind: "lounge-reply",
+        kind,
         ...target,
       }),
     );
   });
 }
-export async function sendNativeReply(
+export async function sendNativeLoungeAlert(
   device: NativeRegistration,
   target: ReplyTarget,
+  giveaway: boolean,
 ): Promise<Outcome> {
   if (!nativeSenderReady(device.provider)) return "retry";
   return device.provider === "apns"
-    ? sendApple(device.token, target)
-    : sendAndroid(device.token, target);
+    ? sendApple(device.token, target, giveaway)
+    : sendAndroid(device.token, target, giveaway);
 }

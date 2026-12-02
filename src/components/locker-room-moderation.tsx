@@ -32,6 +32,7 @@ export function LockerRoomModeration({
     [error, fail] = useState("");
   const [request, setRequest] = useState(() => crypto.randomUUID());
   const [notice,setNotice]=useState("");
+  const [giveaway, setGiveaway] = useState(false);
   function changed() {
     setRequest(crypto.randomUUID());
     fail("");
@@ -42,11 +43,19 @@ export function LockerRoomModeration({
       <details><summary>Community announcement</summary><form onSubmit={async e=>{
         e.preventDefault();if(busy)return;pending(true);
         try{
-          const r=await fetch("/api/admin/locker-room",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"announce",key:request,body:notice})});
+          const r=await fetch("/api/admin/locker-room",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"announce",key:request,body:notice,giveaway})});
           if(!r.ok)throw Error("Announcement unavailable. Check Owner MFA and Lounge consent.");
-          setNotice("");changed();fail("Announcement published in Main Lounge.");
+          const result = await r.json();
+          setNotice("");setGiveaway(false);changed();
+          fail(giveaway
+            ? `Published in the Main Lounge. Giveaway alerts queued for ${result.devices} ${result.devices === 1 ? "device" : "devices"}.`
+            : "Announcement published in Main Lounge.");
         }catch(e){fail(e instanceof Error?e.message:"Unable to publish.")}finally{pending(false)}
-      }}><label>Message to the Main Lounge <textarea required maxLength={500} value={notice} onChange={e=>{setNotice(e.target.value);changed()}}/></label><button disabled={busy || !notice.trim()}>Publish announcement</button></form></details>
+      }}><label>Message to the Main Lounge <textarea required disabled={busy} maxLength={500} value={notice} onChange={e=>{setNotice(e.target.value);changed()}}/></label>
+        <label><input type="checkbox" checked={giveaway} disabled={busy}
+          onChange={e=>{setGiveaway(e.target.checked);changed()}} /> Send a giveaway alert to members who opted in</label>
+        <button disabled={busy || !notice.trim()}>{giveaway ? "Publish and send giveaway alert" : "Publish announcement"}</button>
+      </form></details>
       {error && <p role="status">{error}</p>}
       {!reports.length && <p>No open reports.</p>}
       {reports.map((c) => (

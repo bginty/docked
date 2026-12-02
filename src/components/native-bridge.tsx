@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   nativeAppRoute,
@@ -90,7 +91,7 @@ export function NativeBridge() {
     if (Capacitor.isPluginAvailable("PushNotifications")) {
       void import("@capacitor/push-notifications").then(({PushNotifications}) =>
         listeners.track(PushNotifications.addListener("pushNotificationActionPerformed", action => {
-          if (alive && action.notification.data?.kind === "lounge-reply") router.push(nativeReplyHref(action.notification.data));
+          if (alive && ["lounge-reply", "lounge-giveaway"].includes(action.notification.data?.kind)) router.push(nativeReplyHref(action.notification.data));
         }))
       ).catch(() => {});
       const registerDevice = () => { void import("./native-lounge-alerts").then(m => m.refreshNativeLoungeDevice()).catch(() => {}); };
@@ -283,7 +284,7 @@ export function NativeAppSettings() {
     >
       <h2 id="native-settings-title">App settings</h2>
       <p className="form-help">
-        Manage reply alerts in Locker Room preferences.
+        <Link href="/fantasy/social?settings=alerts">Manage reply and giveaway alerts</Link>
       </p>
       <label className="check">
         <input

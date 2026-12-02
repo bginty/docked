@@ -7,6 +7,7 @@ import { withCommunityActor, setCommunityClaims } from "./community-social";
 import { snapshotSocialCards } from "./social-card-projection";
 import {
   channels,
+  emojis,
   emojiInput,
   loungeGuidelines,
   messageInput,
@@ -67,6 +68,21 @@ export async function loungeUnread() {
     },
   );
 }
+export async function loungeReactors(message: string, emoji: (typeof emojis)[number], after?: string) {
+  checkFlag();
+  return withCommunityActor("community_social", false, async (tx, _who, profile) => {
+    await admit(tx, profile, false);
+    // The existing Lounge policies scope both the message and its reactions to this viewer.
+    const rows = await tx<{ id: string; name: string }[]>`
+      select p.id, p.display_name as name
+      from private.lounge_reactions r join private.social_profiles p on p.id=r.profile_id
+      where r.message_id=${message}::uuid and r.emoji=${emoji}
+        ${after ? tx`and r.profile_id>${after}::uuid` : tx``}
+      order by r.profile_id limit 51`;
+    const page = rows.slice(0, 50);
+    return { names: page.map(row => row.name), next: rows.length > 50 ? page[49].id : null };
+  });
+}
 export async function loungeHistory(
   channel: LoungeChannel,
   before?: { created: string; id: string },
@@ -88,7 +104,8 @@ export async function loungeHistory(
         await tx`select private.deliver_lounge_pulls()`;
       const [preferences] = await tx<
         LoungePreferences[]
-      >`select guidelines, announcement, replies, rare_pulls, community from private.lounge_preferences where profile_id=${profile}`;
+      >`select guidelines, announcement, replies, rare_pulls, community,
+          giveaway_opt_in_at is not null as giveaways from private.lounge_preferences where profile_id=${profile}`;
       const rows = await tx<LoungeMessage[]>`
       select m.id,m.channel,m.announcement,m.important,
         case when m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named') then 'DOCKED' else p.display_name end as "displayName",
@@ -119,6 +136,7 @@ export const loungePreferencesInput = z.strictObject({
   replies: z.boolean(),
   rarePulls: z.boolean(),
   community: z.boolean(),
+  giveaways: z.boolean().optional(),
 });
 export async function saveLoungePreferences(input: unknown) {
   checkFlag();
@@ -132,6 +150,11 @@ export async function saveLoungePreferences(input: unknown) {
       values (${id},${p.guidelines},${p.announcement},${p.replies},${p.rarePulls},${p.community})
       on conflict(profile_id) do update set guidelines=excluded.guidelines,announcement=excluded.announcement,
       replies=excluded.replies,rare_pulls=excluded.rare_pulls,community=excluded.community`;
+      if (p.giveaways !== undefined) {
+        await tx`update private.lounge_preferences
+          set giveaway_opt_in_at=case when ${p.giveaways} then coalesce(giveaway_opt_in_at,now()) end
+          where profile_id=${id}`;
+      }
     },
     { scope: "lounge:preferences", limit: 12 },
   );

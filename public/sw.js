@@ -87,8 +87,9 @@ self.addEventListener("push", (event) => {
           new URLSearchParams({ channel: data.channel, focus: data.message }) +
           "#message-" +
           data.message;
-        await self.registration.showNotification("The Locker Room", {
-          body: "You have a Lounge update.",
+        const giveaway = data.giveaway === true;
+        await self.registration.showNotification(giveaway ? "Docked giveaways & offers" : "The Locker Room", {
+          body: giveaway ? "Open the Main Lounge to see the latest offer." : "You have a Lounge update.",
           tag: "lounge-" + data.id,
           data: { href },
         });

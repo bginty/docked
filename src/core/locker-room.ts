@@ -73,4 +73,5 @@ export type LoungePreferences = {
   replies: boolean;
   rare_pulls: boolean;
   community: boolean;
+  giveaways: boolean;
 };

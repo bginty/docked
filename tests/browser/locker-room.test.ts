@@ -51,6 +51,11 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
         body: "data: ready\n\n",
       });
     if (url.pathname === "/api/locker-room") {
+      if (url.searchParams.get("scope") === "reactions") {
+        expect(url.searchParams.get("message")).toBe(rows.at(-1)!.id);
+        expect(url.searchParams.get("emoji")).toBe("🔥");
+        return route.fulfill({json: {names: ["Tester"], next: null}});
+      }
       if (req.method() === "POST") {
         const { action, input } = req.postDataJSON();
         if (action === "send")
@@ -133,11 +138,12 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
   ).toHaveCount(0);
   await dialog.getByRole("button", { name: "🔥", exact: true }).click();
   await expect(dialog).toHaveCount(0);
-  const badge = page.getByRole("button", { name: "🔥 1, message actions" });
+  const badge = page.getByRole("button", { name: "🔥 1, see who reacted" });
   await expect(badge).toBeVisible();
   if (process.env.DOCKED_CHAT_PREVIEW)
     await page.screenshot({ path: process.env.DOCKED_CHAT_PREVIEW });
   await badge.click();
+  await expect(dialog.getByRole("region", {name: "Members who reacted"})).toContainText("Tester");
   await expect(
     dialog.getByRole("button", { name: "🔥", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
