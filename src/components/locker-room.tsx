@@ -11,7 +11,7 @@ import {
 import type { AwardedCard } from "@/core/pack-opening";
 import { AppIcon } from "./app-icon";
 import { WebPushSettings } from "./web-push-settings";
-import { NativeLoungeAlerts } from "./native-lounge-alerts";
+import { enableNativeLoungeAlerts, NativeLoungeAlerts } from "./native-lounge-alerts";
 import { Capacitor } from "@capacitor/core";
 import { CollectibleViewer } from "./collectible-viewer";
 import { FantasyCardArtwork } from "./fantasy-card-artwork";
@@ -415,8 +415,16 @@ export function LockerRoom({
                   rare_pulls: prefs?.rare_pulls ?? false,
                   community: prefs?.community ?? false,
                 });
-                setOptions(replies);
                 refresh.current();
+                if (native && replies && !prefs?.replies) {
+                  try {
+                    await enableNativeLoungeAlerts();
+                  } catch (error) {
+                    setOptions(true);
+                    throw error;
+                  }
+                }
+                setOptions(!native && replies);
               });
             }}
           >
@@ -450,7 +458,7 @@ export function LockerRoom({
               <input
                 type="checkbox"
                 name="replies"
-                defaultChecked={prefs?.replies ?? false}
+                defaultChecked={prefs?.replies ?? true}
               />
               Notify me when someone replies to my message
             </label>

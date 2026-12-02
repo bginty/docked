@@ -55,6 +55,24 @@ function register() {
   });
   return registering;
 }
+export async function enableNativeLoungeAlerts() {
+  if (!Capacitor.isPluginAvailable("PushNotifications"))
+    throw Error("Update Docked to enable phone alerts.");
+  const response = await boundedFetch(api);
+  if (!response.ok || (await response.json())[provider()] !== true)
+    throw Error("Phone alerts are currently unavailable.");
+  let { receive } = await PushNotifications.checkPermissions();
+  if (receive === "prompt" || receive === "prompt-with-rationale")
+    ({ receive } = await PushNotifications.requestPermissions());
+  if (receive !== "granted")
+    throw Error("Reply alerts are off on this phone. You can allow Docked notifications in your phone settings.");
+  const token = await register();
+  if (!(await device("enable", token)))
+    throw Error("Reply alerts could not be enabled on this phone.");
+  const previous = localStorage.getItem(saved);
+  localStorage.setItem(saved, token);
+  if (previous && previous !== token) await device("disable", previous);
+}
 export async function refreshNativeLoungeDevice() {
   const previous = localStorage.getItem(saved);
   if (
@@ -118,16 +136,7 @@ export function NativeLoungeAlerts({ replies }: { replies: boolean }) {
         setEnabled(false);
         setMessage("Reply alerts are off on this device.");
       } else {
-        if (
-          (await PushNotifications.requestPermissions()).receive !== "granted"
-        )
-          throw Error(
-            "Allow Docked notifications in your phone settings to receive replies.",
-          );
-        const token = await register();
-        if (!(await device("enable", token)))
-          throw Error("Reply alerts could not be enabled.");
-        localStorage.setItem(saved, token);
+        await enableNativeLoungeAlerts();
         setEnabled(true);
         setMessage("Reply alerts are on for this device.");
       }

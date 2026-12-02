@@ -9,7 +9,7 @@ createRoot(document.getElementById("fixture-root")!).render(
       more: false,
       unread: [],
       warning: null,
-      preferences: {
+      preferences: new URLSearchParams(location.search).has("newMember") ? null : {
         guidelines: "locker-room-v1",
         announcement: "anonymous",
         replies: false,

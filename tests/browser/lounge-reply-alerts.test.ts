@@ -1,10 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import path from "node:path";
 import type { AddressInfo } from "node:net";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
 
-test("reply alerts require an explicit preference and separate device permission", async ({
+test("a saved opt-out is preserved and browser push requires device permission", async ({
   page,
 }) => {
   const script = await bundleCommunityFixture("tests/fixtures/locker-room.tsx");
@@ -99,6 +101,92 @@ test("reply alerts require an explicit preference and separate device permission
   expect(actions.filter((a) => a !== "status")).toEqual(["enable", "disable"]);
 });
 
+for (const scenario of ["allow", "already allowed", "decline", "opt out", "unavailable"] as const) {
+  test(`new Lounge member on a phone: ${scenario}`, async ({ page }) => {
+    const resolve = createRequire(path.resolve("package.json")).resolve;
+    const permission = scenario === "already allowed" ? "granted" : "prompt";
+    const decision = scenario === "decline" ? "denied" : "granted";
+    const script = await bundleCommunityFixture("tests/fixtures/locker-room.tsx", {
+      [resolve("@capacitor/push-notifications")]: `
+        let registered;
+        export const PushNotifications = {
+          checkPermissions: async () => ({receive: "${permission}"}),
+          requestPermissions: async () => {
+            window.promptCount++;
+            return {receive: "${decision}"};
+          },
+          addListener: async (name, fn) => {
+            if (name === "registration") registered = fn;
+            return {remove: async () => {}};
+          },
+          register: async () => registered({value: "synthetic-token"})
+        };`,
+    });
+    const platform = scenario === "allow" ? "ios" : "android";
+    await page.addInitScript(platform => Object.assign(window, {
+      CapacitorCustomPlatform: {name: platform},
+      promptCount: 0,
+      Capacitor: { PluginHeaders: [{name: "PushNotifications", methods: []}] },
+    }), platform);
+    let prefs: Record<string, unknown> | null = null;
+    const enabled: boolean[] = [];
+    await page.route("https://fixture.invalid/**", async route => {
+      const request = route.request();
+      const pathname = new URL(request.url()).pathname;
+      if (pathname === "/api/locker-room/push") {
+        if (request.method() === "GET") return route.fulfill({
+          json: {apns: platform === "ios", fcm: platform === "android" && scenario !== "unavailable"},
+        });
+        const {action} = request.postDataJSON();
+        if (action === "enable") enabled.push(prefs?.replies === true);
+        return route.fulfill({json: {enabled: enabled.length > 0}});
+      }
+      if (pathname === "/api/locker-room") {
+        if (request.method() === "POST") {
+          const {action, input} = request.postDataJSON();
+          if (action === "preferences") prefs = input;
+          return route.fulfill({json: {ok: true}});
+        }
+        return route.fulfill({json: {viewer: "fixture", preferences: prefs, messages: [], more: false, unread: []}});
+      }
+      if (pathname.endsWith("/events")) return route.fulfill({contentType: "text/event-stream", body: ""});
+      return route.fulfill({contentType: "text/html", body: '<div id="fixture-root"></div>'});
+    });
+    await page.goto("https://fixture.invalid/fantasy/social?newMember");
+    await page.addScriptTag({content: script});
+    const replies = page.getByLabel("Notify me when someone replies to my message");
+    await expect(replies).toBeChecked();
+    if (scenario === "opt out") await replies.uncheck();
+    await page.getByLabel("I accept the Lounge community guidelines.").check();
+    await page.getByRole("button", {name: "Save preferences"}).click();
+    await expect.poll(() => prefs?.replies).toBe(scenario !== "opt out");
+    if (scenario === "decline" || scenario === "unavailable") {
+      await expect(page.getByRole("alert")).toHaveText(/off on this phone|currently unavailable/);
+    } else {
+      await expect(replies).toHaveCount(0);
+    }
+    expect(await page.evaluate(() => Reflect.get(window, "promptCount"))).toBe(
+      scenario === "allow" || scenario === "decline" ? 1 : 0,
+    );
+    expect(enabled).toEqual(scenario === "allow" || scenario === "already allowed" ? [true] : []);
+    if (scenario === "allow") {
+      const preferences = page.getByRole("button", {name: "Preferences"});
+      const save = page.getByRole("button", {name: "Save preferences"});
+      await preferences.click();
+      await replies.uncheck();
+      await save.click();
+      await expect.poll(() => prefs?.replies).toBe(false);
+      await expect(replies).toHaveCount(0);
+      await preferences.click();
+      await expect(replies).not.toBeChecked();
+      await save.click();
+      await expect(replies).toHaveCount(0);
+      expect(enabled).toEqual([true]);
+      expect(await page.evaluate(() => Reflect.get(window, "promptCount"))).toBe(1);
+    }
+  });
+}
+
 test("a background browser push shows one private Lounge notification linked to the reply", async ({
   context,
   page,
@@ -129,6 +217,7 @@ test("a background browser push shows one private Lounge notification linked to 
       await navigator.serviceWorker.register("/sw.js");
       await navigator.serviceWorker.ready;
     });
+    await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller?.state)).toBe("activated");
     await expect.poll(() => ids.has(origin + "/")).toBe(true);
     const id = crypto.randomUUID(),
       message = crypto.randomUUID();
