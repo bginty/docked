@@ -108,7 +108,7 @@ try {
       member: false,
       service: false,
     });
-    await tx`insert into supabase_migrations.schema_migrations(version,name,statements)values('20261022053636','nba_proposal_isolated_score_read',${tx.array([ddl])})`;
+    await tx`insert into supabase_migrations.schema_migrations(version,name,statements)values('20261022053636','nba_proposal_isolated_score_read',${[ddl]})`;
     report.passed = true;
     report.grants = grants;
     report.existingRecordsUnchanged = Object.keys(before);

@@ -146,10 +146,15 @@ export function assertIsolatedPublicPreview(env, now = Date.now()) {
       return fail();
     }
     const user = decodeURIComponent(u.username);
+    const transactionPool =
+      env.DATABASE_RUNTIME === "serverless" &&
+      env.DATABASE_CONNECTION_MODE === "transaction" &&
+      ((name === "DATABASE_URL" && user === `docked_public_acceptance.${ref}`) ||
+        (name === "DOCKED_COMMERCIAL_DATABASE_URL" && user === `docked_isolated_commercial.${ref}`));
     if (
       !u.password ||
       u.pathname !== "/postgres" ||
-      u.port !== "5432" ||
+      u.port !== (transactionPool ? "6543" : "5432") ||
       u.search ||
       u.hash ||
       !["postgres:", "postgresql:"].includes(u.protocol) ||

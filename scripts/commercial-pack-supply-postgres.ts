@@ -439,7 +439,7 @@ async function main() {
         );
         assert.equal(
           (
-            await sql`select count(*)::int n from commercial_billing.cards where definition=any(${sql.array(terminal.filter((r) => r.rarity === "ULTRA_RARE").map((r) => r.id))}::uuid[])`
+            await sql`select count(*)::int n from commercial_billing.cards where definition=any(${terminal.filter((r) => r.rarity === "ULTRA_RARE").map((r) => r.id)}::uuid[])`
           )[0].n,
           1,
         );

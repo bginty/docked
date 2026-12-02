@@ -383,9 +383,15 @@ test("production cannot relabel Preview, unrelated projects, domain lookalikes o
   );
 });
 
-test("database binding rejects mixed projects, elevated roles, transaction pooling and URL overrides", () => {
+test("database binding accepts the matching serverless pool and rejects mixed projects, elevated roles and URL overrides", () => {
   const env = environment();
   assert.equal(productionDatabaseBound(env, reviewed), true);
+  const transaction = new URL(database());
+  transaction.port = "6543";
+  const pooled = { ...env, DATABASE_URL: transaction.href, DATABASE_CONNECTION_MODE: "transaction", DATABASE_RUNTIME: "serverless" };
+  assert.equal(productionDatabaseBound(pooled, reviewed), true);
+  assert.equal(productionDatabaseBound({ ...pooled, DATABASE_RUNTIME: "persistent" }, reviewed), false);
+  assert.equal(productionDatabaseBound({ ...pooled, DATABASE_CONNECTION_MODE: "session" }, reviewed), false);
   const direct = new URL(database());
   direct.username = "docked_app";
   direct.hostname = `db.${reviewed.supabaseProjectRef}.supabase.co`;

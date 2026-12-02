@@ -238,7 +238,7 @@ export async function referralCampaignChecks(f: {
   await Promise.all(others.map(confirm));
   assert.equal(await count(key), 2);
   const tickets =
-    await admin`select t.id from private.referral_spins t where t.joined=any(${admin.array(others.map((m) => m.id))}::uuid[])`;
+    await admin`select t.id from private.referral_spins t where t.joined=any(${others.map((m) => m.id)}::uuid[])`;
   assert.equal(tickets.length, 1);
   assert.equal(await open(), false);
   assert.equal(await bind(await createMember(), code), false);

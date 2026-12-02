@@ -72,7 +72,7 @@ try {
         continue;
       const source = readFileSync("supabase/migrations/" + file, "utf8");
       await tx.unsafe(source);
-      await tx`insert into supabase_migrations.schema_migrations(version,name,statements) values(${version},${file.slice(15, -4)},${tx.array([source])})`;
+      await tx`insert into supabase_migrations.schema_migrations(version,name,statements) values(${version},${file.slice(15, -4)},${[source]})`;
       applied.push({
         file,
         sha256: createHash("sha256").update(source).digest("hex"),

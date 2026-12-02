@@ -8,6 +8,9 @@ export function databasePoolOptions(
   )
     throw new Error("Unsupported database runtime mode");
   return env.DATABASE_RUNTIME === "serverless"
-    ? { max: 1, prepare: false, idle_timeout: 5, connect_timeout: 10 }
+    ? {
+        max: 1, prepare: false, idle_timeout: 5, connect_timeout: 10,
+        ...(env.DATABASE_CONNECTION_MODE === "transaction" ? { max_pipeline: 1 } : {}),
+      }
     : { max: 5, prepare: false };
 }

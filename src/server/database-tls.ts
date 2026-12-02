@@ -32,7 +32,7 @@ export function databaseConnectionOptions(
     port: [Number(url.port || 5432)],
   } as unknown as Pick<Options<Record<string, never>>, "host" | "port">;
   if (["localhost", "127.0.0.1", "::1"].includes(hostname))
-    return { ...target, ssl: false as const };
+    return { ...target, ssl: false as const, infer: true };
   const ssl: ConnectionOptions = {
     rejectUnauthorized: true,
     // Bind certificate identity to the parsed target even for an IP-address URL.
@@ -78,5 +78,6 @@ export function databaseConnectionOptions(
     }
   }
   // Explicit options take precedence over URL ssl/sslmode and PGSSL in Postgres.js.
-  return { ...target, ssl };
+  // Preserve v3 parameter typing for existing timestamp, array and bytea writes.
+  return { ...target, ssl, infer: true };
 }

@@ -54,13 +54,13 @@ export function creditsDocumentPatch(
   );
   const render = (change: Patch | null, path: string[]): Fragment => {
     let result = path.length
-      ? sql`source.document #> ${sql.array(path)}::text[]`
+      ? sql`source.document #> ${path}::text[]`
       : sql`source.document`;
     if (!change) return result;
     if (change.kind === "replace")
       return sql`${sql.json(change.value as never)}::jsonb`;
     if (change.remove.length)
-      result = sql`(${result}) - ${sql.array(change.remove)}::text[]`;
+      result = sql`(${result}) - ${change.remove}::text[]`;
     let updates = sql`${sql.json(change.set as never)}::jsonb`;
     // Build child values together, then merge the parent ONCE. Repeatedly
     // concatenating the full wallet would copy megabytes for every changed key.

@@ -138,8 +138,7 @@ export function productionDatabaseBound(env, manifest) {
       !["postgres:", "postgresql:"].includes(database.protocol) ||
       database.pathname !== "/postgres" ||
       !database.password ||
-      database.hash ||
-      database.port !== "5432"
+      database.hash
     )
       return false;
     if ([...database.searchParams].length > 1) return false;
@@ -147,11 +146,15 @@ export function productionDatabaseBound(env, manifest) {
       if (key !== "sslmode" || !["require", "verify-full"].includes(value))
         return false;
     const user = decodeURIComponent(database.username);
+    const pooled =
+      (env.DATABASE_CONNECTION_MODE === "session" && database.port === "5432") ||
+      (env.DATABASE_CONNECTION_MODE === "transaction" &&
+        env.DATABASE_RUNTIME === "serverless" && database.port === "6543");
     return (
-      (env.DATABASE_CONNECTION_MODE === "direct" &&
+      (env.DATABASE_CONNECTION_MODE === "direct" && database.port === "5432" &&
         database.hostname === `db.${ref}.supabase.co` &&
         user === manifest.databaseRole) ||
-      (env.DATABASE_CONNECTION_MODE === "session" &&
+      (pooled &&
         /^aws-[0-9]+-ap-southeast-2[.]pooler[.]supabase[.]com$/.test(
           database.hostname,
         ) &&

@@ -3,6 +3,7 @@ import postgres, { type TransactionSql } from "postgres";
 import { DateTime } from "luxon";
 import { requireRole } from "./auth";
 import { databaseConnectionOptions } from "./database-tls";
+import { databasePoolOptions } from "./database-pool";
 import { isEmailOwnershipVerified } from "../core/auth-policy";
 import { publicMemberSetupConfiguration } from "../core/public-member-setup";
 import { appOnboardingSchema } from "../core/preview-testers";
@@ -21,8 +22,9 @@ async function setupDatabase() {
   // administration, BYPASSRLS or beta-to-public privilege grant.
   connection ??= postgres(url, {
     ...databaseConnectionOptions(url),
-    max: 1,
-    prepare: false,
+    ...(process.env.DATABASE_RUNTIME === "serverless"
+      ? databasePoolOptions()
+      : { max: 1, prepare: false }),
   });
   const [role] = await connection`select r.rolsuper,r.rolbypassrls,
     pg_has_role(current_user,'docked_app','member') allowed

@@ -1,11 +1,11 @@
-import type postgres from "postgres";
+import type { ReservedSql } from "postgres";
 
 const active = new WeakSet<object>();
 /** postgres 3.4.x reserved connections do not expose begin() at runtime.
  * Keep every statement on the existing lease, including max:1 pools. */
 export async function reservedTransaction<T>(
-  connection: postgres.ReservedSql,
-  action: (transaction: postgres.ReservedSql) => Promise<T>,
+  connection: ReservedSql,
+  action: (transaction: ReservedSql) => Promise<T>,
 ): Promise<T> {
   if (active.has(connection))
     throw new Error("Reserved transaction cannot nest");

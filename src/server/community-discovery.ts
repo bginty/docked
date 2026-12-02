@@ -1,5 +1,5 @@
 import "server-only";
-import type postgres from "postgres";
+import type { TransactionSql as Sql } from "postgres";
 import { z } from "zod";
 import { config } from "./config";
 import { communityAccess } from "./community-policy";
@@ -10,7 +10,7 @@ import {
   type SocialProfile,
 } from "@/core/community-social";
 
-type Sql = postgres.TransactionSql;
+
 const iso = (value: unknown) =>
   value instanceof Date ? value.toISOString() : String(value);
 async function project(

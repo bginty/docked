@@ -192,6 +192,7 @@ test("serverless database pool is opt-in and actual driver receives bounded sett
     prepare: false,
   });
   assert.throws(() => databasePoolOptions({ DATABASE_RUNTIME: "automatic" }));
+  assert.equal(databasePoolOptions({ DATABASE_RUNTIME: "serverless", DATABASE_CONNECTION_MODE: "transaction" }).max_pipeline, 1);
   const driver = postgres(
     "postgres://fictional:password@localhost:5432/unused",
     databasePoolOptions({ DATABASE_RUNTIME: "serverless" }),
