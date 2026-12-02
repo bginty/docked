@@ -65,5 +65,7 @@ export type ReferralPanel =
       campaignVersion: string | null;
       available: number;
       weights: number[];
-      next: { id: string; weights: number[] } | null;
+      automatic?: boolean;
+      pending?: number;
+      next: { id: string; weights: number[]; sport?: "nfl" | "afl" | "nrl" } | null;
     };

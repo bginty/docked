@@ -2,8 +2,10 @@ import { expect, test } from "@playwright/test";
 import path from "node:path";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
 
-for (const entriesOpen of [true, false]) {
-  test(`free spin recovers the same pack when campaign entries are ${entriesOpen ? "open" : "closed"}`, async ({
+for (const mode of ["manual open", "manual closed", "automatic"] as const) {
+  const automatic = mode === "automatic";
+  const entriesOpen = mode !== "manual closed";
+  test(`free spin recovers the same pack: ${mode}`, async ({
     page,
   }) => {
     const memberFixture = "tests/fixtures/community-demo.tsx";
@@ -38,18 +40,19 @@ for (const entriesOpen of [true, false]) {
                   code: entriesOpen ? "2EEF22CFEA053678" : null,
                   campaignVersion: entriesOpen ? "fixture-published-v1" : null,
                   available: awarded ? 0 : 1,
-                  next: awarded ? null : { id, weights },
+                  automatic,
+                  next: awarded ? null : { id, weights, ...(automatic ? {sport:"nfl"} : {}) },
                   weights,
                 },
         });
-      expect(content).toEqual({ action: "spin", spin: id, sport: "afl" });
+      expect(content).toEqual(automatic ? {action:"reveal",spin:id} : { action: "spin", spin: id, sport: "afl" });
       sends++;
       awarded = true;
       if (sends === 1) return route.abort("connectionreset");
       return route.fulfill({
         json: {
           id: "awarded-pack",
-          sport: "afl",
+          sport: automatic ? "nfl" : "afl",
           count: 3,
           type: "STANDARD",
           slot: 3,
@@ -82,7 +85,7 @@ for (const entriesOpen of [true, false]) {
       "3",
       "1",
     ]);
-    const spin = page.getByRole("button", { name: "Use free spin" });
+    const spin = page.getByRole("button", { name: automatic ? "Reveal awarded pack" : "Use free spin" });
     await spin.click();
     await expect(page.getByRole("status")).toContainText(
       "recover the same result",
@@ -90,7 +93,7 @@ for (const entriesOpen of [true, false]) {
     await spin.click();
     if (entriesOpen) {
       await expect(
-        page.getByText("You won a 3-card AFL Standard pack."),
+        page.getByText(automatic ? "You won a 3-card NFL Standard pack." : "You won a 3-card AFL Standard pack."),
       ).toBeVisible();
       await expect(spin).toBeDisabled();
     } else {
@@ -101,7 +104,7 @@ for (const entriesOpen of [true, false]) {
     }
     await expect(
       page.getByRole("link", { name: "Open My Packs" }),
-    ).toHaveAttribute("href", "/fantasy/cards?tab=packs&sport=afl&packs=mine");
+    ).toHaveAttribute("href", `/fantasy/cards?tab=packs&sport=${automatic ? "nfl" : "afl"}&packs=mine`);
     expect(sends).toBe(2);
   });
 }

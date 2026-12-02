@@ -24,8 +24,9 @@ export default async function FreeRewards() {
           </tr>)}
         </tbody>
       </table>
-      <p>Each spin is independent. Docked records its outcome when the referral qualifies. Choose your sport to collect your prize. The free Standard pack uses the same player pool, rarity chances and supply limits as a Standard pack of that size in the shop. Retrying a spin retrieves its original result. If supply is unavailable, the spin stays available for recovery.</p>
-      <p>When entries close, you can still collect an earned referral pack from Profile. View awarded packs in My Packs. These rewards carry no cash alternative. Existing account eligibility, recovery holds and Marketplace rules apply.</p>
+      <p>Each spin is independent. Docked records its outcome when the referral qualifies. The free Standard pack uses the same player pool, rarity chances and supply limits as a Standard pack of that size in the shop. Retrying retrieves the original result.</p>
+      <p>For the Round 1 promotion, Docked emails the winner and delivers the unopened pack to My Packs in the referrer’s preferred sport. <Link href="/rewards/round-one-2027">Round 1 rules and dates</Link>.</p>
+      <p>Earned rewards survive ordinary closing. These rewards carry no cash alternative. Existing account eligibility, recovery holds and Marketplace rules apply.</p>
       <h2>Referral privacy</h2>
       <p>Using a referral code is optional. Docked links the new account to the referring account and stores a keyed fingerprint of the verified mobile number to prevent repeat claims. The referrer sees their spin and pack result. Their rewards screen does not show their friend’s phone number or email address. Docked retains reward and card ownership records so it can resolve missing packs and duplicate claims.</p>
       <p>Ginty United Investments Pty Ltd · ABN 78 606 187 106 sponsors this promotion. Apple has no involvement in the promotion. For help with a referral or pack, email <a href="mailto:support@docked.com.au">support@docked.com.au</a>.</p>

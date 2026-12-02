@@ -101,6 +101,68 @@ export async function referralCampaignChecks(f: {
     "PASS empty campaign is closed; campaign table protected; legacy eligible referral can still vest",
   );
 
+  if (process.env.DOCKED_REFERRAL_AUTO_CHECK === "1") {
+    await admin`update private.referral_policy set enabled=false`;
+    await admin.begin(tx => tx.unsafe(readFileSync("supabase/migrations/20261127032823_round_one_referral_delivery.sql", "utf8")));
+    await admin`update private.referral_policy set enabled=true`;
+    const cutoff = "2027-03-21T13:00:00Z";
+    const version = "round-one-2027";
+    await assert.rejects(admin`insert into private.referral_campaigns(version,published_at,opens_at,closes_at,states,qualification_limit,rules_path)
+      values(${version},'2026-01-01','2026-01-02',${cutoff},array['WA'],100,'/rewards/round-one-2027')`);
+    await admin`insert into private.referral_campaigns(version,published_at,opens_at,closes_at,states,qualification_limit,rules_path)
+      values(${version},'2026-01-01','2026-01-02',${cutoff},array['NSW','QLD','TAS','VIC'],100,'/rewards/round-one-2027')`;
+    const [privs] = await admin`select has_function_privilege('anon','public.docked_round_one_mail(text,uuid)','EXECUTE') anon,
+      has_function_privilege('authenticated','commercial_billing.reserve_round_one_award(uuid,text,text)','EXECUTE') member,
+      has_table_privilege('docked_commercial_app','private.referral_round_one_awards','UPDATE') direct`;
+    assert.deepEqual({...privs}, {anon:false,member:false,direct:false});
+    const preferred = (m:Member, sport:string) => asMember(m, async tx =>
+      (await tx`select commercial_billing.round_one_panel(${versions.terms},${versions.privacy},${sport}) v`)[0].v);
+    const inviter = await createMember();
+    const invitation = await preferred(inviter, "nfl");
+    const entrant = await createMember();
+    const [stillOpen] = await admin`select clock_timestamp()<${cutoff}::timestamptz active`;
+    if (stillOpen.active) {
+      assert.ok(invitation.code);
+      assert.equal(await bind(entrant, invitation.code, version), true);
+      await confirm(entrant);
+    } else {
+      // Replay a historical qualification after its real campaign has closed.
+      await admin`insert into private.referral_codes(member,reward_sport) values(${inviter.id},'nfl') on conflict(member) do update set reward_sport='nfl'`;
+      await admin`insert into private.referral_signups(joined,sponsor,weights,campaign_version) values(${entrant.id},${inviter.id},array[5,3,1],${version})`;
+      await admin`insert into private.referral_spins(joined,phone_fingerprint) values(${entrant.id},uuid_send(gen_random_uuid()))`;
+    }
+    const [ticket] = await admin`select id from private.referral_spins where joined=${entrant.id}`;
+    await preferred(inviter, "afl");
+    await admin`insert into private.owner_customer_restrictions(user_id,restricted_at) values(${inviter.id},clock_timestamp())`;
+    await assert.rejects(f.ledger.deliverRoundOneReferral(ticket.id,versions));
+    await admin`delete from private.owner_customer_restrictions where user_id=${inviter.id}`;
+    const delivered = await Promise.all(Array.from({length:4},()=>f.ledger.deliverRoundOneReferral(ticket.id,versions)));
+    assert.equal(delivered.filter(Boolean).length,1);
+    const [p] = await admin`select member_id,opened_at,price,product from commercial_billing.packs where referral_spin_id=${ticket.id}`;
+    assert.equal(p.member_id,inviter.id);
+    assert.equal(p.product.sport,"nfl");
+    assert.equal(p.product.type,"STANDARD");
+    assert.equal(p.opened_at,null);
+    assert.equal(Number(p.price),0);
+    const [copies] = await admin`select count(*)::int n from commercial_billing.cards c where c.pack=${ticket.id} and c.owner_id=${inviter.id}
+      and exists(select from commercial_billing.ownership_events o where o.card=c.id and o.to_member=c.owner_id)`;
+    assert.equal(copies.n,p.product.cards);
+    const revealed = await preferred(inviter, "afl");
+    assert.equal(revealed.next.sport,"nfl");
+    const reveal = (m:Member) => asMember(m,async tx=>(await tx`select commercial_billing.reveal_round_one_pack(${ticket.id}) v`)[0].v);
+    assert.equal(await reveal(entrant),null);
+    assert.deepEqual(await reveal(inviter),await reveal(inviter));
+    assert.equal((await preferred(inviter, "afl")).next,null);
+    const fence=randomUUID();
+    const [mail]=await admin`select public.docked_round_one_mail('claim',${fence}) v`;
+    assert.equal(mail.v.email,inviter.id+"@pack-fixture.invalid");
+    assert.equal(mail.v.sport,"nfl");
+    assert.equal((await admin`select public.docked_round_one_mail('claim',${randomUUID()}) v`)[0].v,null);
+    await admin`select public.docked_round_one_mail('accepted',${fence})`;
+    assert.equal((await admin`select count(*)::int n from commercial_billing.round_one_pending()`)[0].n,0);
+    console.log("PASS approved Round 1 settings, eligibility hold, automatic unopened Standard pack, frozen sport, concurrent replay, custody, private reveal and single email dispatch fence");
+    return;
+  }
   // Use the database's own clock so this runs independently of machine time zone.
   await admin`insert into private.referral_campaigns(version,opens_at,closes_at,states,qualification_limit,rules_path,published_at)
     values('fixture-past-v1',clock_timestamp()-interval '6 days',clock_timestamp()-interval '5 days',array['NSW'],2,'/rewards/fixture-past-v1.pdf',clock_timestamp()-interval '7 days'),

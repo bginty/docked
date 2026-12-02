@@ -5,6 +5,15 @@ import {
 } from "@/core/referral-rewards";
 import { db } from "./db";
 
+export async function roundOneOpening(): Promise<string | null> {
+  try {
+    const [row] = await db()`select private.round_one_rules_opening() starts`;
+    return row?.starts ? new Date(row.starts).toISOString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function publicReferralCampaign(): Promise<ReferralCampaign | null> {
   if (!referralProgramEnabled()) return null;
   try {

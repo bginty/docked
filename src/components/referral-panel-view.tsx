@@ -44,7 +44,7 @@ export function ReferralPanelView({ sport }: { sport: PublicSport }) {
   const pending = useRef(false);
   useEffect(() => {
     const controller = new AbortController();
-    request<ReferralPanel>({ action: "panel" }, controller.signal)
+    request<ReferralPanel>({ action: "panel", sport }, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) setPanel(result);
       })
@@ -53,7 +53,7 @@ export function ReferralPanelView({ sport }: { sport: PublicSport }) {
           setNotice("Your referral rewards could not be loaded.");
       });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, sport]);
 
   if (!panel)
     return notice ? (
@@ -89,7 +89,9 @@ export function ReferralPanelView({ sport }: { sport: PublicSport }) {
     setNotice("");
     const ticket = panel.next;
     try {
-      const prize = await request<Prize>({
+      const prize = await request<Prize>(panel.automatic ? {
+        action: "reveal", spin: ticket.id,
+      } : {
         action: "spin",
         sport,
         spin: ticket.id,
@@ -134,6 +136,7 @@ export function ReferralPanelView({ sport }: { sport: PublicSport }) {
           {panel.code
             ? "Earn one free spin for each eligible referral that qualifies before the promotion closes. No purchase required."
             : "You can collect your earned referral packs here."}{" "}
+          {panel.automatic && panel.code && <>New invites earn packs for {sport.toUpperCase()}. </>}
           <Link href="/rewards">Referral rules and privacy</Link>
         </p>
       </header>
@@ -183,7 +186,7 @@ export function ReferralPanelView({ sport }: { sport: PublicSport }) {
             {panel.available} free {panel.available === 1 ? "spin" : "spins"}
           </strong>
           <p>
-            {sport.toUpperCase()}{" "}
+            {(panel.next?.sport ?? sport).toUpperCase()}{" "}
             {isStandardReferral(nextWeights) ? "Standard" : "Core"} packs
           </p>
           <p>
@@ -204,8 +207,9 @@ export function ReferralPanelView({ sport }: { sport: PublicSport }) {
             disabled={busy || !panel.next}
             onClick={spin}
           >
-            {busy ? "Spinning…" : "Use free spin"}
+            {busy ? "Spinning…" : panel.automatic ? "Reveal awarded pack" : "Use free spin"}
           </button>
+          {Boolean(panel.pending) && <p role="status">Your referral qualified. Your pack is being prepared.</p>}
         </div>
       </div>
       {lastPrize && (

@@ -1,12 +1,21 @@
-# Referral campaign decision sheet
+# First referral campaign, approved 27 November 2026
 
-Draft for the first campaign. Complete the Sydney opening and closing instants, eligible jurisdictions, maximum number of qualified referrals, promoter address, support process and applicable local conditions before publishing the dated rules. Match these to the campaign record. The existing customer-facing copy is under `/rewards`.
+| Setting | Owner decision |
+| --- | --- |
+| Promoter | Ginty United Investments Pty Ltd, ABN 78 606 187 106. Support contact: support@docked.com.au. |
+| Opening | Publish the rules and verify the release before announcing a future opening in Sydney time. An opening has not yet been set. |
+| Closing | Sunday 21 March 2027 at 11:59 pm Sydney time, or when the 100th referral qualifies, whichever comes first. Include the full final minute. The exclusive database cutoff is 22 March 2027 at 00:00 AEDT, equivalent to 21 March at 13:00 UTC. |
+| Locations | Referrer and new member must both be eligible Australian adults resident in NSW, Victoria, Queensland or Tasmania. WA, SA, ACT and NT are excluded. |
+| Cap and value | 100 qualifying referrals across the entire campaign. Each awards one free Standard pack. Indicative retail values are A$1, A$3 and A$7. Total retail prize value is at most A$700. |
+| Delivery | Notify the winner by email and automatically place the unopened pack in My Packs for their preferred eligible sport. No collection deadline on ordinary campaign closure. |
 
-**Promoter and eligibility.** Ginty United Investments Pty Ltd, ABN 78 606 187 106. Both members must be eligible adults in the participating jurisdictions. An existing member shares their personal code. A new member enters the code during signup and completes the required verification. A duplicate verified phone, self-referral, ineligible staff or restricted account cannot earn a second or substitute entry. A purchase is unnecessary. Invite friends who want the invitation.
+One eligible verified referral gives its sponsor one independent draw at qualification. Five of the nine equally likely outcomes award a single-card Standard pack, three award a three-card Standard pack and one awards a nine-card Standard pack. The first 100 qualifications in the campaign period count. An unfinished signup reserves no place. No purchase or deposit is required. A member does not need to be online for the draw, delivery or written notification. The spin can reveal the recorded award once delivered. Never draw again to recover a failed notification or reveal.
 
-**Award and delivery.** One verified qualifying referral earns its sponsor one spin. A signup alone reserves no place. The first eligible qualifications recorded while the campaign is open count up to the published limit. Each spin awards a free Standard pack in the chosen available sport. One card has probability 5/9, three cards 3/9 and nine cards 1/9. Prize sizes are drawn independently. Retrying retrieves the stored result. The member can collect the entitlement in Profile and open the pack in My Packs. Ordinary campaign closing preserves earned prizes. No cash alternative. Apple does not sponsor or administer this promotion.
+At entry disclose chronological draw order, state and age eligibility, exclusions, the published opening and closing times, odds and retail values, delivery, support and treatment of outstanding awards. Entry is optional. Each verified mobile may qualify once. Self-referrals, staff and restricted accounts are ineligible. A referrer receives only their own award details. No cash alternative. Apple does not sponsor or administer this promotion.
 
-**Value and support.** Confirm A$1/A$3/A$7 retail equivalents against current pack costs and available credit conversion before publication. A cap of 100 qualifying referrals, if selected, would commit up to 100 packs or A$700 in total. Supply and eligibility safeguards apply. Direct missing awards to support@docked.com.au. Identify the winner notification method, delivery deadlines, contact/address details and treatment of outstanding awards required in each selected jurisdiction. Publish only commitments the operator can meet.
+The 27 November Production read found the feature disabled, weights of 5/3/1 and zero prior attributed signups or spins. The staged campaign locks the available places during qualification. Its original manual redemption and authentication-email queue do not establish automatic pack delivery or winner-email acceptance. Reconcile every qualified referral against the pack and written notification. Track failed deliveries with support and preserve award and distribution records for three years after finalisation. Ordinary closure preserves awards.
+
+[NRL Round 1 dates](https://www.nrl.com/news/2026/11/18/knights-v-panthers-crossland-cleary-set-for-emotional-round-1-battle/) · [AFL fixture](https://www.afl.com.au/news/1636515/afl-2027-fixture-statement) · [Victoria’s conduct conditions](https://www.vgccc.vic.gov.au/for-community/community-and-charitable-fundraising/trade-promotion-lotteries/conducting-trade-promotion-lotteries)
 
 ## Filing review
 

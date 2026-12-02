@@ -5,7 +5,8 @@
   "crons": [
     { "path": "/api/store/google/scheduled", "schedule": "*/5 * * * *" },
     { "path": "/api/store/apple/scheduled", "schedule": "*/5 * * * *" },
-    { "path": "/api/locker-room/push-worker", "schedule": "* * * * *" }
+    { "path": "/api/locker-room/push-worker", "schedule": "* * * * *" },
+    { "path": "/api/rewards/referral-delivery", "schedule": "*/5 * * * *" }
   ],
   "buildCommand": "node scripts/guard-hosted-build.mjs && npm run build",
   "installCommand": "npm ci",

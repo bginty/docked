@@ -618,6 +618,23 @@ export class CommercialLedger {
       await tx`select commercial_billing.redeem_referral_spin(${spin}::uuid,${sport},${versions.terms},${versions.privacy}) result`;
     const prize = row.result;
     if (prize.standardPending !== true) return prize;
+    return this.allocateStandardReferral(tx, member, spin, sport, prize);
+  }
+  async deliverRoundOneReferral(spin: string, versions: { terms: string; privacy: string }) {
+    return this.sql.begin(async (raw) => {
+      const tx = raw as unknown as Sql;
+      const [row] = await tx`select commercial_billing.reserve_round_one_award(${spin}::uuid,${versions.terms},${versions.privacy}) result`;
+      if (!row.result) return false;
+      const prize = row.result;
+      const sport = z.enum(["afl", "nrl", "nfl"]).parse(prize.sport);
+      await this.allocateStandardReferral(tx, uuid.parse(prize.member), spin, sport, prize);
+      return true;
+    });
+  }
+  private async allocateStandardReferral(
+    tx: Sql, member: string, spin: string, sport: CommercialSport,
+    prize: { id: string; sport: string; count: number; type: string; slot: number },
+  ) {
     const size = z
       .union([z.literal(1), z.literal(3), z.literal(9)])
       .parse(prize.count);

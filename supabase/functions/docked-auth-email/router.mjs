@@ -5,6 +5,7 @@ import {
   productionRecipientAllowed,
 } from "./mail.mjs";
 import { queueJobs, queueRpc, drainOne } from "./queue.mjs";
+import { deliverReferralNotice } from "./referral.mjs";
 
 export function hookRouter(env, verify, suppliedRpc, fetcher = fetch) {
   const rpc = (...args) => (suppliedRpc ?? queueRpc(env, fetcher))(...args);
@@ -130,11 +131,16 @@ export function hookRouter(env, verify, suppliedRpc, fetcher = fetch) {
     send: async () => {
       // Four independent leases bound runtime to one provider timeout budget.
       // A failed/ambiguous job never triggers an automatic submission retry.
-      const outcomes = await Promise.allSettled(
-        Array.from({ length: 4 }, () =>
+      const jobs = Array.from({ length: 4 }, () =>
           drainOne({ env, mode: "production", rpc, fetcher }),
-        ),
       );
+      if (env.DOCKED_GRAPH_REFERRAL_NOTICES === "true") {
+        jobs.push(deliverReferralNotice(env, fetcher).then(state => ({state})).catch(() => {
+          console.error("referral_winner_email_requires_review");
+          return {state:"review"};
+        }));
+      }
+      const outcomes = await Promise.allSettled(jobs);
       return {
         states: outcomes.map((r) =>
           r.status === "fulfilled" ? r.value.state : "unconfirmed",
