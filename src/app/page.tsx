@@ -1,3 +1,5 @@
+import "./docked-home.css";
+import { headers } from "next/headers";
 import { environmentPresentation } from "@/server/presentation";
 import { phoneDeliveryReady } from "@/core/public-phone";
 import { PaidLaunchHome } from "@/components/paid-launch-home";
@@ -48,6 +50,7 @@ export default async function Home() {
   return (
     <>
       <script
+        nonce={(await headers()).get("x-docked-script-nonce") ?? undefined}
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({

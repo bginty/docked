@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./brand-theme.css";
+export const dynamic = "force-dynamic";
 import "./globals.css";
 import "./sports-visuals.css";
 import "./sports-experience.css";

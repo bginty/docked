@@ -9,6 +9,7 @@ import { assertDeploymentEnvironment } from "@/core/deployment-environment";
 import { retiredProductPath } from "@/core/retired-product";
 import { isolatedV30Transport } from "@/server/isolated-v30-transport";
 import { rejectedSessionCookies } from "@/core/rejected-session-cookies";
+import { documentScriptPolicy } from "@/core/document-script-policy";
 import { memberReturnPath } from "@/core/member-access-recovery";
 import {
   appleReviewOrigin,
@@ -17,6 +18,21 @@ import {
 } from "@/core/isolated-public-preview.mjs";
 import type { CookieOptions } from "@supabase/ssr";
 export async function proxy(request: NextRequest) {
+  const { nonce, policy } = documentScriptPolicy();
+  function forward() {
+    // Copy after any session refresh so Server Components see the new cookies.
+    const headers = new Headers(request.headers);
+    headers.set("Content-Security-Policy", policy);
+    headers.set("x-docked-script-nonce", nonce);
+    return NextResponse.next({ request: { headers } });
+  }
+  const response = await handleRequest(request, forward);
+  // An isolated hosted session carries the policy paired with its own HTML.
+  if (!response.headers.has("Content-Security-Policy"))
+    response.headers.set("Content-Security-Policy", policy);
+  return response;
+}
+async function handleRequest(request: NextRequest, forward: () => NextResponse) {
   const appleReview = firstPartyApplePreview(process.env);
   if (appleReview !== (request.nextUrl.origin === appleReviewOrigin))
     return new NextResponse(null, {
@@ -38,7 +54,7 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.pathname.startsWith("/brand/") ||
     request.nextUrl.pathname === "/favicon.ico"
   )
-    return NextResponse.next();
+    return forward();
   assertDeploymentEnvironment(process.env);
   if (
     (request.method === "GET" || request.method === "HEAD") &&
@@ -48,7 +64,7 @@ export async function proxy(request: NextRequest) {
     ].includes(request.nextUrl.pathname)
   ) {
     // Association and isolated startup metadata are read before a member signs in.
-    return NextResponse.next();
+    return forward();
   }
   if (retiredProductPath(request.nextUrl.pathname)) {
     const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
@@ -65,7 +81,7 @@ export async function proxy(request: NextRequest) {
           },
         );
   }
-  let response = NextResponse.next({ request });
+  let response = forward();
   if (
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
     !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -84,7 +100,7 @@ export async function proxy(request: NextRequest) {
         getAll: () => request.cookies.getAll(),
         setAll: (items) => {
           items.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = forward();
           items.forEach(({ name, value, options }) =>
             pendingCookies.set(name, {
               name,
@@ -169,7 +185,7 @@ export async function proxy(request: NextRequest) {
       );
       if (next) login.searchParams.set("next", next);
       response = NextResponse.redirect(login);
-    } else response = NextResponse.next({ request });
+    } else response = forward();
   }
   // Supabase can refresh/remove multiple chunks in separate callbacks. Preserve
   // every Set-Cookie, including on a redirect; never sign out other devices.
