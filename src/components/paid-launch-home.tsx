@@ -30,9 +30,10 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
         <FantasyHero />
         <div>
           <p className="eyebrow">NFL · AFL · NRL COLLECTIBLE CARDS</p>
-          <h1>Build your permanent card collection.</h1>
+          <h1>Docked Fantasy</h1>
           <p>
-            Discover player cards in Standard and Premium packs. Each limited
+            Collect AFL, NRL and NFL player cards and build your fantasy team.
+            Discover players in Standard and Premium packs. Each limited
             card has a permanent edition serial, with lifetime rarity limits
             that do not reset each season.
           </p>

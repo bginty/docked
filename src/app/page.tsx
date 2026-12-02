@@ -1,13 +1,39 @@
 import { environmentPresentation } from "@/server/presentation";
 import { phoneDeliveryReady } from "@/core/public-phone";
 import { PaidLaunchHome } from "@/components/paid-launch-home";
+import type { Metadata } from "next";
+import { fantasyAssets } from "@/brand/fantasy-assets";
+import { publicOrigin, publicSearchEnabled } from "@/server/public-search";
 
 export const dynamic = "force-dynamic";
-export const metadata = {
-  title: "Docked Fantasy – AFL, NRL and NFL collectible cards",
-  itunes: { appId: "6838915065" },
-  alternates: { canonical: "/" },
-};
+const title = "Docked Fantasy – AFL, NRL and NFL collectible cards";
+const description =
+  "Collect AFL, NRL and NFL player cards, build your fantasy team and trade eligible cards with other members. Play Docked Fantasy on the web, iPhone and Android.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const index = await publicSearchEnabled();
+  return {
+    title: { absolute: title },
+    description,
+    itunes: { appId: "6838915065" },
+    alternates: { canonical: publicOrigin + "/" },
+    robots: { index, follow: index },
+    openGraph: {
+      type: "website",
+      siteName: "Docked Fantasy",
+      title,
+      description,
+      url: publicOrigin,
+      images: [fantasyAssets.social],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [fantasyAssets.social],
+    },
+  };
+}
 
 export default async function Home() {
   // Same request-cached registration projection as signup; this controls a link,
@@ -19,5 +45,21 @@ export default async function Home() {
     environment.commercialSurface &&
     process.env.DOCKED_COMMERCIAL_CHECKOUT === "true" &&
     phoneDeliveryReady();
-  return <PaidLaunchHome canRegister={canRegister} />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "Docked Fantasy",
+            alternateName: "Docked",
+            url: publicOrigin + "/",
+          }),
+        }}
+      />
+      <PaidLaunchHome canRegister={canRegister} />
+    </>
+  );
 }
