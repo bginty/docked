@@ -70,14 +70,20 @@
   .dh-header nav { gap:12px; font-size:.82rem; }
   .dh-desktop-link { display:none; }
   .dh-header .dh-download { padding:7px 10px; }
-  .dh-hero-inner { grid-template-columns:1fr 1fr; padding-block:1.5rem 1.2rem; row-gap:12px; }
+  .dh-hero-inner { grid-template-columns:45% 55%; padding-block:1.5rem 1.2rem; row-gap:12px; }
   .dh-copy { display:contents; }
-  .dh-copy h1 { grid-column:1; grid-row:1; font-size:clamp(2.15rem,7.5vw,3.7rem); align-self:center; z-index:1; }
-  .dh-product { grid-column:2; grid-row:1; align-self:center; width:110%; aspect-ratio:.98; }
+  .docked-home .dh-copy h1 { grid-column:1; grid-row:1; font-size:clamp(1.65rem,7vw,2.9rem); align-self:center; z-index:1; }
+  .dh-product { grid-column:2; grid-row:1; align-self:center; width:100%; aspect-ratio:.98; }
   .dh-phone { width:45%; right:5%; top:0; }
   .dh-card { width:42%; left:19%; bottom:6%; }
   .dh-card:first-child { left:-2%; bottom:6%; }
   .dh-card:nth-child(2) { left:5%; bottom:7%; }
+  .docked-home .dh-card .collectible-position { font-size:6cqi; }
+  .docked-home .dh-card .collectible-given { font-size:4.7cqi; }
+  .docked-home .dh-card .collectible-city,.docked-home .dh-card .collectible-serial { font-size:3.4cqi; }
+  .docked-home .dh-card .collectible-brand { display:block; }
+  .docked-home .dh-card .collectible-top .rarity-badge { font-size:4cqi; border-width:.3cqi; }
+  .docked-home .dh-card .collectible-top .rarity-badge-name { font-size:1em; }
   .dh-copy > p { grid-column:1/-1; margin:0; max-width:none; font-size:.95rem; }
   .dh-copy > .dh-button { grid-column:1/-1; justify-self:start; }
   .dh-stores { grid-column:1/-1; margin:0; }
