@@ -216,11 +216,13 @@ export function WithdrawalDocumentForm({
   if (receipt)
     return (
       <div role="status">
-        <h2>Documents received</h2>
+        <h2>Pending verification</h2>
         <p>
-          Your case is ready for manual review. Keep this reference for support.
+          Documents received. Docked is reviewing your identity and bank
+          account.
         </p>
         <p>{receipt}</p>
+        <a href="/profile/identity-verification">Check verification status</a>
       </div>
     );
   return (

@@ -55,6 +55,18 @@ export default async function Page({
           )}
           {current && (
             <div role="status">
+              <h2>
+                {
+                  {
+                    pending: "Pending verification",
+                    verified: "Verification approved",
+                    identity_declined: "Identity verification declined",
+                    bank_declined: "Bank verification declined",
+                    expired: "Submission expired",
+                    withdrawn: "Submission withdrawn",
+                  }[current.state]
+                }
+              </h2>
               <p>
                 {
                   {
@@ -72,6 +84,9 @@ export default async function Page({
                 }
               </p>
               <p>Case reference {current.caseId}</p>
+              {current.state === "pending" && (
+                <a href="/profile/identity-verification">Refresh status</a>
+              )}
               {current.state === "pending" && (
                 <details>
                   <summary>Withdraw this submission</summary>
