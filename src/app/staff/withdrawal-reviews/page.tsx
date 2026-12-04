@@ -3,29 +3,35 @@ import { identity } from "@/server/auth";
 import { withdrawalReviews } from "@/server/withdrawal-reviews";
 import { AppShell } from "@/components/app-shell";
 import { decideCase } from "./review-action";
+import { z } from "zod";
 
 export const dynamic = "force-dynamic";
-const returnPath = "%2Fstaff%2Fwithdrawal-reviews";
 
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ result?: string }>;
+  searchParams: Promise<{ result?: string; case?: string }>;
 }) {
+  const { result, case: ticket } = await searchParams;
+  if (ticket && !z.string().uuid().safeParse(ticket).success) notFound();
+  const returnPath = encodeURIComponent(
+    "/staff/withdrawal-reviews" + (ticket ? "?case=" + ticket : ""),
+  );
   const who = await identity();
   if (!who) redirect("/app/login?next=" + returnPath);
   if (who.aal !== "aal2") redirect("/mfa?next=" + returnPath);
-  const cases = await withdrawalReviews().catch((error: unknown) => {
-    if (
-      error &&
-      typeof error === "object" &&
-      "code" in error &&
-      error.code === "42501"
-    )
-      notFound();
-    throw error;
-  });
-  const { result } = await searchParams;
+  const cases = await withdrawalReviews(undefined, ticket).catch(
+    (error: unknown) => {
+      if (
+        error &&
+        typeof error === "object" &&
+        "code" in error &&
+        error.code === "42501"
+      )
+        notFound();
+      throw error;
+    },
+  );
   return (
     <AppShell authenticated>
       <section className="identity-page">
@@ -37,16 +43,47 @@ export default async function Page({
             trying again.
           </p>
         )}
-        {cases.length === 0 && <p>You have no cases to review.</p>}
+        {cases.length === 0 && (
+          <p>
+            {ticket
+              ? "This case is no longer awaiting your review."
+              : "You have no cases to review."}
+          </p>
+        )}
+        {ticket && <a href="/staff/withdrawal-reviews">All assigned cases</a>}
         {cases.map((c) => (
-          <article key={c.case_id}>
+          <article key={c.case_id} id={c.case_id}>
             <h2>Account ending {c.mask.slice(-4)}</h2>
             <p>Support case {c.case_id}</p>
             <dl>
               <dt>Identity evidence reference</dt>
-              <dd>{c.identity_file}</dd>
+              <dd>
+                {c.uploaded ? (
+                  <a
+                    href={`/staff/withdrawal-reviews/${c.case_id}/identity`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open identity evidence
+                  </a>
+                ) : (
+                  c.identity_file
+                )}
+              </dd>
               <dt>Bank ownership evidence reference</dt>
-              <dd>{c.beneficiary_file}</dd>
+              <dd>
+                {c.uploaded ? (
+                  <a
+                    href={`/staff/withdrawal-reviews/${c.case_id}/bank`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open bank evidence
+                  </a>
+                ) : (
+                  c.beneficiary_file
+                )}
+              </dd>
             </dl>
             <form action={decideCase}>
               <input type="hidden" name="caseId" value={c.case_id} />

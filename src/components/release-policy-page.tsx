@@ -31,7 +31,10 @@ export function ReleasePolicyPage({
       ? document.date
       : policies.date;
   return (
-    <article className="page narrow release-policy" aria-labelledby="policy-title">
+    <article
+      className="page narrow release-policy"
+      aria-labelledby="policy-title"
+    >
       <p className="eyebrow">Docked policies</p>
       <h1 id="policy-title">{document.title}</h1>
       <p>{document.status}</p>
@@ -60,31 +63,38 @@ export function ReleasePolicyPage({
       {apple && (id === "privacy" || id === "refund-policy") && (
         <ApplePurchaseNotice document={id} />
       )}
-      {document.sections.filter((section) =>
-        !apple || !replacedAppleSections[id]?.includes(section.title),
-      ).map((section) => (
-        <section key={section.title}>
-          <h2>
-            {privateOffers &&
-            id === "commercial-policy" &&
-            section.title === "Packs and marketplace"
-              ? "Packs and public marketplace listings"
-              : section.title}
-          </h2>
-          {section.text.split("\n\n").map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </section>
-      ))}
+      {document.sections
+        .filter(
+          (section) =>
+            !apple || !replacedAppleSections[id]?.includes(section.title),
+        )
+        .map((section) => (
+          <section key={section.title}>
+            <h2>
+              {privateOffers &&
+              id === "commercial-policy" &&
+              section.title === "Packs and marketplace"
+                ? "Packs and public marketplace listings"
+                : section.title}
+            </h2>
+            {section.text.split("\n\n").map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </section>
+        ))}
       {id === "privacy" && (
         <section>
           <h2>Giveaway and promotional notifications</h2>
           <p>
-            If you choose giveaway alerts, Docked records your choice on your account
-            and uses your registered device or browser push token to send Docked
-            giveaways and promotional offers. Apple, Google or your browser’s push
-            service delivers the notification. You can withdraw this permission at
-            any time in <Link href="/fantasy/social?settings=alerts">Locker Room preferences</Link>.
+            If you choose giveaway alerts, Docked records your choice on your
+            account and uses your registered device or browser push token to
+            send Docked giveaways and promotional offers. Apple, Google or your
+            browser’s push service delivers the notification. You can withdraw
+            this permission at any time in{" "}
+            <Link href="/fantasy/social?settings=alerts">
+              Locker Room preferences
+            </Link>
+            .
           </p>
         </section>
       )}
@@ -128,6 +138,27 @@ export function ReleasePolicyPage({
           <p>
             Completed purchases are recorded separately in transaction history.
             See the retention notice for financial records and support reports.
+          </p>
+        </section>
+      )}
+      {id === "privacy" && (
+        <section>
+          <h2>Withdrawal verification uploads</h2>
+          <p>
+            If you use the withdrawal verification form, Docked collects the
+            account holder name, BSB, account number and images you submit to
+            check identity and bank ownership. Use the signed-in form for
+            documents. Support receives a case reference and a link requiring
+            reviewer sign-in and two-factor authentication.
+          </p>
+          <p>
+            Docked encrypts the working copies in its Australian database and
+            logs reviewer access. Images are removed from active storage after
+            the review or when the upload expires, subject to documented holds.
+            The form shows the time allowed for an unfinished review. Backups
+            expire under the retention notice. Docked keeps the decision and
+            necessary verified payment details separately. Contact
+            support@docked.com.au for access or correction.
           </p>
         </section>
       )}
