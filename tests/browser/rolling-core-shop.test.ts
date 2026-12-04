@@ -281,7 +281,7 @@ for (const delayedRetry of [false, true])
       }
       await page
         .getByRole("button", {
-          name: delayedRetry ? "Open saved AFL pack" : "Open saved pack",
+          name: delayedRetry ? "Open saved Footy pack" : "Open saved pack",
         })
         .click();
       await page
