@@ -112,10 +112,11 @@ export async function loungeHistory(
         await tx`select private.deliver_lounge_pulls()`;
       const [preferences] = await tx<
         LoungePreferences[]
-      >`select guidelines, announcement, replies, rare_pulls, community,
+      >`select guidelines, announcement, replies, rare_pulls, community, company_alerts,
           giveaway_opt_in_at is not null as giveaways from private.lounge_preferences where profile_id=${profile}`;
       const rows = await tx<LoungeMessage[]>`
       select m.id,m.channel,m.announcement,m.important,
+        case when not m.important and not m.announcement and not m.as_docked then p.handle end as handle,
         case when m.as_docked then 'Docked' when m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named') then 'DOCKED' else p.display_name end as "displayName",
         case when m.as_docked or (m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named')) then ${officialProfileId}::uuid else p.id end as "profileId",
         (m.as_docked and m.author_id=${profile}) as "ownOfficialPost",
@@ -148,6 +149,7 @@ export const loungePreferencesInput = z.strictObject({
   replies: z.boolean(),
   rarePulls: z.boolean(),
   community: z.boolean(),
+  companyAlerts: z.boolean().optional(),
   giveaways: z.boolean().optional(),
 });
 export async function saveLoungePreferences(input: unknown) {
@@ -162,6 +164,8 @@ export async function saveLoungePreferences(input: unknown) {
       values (${id},${p.guidelines},${p.announcement},${p.replies},${p.rarePulls},${p.community})
       on conflict(profile_id) do update set guidelines=excluded.guidelines,announcement=excluded.announcement,
       replies=excluded.replies,rare_pulls=excluded.rare_pulls,community=excluded.community`;
+      if (p.companyAlerts !== undefined)
+        await tx`update private.lounge_preferences set company_alerts=${p.companyAlerts} where profile_id=${id}`;
       if (p.giveaways !== undefined) {
         await tx`update private.lounge_preferences
           set giveaway_opt_in_at=case when ${p.giveaways} then coalesce(giveaway_opt_in_at,now()) end

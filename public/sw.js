@@ -88,8 +88,9 @@ self.addEventListener("push", (event) => {
           "#message-" +
           data.message;
         const giveaway = data.giveaway === true;
-        await self.registration.showNotification(giveaway ? "Docked giveaways & offers" : "The Locker Room", {
-          body: giveaway ? "Open the Main Lounge to see the latest offer." : "You have a Lounge update.",
+        const company = data.category === "community";
+        await self.registration.showNotification(giveaway ? "Docked giveaways & offers" : company ? "Docked company announcement" : "The Locker Room", {
+          body: giveaway ? "Open the Main Lounge to see the latest offer." : company ? "Open the Main Lounge to read the update." : data.category === "mention" ? "You were mentioned in the Lounge." : "You have a Lounge update.",
           tag: "lounge-" + data.id,
           data: { href },
         });

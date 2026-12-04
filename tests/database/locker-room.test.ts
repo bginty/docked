@@ -179,6 +179,39 @@ test("Lounge migration: verified member admission, consent, ownership of message
     );
     for (const job of jobs)
       await d.q("select private.finish_lounge_push($1,$2,'expired')", [job.id, job.lease]);
+    // Follow the two-member flow through posting, inbox, push worker, opt-out and moderation.
+    await login(d.user);
+    await register(apns,"enable");
+    await login(d.other);
+    const tag = "qa"+d.user.replaceAll("-","").slice(0,14);
+    const tagged = async (body:string, parent:string|null=null) => (await d.q(
+      "insert into private.lounge_messages(channel,author_id,request_id,body,reply_to) values('main',$1,$2,$3,$4) returning id",
+      [ids[1],randomUUID(),body,parent]))[0].id;
+    const msg=await tagged("Hi @"+tag.toUpperCase()+" and @"+tag+"!");
+    const plain=await tagged("mail@"+tag+".example");
+    const both=await tagged("Thanks @"+tag,mid);
+    const broadcastKey=randomUUID();
+    const broadcast=async()=> (await d.q("select private.lounge_community_notice($1,'Service update',false) r",[broadcastKey]))[0].r;
+    const company=await broadcast();
+    assert.equal(company.members,1);
+    assert.equal(company.devices,1);
+    assert.deepEqual(await broadcast(),company);
+    await d.pg.exec("reset role");
+    const inbox=async(id:string)=>d.q("select recipient_id,href from private.social_notifications where lounge_message_id=$1",[id]);
+    assert.deepEqual(await inbox(msg),[{recipient_id:ids[0],href:"/fantasy/social?channel=main&focus="+msg}]);
+    assert.deepEqual(await inbox(company.id),[{recipient_id:ids[0],href:"/fantasy/social?channel=main&focus="+company.id}]);
+    assert.deepEqual(await inbox(plain),[]);
+    assert.deepEqual((await d.q("select category from private.lounge_deliveries where message=$1",[both])).map(r=>r.category),["reply"]);
+    await d.pg.exec("set role docked_lounge_push");
+    const alerts=await d.q("select id,lease,category,message from private.claim_lounge_notifications(true)");
+    assert(alerts.some(r=>r.message===msg && r.category==="mention"));
+    assert(alerts.some(r=>r.message===company.id && r.category==="community"));
+    for(const alert of alerts) await d.q("select private.finish_lounge_push($1,$2,'sent')",[alert.id,alert.lease]);
+    await d.pg.exec("reset role");
+    await d.q("update private.lounge_messages set removed_at=now() where id=$1",[msg]);
+    assert.deepEqual(await inbox(msg),[]);
+    await login(d.user);
+    await register(apns,"disable");
     await login(d.other);
     await d.q("update private.lounge_preferences set replies=true where profile_id=$1", [ids[1]]);
     assert.equal((await register(fcm, "enable"))[0].enabled, true);
@@ -194,7 +227,7 @@ test("Lounge migration: verified member admission, consent, ownership of message
     );
     await checkLoungePulls(d, ids[0]);
     await login(d.user);
-    await d.q("update private.lounge_preferences set replies=false where profile_id=$1", [ids[0]]);
+    await d.q("update private.lounge_preferences set replies=false,company_alerts=false where profile_id=$1", [ids[0]]);
     const notice = (key: string, giveaway: boolean) => d.q(
       "select private.lounge_community_notice($1,'Pack giveaway',$2) result", [key, giveaway]);
     await assert.rejects(notice(randomUUID(), true), /Owner MFA/);

@@ -43,7 +43,7 @@ export async function GET(req: Request) {
         try {
           const device = readNativeEndpoint(j.endpoint);
           const giveaway = j.category === "giveaway";
-          if (device) outcome = await sendNativeLoungeAlert(device, {channel:j.channel,message:j.message}, giveaway);
+          if (device) outcome = await sendNativeLoungeAlert(device, {channel:j.channel,message:j.message}, j.category);
           else if (!safePushEndpoint(j.endpoint)) outcome = "expired";
           else if (subject && publicKey && privateKey) {
             await webpush.sendNotification(
@@ -51,6 +51,7 @@ export async function GET(req: Request) {
               JSON.stringify({
                 kind: "lounge",
                 giveaway,
+                category: j.category,
                 id: j.id,
                 channel: j.channel,
                 message: j.message,

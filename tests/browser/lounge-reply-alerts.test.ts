@@ -148,13 +148,13 @@ for (const scenario of ["allow", "already allowed", "decline", "opt out", "unava
           json: {apns: platform === "ios", fcm: platform === "android" && scenario !== "unavailable"},
         });
         const {action} = request.postDataJSON();
-        if (action === "enable") enabled.push(prefs?.replies === true || prefs?.giveaways === true);
+        if (action === "enable") enabled.push(prefs?.replies === true || prefs?.company_alerts === true || prefs?.giveaways === true);
         return route.fulfill({json: {enabled: enabled.length > 0}});
       }
       if (pathname === "/api/locker-room") {
         if (request.method() === "POST") {
           const {action, input} = request.postDataJSON();
-          if (action === "preferences") prefs = input;
+          if (action === "preferences") prefs = {...input,company_alerts:input.companyAlerts};
           return route.fulfill({json: {ok: true}});
         }
         return route.fulfill({json: {viewer: "fixture", preferences: prefs, messages: [], more: false, unread: []}});
@@ -169,6 +169,7 @@ for (const scenario of ["allow", "already allowed", "decline", "opt out", "unava
     const giveaways = page.getByLabel(/Notify me about giveaways/);
     await expect(giveaways).not.toBeChecked();
     if (scenario === "opt out" || scenario === "giveaways only") await replies.uncheck();
+    if (scenario === "opt out" || scenario === "giveaways only") await page.getByLabel("Send me push alerts for company announcements").uncheck();
     if (scenario === "giveaways only") await giveaways.check();
     await page.getByLabel("I accept the Lounge community guidelines.").check();
     await page.getByRole("button", {name: "Join the Lounge"}).click();
@@ -272,6 +273,14 @@ test("a background browser push shows one private Lounge notification linked to 
       title: "Docked giveaways & offers", body: "Open the Main Lounge to see the latest offer.",
       url: `/fantasy/social?channel=main&focus=${message}#message-${message}`, tag: "lounge-" + giveawayId,
     });
+    for (const [category,title,body] of [
+      ["mention","The Locker Room","You were mentioned in the Lounge."],
+      ["community","Docked company announcement","Open the Main Lounge to read the update."],
+    ]) {
+      const alertId = crypto.randomUUID();
+      await client.send("ServiceWorker.deliverPushMessage",{...push,data:JSON.stringify({kind:"lounge",id:alertId,message,channel:"main",category})});
+      await expect.poll(notifications).toContainEqual({title,body,url:`/fantasy/social?channel=main&focus=${message}#message-${message}`,tag:"lounge-"+alertId});
+    }
   } finally {
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));

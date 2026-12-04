@@ -15,6 +15,7 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
     announcement: false,
     channel: "main",
     displayName: ["Mika", "River", "Scout", "River"][i],
+    handle: ["mika","river","scout","river"][i],
     profileId: ["member-a", "second", "member-c", "second"][i],
     created: new Date(+now - seconds * 1000).toISOString(),
     body: [
@@ -114,6 +115,9 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
   ).toBeVisible();
   await expect(page.getByRole("link", { name: /AFL/ })).toContainText("●");
   await expect(page.getByRole("link", { name: /NBA/ })).toHaveCount(0);
+  await page.getByRole("textbox").fill("Hello @ri");
+  await page.getByRole("button",{name:"@river",exact:true}).click();
+  await expect(page.getByRole("textbox")).toHaveValue("Hello @river ");
   await page.getByRole("textbox").fill("First pull!");
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await expect(page.locator("article").last()).toContainText("First pull!");

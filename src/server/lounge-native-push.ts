@@ -23,9 +23,9 @@ let googleToken: (() => Promise<string>) | undefined;
 async function sendAndroid(
   token: string,
   target: ReplyTarget,
-  giveaway: boolean,
+  category: string,
 ): Promise<Outcome> {
-  const { title, body, kind } = loungePushCopy(giveaway);
+  const { title, body, kind } = loungePushCopy(category);
   googleToken ??= googlePlayOAuth(
     sender,
     process.env.LOUNGE_FCM_PRIVATE_KEY!.replaceAll("\\n", "\n"),
@@ -79,8 +79,8 @@ function appleAuthorization() {
   };
   return appleToken.value;
 }
-function sendApple(device: string, target: ReplyTarget, giveaway: boolean): Promise<Outcome> {
-  const { title, body, kind } = loungePushCopy(giveaway);
+function sendApple(device: string, target: ReplyTarget, category: string): Promise<Outcome> {
+  const { title, body, kind } = loungePushCopy(category);
   const authorization = appleAuthorization();
   return new Promise((resolve) => {
     const session = connect("https://api.push.apple.com");
@@ -139,10 +139,10 @@ function sendApple(device: string, target: ReplyTarget, giveaway: boolean): Prom
 export async function sendNativeLoungeAlert(
   device: NativeRegistration,
   target: ReplyTarget,
-  giveaway: boolean,
+  category: string,
 ): Promise<Outcome> {
   if (!nativeSenderReady(device.provider)) return "retry";
   return device.provider === "apns"
-    ? sendApple(device.token, target, giveaway)
-    : sendAndroid(device.token, target, giveaway);
+    ? sendApple(device.token, target, category)
+    : sendAndroid(device.token, target, category);
 }

@@ -116,6 +116,7 @@ type Preferences = {
   replies: boolean;
   rare_pulls: boolean;
   community: boolean;
+  company_alerts?: boolean;
   giveaways?: boolean;
 };
 type Page = {
@@ -189,6 +190,9 @@ export function LockerRoom({
   const selected = rows.find((m) => m.id === selectedId);
   const sheet = useRef<HTMLDialogElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
+  const tag = /(?:^|\s)@([a-z0-9_]*)$/i.exec(body);
+  const recentHandles = tag ? [...new Set(rows.filter(m => m.profileId !== initial.viewer)
+    .map(m => m.handle).filter((h): h is string => !!h && h.startsWith(tag[1].toLowerCase())))].slice(0, 5) : [];
   useEffect(() => {
     if (selected && !sheet.current?.open) sheet.current?.showModal();
     if (!selected && sheet.current?.open) sheet.current.close();
@@ -455,12 +459,14 @@ export function LockerRoom({
             onSubmit={(e) => {
               e.preventDefault();
               const replies = new FormData(e.currentTarget).has("replies");
+              const companyAlerts = new FormData(e.currentTarget).has("companyAlerts");
               const giveaways = giveawayChange ?? prefs?.giveaways ?? false;
               void run(async () => {
                 await command("preferences", {
                   guidelines: loungeGuidelines,
                   announcement,
                   replies,
+                  companyAlerts,
                   rarePulls: prefs?.rare_pulls ?? false,
                   community: prefs?.community ?? false,
                   ...(giveawayChange === null ? {} : { giveaways }),
@@ -469,6 +475,7 @@ export function LockerRoom({
                   guidelines: loungeGuidelines,
                   announcement,
                   replies,
+                  company_alerts: companyAlerts,
                   rare_pulls: prefs?.rare_pulls ?? false,
                   community: prefs?.community ?? false,
                   giveaways,
@@ -479,7 +486,7 @@ export function LockerRoom({
                   returnToMessage.current = null;
                 }
                 refresh.current();
-                if (native && ((replies && !prefs?.replies) || (giveawayChange === true && !prefs?.giveaways))) {
+                if (native && ((replies && !prefs?.replies) || (companyAlerts && !prefs?.company_alerts) || (giveawayChange === true && !prefs?.giveaways))) {
                   try {
                     await enableNativeLoungeAlerts();
                   } catch (error) {
@@ -487,7 +494,7 @@ export function LockerRoom({
                     throw error;
                   }
                 }
-                setOptions(!native && (replies || giveaways));
+                setOptions(!native && (replies || companyAlerts || giveaways));
               });
             }}
           >
@@ -525,7 +532,11 @@ export function LockerRoom({
                 name="replies"
                 defaultChecked={prefs?.replies ?? true}
               />
-              Notify me when someone replies to my message
+              Notify me when someone replies to my message or @mentions me
+            </label>
+            <label>
+              <input type="checkbox" name="companyAlerts" defaultChecked={prefs?.company_alerts ?? true} />
+              Send me push alerts for company announcements
             </label>
             <label>
               <input type="checkbox" checked={giveawayChange ?? prefs?.giveaways ?? false}
@@ -534,10 +545,10 @@ export function LockerRoom({
             </label>
             {joined && <button disabled={pending || !agreed}>Save preferences</button>}
           </form>
-            {prefs && (native ? <NativeLoungeAlerts allowEnable={prefs.replies || !!prefs.giveaways} /> : (
+            {prefs && (native ? <NativeLoungeAlerts allowEnable={prefs.replies || !!prefs.company_alerts || !!prefs.giveaways} /> : (
             <WebPushSettings
               lounge
-              allowEnable={prefs.replies || !!prefs.giveaways || prefs.rare_pulls || prefs.community}
+              allowEnable={prefs.replies || !!prefs.company_alerts || !!prefs.giveaways || prefs.rare_pulls || prefs.community}
               />
             ))}
         </section>
@@ -791,6 +802,16 @@ export function LockerRoom({
           {newMessages ? "New messages ↓" : "Latest messages"}
         </button>
       )}
+      {joined && recentHandles.length > 0 && <div className={styles.mentionChoices} aria-label="Suggested members">
+        {recentHandles.map(handle => <button key={handle} type="button" onClick={() => {
+          const value = body.slice(0, body.lastIndexOf("@")) + "@" + handle + " ";
+          if (value.length > 500) return;
+          channelDrafts.set(channel, value);
+          setBody(value);
+          clearDraftKey();
+          composer.current?.focus();
+        }}>@{handle}</button>)}
+      </div>}
       <form
         className={styles.composer}
         onSubmit={(e) => {
@@ -891,7 +912,7 @@ export function LockerRoom({
           <span className={styles.srOnly}>Message {channels[channel]}</span>
           <textarea
             ref={composer}
-            placeholder="Type a message…"
+            placeholder="Message or @mention a member…"
             rows={1}
             value={body}
             maxLength={500}

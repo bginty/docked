@@ -91,7 +91,7 @@ export function NativeBridge() {
     if (Capacitor.isPluginAvailable("PushNotifications")) {
       void import("@capacitor/push-notifications").then(({PushNotifications}) =>
         listeners.track(PushNotifications.addListener("pushNotificationActionPerformed", action => {
-          if (alive && ["lounge-reply", "lounge-giveaway"].includes(action.notification.data?.kind)) router.push(nativeReplyHref(action.notification.data));
+          if (alive && ["lounge-reply", "lounge-giveaway", "lounge-mention", "lounge-community"].includes(action.notification.data?.kind)) router.push(nativeReplyHref(action.notification.data));
         }))
       ).catch(() => {});
       const registerDevice = () => { void import("./native-lounge-alerts").then(m => m.refreshNativeLoungeDevice()).catch(() => {}); };

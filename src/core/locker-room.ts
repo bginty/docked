@@ -49,6 +49,7 @@ export type LoungeMessage = {
   important?: boolean;
   channel: LoungeChannel;
   displayName: string;
+  handle?: string | null;
   profileId: string;
   ownOfficialPost?: boolean;
   created: string;
@@ -76,5 +77,6 @@ export type LoungePreferences = {
   replies: boolean;
   rare_pulls: boolean;
   community: boolean;
+  company_alerts?: boolean;
   giveaways: boolean;
 };

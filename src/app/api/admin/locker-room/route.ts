@@ -40,8 +40,7 @@ async function review(request?: Request) {
       if (!command)
         return (await tx`select private.lounge_review() result`)[0].result;
       if (command.action === "announce") {
-        if (command.giveaway) return (await tx`select private.lounge_community_notice(${command.key},${command.body},true) result`)[0].result;
-        return (await tx`select private.lounge_community_notice(${command.key},${command.body}) result`)[0].result;
+        return (await tx`select private.lounge_community_notice(${command.key},${command.body},${command.giveaway ?? false}) result`)[0].result;
       }
       const c = command;
       return (

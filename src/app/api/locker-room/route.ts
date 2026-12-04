@@ -23,6 +23,8 @@ const reply = (value: unknown, status = 200) =>
 function failure(error: unknown) {
   const message = error instanceof Error ? error.message : "";
   const kind = memberAccessFailure(error);
+  if (message === "Mention up to five members per message")
+    return reply({ error: message }, 400);
   if (message === "Docked identity unavailable")
     return reply({ error: "Your account cannot post or react as Docked." }, 403);
   if (message === "Lounge closed")

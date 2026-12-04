@@ -497,3 +497,9 @@
     min-height: 3rem;
   }
 }
+.mentionChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  padding: .4rem .75rem;
+}
