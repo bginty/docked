@@ -1,11 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import { Capacitor } from "@capacitor/core";
+import { LoungeNotificationSwitch } from "./lounge-notification-switch";
 export function WebPushSettings({
   lounge = false,
   allowEnable = true,
-}: { lounge?: boolean; allowEnable?: boolean } = {}) {
+  ensureCategories,
+}: { lounge?: boolean; allowEnable?: boolean; ensureCategories?: () => Promise<void> } = {}) {
   const endpoint = lounge ? "/api/locker-room/push" : "/api/notifications/push";
   const [config, setConfig] = useState<{
       available: boolean;
@@ -13,9 +15,12 @@ export function WebPushSettings({
     } | null>(null),
     [message, setMessage] = useState("Checking push availability…"),
     [busy, setBusy] = useState(false),
+    [checking, setChecking] = useState(true),
     [enabled, setEnabled] = useState(false),
     [androidHandoff, setAndroidHandoff] = useState(false),
     [supported, setSupported] = useState(false);
+  const changing = useRef(false);
+  const sequence = useRef(0);
   useEffect(() => {
     let active = true;
     const android =
@@ -30,21 +35,28 @@ export function WebPushSettings({
       "Notification" in window;
     setSupported(supported);
     if (!supported && !android) {
+      setChecking(false);
       setMessage(
-        "Push is not supported in this browser. On iPhone or iPad, add Docked to your Home Screen and open it there. In-app notifications remain available.",
+        lounge
+          ? "For phone alerts, open the Docked app or use a browser that supports notifications."
+          : "Push is not supported in this browser. On iPhone or iPad, add Docked to your Home Screen and open it there. In-app notifications remain available.",
       );
       return;
     }
-    void boundedFetch(endpoint)
+    function check() {
+      if (changing.current) return;
+      const id = ++sequence.current;
+      const current = () => active && id === sequence.current;
+      void boundedFetch(endpoint)
       .then(async (r) => {
         if (!r.ok) throw Error();
         const c = await r.json();
-        if (!active) return;
+        if (!current()) return;
         setConfig(c);
         setMessage(
           lounge
             ? c.available
-              ? "Enable the Lounge categories you selected on this device."
+              ? ""
               : "Lounge push delivery is unavailable on this deployment."
             : c.available
               ? "Enable card-sale alerts on this device. Permission is requested only when you choose Enable."
@@ -59,34 +71,44 @@ export function WebPushSettings({
         }
         const registration = await navigator.serviceWorker.getRegistration();
         const subscription = await registration?.pushManager.getSubscription();
-        if (subscription && active) {
+        if (subscription && current()) {
           const check = await boundedFetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ action: "status", subscription }),
           });
-          if (check.ok) {
-            const status = await check.json();
-            if (active) setEnabled(status.enabled === true);
-          }
-        }
+          if (!check.ok) throw Error();
+          const status = await check.json();
+          if (current()) setEnabled(status.enabled === true && (!lounge || Notification.permission === "granted"));
+        } else if (current()) setEnabled(false);
       })
       .catch(() => {
-        if (active)
+        if (current()) {
+          setConfig(null);
           setMessage(
             "Push availability could not be checked. Reload this page to retry.",
           );
-      });
+        }
+      }).finally(() => { if (current()) setChecking(false); });
+    }
+    check();
+    const onVisible = () => { if (!document.hidden) check(); };
+    if (lounge) document.addEventListener("visibilitychange", onVisible);
     return () => {
       active = false;
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [endpoint, lounge]);
   async function update() {
+    if (changing.current) return;
+    changing.current = true;
+    sequence.current++;
     setBusy(true);
     try {
       // Request permission directly in the tap handler, before other async work.
-      if (!enabled) {
-        if (!allowEnable || !config?.available || !config.publicKey)
+      const turnOff = enabled && allowEnable;
+      if (!turnOff) {
+        if ((!allowEnable && !ensureCategories) || !config?.available || !config.publicKey)
           throw Error(
             "Save your alert preferences before enabling this device.",
           );
@@ -106,19 +128,19 @@ export function WebPushSettings({
           "Docked is preparing offline support. Reload, then try again.",
         );
       let subscription = await registration.pushManager.getSubscription();
-      if (enabled) {
+      if (turnOff) {
         if (subscription) {
           const r = await boundedFetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ action: "disable", subscription }),
           });
-          if (!r.ok) throw Error("Could not disable push. Please retry.");
+          if (!r.ok || (lounge && (await r.json()).enabled !== false)) throw Error("Could not disable push. Please retry.");
           // Both channels share the origin's subscription. Each server registration is revoked independently.
         }
         setEnabled(false);
         setMessage(
-          "Push disabled on this device. In-app notices remain available.",
+          lounge ? "" : "Push disabled on this device. In-app notices remain available.",
         );
         return;
       }
@@ -134,6 +156,7 @@ export function WebPushSettings({
           applicationServerKey: key,
         });
       }
+      await ensureCategories?.();
       const r = await boundedFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -145,7 +168,7 @@ export function WebPushSettings({
       setEnabled(true);
       setMessage(
         lounge
-          ? "Lounge push enabled on this device."
+          ? ""
           : "Card-sale push enabled on this device.",
       );
     } catch (error) {
@@ -155,8 +178,14 @@ export function WebPushSettings({
           : "Could not update push settings.",
       );
     } finally {
+      changing.current = false;
       setBusy(false);
     }
+  }
+  if (lounge && !androidHandoff) {
+    return <LoungeNotificationSwitch enabled={enabled && allowEnable} busy={checking || busy}
+      unavailable={!supported || (!config?.available && !enabled)}
+      message={checking ? "" : message} onToggle={() => void update()} />;
   }
   return (
     <section className="app-panel">

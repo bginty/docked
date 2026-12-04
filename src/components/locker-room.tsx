@@ -13,6 +13,7 @@ import { AppIcon } from "./app-icon";
 import { boundedFetch } from "@/core/bounded-request";
 import { LoungeReactors } from "./lounge-reactors";
 import { WebPushSettings } from "./web-push-settings";
+import { LoungeNotificationSwitch } from "./lounge-notification-switch";
 import { enableNativeLoungeAlerts, NativeLoungeAlerts } from "./native-lounge-alerts";
 import { Capacitor } from "@capacitor/core";
 import { CollectibleViewer } from "./collectible-viewer";
@@ -161,7 +162,7 @@ export function LockerRoom({
   const [unread, setUnread] = useState(initial.unread);
   const [asDocked, setAsDocked] = useState(false);
   const [personalName, setPersonalName] = useState(initial.personalNameForOfficial);
-  const [native, setNative] = useState(false);
+  const [native, setNative] = useState<boolean | null>(null);
   useEffect(() => setNative(Capacitor.isNativePlatform()), []);
   const pageAnchor = useRef(focus ? "&focus=" + encodeURIComponent(focus) : "");
   const acknowledged = useRef("");
@@ -181,6 +182,26 @@ export function LockerRoom({
   const [prefs, setPrefs] = useState(initial.preferences),
     [options, setOptions] = useState(deviceSettings || initial.preferences?.guidelines !== loungeGuidelines);
   const joined = prefs?.guidelines === loungeGuidelines;
+  const preferencesDialog = useRef<HTMLDialogElement>(null);
+  const [deviceRevision, setDeviceRevision] = useState(0);
+  useEffect(() => {
+    const dialog = preferencesDialog.current;
+    if (!options || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [options]);
+  const hasAlertCategories = !!(prefs?.replies || prefs?.company_alerts || prefs?.giveaways ||
+    (native === false && (prefs?.rare_pulls || prefs?.community)));
+  async function ensureAlertCategories() {
+    if (!joined || !prefs) throw Error("Join the Lounge to turn on notifications.");
+    if (hasAlertCategories) return;
+    await command("preferences", {
+      guidelines: prefs.guidelines, announcement: prefs.announcement,
+      replies: true, companyAlerts: !!prefs.company_alerts,
+      rarePulls: prefs.rare_pulls, community: prefs.community,
+    });
+    setPrefs({ ...prefs, replies: true });
+  }
   const guidelinesField = useRef<HTMLInputElement>(null);
   const returnToMessage = useRef<string | null>(null);
   const [giveawayChange, setGiveawayChange] = useState<boolean | null>(null);
@@ -409,7 +430,12 @@ export function LockerRoom({
           <h1>The Locker Room</h1>
           <span>{channels[channel]}</span>
         </div>
-        <button onClick={() => { setGiveawayChange(null); setOptions((v) => !v); }} aria-expanded={options}>
+        <button onClick={() => {
+          setAgreed(joined);
+          setAnnouncement(prefs?.announcement ?? "anonymous");
+          setGiveawayChange(null);
+          setOptions(true);
+        }} aria-haspopup="dialog" aria-expanded={options}>
           <AppIcon name="settings" />
           <span className={styles.srOnly}>Preferences</span>
         </button>
@@ -435,6 +461,13 @@ export function LockerRoom({
           </Link>
         ))}
       </nav>
+      {!joined || native === null ? (
+        <LoungeNotificationSwitch enabled={false} busy={native === null} onToggle={reviewGuidelines} />
+      ) : native ? (
+        <NativeLoungeAlerts hasCategories={hasAlertCategories} ensureCategories={ensureAlertCategories} revision={deviceRevision} />
+      ) : (
+        <WebPushSettings lounge allowEnable={hasAlertCategories} ensureCategories={ensureAlertCategories} />
+      )}
       {personalName && (
         <label className={styles.identity}>
           Post and react as
@@ -452,8 +485,13 @@ export function LockerRoom({
         </button>
       )}
       {options && (
-        <section className={styles.options} aria-label="Lounge preferences">
-          {!joined && <h2>Join the conversation</h2>}
+        <dialog ref={preferencesDialog} className={styles.options} aria-label="Lounge preferences"
+          onCancel={(event) => { event.preventDefault(); setOptions(false); returnToMessage.current = null; }}>
+          <header className={styles.optionsHeader}>
+            <h2>{joined ? "Lounge preferences" : "Join the conversation"}</h2>
+            <button type="button" onClick={() => { setOptions(false); returnToMessage.current = null; }}>Close</button>
+          </header>
+          <div className={styles.optionsBody}>
           {!joined && <p>Accept the community guidelines to post, reply and react.</p>}
           <form
             onSubmit={(e) => {
@@ -481,20 +519,21 @@ export function LockerRoom({
                   giveaways,
                 });
                 setGiveawayChange(null);
-                if (!joined && returnToMessage.current) {
-                  setSelectedId(returnToMessage.current);
-                  returnToMessage.current = null;
-                }
                 refresh.current();
-                if (native && ((replies && !prefs?.replies) || (companyAlerts && !prefs?.company_alerts) || (giveawayChange === true && !prefs?.giveaways))) {
+                if (!joined && native && (replies || companyAlerts || giveaways)) {
                   try {
                     await enableNativeLoungeAlerts();
+                    setDeviceRevision((count) => count + 1);
                   } catch (error) {
                     setOptions(true);
                     throw error;
                   }
                 }
-                setOptions(!native && (replies || companyAlerts || giveaways));
+                setOptions(false);
+                if (returnToMessage.current) {
+                  setSelectedId(returnToMessage.current);
+                  returnToMessage.current = null;
+                }
               });
             }}
           >
@@ -512,7 +551,6 @@ export function LockerRoom({
               />
               I accept the Lounge community guidelines.
             </label>
-            {!joined && <button className={styles.join} disabled={pending || !agreed}>Join the Lounge</button>}
             <label>
               When I reveal a Legendary or Icon{" "}
               <select
@@ -543,15 +581,11 @@ export function LockerRoom({
                 onChange={(e) => setGiveawayChange(e.target.checked)} />
               Notify me about giveaways and promotional offers from Docked by push notification
             </label>
-            {joined && <button disabled={pending || !agreed}>Save preferences</button>}
+            {error && <p role="alert">{error}</p>}
+            <button className={styles.join} disabled={pending || !agreed}>{joined ? "Save preferences" : "Join the Lounge"}</button>
           </form>
-            {prefs && (native ? <NativeLoungeAlerts allowEnable={prefs.replies || !!prefs.company_alerts || !!prefs.giveaways} /> : (
-            <WebPushSettings
-              lounge
-              allowEnable={prefs.replies || !!prefs.company_alerts || !!prefs.giveaways || prefs.rare_pulls || prefs.community}
-              />
-            ))}
-        </section>
+          </div>
+        </dialog>
       )}
       <div className={styles.transcript}>
         <ChatWallpaper />
@@ -929,7 +963,7 @@ export function LockerRoom({
         </button>
       </form>
       {!connected && <small role="status">Connecting to live messages…</small>}
-      {error && !selected && <p role="alert">{error}</p>}
+      {error && !options && !selected && <p role="alert">{error}</p>}
       {viewer && (
         <CollectibleViewer
           card={viewer}

@@ -19,6 +19,7 @@ test("a saved opt-out is preserved and browser push requires device permission",
     rare_pulls: false,
   };
   const actions: string[] = [];
+  let deviceEnabled = false;
   await page.addInitScript(() => {
     const subscription = {
       endpoint: "https://fcm.googleapis.com/fixture",
@@ -34,9 +35,11 @@ test("a saved opt-out is preserved and browser push requires device permission",
         }),
       },
     });
-    Object.defineProperty(Notification, "requestPermission", {
-      value: async () => "granted",
-    });
+    Object.defineProperty(Notification, "permission", { get: () => sessionStorage.getItem("permission") || "default" });
+    Object.defineProperty(Notification, "requestPermission", { value: async () => {
+      sessionStorage.setItem("permission", "granted");
+      return "granted";
+    } });
   });
   await page.route("https://fixture.invalid/**", async (route) => {
     const req = route.request();
@@ -48,7 +51,8 @@ test("a saved opt-out is preserved and browser push requires device permission",
         });
       const { action } = req.postDataJSON();
       actions.push(action);
-      return route.fulfill({ json: { enabled: action === "enable" } });
+      if (action !== "status") deviceEnabled = action === "enable";
+      return route.fulfill({ json: { enabled: deviceEnabled } });
     }
     if (pathname === "/api/locker-room") {
       if (req.method() === "POST") {
@@ -71,7 +75,7 @@ test("a saved opt-out is preserved and browser push requires device permission",
       });
     }
     if (pathname.endsWith("/events"))
-      return route.fulfill({ contentType: "text/event-stream", body: "" });
+      return route.fulfill({ contentType: "text/event-stream", body: "data: ready\n\n" });
     return route.fulfill({
       contentType: "text/html",
       body: '<div id="fixture-root"></div>',
@@ -79,33 +83,36 @@ test("a saved opt-out is preserved and browser push requires device permission",
   });
   await page.goto("https://fixture.invalid/fantasy/social");
   await page.addScriptTag({ content: script });
-  await page.getByRole("button", { name: "Preferences" }).click();
-  await expect(
-    page.getByText("Enable the Lounge categories you selected on this device."),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Enable push on this device" }),
-  ).toHaveCount(0);
+  const toggle = page.getByRole("switch", { name: "Notifications" });
+  const preferences = page.getByRole("button", { name: "Preferences" });
+  await expect(toggle).not.toBeChecked();
+  expect(actions).not.toContain("enable");
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  expect(prefs.replies).toBe(true);
+  expect(prefs.giveaways).toBe(false);
+  await page.reload();
+  await page.addScriptTag({ content: script });
+  await expect(toggle).toBeChecked();
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  expect(prefs.replies).toBe(true);
+  await preferences.click();
   const giveaways = page.getByLabel(/Notify me about giveaways/);
   await expect(giveaways).not.toBeChecked();
+  await page.getByLabel(/Notify me when someone replies/).uncheck();
   await giveaways.check();
   await page.getByRole("button", { name: "Save preferences" }).click();
   await expect.poll(() => prefs.giveaways).toBe(true);
   expect(prefs.replies).toBe(false);
-  expect(actions).not.toContain("enable");
-  await page
-    .getByRole("button", { name: "Enable push on this device" })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "Disable push on this device" }),
-  ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Disable push on this device" })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "Enable push on this device" }),
-  ).toBeVisible();
-  expect(actions.filter((a) => a !== "status")).toEqual(["enable", "disable"]);
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  expect(prefs.replies).toBe(false);
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  expect(actions.filter((a) => a !== "status")).toEqual(["enable", "disable", "enable", "disable"]);
+  await preferences.click();
   await giveaways.uncheck();
   await page.getByRole("button", { name: "Save preferences" }).click();
   await expect.poll(() => prefs.giveaways).toBe(false);
@@ -118,11 +125,12 @@ for (const scenario of ["allow", "already allowed", "decline", "opt out", "unava
     const decision = scenario === "decline" ? "denied" : "granted";
     const script = await bundleCommunityFixture("tests/fixtures/locker-room.tsx", {
       [resolve("@capacitor/push-notifications")]: `
-        let registered;
+        let registered, permission = "${permission}";
         export const PushNotifications = {
-          checkPermissions: async () => ({receive: "${permission}"}),
+          checkPermissions: async () => ({receive: permission}),
           requestPermissions: async () => {
             window.promptCount++;
+            permission = "${decision}";
             return {receive: "${decision}"};
           },
           addListener: async (name, fn) => {
@@ -140,6 +148,7 @@ for (const scenario of ["allow", "already allowed", "decline", "opt out", "unava
     }), platform);
     let prefs: Record<string, unknown> | null = null;
     const enabled: boolean[] = [];
+    let deviceEnabled = false;
     await page.route("https://fixture.invalid/**", async route => {
       const request = route.request();
       const pathname = new URL(request.url()).pathname;
@@ -149,7 +158,8 @@ for (const scenario of ["allow", "already allowed", "decline", "opt out", "unava
         });
         const {action} = request.postDataJSON();
         if (action === "enable") enabled.push(prefs?.replies === true || prefs?.company_alerts === true || prefs?.giveaways === true);
-        return route.fulfill({json: {enabled: enabled.length > 0}});
+        if (action !== "status") deviceEnabled = action === "enable";
+        return route.fulfill({json: {enabled: deviceEnabled}});
       }
       if (pathname === "/api/locker-room") {
         if (request.method() === "POST") {
@@ -198,6 +208,14 @@ for (const scenario of ["allow", "already allowed", "decline", "opt out", "unava
       await expect(replies).toHaveCount(0);
       expect(enabled).toEqual([true]);
       expect(await page.evaluate(() => Reflect.get(window, "promptCount"))).toBe(1);
+      const toggle = page.getByRole("switch", {name: "Notifications"});
+      await expect(toggle).toBeChecked();
+      await toggle.click();
+      await expect(toggle).not.toBeChecked();
+      expect(deviceEnabled).toBe(false);
+      await toggle.click();
+      await expect(toggle).toBeChecked();
+      expect(deviceEnabled).toBe(true);
     }
   });
 }

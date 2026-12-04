@@ -91,11 +91,11 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
     }
     return route.fulfill({
       contentType: "text/html",
-      body: '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><body class="fantasy-mode" style="background:#0a1322;margin:0"><div id="fixture-root"></div></body>',
+      body: '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><body class="fantasy-mode" style="background:#0a1322;margin:0"><div class="community-shell"><div class="app-workspace"><div class="app-content" id="fixture-root"></div></div></div></body>',
     });
   });
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("https://fixture.invalid/fantasy/social");
+  await page.goto("https://fixture.invalid/fantasy/social?founder");
   const layout = await readFile("src/app/layout.tsx", "utf8");
   const styles = [...layout.matchAll(/import "\.\/([^"\n]+\.css)"/g)].map(
     (m) => "src/app/" + m[1],
@@ -109,7 +109,34 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
     });
   }
   await page.addScriptTag({ content: script });
-  await expect(page.getByLabel("Post and react as")).toHaveCount(0);
+  await expect(page.getByLabel("Post and react as")).toBeVisible();
+  const roomTabs = page.getByRole("navigation", { name: "Lounge channels" });
+  const toggle = page.getByRole("switch", { name: "Notifications" });
+  const tabsBox = (await roomTabs.boundingBox())!;
+  expect((await toggle.boundingBox())!.y).toBeGreaterThanOrEqual(tabsBox.y + tabsBox.height - 1);
+  const preferences = page.getByRole("button", { name: "Preferences" });
+  const settings = page.getByRole("dialog", { name: "Lounge preferences" });
+  for (const height of [740, 420]) {
+    await page.setViewportSize({width: 360, height});
+    await page.locator(".community-shell").evaluate((el, open) => el.setAttribute("data-keyboard-open", String(open)), height === 420);
+    await page.getByRole("textbox").focus();
+    await preferences.click();
+    await expect(settings).toBeVisible();
+    const rect = (await settings.boundingBox())!;
+    expect(rect.y).toBeGreaterThanOrEqual(43);
+    expect(rect.y + rect.height).toBeLessThanOrEqual(height - 47);
+    expect(rect.height).toBeGreaterThan(200);
+    const save = settings.getByRole("button", { name: "Save preferences" });
+    await save.scrollIntoViewIfNeeded();
+    await expect(save).toBeInViewport({ratio: 1});
+    await expect(settings.getByRole("button", {name: "Close"})).toBeInViewport({ratio: 1});
+    if (height === 740) await page.keyboard.press("Escape");
+    else await settings.getByRole("button", {name: "Close"}).click();
+    await expect(settings).toHaveCount(0);
+    await expect(page.getByRole("textbox")).toBeEditable();
+  }
+  await page.setViewportSize({width: 360, height: 740});
+  await page.locator(".community-shell").evaluate(el => el.removeAttribute("data-keyboard-open"));
   await expect(
     page.getByRole("heading", { name: "The Locker Room", exact: true }),
   ).toBeVisible();

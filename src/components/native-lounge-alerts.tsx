@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { boundedFetch } from "@/core/bounded-request";
 import { nativeListenerScope } from "@/core/native-listener-scope";
+import { LoungeNotificationSwitch } from "./lounge-notification-switch";
 
 const api = "/api/locker-room/push";
 const saved = "docked-lounge-device";
@@ -55,7 +56,7 @@ function register() {
   });
   return registering;
 }
-export async function enableNativeLoungeAlerts() {
+export async function enableNativeLoungeAlerts(ensureCategories?: () => Promise<void>) {
   if (!Capacitor.isPluginAvailable("PushNotifications"))
     throw Error("Update Docked to enable phone alerts.");
   const response = await boundedFetch(api);
@@ -67,6 +68,7 @@ export async function enableNativeLoungeAlerts() {
   if (receive !== "granted")
     throw Error("Notifications are off on this phone. You can allow Docked notifications in your phone settings.");
   const token = await register();
+  await ensureCategories?.();
   if (!(await device("enable", token)))
     throw Error("Notifications could not be enabled on this phone.");
   const previous = localStorage.getItem(saved);
@@ -91,22 +93,31 @@ export async function refreshNativeLoungeDevice() {
   localStorage.setItem(saved, updated);
   await device("disable", previous);
 }
-export function NativeLoungeAlerts({ allowEnable }: { allowEnable: boolean }) {
+export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision }: {
+  hasCategories: boolean;
+  ensureCategories: () => Promise<void>;
+  revision: number;
+}) {
   const [enabled, setEnabled] = useState(false),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(true);
   const [message, setMessage] = useState("");
+  const changing = useRef(false);
+  const sequence = useRef(0);
   useEffect(() => {
     let current = true;
     async function load() {
+      if (changing.current) return;
+      const checkId = ++sequence.current;
       if (!Capacitor.isPluginAvailable("PushNotifications"))
         throw Error("Update Docked to enable phone alerts.");
       const res = await boundedFetch(api);
       if (!res.ok) throw Error("Phone alerts could not be checked.");
       const config = await res.json();
       const cached = localStorage.getItem(saved);
-      const active = cached ? await device("status", cached) : false;
-      if (current) {
+      const permitted = (await PushNotifications.checkPermissions()).receive === "granted";
+      const active = cached && permitted ? await device("status", cached) : false;
+      if (current && checkId === sequence.current) {
         setReady(config[provider()] === true);
         setEnabled(active);
         setMessage(
@@ -114,61 +125,50 @@ export function NativeLoungeAlerts({ allowEnable }: { allowEnable: boolean }) {
         );
       }
     }
-    void load()
+    function check() {
+      void load()
       .catch((e) => {
         if (current) setMessage(e.message);
       })
       .finally(() => {
-        if (current) setBusy(false);
+        if (current && !changing.current) setBusy(false);
       });
+    }
+    check();
+    const onVisible = () => { if (!document.hidden) check(); };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       current = false;
+      document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [revision]);
   async function toggle() {
+    if (changing.current) return;
+    changing.current = true;
+    sequence.current++;
     setBusy(true);
     try {
-      if (enabled) {
+      if (enabled && hasCategories) {
         const token = localStorage.getItem(saved);
         if (!token || (await device("disable", token)))
           throw Error("Please retry disabling alerts.");
         localStorage.removeItem(saved);
         setEnabled(false);
-        setMessage("Lounge alerts are off on this device.");
+        setMessage("");
       } else {
-        await enableNativeLoungeAlerts();
+        await enableNativeLoungeAlerts(ensureCategories);
         setEnabled(true);
-        setMessage("Lounge alerts are on for this device.");
+        setMessage("");
       }
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Please try again.");
     } finally {
+      changing.current = false;
       setBusy(false);
     }
   }
   return (
-    <section className="app-panel">
-      <h2>Phone notifications</h2>
-      <p role="status">
-        {message ||
-          (allowEnable
-            ? "Receive your selected Lounge alerts on this device."
-            : "Select and save the alerts you want to receive.")}
-      </p>
-      {(enabled || (ready && allowEnable)) && (
-        <button
-          type="button"
-          className="button"
-          disabled={busy}
-          onClick={() => void toggle()}
-        >
-          {busy
-            ? "Saving…"
-            : enabled
-              ? "Turn off alerts on this device"
-              : "Enable alerts on this device"}
-        </button>
-      )}
-    </section>
+    <LoungeNotificationSwitch enabled={enabled && hasCategories} busy={busy} unavailable={!ready && !enabled}
+      message={message} onToggle={() => void toggle()} />
   );
 }
