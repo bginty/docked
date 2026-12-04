@@ -4,8 +4,13 @@ import { requireIdentity } from "@/server/auth";
 import { FantasyLoadError } from "@/components/fantasy-load-error";
 import { WithdrawalDocumentForm } from "@/components/withdrawal-document-form";
 import { withdrawalIntakeStatus } from "@/server/withdrawal-reviews";
+import { withdrawSubmission } from "./withdraw-action";
 export const dynamic = "force-dynamic";
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ result?: string }>;
+}) {
   let who: Awaited<ReturnType<typeof requireIdentity>>;
   try {
     who = await requireIdentity();
@@ -41,6 +46,12 @@ export default async function Page() {
       <AppShell authenticated>
         <section className="identity-page">
           <h1>Withdrawal verification</h1>
+          {(await searchParams).result === "retry" && (
+            <p role="alert">
+              We couldn’t confirm the cancellation. Check your case status
+              below.
+            </p>
+          )}
           {current && (
             <div role="status">
               <p>
@@ -54,10 +65,37 @@ export default async function Page() {
                     bank_declined:
                       "Your bank ownership check was declined. Check the account details before resubmitting.",
                     expired: "Your previous upload expired before review.",
+                    withdrawn:
+                      "You withdrew this submission. You can submit a new case when you’re ready.",
                   }[current.state]
                 }
               </p>
               <p>Case reference {current.caseId}</p>
+              {current.state === "pending" && (
+                <details>
+                  <summary>Withdraw this submission</summary>
+                  <form action={withdrawSubmission}>
+                    <p>
+                      Barry will stop reviewing this case. Docked removes the
+                      working images after {data.days} days unless a hold
+                      applies.
+                    </p>
+                    <input type="hidden" name="caseId" value={current.caseId} />
+                    <label>
+                      <input
+                        type="checkbox"
+                        name="confirm"
+                        value="yes"
+                        required
+                      />{" "}
+                      I want to withdraw this submission.
+                    </label>
+                    <button className="button" type="submit">
+                      Confirm withdrawal of documents
+                    </button>
+                  </form>
+                </details>
+              )}
             </div>
           )}
           {current?.state !== "pending" &&

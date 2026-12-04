@@ -159,9 +159,11 @@ export function WithdrawalDocumentForm({ days }: { days: number }) {
         balances and unrelated details.
       </p>
       <p>
-        Docked removes working images after a decision. Unfinished uploads
-        expire after {days} days. A legal hold may require longer retention.
-        Approved payment details and the review record are kept separately.{" "}
+        Your submitted images stay available while your case is awaiting review.
+        Docked removes the working images after a decision, or {days} days after
+        you withdraw a submission. A dispute, fraud investigation or legal hold
+        can require longer retention. Approved payment details and the review
+        record are kept separately.{" "}
         <a href="/privacy" target="_blank" rel="noreferrer">
           Privacy notice
         </a>

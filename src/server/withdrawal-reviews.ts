@@ -3,6 +3,12 @@ import { z } from "zod";
 import { requireAccountIdentity, requireIdentity } from "./auth";
 import { db } from "./db";
 import type postgres from "postgres";
+import type {
+  bankSources,
+  identitySources,
+  holdLabels,
+  matchLabels,
+} from "@/core/withdrawal-document-checks";
 
 const decisionInput = z.object({
   caseId: z.string().uuid(),
@@ -28,6 +34,7 @@ export type WithdrawalIntakeStatus = {
       | "verified"
       | "identity_declined"
       | "bank_declined"
+      | "withdrawn"
       | "expired";
   } | null;
 };
@@ -108,4 +115,70 @@ export async function withdrawalReviews(
       WithdrawalReviewCase[]
     >`select * from private.withdrawal_review_items(${ticket ? z.string().uuid().parse(ticket) : null}::uuid)`;
   });
+}
+
+export async function withdrawDocumentSubmission(ticket: string) {
+  const who = await requireIdentity();
+  return withSession(
+    who,
+    (tx) =>
+      tx`select private.abandon_withdrawal_review(${z.string().uuid().parse(ticket)}::uuid)`,
+  );
+}
+
+export type ReviewHistory = {
+  case_id: string;
+  mask: string;
+  opened_at: Date;
+  decided_at: Date | null;
+  outcome: string | null;
+  held: boolean;
+  has_images: boolean;
+  abandoned: boolean;
+  checks: {
+    id: keyof typeof identitySources;
+    bank: keyof typeof bankSources;
+    matched: (keyof typeof matchLabels)[];
+  } | null;
+  holds: { reason: keyof typeof holdLabels; active: boolean; at: string }[];
+  transfers: { request: string; transfer: string }[];
+};
+async function reviewerSession<T>(
+  operation: (tx: postgres.TransactionSql) => Promise<T>,
+) {
+  const who = await requireAccountIdentity();
+  if (who.aal !== "aal2") throw Error("Reviewer MFA required");
+  return withSession(who, operation);
+}
+export function caseHistory(ticket?: string) {
+  return reviewerSession(
+    (tx) =>
+      tx<
+        ReviewHistory[]
+      >`select * from private.withdrawal_case_history(${ticket ? z.string().uuid().parse(ticket) : null}::uuid)`,
+  );
+}
+export function recordChecks(form: FormData) {
+  const ticket = z.string().uuid().parse(form.get("caseId"));
+  const matches = z.array(z.string()).parse(form.getAll("matched"));
+  return reviewerSession(
+    (tx) =>
+      tx`select private.record_withdrawal_checks(${ticket}::uuid,${String(form.get("outcome"))},${String(form.get("idKind"))},${String(form.get("bankKind"))},array(select jsonb_array_elements_text(${JSON.stringify(matches)}::text::jsonb)),${String(form.get("disposition"))})`,
+  );
+}
+export function changeHold(ticket: string, reason: string) {
+  return reviewerSession(
+    (tx) =>
+      tx`select private.set_withdrawal_hold(${z.string().uuid().parse(ticket)}::uuid,${reason})`,
+  );
+}
+export function linkTransfer(
+  ticket: string,
+  request: string,
+  transfer: string,
+) {
+  return reviewerSession(
+    (tx) =>
+      tx`select private.link_withdrawal_transfer(${z.string().uuid().parse(ticket)}::uuid,${request.trim()},${transfer.trim()})`,
+  );
 }

@@ -153,12 +153,15 @@ export function ReleasePolicyPage({
           </p>
           <p>
             Docked encrypts the working copies in its Australian database and
-            logs reviewer access. Images are removed from active storage after
-            the review or when the upload expires, subject to documented holds.
-            The form shows the time allowed for an unfinished review. Backups
-            expire under the retention notice. Docked keeps the decision and
-            necessary verified payment details separately. Contact
-            support@docked.com.au for access or correction.
+            logs reviewer access. Complete submissions stay available throughout
+            review. Docked removes working images after a decision, or seven
+            days after a member withdraws a submission. A documented dispute,
+            fraud investigation or legal hold preserves the images while needed.
+            Files selected in an unfinished form stay on the device until
+            submitted. Backups expire under the retention notice. Docked keeps
+            the document types, checks, decision and necessary verified payment
+            details separately. Contact support@docked.com.au for access or
+            correction.
           </p>
         </section>
       )}
