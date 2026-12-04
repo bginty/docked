@@ -5,6 +5,7 @@ import { FantasyLoadError } from "@/components/fantasy-load-error";
 import { WithdrawalDocumentForm } from "@/components/withdrawal-document-form";
 import { withdrawalIntakeStatus } from "@/server/withdrawal-reviews";
 import { withdrawSubmission } from "./withdraw-action";
+import { randomUUID } from "node:crypto";
 export const dynamic = "force-dynamic";
 export default async function Page({
   searchParams,
@@ -101,7 +102,7 @@ export default async function Page({
           {current?.state !== "pending" &&
             current?.state !== "verified" &&
             (data.accepting ? (
-              <WithdrawalDocumentForm days={data.days} />
+              <WithdrawalDocumentForm days={data.days} caseId={randomUUID()} />
             ) : (
               <p>
                 Document submissions are currently closed. Contact{" "}

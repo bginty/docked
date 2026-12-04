@@ -44,17 +44,32 @@ async function prepare(file: File) {
   throw Error("Crop the image to the relevant page and try again.");
 }
 
-export function WithdrawalDocumentForm({ days }: { days: number }) {
-  const ticket = useRef("");
+export function WithdrawalDocumentForm({
+  days,
+  caseId,
+}: {
+  days: number;
+  caseId: string;
+}) {
   const working = useRef(false);
   const [ready, setReady] = useState(false),
     [stage, setStage] = useState(""),
     [message, setMessage] = useState(""),
     [receipt, setReceipt] = useState("");
-  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    setReady(true);
+    function restore() {
+      working.current = false;
+      setStage("");
+    }
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (working.current) return;
+    if (working.current) {
+      event.preventDefault();
+      return;
+    }
     const form = event.currentTarget;
     const data = new FormData(form);
     const holder = String(data.get("holder") ?? "").trim();
@@ -98,6 +113,7 @@ export function WithdrawalDocumentForm({ days }: { days: number }) {
     ];
     const missing = checks.find(([, valid]) => !valid);
     if (missing) {
+      event.preventDefault();
       setMessage(missing[2]);
       const input = form.elements.namedItem(missing[0]) as HTMLInputElement;
       input.setCustomValidity(missing[2]);
@@ -105,6 +121,21 @@ export function WithdrawalDocumentForm({ days }: { days: number }) {
       input.setCustomValidity("");
       return;
     }
+    const identity = data.get("identity") as File;
+    const bank = data.get("bank") as File;
+    if (
+      [identity, bank].every((file) =>
+        ["image/jpeg", "image/png"].includes(file.type),
+      ) &&
+      identity.size + bank.size <= 3_500_000
+    ) {
+      // Normal form navigation supplies the receipt even in embedded browsers.
+      working.current = true;
+      setStage("Uploading documents…");
+      setMessage("");
+      return;
+    }
+    event.preventDefault();
     working.current = true;
     setStage("Preparing documents…");
     setMessage("");
@@ -112,13 +143,31 @@ export function WithdrawalDocumentForm({ days }: { days: number }) {
       data.set("holder", holder);
       data.set("bsb", bsb);
       data.set("account", account);
-      ticket.current ||= crypto.randomUUID();
-      data.set("caseId", ticket.current);
       for (const field of ["identity", "bank"]) {
         const file = data.get(field);
         if (!(file instanceof File)) throw Error();
         try {
-          data.set(field, await prepare(file), field + ".jpg");
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          try {
+            const timeout = new Promise<never>((_, reject) => {
+              timer = setTimeout(
+                () =>
+                  reject(
+                    Error(
+                      "Preparing the photo took too long. Choose a smaller JPG or a screenshot.",
+                    ),
+                  ),
+                20_000,
+              );
+            });
+            data.set(
+              field,
+              await Promise.race([prepare(file), timeout]),
+              field + ".jpg",
+            );
+          } finally {
+            clearTimeout(timer);
+          }
         } catch (error) {
           const hint =
             error instanceof Error && error.name === "Error" && error.message
@@ -139,6 +188,7 @@ export function WithdrawalDocumentForm({ days }: { days: number }) {
         "/api/withdrawal-evidence",
         {
           method: "POST",
+          headers: { Accept: "application/json" },
           body: data,
           cache: "no-store",
         },
@@ -176,12 +226,13 @@ export function WithdrawalDocumentForm({ days }: { days: number }) {
   return (
     <form
       onSubmit={submit}
-      noValidate
+      noValidate={ready}
       method="post"
       action="/api/withdrawal-evidence"
       encType="multipart/form-data"
       className="identity-form"
     >
+      <input type="hidden" name="caseId" value={caseId} />
       <p>
         Use this form when you need a withdrawal review. Docked Support receives
         a private case link. An assigned reviewer checks your identity and bank
@@ -245,12 +296,13 @@ export function WithdrawalDocumentForm({ days }: { days: number }) {
       </label>
       {message && <p role="alert">{message}</p>}
       <noscript>
-        Enable JavaScript in your browser to prepare and submit the documents.
+        Choose JPG or PNG images under 3.5 MB combined. A screenshot of each
+        document works.
       </noscript>
       <button
         className="button primary"
         type="submit"
-        disabled={!ready || Boolean(stage)}
+        disabled={Boolean(stage)}
         aria-live="polite"
       >
         {stage || "Submit documents to support"}

@@ -11,12 +11,35 @@ import { boundedCommunityBody } from "@/core/community-social";
 
 export const runtime = "nodejs";
 const limit = 4_000_000;
-const reply = (body: object, status: number) =>
-  Response.json(body, {
-    status,
-    headers: { "Cache-Control": "private, no-store" },
-  });
 export async function POST(req: Request) {
+  const headers = { "Cache-Control": "private, no-store", Vary: "Accept" };
+  function reply(body: { error: string } | { caseId: string }, status: number) {
+    const navigation = req.headers.get("accept")?.includes("text/html") === true;
+    if (status >= 400)
+      console.warn("withdrawal_upload_response", { status, navigation });
+    if (!navigation)
+      return Response.json(body, { status, headers });
+    if ("caseId" in body)
+      return new Response(null, {
+        status: 303,
+        headers: { ...headers, Location: "/profile/identity-verification" },
+      });
+    // Only fixed messages below enter the document. Never echo form values.
+    return new Response(
+      `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Document upload · Docked</title><style>html{color-scheme:dark;background:#0b1120;color:#eef5ff;font:1.1rem/1.55 system-ui}main{max-width:34rem;padding:2rem 1rem;margin:auto}a{color:#8bdbff}h1{line-height:1.15}</style></head><body><main><h1>Check your document submission</h1><p>${body.error}</p><p><a href="/profile/identity-verification">Return to withdrawal verification</a></p></main></body></html>`,
+      {
+        status,
+        headers: {
+          ...headers,
+          "Content-Type": "text/html; charset=utf-8",
+          "Referrer-Policy": "no-referrer",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy":
+            "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+        },
+      },
+    );
+  }
   if (!sameOrigin(req))
     return reply({ error: "Please reopen the form in Docked." }, 403);
   const who = await requireIdentity().catch(() => null);
@@ -30,7 +53,17 @@ export async function POST(req: Request) {
       },
       503,
     );
-  if (!(await rateLimit("withdrawal-evidence:" + who.user.id, 6, 900)))
+  const allowed = await rateLimit(
+    "withdrawal-evidence:" + who.user.id,
+    6,
+    900,
+  ).catch(() => null);
+  if (allowed === null)
+    return reply(
+      { error: "Docked couldn’t start the upload. Please try again shortly." },
+      503,
+    );
+  if (!allowed)
     return reply({ error: "Please wait before uploading again." }, 429);
   const type = req.headers.get("content-type") ?? "";
   if (!type.startsWith("multipart/form-data;"))
@@ -50,8 +83,12 @@ export async function POST(req: Request) {
     id = z.string().uuid().parse(form.get("caseId"));
     bank = bankInput.parse({
       holder: form.get("holder"),
-      bsb: form.get("bsb"),
-      account: form.get("account"),
+      bsb: String(form.get("bsb") ?? "")
+        .trim()
+        .replace(/[ -]/g, ""),
+      account: String(form.get("account") ?? "")
+        .trim()
+        .replace(/ /g, ""),
     });
     const identity = form.get("identity"),
       ownership = form.get("bank");
