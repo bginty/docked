@@ -72,7 +72,9 @@ export async function POST(request: Request) {
           : await tx`select private.lounge_device(${subscription.endpoint},${tx.json(subscription.keys)},${q.action}) enabled`;
         return Response.json({ enabled: r.enabled }, { headers });
       },
-      { scope: "lounge:device", limit: 10 },
+      q.action === "status"
+        ? { scope: "lounge:device-status", limit: 30 }
+        : { scope: "lounge:device", limit: 10 },
     );
   } catch {
     return Response.json(
