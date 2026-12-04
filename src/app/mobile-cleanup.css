@@ -347,17 +347,33 @@ h1.compact-page-title,
 }
 /* Keep the scrollable dialog and its controls inside the device's safe area. */
 .fantasy-sheet.pack-viewport {
-  --pack-viewport-height: calc(100dvh - var(--app-safe-top) - var(--app-safe-bottom));
-  inset: var(--app-safe-top) var(--app-safe-right) var(--app-safe-bottom) var(--app-safe-left);
+  --pack-top: max(var(--app-safe-top, 0px), env(safe-area-inset-top, 0px), var(--pack-min-top, 0px));
+  --pack-bottom: max(var(--app-safe-bottom, 0px), env(safe-area-inset-bottom, 0px), var(--pack-min-bottom, 0px));
+  --pack-left: max(var(--app-safe-left, 0px), env(safe-area-inset-left, 0px), var(--pack-min-side, 0px));
+  --pack-right: max(var(--app-safe-right, 0px), env(safe-area-inset-right, 0px), var(--pack-min-side, 0px));
+  --pack-viewport-height: calc(100dvh - var(--pack-top) - var(--pack-bottom));
+  inset: var(--pack-top) var(--pack-right) var(--pack-bottom) var(--pack-left);
   transform: none;
   width: min(100%, 560px);
-  max-width: calc(100% - var(--app-safe-left) - var(--app-safe-right));
+  max-width: calc(100% - var(--pack-left) - var(--pack-right));
   height: var(--pack-viewport-height);
   max-height: var(--pack-viewport-height);
   margin: auto;
   border-radius: 0;
   padding: 0;
   overflow: auto;
+}
+/* Some edge-to-edge Android windows report zero with both system bars visible. */
+@media (max-width: 600px), (pointer: coarse) and (max-height: 600px) {
+  .fantasy-sheet.pack-viewport {
+    --pack-min-top: 44px;
+    --pack-min-bottom: 56px;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  .fantasy-sheet.pack-viewport {
+    --pack-min-side: 56px;
+  }
 }
 .pack-viewport .sheet-inner {
   min-height: 100%;
