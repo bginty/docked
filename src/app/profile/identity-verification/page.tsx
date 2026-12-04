@@ -84,6 +84,11 @@ export default async function Page({
                 }
               </p>
               <p>Case reference {current.caseId}</p>
+              {current.state === "verified" && (
+                <a href="/profile/withdrawals">
+                  View withdrawal balance and requests
+                </a>
+              )}
               {current.state === "pending" && (
                 <a href="/profile/identity-verification">Refresh status</a>
               )}

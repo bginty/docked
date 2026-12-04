@@ -4,7 +4,9 @@ import {
   withdrawalReviews,
   recordChecks,
   changeHold,
+  decidePayout,
   linkTransfer,
+  reconcilePayout,
 } from "@/server/withdrawal-reviews";
 import { z } from "zod";
 
@@ -51,6 +53,26 @@ export async function attachTransfer(form: FormData) {
     );
   } catch {
     result = "retry";
+  }
+  returnToCase(form, result);
+}
+
+export async function reviewPayout(form: FormData) {
+  let result = "payout";
+  try {
+    await decidePayout(form);
+  } catch {
+    result = "retry";
+  }
+  returnToCase(form, result);
+}
+
+export async function recordSettlement(form: FormData) {
+  let result = "funded";
+  try {
+    await reconcilePayout(form);
+  } catch {
+    result = "unmatched";
   }
   returnToCase(form, result);
 }

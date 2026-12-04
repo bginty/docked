@@ -1,8 +1,19 @@
 import { redirect, notFound } from "next/navigation";
 import { identity } from "@/server/auth";
-import { withdrawalReviews, caseHistory } from "@/server/withdrawal-reviews";
+import {
+  withdrawalReviews,
+  caseHistory,
+  payoutReviews,
+} from "@/server/withdrawal-reviews";
 import { AppShell } from "@/components/app-shell";
-import { decideCase, updateHold, attachTransfer } from "./review-action";
+import {
+  decideCase,
+  updateHold,
+  attachTransfer,
+  reviewPayout,
+  recordSettlement,
+} from "./review-action";
+import { formatAud } from "@/core/redemption-money";
 import {
   bankSources,
   identitySources,
@@ -51,10 +62,74 @@ export default async function Page({
     },
   );
   const history = await caseHistory(ticket);
+  const payouts = await payoutReviews(ticket);
   return (
     <AppShell authenticated>
       <section className="identity-page">
         <h1>Withdrawal reviews</h1>
+        {result === "funded" && (
+          <p role="status">
+            Settlement matched. The member can request these funds.
+          </p>
+        )}
+        {result === "unmatched" && (
+          <p role="alert">
+            Couldn’t match the source and bank payment. Check the case, amount
+            and references before retrying.
+          </p>
+        )}
+        {result === "payout" && (
+          <p role="status">Withdrawal decision recorded.</p>
+        )}
+        {payouts.length > 0 && (
+          <section>
+            <h2>Withdrawal requests</h2>
+            {payouts.map((r) => (
+              <article key={r.id}>
+                <h3>
+                  {formatAud(Number(r.credits))} · Account ending{" "}
+                  {r.mask.slice(-4)}
+                </h3>
+                <p>
+                  {r.credits.toLocaleString()} credits · {date(r.created_at)} ·{" "}
+                  {r.status}
+                </p>
+                <p>
+                  Request {r.id} ·{" "}
+                  <a href={"?case=" + r.case_id}>Verification case</a>
+                </p>
+                {r.status === "pending" && (
+                  <form action={reviewPayout}>
+                    <input type="hidden" name="request" value={r.id} />
+                    <input type="hidden" name="caseId" value={r.case_id} />
+                    <p>
+                      Approval finalises the reserved credits for manual
+                      payment. Declining releases them.
+                    </p>
+                    <button className="button" name="outcome" value="approved">
+                      Approve withdrawal
+                    </button>{" "}
+                    <button className="button" name="outcome" value="declined">
+                      Decline withdrawal
+                    </button>
+                  </form>
+                )}
+                {r.status === "approved" &&
+                  !history.some((h) =>
+                    h.transfers.some((t) => t.request === r.id),
+                  ) && (
+                    <a
+                      href={"/staff/withdrawal-reviews/payout/" + r.id}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      View verified payment details
+                    </a>
+                  )}
+              </article>
+            ))}
+          </section>
+        )}
         {result === "saved" && <p role="status">Review recorded.</p>}
         {result === "hold" && <p role="status">Evidence hold updated.</p>}
         {result === "linked" && <p role="status">Transfer reference linked.</p>}
@@ -336,6 +411,75 @@ export default async function Page({
                           Withdrawal {t.request} · Westpac {t.transfer}
                         </p>
                       ))}
+                      {h.outcome === "verified" && (
+                        <details>
+                          <summary>
+                            Match an incoming Westpac settlement
+                          </summary>
+                          <form
+                            action={recordSettlement}
+                            className="identity-form"
+                          >
+                            <input
+                              type="hidden"
+                              name="caseId"
+                              value={h.case_id}
+                            />
+                            <label>
+                              Source{" "}
+                              <select name="source" required defaultValue="">
+                                <option value="" disabled>
+                                  Choose a source
+                                </option>
+                                <option value="settled_aud_sale">
+                                  Completed AUD card sale
+                                </option>
+                                <option value="funded_aud_prize">
+                                  Approved cash prize
+                                </option>
+                              </select>
+                            </label>
+                            <label>
+                              Sale ID or prize approval ID{" "}
+                              <input name="record" required />
+                            </label>
+                            <label>
+                              Westpac transaction reference{" "}
+                              <input
+                                name="reference"
+                                required
+                                minLength={3}
+                                maxLength={80}
+                              />
+                            </label>
+                            <label>
+                              Posted amount (AUD){" "}
+                              <input
+                                name="amount"
+                                required
+                                type="number"
+                                inputMode="decimal"
+                                min="0.01"
+                                step="0.01"
+                              />
+                            </label>
+                            <label>
+                              <input
+                                type="checkbox"
+                                name="matched"
+                                value="yes"
+                                required
+                              />{" "}
+                              I checked the posted bank credit. It covers this
+                              member’s cash sale or unpaid cash prize in full
+                              and is dedicated to this transaction.
+                            </label>
+                            <button className="button" type="submit">
+                              Match settlement
+                            </button>
+                          </form>
+                        </details>
+                      )}
                       {h.outcome === "verified" && (
                         <details>
                           <summary>Link a completed Westpac transfer</summary>

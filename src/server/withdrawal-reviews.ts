@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAccountIdentity, requireIdentity } from "./auth";
 import { db } from "./db";
 import type postgres from "postgres";
+import { audToCredits } from "@/core/redemption-money";
 import type {
   bankSources,
   identitySources,
@@ -180,5 +181,93 @@ export function linkTransfer(
   return reviewerSession(
     (tx) =>
       tx`select private.link_withdrawal_transfer(${z.string().uuid().parse(ticket)}::uuid,${request.trim()},${transfer.trim()})`,
+  );
+}
+
+export type PayoutItem = {
+  id: string;
+  case_id: string;
+  credits: number | string;
+  status: "pending" | "approved" | "declined";
+  mask: string;
+  created_at: Date | string;
+};
+
+type PayoutWallet = {
+  available: number;
+  caseId: string | null;
+  mask: string | null;
+  requests: Omit<PayoutItem, "case_id">[];
+};
+
+export async function payoutWallet(
+  who: Awaited<ReturnType<typeof requireIdentity>>,
+) {
+  return withSession(who, async (tx) => {
+    const [row] = await tx<
+      { wallet: PayoutWallet }[]
+    >`select private.payout_wallet() wallet`;
+    return row.wallet;
+  });
+}
+
+export async function submitPayout(form: FormData) {
+  const who = await requireIdentity();
+  const request = z.string().uuid().parse(form.get("request"));
+  const verifiedCase = z.string().uuid().parse(form.get("caseId"));
+  const amount = z
+    .string()
+    .regex(/^[1-9][0-9]{0,9}$/)
+    .parse(form.get("credits"));
+  await withSession(
+    who,
+    (tx) =>
+      tx`select private.submit_payout(${request}::uuid,${verifiedCase}::uuid,${amount}::bigint)`,
+  );
+  return request;
+}
+
+export function payoutReviews(ticket?: string) {
+  return reviewerSession(
+    (tx) =>
+      tx<
+        PayoutItem[]
+      >`select * from private.payout_review_items(${ticket ?? null}::uuid)`,
+  );
+}
+
+export function decidePayout(form: FormData) {
+  const request = z.string().uuid().parse(form.get("request"));
+  const decision = z.enum(["approved", "declined"]).parse(form.get("outcome"));
+  return reviewerSession(
+    (tx) => tx`select private.review_payout(${request}::uuid,${decision})`,
+  );
+}
+
+export function approvedPayoutBank(request: string) {
+  return reviewerSession(async (tx) => {
+    const [row] = await tx<
+      { bank: { holder: string; bsb: string; account: string } }[]
+    >`select private.approved_payout_bank(${z.string().uuid().parse(request)}::uuid) bank`;
+    return row.bank;
+  });
+}
+
+export function reconcilePayout(form: FormData) {
+  if (form.get("matched") !== "yes") throw Error("Confirm the bank match");
+  const ticket = z.string().uuid().parse(form.get("caseId"));
+  const source = z
+    .enum(["settled_aud_sale", "funded_aud_prize"])
+    .parse(form.get("source"));
+  const record = z.string().uuid().parse(form.get("record"));
+  const bank = z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9-]{3,80}$/)
+    .parse(form.get("reference"));
+  const cents = audToCredits(String(form.get("amount")));
+  return reviewerSession(
+    (tx) =>
+      tx`select private.reconcile_payout(${ticket}::uuid,${source},${record}::uuid,${bank},${cents}::bigint)`,
   );
 }

@@ -20,7 +20,11 @@ export function memberReturnPath(value?: string | null): string | null {
         ? url.pathname + "?case=" + ticket
         : url.pathname;
     }
-    if (url.pathname === "/profile/identity-verification") return url.pathname;
+    if (
+      url.pathname === "/profile/identity-verification" ||
+      url.pathname === "/profile/withdrawals"
+    )
+      return url.pathname;
     if (
       !/^\/(?:fantasy\/(play|cards|market|social|profile|results|prizes|test-wallet)|admin(?:\/(?:incidents|commercial-billing|operations|members|pack-awards|rosters|nfl-history|marketplace|coupons|community(?:\/[a-z-]+)?|workspace\/[a-z-]+))?)\/?$/.test(
         url.pathname,
