@@ -228,8 +228,8 @@ export function AppShell({
           <p className="small-note">
             18+ · Fantasy Cards
             <br />
-            {commercialSurface
-              ? "Free Core play. No cash redemption."
+            {commercialSurface || publicCustomer
+              ? "Free Core play."
               : "Free play. No cash value."}
           </p>
         </aside>
@@ -320,7 +320,7 @@ export function AppShell({
           </div>
           <p className="app-footnote">
             {commercialSurface || publicCustomer
-              ? "No cash redemption. Competition rules apply."
+              ? "Competition rules apply."
               : "Invited test beta · No cash value. Competition rules apply."}
           </p>
         </div>

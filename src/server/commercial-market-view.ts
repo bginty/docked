@@ -292,7 +292,7 @@ export class CommercialMarketView {
             total: amount,
             heldAvailable: balance.held ? amount : 0,
             spendable: balance.held ? 0 : amount,
-            label: "Docked Credits · no cash withdrawal",
+            label: "Docked Credits available to spend",
             withdrawableIsSubset: true,
             restricted: amount,
           },

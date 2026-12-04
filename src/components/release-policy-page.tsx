@@ -41,6 +41,7 @@ export function ReleasePolicyPage({
       <p>
         <small>
           Published {date} · Version {version}
+          {id !== "retention" && " · Withdrawal information updated 5 December 2026"}
         </small>
       </p>
       <nav aria-label="Policy documents">
@@ -82,6 +83,17 @@ export function ReleasePolicyPage({
             ))}
           </section>
         ))}
+      {(id === "commercial-policy" || id === "refund-policy") && (
+        <section>
+          <h2>Requesting a withdrawal</h2>
+          <p>
+            Once your identity and bank account are verified, you can request a withdrawal
+            from settled AUD card sales and funded cash prizes. App Store and Google Play
+            top-ups are for in-app spending only.
+          </p>
+          <p><Link href="/profile/withdrawals">View your withdrawable balance and requests</Link></p>
+        </section>
+      )}
       {id === "privacy" && (
         <section>
           <h2>Giveaway and promotional notifications</h2>

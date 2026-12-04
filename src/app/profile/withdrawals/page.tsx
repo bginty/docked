@@ -54,7 +54,7 @@ export default async function WithdrawalPage({
               </h2>
               <p>
                 Settled AUD card sales and funded cash prizes count towards this
-                balance. Apple and Google Play credits can be spent in Docked.
+                balance. App Store and Google Play top-ups are for in-app spending only.
               </p>
               {result === "received" && submitted?.status === "pending" && (
                 <p role="status">

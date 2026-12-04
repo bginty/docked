@@ -649,11 +649,7 @@ export function PackShop({
           )}
         </section>
       )}
-      <p className="pack-no-cash">
-        {commercial
-          ? "Docked Credits · Not withdrawable"
-          : "Test Docked Credits · No cash value"}
-      </p>
+      {!commercial && <p className="pack-no-cash">Test Docked Credits · No cash value</p>}
       <NavigationShortcut
         compact
         icon="save"
@@ -849,7 +845,7 @@ export function PackShop({
               {submitting || recovery
                 ? "Closing this review does not cancel a submitted request. Your request is saved for recovery, including after a refresh."
                 : commercial
-                  ? "No credits deducted until you confirm. Docked Credits cannot be withdrawn."
+                  ? "No credits deducted until you confirm."
                   : "No credits deducted until you confirm. Test credits have no cash value."}
             </p>
           </div>

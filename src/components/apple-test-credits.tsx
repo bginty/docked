@@ -212,7 +212,7 @@ function AppleCredits({
       <p>
         {sandbox
           ? "These are test credits in an isolated wallet. Continue only when Apple identifies a sandbox purchase."
-          : "The App Store confirms the price before you pay. Spend Docked Credits within Docked."}
+          : "The App Store confirms the price before you pay. Top-up credits are for in-app spending only."}
       </p>
       {packQuote && plan && (
         <p aria-live="polite">

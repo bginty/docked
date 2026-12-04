@@ -15,6 +15,7 @@ import { AppleCommercialCredits } from "./apple-test-credits";
 import { NavigationShortcut } from "./navigation-shortcut";
 import { packShopHref } from "@/core/pack-presentation";
 import { LightSweep } from "./startup-loading";
+import { useEnvironmentPresentation } from "./environment-context";
 type View = PackShopState & {
   next: number | null;
   history: { id: string; at: string; label: string; change: number }[];
@@ -33,6 +34,7 @@ export function CommercialMember({
   surface?: "packs" | "wallet";
   creditPack?: string;
 }) {
+  const { reviewOnly } = useEnvironmentPresentation();
   const [view, setView] = useState<View | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -308,7 +310,7 @@ export function CommercialMember({
             {wallet ? (
               <>
                 <strong>
-                  {wallet.spendable.toLocaleString("en-AU")} available
+                  {wallet.spendable.toLocaleString("en-AU")} available to spend
                 </strong>
                 {wallet.reviewRequired && (
                   <p>
@@ -319,16 +321,17 @@ export function CommercialMember({
                     Contact support@docked.com.au.
                   </p>
                 )}
-                <p>
-                  Usable within Docked. Cannot be withdrawn or transferred as
-                  cash.
-                </p>
               </>
             ) : (
               <p role="status">Loading balance…</p>
             )}
           </section>
           <div className="actions">
+            {!reviewOnly && (
+              <Link className="button" href="/profile/withdrawals">
+                View withdrawable balance
+              </Link>
+            )}
             <a className="button" href="/refund-help">Email support about a refund</a>
           </div>
           {store && (

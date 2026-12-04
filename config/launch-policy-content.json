@@ -28,7 +28,7 @@
         },
         {
           "title": "Social content and support",
-          "text": "Posts, comments, reactions, follows, community memberships, optional images and shared-card snapshots are processed to provide the social features. Visibility follows audience, privacy, blocking and moderation controls. Other members may copy content you share. A historical card-post snapshot can remain a record of what was shared after a transfer. Reports, internal moderation notes, private preferences and authentication records are not ordinary public posts.\n\nSupport receives the messages and information you provide. Do not email passwords, payment-card details, verification links or identity documents. Real identity-document collection is disabled in the current test release."
+          "text": "Posts, comments, reactions, follows, community memberships, optional images and shared-card snapshots are processed to provide the social features. Visibility follows audience, privacy, blocking and moderation controls. Other members may copy content you share. A historical card-post snapshot can remain a record of what was shared after a transfer. Reports, internal moderation notes, private preferences and authentication records are not ordinary public posts.\n\nSupport receives the messages and information you provide. Do not email passwords, payment-card details, verification links or identity documents. Use the signed-in withdrawal verification form to submit identity documents."
         },
         {
           "title": "Purchases",
@@ -44,7 +44,7 @@
         },
         {
           "title": "Security",
-          "text": "The app uses HTTPS for communications with its servers. Access restrictions, rate limits, verification checks and privileged-account MFA help protect information. Ordinary SMS is not end-to-end encrypted. Optional first-party analytics follows consent and the application's privacy controls; security logs are separate. Media selection is user initiated. Buying a pack does not require contacts, microphone or precise-location access. Identity-document collection is not part of this no-withdrawal launch."
+          "text": "The app uses HTTPS for communications with its servers. Access restrictions, rate limits, verification checks and privileged-account MFA help protect information. Ordinary SMS is not end-to-end encrypted. Optional first-party analytics follows consent and the application's privacy controls; security logs are separate. Media selection is user initiated. Buying a pack does not require contacts, microphone or precise-location access."
         },
         {
           "title": "Phone and verification-message retention",
@@ -71,7 +71,7 @@
       "sections": [
         {
           "title": "Current availability",
-          "text": "Australian members aged 18 or over with an eligible, phone-verified account can purchase Docked Credits through Google Play and use them for Standard and Premium card packs. The checkout identifies the price and credit amount before confirmation. Docked Credits are not cash and cannot be withdrawn. Test credits, TEST orders and isolated test inventory remain separate from purchased credits and commercial packs. Paid competition entry, prizes and withdrawals are unavailable."
+          "text": "Australian members aged 18 or over with an eligible, phone-verified account can purchase Docked Credits through Google Play and use them for Standard and Premium card packs. The checkout identifies the price and credit amount before confirmation. Store top-ups are for in-app spending only. Test credits, TEST orders and isolated test inventory remain separate from purchased credits and commercial packs. Practice results earn no prizes. Paid competition entry is unavailable."
         },
         {
           "title": "Credit packages and pack contents",
@@ -119,11 +119,11 @@
     {
       "id": "commercial-policy",
       "title": "Service and commercial release policy",
-      "status": "Australian adult release with paid card packs, fixed-price card sales and one-for-one card swaps using Docked Credits. Competitions, prizes and withdrawals remain unavailable.",
+      "status": "Australian adult release with paid card packs, fixed-price card sales and one-for-one card swaps using Docked Credits. Verified members can request withdrawals from eligible proceeds.",
       "sections": [
         {
           "title": "Service scope",
-          "text": "Docked offers NFL, AFL and NRL digital collectible cards to Australian members aged 18 or over. Public accounts require verified email and an Australian mobile number, with one verified phone number linked to one Docked account. Phone verification establishes control of the number; it does not prove residency or that a person owns only one number. NBA is unavailable. Docked Credits have no cash withdrawal facility. Paid competition entry, prizes and withdrawals are unavailable."
+          "text": "Docked offers NFL, AFL and NRL digital collectible cards to Australian members aged 18 or over. Public accounts require verified email and an Australian mobile number, with one verified phone number linked to one Docked account. Phone verification establishes control of the number; it does not prove residency or that a person owns only one number. NBA is unavailable. Practice results earn no prizes. Paid competition entry is unavailable."
         },
         {
           "title": "Gameplay and collections",
@@ -131,7 +131,7 @@
         },
         {
           "title": "Packs and marketplace",
-          "text": "Standard and Premium packs follow the prices, contents and rarity probabilities shown before purchase and in the Purchases and refunds notice. Successful fulfilment records all cards and their serials atomically. Opening the reveal displays cards already allocated to the account; a retry does not create extra copies.\n\nEligible members can list an owned, transferable card at a fixed price in Docked Credits or propose a one-for-one card swap. Both parties can review the exact copies and charges before confirming. A sale transfers the issued card to the buyer. The buyer pays the listed price. Docked deducts a 5% seller fee, rounded half-up to a whole credit, with no cap on new or repriced listings. Selling for 1,000 credits leaves 950 credits for the seller.\n\nDuring a free trade period, eligible verified members may list, buy or exchange eligible cards without a previous purchase. The listed price is payable in eligible Docked Credits. One-for-one swaps are free. The trade period uses Sydney dates and includes the last day shown. Outside a period, swaps close and fixed-price sales continue between members who have each made a verified, unrefunded in-app credit purchase. A changed or closed period expires outstanding swap offers. Counteroffers are new proposals. Declined, cancelled and expired offers carry no fee. Eligible credits and sale proceeds can be spent inside Docked. They cannot currently be withdrawn. Existing refund rights and recovery protections continue to apply.\n\nYou can list or swap an unlocked card from an opened commercial pack, including a free promotional or other Owner-awarded pack. For paid packs, the original funding must remain eligible. Historical beta cards, test-funded cards and copies under a recovery lock remain ineligible. A transfer moves the existing copy and its serial. Receiving a promotional card adds zero credits to your wallet. If another member buys it, their eligible credits fund your sale proceeds. Docked does not guarantee resale or future value. Marketplace receipts are available in transaction activity. Contact support@docked.com.au about a purchase, refund or ownership dispute."
+          "text": "Standard and Premium packs follow the prices, contents and rarity probabilities shown before purchase and in the Purchases and refunds notice. Successful fulfilment records all cards and their serials atomically. Opening the reveal displays cards already allocated to the account; a retry does not create extra copies.\n\nEligible members can list an owned, transferable card at a fixed price in Docked Credits or propose a one-for-one card swap. Both parties can review the exact copies and charges before confirming. A sale transfers the issued card to the buyer. The buyer pays the listed price. Docked deducts a 5% seller fee, rounded half-up to a whole credit, with no cap on new or repriced listings. Selling for 1,000 credits leaves 950 credits for the seller.\n\nDuring a free trade period, eligible verified members may list, buy or exchange eligible cards without a previous purchase. The listed price is payable in eligible Docked Credits. One-for-one swaps are free. The trade period uses Sydney dates and includes the last day shown. Outside a period, swaps close and fixed-price sales continue between members who have each made a verified, unrefunded in-app credit purchase. A changed or closed period expires outstanding swap offers. Counteroffers are new proposals. Declined, cancelled and expired offers carry no fee. Your wallet shows the credits available to spend. Settled AUD card sales also count towards your withdrawable balance. Existing refund rights and recovery protections continue to apply.\n\nYou can list or swap an unlocked card from an opened commercial pack, including a free promotional or other Owner-awarded pack. For paid packs, the original funding must remain eligible. Historical beta cards, test-funded cards and copies under a recovery lock remain ineligible. A transfer moves the existing copy and its serial. Receiving a promotional card adds zero credits to your wallet. If another member buys it, their eligible credits fund your sale proceeds. Docked does not guarantee resale or future value. Marketplace receipts are available in transaction activity. Contact support@docked.com.au about a purchase, refund or ownership dispute."
         },
         {
           "title": "Account and community rules",
@@ -139,7 +139,7 @@
         },
         {
           "title": "Rights and service restrictions",
-          "text": "Docked uses verified player identities and original generic card artwork. No affiliation or endorsement by players, clubs or leagues is implied. Professional names do not confer rights to official photographs, logos, protected artwork or proprietary statistics. Required source acknowledgements are provided through the source notices. NBA, real scored competitions, paid entry, prizes and withdrawals remain unavailable unless separately reviewed and released. Customer support is available at support@docked.com.au."
+          "text": "Docked uses verified player identities and original generic card artwork. No affiliation or endorsement by players, clubs or leagues is implied. Professional names do not confer rights to official photographs, logos, protected artwork or proprietary statistics. Required source acknowledgements are provided through the source notices. NBA, real scored competitions, paid entry and competition prizes remain unavailable unless separately reviewed and released. Customer support is available at support@docked.com.au."
         },
         {
           "title": "Clean commercial starting position",

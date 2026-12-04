@@ -371,7 +371,7 @@ function GoogleCredits({
       <p>
         {mode === "test"
           ? "Authorised license testing only. Continue only when Google shows a test payment method and confirms you will not be charged."
-          : "Google Play confirms the price before you pay. Docked Credits are usable within Docked and cannot be withdrawn."}
+          : "Google Play confirms the price before you pay. Top-up credits are for in-app spending only."}
       </p>
       {mode === "commercial" && (
         <p>

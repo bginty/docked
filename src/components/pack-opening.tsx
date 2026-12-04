@@ -724,7 +724,7 @@ export default function PackOpening(props: PackOpeningProps) {
               )}
               <p className="pack-disclosure">
                 {props.commercial
-                  ? "The animation does not determine your cards or their rarity. No cash redemption."
+                  ? "The animation does not determine your cards or their rarity."
                   : "Test cards. No cash value. The animation does not determine your cards or their tier."}
               </p>
             </>
@@ -1052,8 +1052,8 @@ export default function PackOpening(props: PackOpeningProps) {
                   </div>
                 )}
                 <p className="pack-inspect-hint">
-                  {motionOff ? "Reduced movement" : "Drag to tilt"} ·{" "}
-                  {props.commercial ? "No cash redemption" : "No cash value"}
+                  {motionOff ? "Reduced movement" : "Drag to tilt"}
+                  {!props.commercial && " · Test cards, no cash value."}
                 </p>
               </>
             )}
@@ -1068,11 +1068,8 @@ export default function PackOpening(props: PackOpeningProps) {
                 {receipt.cards.length}{" "}
                 {props.replay || replaying
                   ? "confirmed cards"
-                  : "cards added to your collection"}{" "}
-                ·{" "}
-                {props.commercial
-                  ? "No cash redemption."
-                  : "Test cards, no cash value."}
+                  : "cards added to your collection"}
+                {!props.commercial && " · Test cards, no cash value."}
               </p>
               <ul
                 className={

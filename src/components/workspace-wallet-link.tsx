@@ -8,9 +8,9 @@ export function WorkspaceWalletLink() {
       className="workspace-balance"
       href="/fantasy/test-wallet"
       title={
-        wallet.value?.commercial
-          ? "Available Docked Credits · not withdrawable"
-          : "Available test Docked Credits · no cash value"
+        wallet.value?.commercial === false
+          ? "Available test Docked Credits · no cash value"
+          : "View your Docked Credits wallet"
       }
     >
       <svg

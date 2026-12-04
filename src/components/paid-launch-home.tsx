@@ -82,7 +82,8 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
         </ul>
         <details className="dh-guide">
           <summary>Pack prices &amp; how to play</summary>
-          <p>Australian top-ups, including GST: {topUps.join(", ")} credits. Credits cannot be withdrawn.</p>
+          <p>Australian top-ups, including GST: {topUps.join(", ")} credits. App Store and Google Play top-ups are for in-app spending only.</p>
+          <p>After identity and bank verification, you can <Link href="/profile/withdrawals">request a withdrawal</Link> from settled AUD card sales and funded cash prizes.</p>
           <p>Standard packs: 1 card for 100 credits, 3 for 300, or 9 for 700. Premium packs: 1 card for 700 credits, 3 for 1,900, or 9 for 4,900. One A$49 purchase provides exactly 4,900 credits.</p>
           <p>Check Market for fixed-price listings and open swap periods. Core cards can be swapped during an open period. Practice results earn no prizes.</p>
           <p>For Australian residents aged 18 or older. Verify your email and an Australian mobile number. Beta credits, cards and packs do not transfer into commercial participation.</p>

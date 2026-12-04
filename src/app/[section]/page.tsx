@@ -75,8 +75,9 @@ export default async function Page({
         credit sales are available only where enabled. Scoring follows each
         competition’s saved rules. Clearly labelled practice fixtures and test
         inventory are separate from verified results and permanent collectibles.
-        Test credits have no cash value. Cash prizes and withdrawals are
-        disabled.
+        {publicCustomersEnabled() ? (
+          <>After identity and bank verification, you can <Link href="/profile/withdrawals">request a withdrawal</Link> from settled AUD card sales and funded cash prizes.</>
+        ) : "Test credits have no cash value. Cash prizes and withdrawals are disabled."}
       </p>
       {section === "legacy-support" && (
         <p>

@@ -255,8 +255,8 @@ function MemberMarketplace({ member }: { member: string }) {
         <p>
           {commercialSurface
             ? data?.offersEnabled
-              ? "Buy, sell and swap cards using DOCKED credits. Credits can be used within DOCKED and cannot currently be withdrawn."
-              : "Buy and sell cards using Docked credits. Credits can be used within Docked and cannot currently be withdrawn."
+              ? "Buy, sell and swap cards using Docked Credits."
+              : "Buy and sell cards using Docked Credits."
             : "Docked Credits · Test credits have no cash value."}
         </p>
       </header>
