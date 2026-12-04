@@ -345,12 +345,15 @@ h1.compact-page-title,
   align-items: center;
   margin: 12px 0;
 }
-/* Dedicated reveal surface uses the available dynamic viewport. */
+/* Keep the scrollable dialog and its controls inside the device's safe area. */
 .fantasy-sheet.pack-viewport {
+  --pack-viewport-height: calc(100dvh - var(--app-safe-top) - var(--app-safe-bottom));
+  inset: var(--app-safe-top) var(--app-safe-right) var(--app-safe-bottom) var(--app-safe-left);
+  transform: none;
   width: min(100%, 560px);
-  max-width: 100%;
-  height: 100dvh;
-  max-height: 100dvh;
+  max-width: calc(100% - var(--app-safe-left) - var(--app-safe-right));
+  height: var(--pack-viewport-height);
+  max-height: var(--pack-viewport-height);
   margin: auto;
   border-radius: 0;
   padding: 0;
@@ -363,9 +366,10 @@ h1.compact-page-title,
   flex-direction: column;
 }
 .pack-viewport .sheet-inner > header {
-  position: relative;
+  position: sticky;
+  top: 0;
   margin: 0;
-  padding: max(10px, env(safe-area-inset-top)) 14px 8px;
+  padding: 10px 14px 8px;
   gap: 12px;
   align-items: center;
   flex: none;
@@ -375,7 +379,7 @@ h1.compact-page-title,
   line-height: 1.25;
   margin: 0;
 }
-.pack-viewport .sheet-inner > header button {
+dialog.fantasy-sheet.pack-viewport .sheet-inner > header button {
   width: 44px;
   min-height: 44px;
   padding: 8px;
@@ -383,7 +387,8 @@ h1.compact-page-title,
 }
 .pack-viewport .pack-opening {
   position: relative;
-  padding: 4px 12px max(10px, env(safe-area-inset-bottom));
+  isolation: isolate;
+  padding: 4px 12px 10px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -426,7 +431,7 @@ h1.compact-page-title,
   overflow: visible;
 }
 .pack-viewport .pack-arrival {
-  width: min(100%, 300px, calc((100dvh - 230px) * 0.66));
+  width: min(100%, 300px, calc((var(--pack-viewport-height) - 230px) * 0.66));
   position: relative;
   transform-style: preserve-3d;
   transform: translate3d(0, 0, 0) rotateY(0deg);

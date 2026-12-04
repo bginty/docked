@@ -87,13 +87,13 @@
   outline-offset: 3px;
 }
 .pack-stage-revealed .cinema-v2 {
-  --cinema-width: min(310px, 73vw, max(146px, calc((100dvh - 350px) * 0.61)));
+  --cinema-width: min(310px, 73vw, max(146px, calc((var(--pack-viewport-height, 100dvh) - 350px) * 0.61)));
 }
 .cinema-v2 {
   --cinema-colour: #ffbd39;
   --cinema-hot: #fff3bc;
   --cinema-deep: #ac580b;
-  --cinema-width: min(310px, 73vw, max(146px, calc((100dvh - 300px) * 0.61)));
+  --cinema-width: min(310px, 73vw, max(146px, calc((var(--pack-viewport-height, 100dvh) - 300px) * 0.61)));
   flex: 1 0 auto;
   position: relative;
   isolation: isolate;
@@ -542,7 +542,7 @@
 }
 @media (max-height: 700px) {
   .cinema-v2 {
-    --cinema-width: min(285px, 70vw, max(145px, calc((100dvh - 282px) * 0.59)));
+    --cinema-width: min(285px, 70vw, max(145px, calc((var(--pack-viewport-height, 100dvh) - 282px) * 0.59)));
     padding-top: 15px;
     padding-bottom: 56px;
     min-height: calc(var(--cinema-width) * 1.5 + 71px);

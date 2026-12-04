@@ -2,7 +2,7 @@
   --reveal-accent: var(--tier, #54c9ff);
   --reveal-white: #f3f9ff;
   /* Leave space for the sheet header, progress and both reveal actions. */
-  --reveal-width: min(286px, 72vw, max(164px, calc((100dvh - 322px) * 0.665)));
+  --reveal-width: min(286px, 72vw, max(164px, calc((var(--pack-viewport-height) - 322px) * 0.665)));
   flex: 1 0 auto;
   min-height: 0;
   padding: 16px 8px;
