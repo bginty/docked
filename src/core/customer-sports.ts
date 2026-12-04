@@ -16,3 +16,27 @@ export function assertCustomerSport(
   if (!isCustomerSport(value))
     throw Error("This sport is currently unavailable.");
 }
+
+export const customerSportNames = {
+  nfl: "Gridiron",
+  afl: "Footy",
+  nrl: "Rugby",
+} as const;
+
+export function sportDisplayName(value: string): string {
+  const id = value.toLowerCase();
+  if (isCustomerSport(id)) return customerSportNames[id];
+  return Object.values(customerSportNames).find(name => name.toLowerCase() === id) ?? value.toUpperCase();
+}
+
+/** Format Docked catalogue and competition labels saved before the sport rename. */
+export function sportDisplayText(value: string): string {
+  return value.replace(/\b(?:AFL|NFL|NRL)\b/g, sportDisplayName);
+}
+
+export function packSportId(name: string): CustomerSport | undefined {
+  const words: string[] = name.toLowerCase().match(/[a-z]+/g) ?? [];
+  return customerSports.find(id =>
+    words.includes(id) || words.includes(customerSportNames[id].toLowerCase()),
+  );
+}

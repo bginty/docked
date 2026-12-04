@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayText } from "@/core/customer-sports";
 import { useEffect, useRef, useState } from "react";
 import type { FantasyState, FantasyCard } from "@/core/fantasy";
 import type { PackReceipt } from "@/core/pack-opening";
@@ -56,7 +57,7 @@ export function CollectionLegacyPacks({ member }: { member: string }) {
         id,
         name: id
           ? state.packs.find((p) => p.id === id)!.name
-          : "NFL starter pack",
+          : "Gridiron starter pack",
         receipt: receipt(state, id),
       });
       setError("");
@@ -84,7 +85,7 @@ export function CollectionLegacyPacks({ member }: { member: string }) {
           {state.packs.map((p) => (
             <div className="fantasy-row" key={p.id}>
               <span>
-                {p.name}
+                {sportDisplayText(p.name)}
                 <small>
                   {p.opened_at
                     ? new Date(p.opened_at).toLocaleDateString()

@@ -58,10 +58,10 @@ test("existing-member public form uses explicit current legal links and preserve
   for (const box of await page.getByRole("checkbox").all()) await box.check();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(
-    page.getByRole("checkbox", { name: "NFL", exact: true }),
+    page.getByRole("checkbox", { name: "Gridiron", exact: true }),
   ).toBeVisible();
   await expect(page.locator("body")).not.toContainText("NBA");
-  await page.getByRole("checkbox", { name: "NFL", exact: true }).check();
+  await page.getByRole("checkbox", { name: "Gridiron", exact: true }).check();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Enter Docked", exact: true }).click();

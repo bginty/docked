@@ -1,3 +1,4 @@
+import { sportDisplayName } from "@/core/customer-sports";
 import { fantasyAssets } from "@/brand/fantasy-assets";
 import { rarityLabel } from "@/core/card-rarity";
 import {
@@ -30,7 +31,7 @@ export function pullImageDetails(card: AwardedCard) {
     name: card.name,
     tier,
   });
-  const sport = card.sport.toUpperCase();
+  const sport = sportDisplayName(card.sport);
   return {
     jersey,
     tier,
@@ -41,7 +42,7 @@ export function pullImageDetails(card: AwardedCard) {
     position: card.position,
     filename:
       "docked-" +
-      sport.toLowerCase() +
+      card.sport.toLowerCase() +
       "-" +
       tier.toLowerCase().replaceAll("_", "-") +
       "-pull.png",

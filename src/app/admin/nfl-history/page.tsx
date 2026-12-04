@@ -16,7 +16,7 @@ export default async function HistoryOperations() {
   if (process.env.NFL_HISTORY_READ_ENABLED !== "true")
     return (
       <section className="fantasy-panel">
-        <h1>NFL player history</h1>
+        <h1>Gridiron player history</h1>
         <p>Publication is not enabled.</p>
       </section>
     );
@@ -42,7 +42,7 @@ export default async function HistoryOperations() {
   } catch {
     return (
       <section className="fantasy-panel">
-        <h1>NFL player history</h1>
+        <h1>Gridiron player history</h1>
         <p role="alert">
           Feed health is unavailable. Retained statistics must not be treated as
           newly verified.

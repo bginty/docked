@@ -1,3 +1,4 @@
+import { sportDisplayName, sportDisplayText } from "@/core/customer-sports";
 import { competitionNames } from "@/core/competition-display";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -84,10 +85,10 @@ export default async function RulesPage({
     return (
       <AppShell authenticated>
         <section className="scoring-review">
-          <h1>{query.sport.toUpperCase()} competition rules</h1>
+          <h1>{sportDisplayName(query.sport)} competition rules</h1>
           <p>
             <Link href={`/fantasy/scoring/how-it-works?sport=${query.sport}`}>
-              {query.sport.toUpperCase()} scoring and player statistics
+              {sportDisplayName(query.sport)} scoring and player statistics
             </Link>
           </p>
           <p>
@@ -181,8 +182,8 @@ export default async function RulesPage({
   return (
     <AppShell authenticated>
       <section className="scoring-review">
-        <h1>NFL scoring rules</h1>
-        <p>{selected?.name ?? "NFL scoring reference"}</p>
+        <h1>Gridiron scoring rules</h1>
+        <p>{sportDisplayText(selected?.name ?? "Gridiron scoring reference")}</p>
         <p>
           {rules.rarityVersion
             ? "Rarity scoring: the locked card multiplier applies."
@@ -190,7 +191,7 @@ export default async function RulesPage({
         </p>
         <p>
           <Link href="/fantasy/scoring/how-it-works?sport=nfl">
-            NFL scoring and player statistics by round
+            Gridiron scoring and player statistics by round
           </Link>
         </p>
         <NflScoringReference savedWeights={rules.weights} />
@@ -274,7 +275,7 @@ export default async function RulesPage({
         </p>
         <h2>Missing results and corrections</h2>
         <p>
-          NFL scores are post-game, not live. Missing, stale or conflicting
+          Gridiron scores are post-game, not live. Missing, stale or conflicting
           statistics remain pending, not zero or DNP. Incomplete totals are
           provisional. Byes or non-participation require source evidence.
           Postponements and changed schedules require review; locked slots do

@@ -1,7 +1,7 @@
 "use client";
+import { FoilPackFace } from "./foil-pack-face";
 import { finishedFoilPack, type FoilPackProps } from "@/core/foil-pack-artwork";
 
-/** All visible lettering is baked into the foil. No HTML text overlays the pack. */
 export function FoilPackArtwork(props: FoilPackProps) {
   const asset = finishedFoilPack(props);
   if (!asset) return null;
@@ -22,9 +22,8 @@ export function FoilPackArtwork(props: FoilPackProps) {
         event.currentTarget.style.setProperty("--foil-x", "0deg");
       }}
     >
-      <img
-        src={asset.src}
-        srcSet={asset.srcSet}
+      <FoilPackFace
+        asset={asset}
         sizes={
           props.compact
             ? "78px"
@@ -32,14 +31,9 @@ export function FoilPackArtwork(props: FoilPackProps) {
               ? "(max-width: 600px) 116px, 180px"
               : "(max-width: 600px) 260px, 300px"
         }
-        width={1024}
-        height={1536}
-        alt={asset.label}
-        decoding="async"
         loading={
           props.compact || props.presentation === "catalogue" ? "lazy" : "eager"
         }
-        draggable={false}
       />
     </div>
   );

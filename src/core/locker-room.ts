@@ -1,12 +1,13 @@
+import { customerSportNames } from "./customer-sports";
 import { z } from "zod";
 import { safeSocialText } from "./community-social";
 import type { AwardedCard } from "./pack-opening";
 
 export const channels = {
   main: "Main Lounge",
-  nfl: "NFL",
-  afl: "AFL",
-  nrl: "NRL",
+  nfl: customerSportNames.nfl,
+  afl: customerSportNames.afl,
+  nrl: customerSportNames.nrl,
 } as const;
 export const channelSchema = z.enum(["main", "nfl", "afl", "nrl"]);
 export type LoungeChannel = z.infer<typeof channelSchema>;

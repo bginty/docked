@@ -1,3 +1,4 @@
+import { customerSportNames } from "@/core/customer-sports";
 export const sportKeys = [
   "football",
   "basketball",
@@ -36,7 +37,7 @@ export const sportVisuals: Record<
     position: "50% 50%",
   },
   nfl: {
-    name: "NFL",
+    name: customerSportNames.nfl,
     src: "/images/sports/nfl.webp",
     alt: "An American football field",
     position: "50% 55%",
@@ -72,7 +73,7 @@ export const sportVisuals: Record<
     position: "50% 50%",
   },
   afl: {
-    name: "AFL",
+    name: customerSportNames.afl,
     src: "/images/sports/afl.webp",
     alt: "An Australian rules football ground",
     position: "50% 55%",

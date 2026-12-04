@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import { packShopHref } from "@/core/pack-presentation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -156,7 +157,7 @@ export function WeeklyCorePanel({
       >
         <PackArtwork name="Starter Pack" core sport={sport} count={4} />
         <div className="weekly-core-copy">
-          <h2>Weekly {sport.toUpperCase()} Starter Pack</h2>
+          <h2>Weekly {sportDisplayName(sport)} Starter Pack</h2>
           <p>4 random Core cards</p>
           {checking ? (
             <p role="status">Checking your packs…</p>
@@ -222,12 +223,12 @@ export function WeeklyCorePanel({
               data-pack-id={p.id}
             >
               <PackArtwork
-                name={`Weekly ${sport.toUpperCase()} Starter Pack`}
+                name={`Weekly ${sportDisplayName(sport)} Starter Pack`}
                 core
                 compact
               />
               <div>
-                <h3>Weekly {sport.toUpperCase()} Starter Pack</h3>
+                <h3>Weekly {sportDisplayName(sport)} Starter Pack</h3>
                 <p>Free reward · {p.openedAt ? "Opened" : "Unopened"}</p>
                 <p className="small-note">
                   Issued {new Date(p.issuedAt).toLocaleString("en-AU")}

@@ -74,7 +74,7 @@ export function CustomerSignup() {
       <p className="app-auth-hint">
         Welcome to Docked. Use your invited email and choose your own password.
         We’ll verify your email before you choose your display name and open
-        your free NFL pack.
+        your free Gridiron pack.
       </p>
       <form className="app-auth-form" onSubmit={submit}>
         <AppAuthField
@@ -117,7 +117,7 @@ export function CustomerSignup() {
       </form>
       <p className="app-auth-hint">
         Invite-only · Australian adults 18+ · Free test cards, no cash value.
-        NFL, AFL and NRL. Scores are post-game where available and may remain
+        Gridiron, Footy and Rugby. Scores are post-game where available and may remain
         pending.
       </p>
       <p className="app-auth-switch">

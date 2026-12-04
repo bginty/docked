@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayText } from "@/core/customer-sports";
 import { eligibleInRound, isFreeCore } from "@/core/free-core";
 import { NavigationShortcut } from "./navigation-shortcut";
 import { useEffect, useRef, useState } from "react";
@@ -494,7 +495,7 @@ export function SportSandbox({
                     e.preventDefault();
                 }}
               >
-                {c.label}
+                {sportDisplayText(c.label)}
                 {c.formatStatus === "proposal" ? " · Proposed" : ""}
               </a>
             ))}
@@ -750,7 +751,7 @@ export function SportSandbox({
               {" "}
               <SevenField
                 sport={state.sport}
-                label={`${sport?.label} ${viewing ? "community" : "own"} lineup`}
+                label={`${sportDisplayText(sport?.label ?? "")} ${viewing ? "community" : "own"} lineup`}
                 slots={cfg.slots}
                 list={list}
               >

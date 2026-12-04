@@ -1,3 +1,4 @@
+import {sportDisplayName} from "../../src/core/customer-sports";
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import { SportScoringHistory } from "../../src/components/sport-scoring-reference";
@@ -15,8 +16,8 @@ function Fixture() {
       <p className="form-help">LOCAL DESIGN REVIEW · isolated statistics</p>
       {before ? (
         <section className="scoring-review">
-          <h1>NFL scoring rules</h1>
-          <p>NFL scoring reference</p>
+          <h1>Gridiron scoring rules</h1>
+          <p>Gridiron scoring reference</p>
           <form>
             <label>
               Competition
@@ -40,7 +41,7 @@ function Fixture() {
                 aria-pressed={sport === s}
                 onClick={() => setSport(s)}
               >
-                {s.toUpperCase()}
+                {sportDisplayName(s)}
               </button>
             ))}
           </nav>

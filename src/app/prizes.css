@@ -190,10 +190,10 @@
   letter-spacing: -.045em;
 }
 .round-prizes-packs { position: relative; aspect-ratio: 2 / 3; margin: 5% 7% 5% 0; }
-.round-prizes-packs img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 40% 80%; }
-.round-prizes-packs img:first-child { transform: translateX(9%) rotate(13deg) scale(.9); filter: brightness(.65); }
-.round-prizes-packs img:nth-child(2) { transform: translateX(3%) rotate(7deg) scale(.95); filter: brightness(.8); }
-.round-prizes-packs img:last-child { transform: translateX(-5%) rotate(-4deg); filter: drop-shadow(0 3px 5px #0009); }
+.round-prizes-packs > .foil-pack-face { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 40% 80%; }
+.round-prizes-packs > .foil-pack-face:first-child { transform: translateX(9%) rotate(13deg) scale(.9); filter: brightness(.65); }
+.round-prizes-packs > .foil-pack-face:nth-child(2) { transform: translateX(3%) rotate(7deg) scale(.95); filter: brightness(.8); }
+.round-prizes-packs > .foil-pack-face:last-child { transform: translateX(-5%) rotate(-4deg); filter: drop-shadow(0 3px 5px #0009); }
 .round-prizes .round-prizes-leaderboard {
   display: flex;
   align-items: center;

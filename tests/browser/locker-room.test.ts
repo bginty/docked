@@ -148,7 +148,7 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
   await expect(
     page.getByRole("heading", { name: "The Locker Room", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: /AFL/ })).toContainText("●");
+  await expect(page.getByRole("link", { name: /Footy/ })).toContainText("●");
   await expect(page.getByRole("link", { name: /NBA/ })).toHaveCount(0);
   await page.getByRole("textbox").fill("Hello @ri");
   // Some Android WebViews only shrink and pan the visual viewport.

@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 
 import {
   useEffect,
@@ -451,7 +452,7 @@ export default function PackCinemaV2({
           <>
             <span>{profile.arrival}</span>
             <small>
-              {card.sport.toUpperCase()} · {card.position}
+              {sportDisplayName(card.sport)} · {card.position}
             </small>
           </>
         ) : phase === "mystery" ? (

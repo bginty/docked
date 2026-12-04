@@ -1,3 +1,4 @@
+import { sportDisplayName } from "@/core/customer-sports";
 import { competitionName } from "@/core/competition-display";
 import { memberLockedLineups } from "@/server/lineup-privacy";
 import Link from "next/link";
@@ -160,7 +161,7 @@ export async function MemberProfile({
                       : team.name}
                   </h3>
                   <p>
-                    {team.sport.toUpperCase()} · {team.season} · Round{" "}
+                    {sportDisplayName(team.sport)} · {team.season} · Round{" "}
                     {team.round} · Locked lineup
                   </p>
                   <ul>

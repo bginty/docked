@@ -1,3 +1,4 @@
+import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Operations } from "@/core/owner-operations";
@@ -345,7 +346,7 @@ export function OwnerDashboard({
                 <div>
                   <strong>{pack.name}</strong>
                   <small>
-                    {pack.cards} cards · {pack.sport.toUpperCase()}
+                    {pack.cards} cards · {sportDisplayName(pack.sport)}
                   </small>
                 </div>
                 <b>{number(pack.sold)}</b>
@@ -386,7 +387,7 @@ export function OwnerDashboard({
                 <div>
                   <strong>{card.name}</strong>
                   <small>
-                    {card.sport.toUpperCase()} · {card.position}
+                    {sportDisplayName(card.sport)} · {card.position}
                   </small>
                 </div>
                 <small>{card.sales} sales</small>

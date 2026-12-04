@@ -1,3 +1,4 @@
+import { sportDisplayText } from "./customer-sports";
 export type PackTab = "buy" | "mine" | "history";
 /** One pack shop, including bookmarks from the former /fantasy/packs links. */
 export function packShopHref(sport?: string, tab: PackTab = "buy") {
@@ -20,7 +21,7 @@ export function packTitle(p: {
     ? `Premium${size} Pack`
     : type === "STANDARD"
       ? `Standard${size} Pack`
-      : p.name;
+      : sportDisplayText(p.name);
 }
 export function packTab(search: string, hash = ""): PackTab {
   const query = new URLSearchParams(search);

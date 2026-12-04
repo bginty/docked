@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSport } from "./sport-context";
@@ -47,14 +48,14 @@ function History({ sport }: { sport: string }) {
     return (
       <section>
         <h1>Match history</h1>
-        <p>Select AFL or NRL for the imported 2026 match archive.</p>
+        <p>Select Footy or Rugby for the imported 2026 match archive.</p>
         <Link href={`/fantasy/play?sport=${sport}`}>Back to Play</Link>
       </section>
     );
   return (
     <section className="historical-matches">
       <header>
-        <h1>{sport.toUpperCase()} · 2026 results</h1>
+        <h1>{sportDisplayName(sport)} · 2026 results</h1>
         <p>Real league matches · Separate from Docked fantasy rounds.</p>
       </header>
       <Link href={`/fantasy/play?sport=${sport}`}>Back to Play</Link>

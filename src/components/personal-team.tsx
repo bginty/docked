@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 
 import { useEffect, useState } from "react";
 import { FantasySheet } from "./fantasy-sheet";
@@ -36,9 +37,9 @@ export function PersonalTeam({ sport }: { sport: PublicSport }) {
         onChange={(e) => setMode(e.target.value as NflMode)}
       >
         <option value="SALARY_CAP">
-          {sport.toUpperCase()} Traditional Draft
+          {sportDisplayName(sport)} Traditional Draft
         </option>
-        <option value="OPEN">{sport.toUpperCase()} All-Star Draft</option>
+        <option value="OPEN">{sportDisplayName(sport)} All-Star Draft</option>
       </select>
       <TeamEditor key={sport + mode} sport={sport} mode={mode} />
     </section>
@@ -149,12 +150,12 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
   return (
     <fieldset className="personal-team-editor" disabled={saving}>
       <legend>
-        {sport.toUpperCase()} {mode === "OPEN" ? "All-Star" : "Traditional"}{" "}
+        {sportDisplayName(sport)} {mode === "OPEN" ? "All-Star" : "Traditional"}{" "}
         draft
       </legend>
       {!cards.length && (
         <p>
-          Open a pack to add eligible {sport.toUpperCase()} cards to your team.
+          Open a pack to add eligible {sportDisplayName(sport)} cards to your team.
         </p>
       )}
       <div className="lineup-pitch personal-pitch">
@@ -183,7 +184,7 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
           sport={sport}
           slots={configuration.slots}
           list={list}
-          label={sport.toUpperCase() + " team formation"}
+          label={sportDisplayName(sport) + " team formation"}
         >
           {(slot) => {
             const selected = picks.find((pick) => pick.slot === slot.id)?.card;

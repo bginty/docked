@@ -1,3 +1,4 @@
+import { customerSportNames } from "./customer-sports";
 /** Test inventory namespaces cannot be confused with canonical real players. */
 export const fixtureSports = {
   basketball: {
@@ -5,9 +6,9 @@ export const fixtureSports = {
     prefix: "nba",
     positions: ["PG", "SG", "SF", "PF", "C"],
   },
-  afl: { label: "AFL", prefix: "afl", positions: ["DEF", "MID", "FWD", "RUC"] },
+  afl: { label: customerSportNames.afl, prefix: "afl", positions: ["DEF", "MID", "FWD", "RUC"] },
   nrl: {
-    label: "NRL",
+    label: customerSportNames.nrl,
     prefix: "nrl",
     positions: ["WFB", "CTR", "HLF", "EDG", "MID"],
   },

@@ -1,3 +1,4 @@
+import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import {
   rosterRegistration,
@@ -58,7 +59,7 @@ function RosterRow({ row }: { row: OwnerRosterRow }) {
           </details>
         )}
       </th>
-      <td>{row.sport.toUpperCase()}</td>
+      <td>{sportDisplayName(row.sport)}</td>
       <td>
         {legacy
           ? "Current club unverified"
@@ -185,7 +186,7 @@ export function OwnerRosters({
               <option value="all">All live sports</option>
               {(["nfl", "afl", "nrl"] as const).map((sport) => (
                 <option key={sport} value={sport}>
-                  {sport.toUpperCase()}
+                  {sportDisplayName(sport)}
                 </option>
               ))}
             </select>
@@ -204,7 +205,7 @@ export function OwnerRosters({
                   key={`${club.sport}:${club.id}`}
                   value={`${club.sport}:${club.id}`}
                 >
-                  {club.sport.toUpperCase()} · {club.name}
+                  {sportDisplayName(club.sport)} · {club.name}
                 </option>
               ))}
             </select>

@@ -5,7 +5,7 @@ export function PackProducts() {
     <section className="fantasy-section" aria-label="Docked packs">
       <h2>Docked packs</h2>
       <p>
-        Standard and Premium test packs each contain nine NFL cards. Purchases
+        Standard and Premium test packs each contain nine Gridiron cards. Purchases
         use Docked Credits only.
       </p>
       <p>

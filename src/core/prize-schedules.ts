@@ -1,3 +1,4 @@
+import { sportDisplayName, sportDisplayText } from "./customer-sports";
 import { z } from "zod";
 import { paidPackOffers } from "./paid-pack-catalogue";
 export const prizeItem = z
@@ -58,11 +59,11 @@ export function prizeRewardLabel(item: PrizeItem) {
       /^(standard|premium)-(1|3|9)-(afl|nrl)-real-roster-beta-v1$/,
     );
   if (sportProduct)
-    return `${item.amount} × ${sportProduct[1] === "standard" ? "Standard" : "Premium"} ${sportProduct[2]} Pack ${sportProduct[3].toUpperCase()}`;
+    return `${item.amount} × ${sportProduct[1] === "standard" ? "Standard" : "Premium"} ${sportProduct[2]} Pack ${sportDisplayName(sportProduct[3])}`;
   const product =
     item.type === "pack" &&
     paidPackOffers.find((p) => p.id === item.productVersion);
-  return product ? `${item.amount} × ${product.name} NFL` : item.description;
+  return product ? `${item.amount} × ${product.name} Gridiron` : sportDisplayText(item.description);
 }
 export function finishingPosition(position: number) {
   const ending = position % 100;

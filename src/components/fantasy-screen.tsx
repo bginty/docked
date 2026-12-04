@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import { packShopHref } from "@/core/pack-presentation";
 import { competitionLabel } from "@/core/competition-display";
 import { CollectionExport } from "./collection-export";
@@ -290,7 +291,7 @@ export function FantasyScreen({
         packExperience && data.nfl_beta
           ? () =>
               setPack({
-                name: "NFL starter pack",
+                name: "Gridiron starter pack",
                 receipt: data.starter_receipt,
               })
           : undefined
@@ -299,7 +300,7 @@ export function FantasyScreen({
         packExperience && data.starter_receipt
           ? () =>
               setPack({
-                name: "NFL starter pack",
+                name: "Gridiron starter pack",
                 receipt: data.starter_receipt,
               })
           : undefined
@@ -364,7 +365,7 @@ export function FantasyScreen({
           <div>
             <h1>My collection</h1>
             <p>
-              {sportCards.length} cards · {sport.toUpperCase()}
+              {sportCards.length} cards · {sportDisplayName(sport)}
             </p>
           </div>
           <div className="pack-discovery compact-pack-actions">

@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 
 import { AverageScoreFilter } from "./average-score-filter";
 import {
@@ -154,7 +155,7 @@ export function TeamCardPicker({
       onClose={onClose}
     >
       <p className="picker-position">
-        {configuration.sport.toUpperCase()} · {position.id} ·{" "}
+        {sportDisplayName(configuration.sport)} · {position.id} ·{" "}
         {position.positions.join(" / ")}
       </p>
       <div className="picker-budget">

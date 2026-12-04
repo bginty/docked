@@ -1,3 +1,4 @@
+import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import type { Operations } from "@/core/owner-operations";
 import {
@@ -204,7 +205,7 @@ export function PublicOwnerDashboard({
                 <tbody>
                   {summary.packs.map((p) => (
                     <tr key={p.sport + p.type}>
-                      <td>{p.sport.toUpperCase()}</td>
+                      <td>{sportDisplayName(p.sport)}</td>
                       <td>{p.type}</td>
                       <td>{format(p.total)}</td>
                     </tr>

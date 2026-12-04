@@ -1,3 +1,6 @@
+import { FoilPackFace } from "./foil-pack-face";
+import { finishedFoilPack } from "../core/foil-pack-artwork";
+import { customerSportNames } from "../core/customer-sports";
 import Link from "next/link";
 import { fantasyAssets } from "../brand/fantasy-assets";
 import { commercialProducts } from "../core/commercial-billing";
@@ -22,10 +25,12 @@ const showcase: readonly [string, string, Rarity][] = [
 ];
 
 const sports = [
-  ["AFL", "/brand/docked/prizes/afl-stadium.webp"],
-  ["NRL", "/brand/docked/prizes/nrl-stadium.webp"],
-  ["NFL", "/brand/docked/admin/sidebar-football.webp"],
+  ["Footy", "/brand/docked/prizes/afl-stadium.webp"],
+  ["Rugby", "/brand/docked/prizes/nrl-stadium.webp"],
+  ["Gridiron", "/brand/docked/admin/sidebar-football.webp"],
 ];
+
+const samplePacks = [false, true].map(premium => finishedFoilPack({ name: "", sport: "afl", count: 9, premium }));
 
 const topUps = [...commercialProducts].sort((a, b) => a.credits - b.credits)
   .map(p => `A$${p.audCents / 100} for ${p.credits.toLocaleString("en-AU")}`);
@@ -58,7 +63,7 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
             </nav>
           </div>
           <div className="dh-product" role="img" aria-label="Docked’s My Collection screen and three example player cards, with Isaac Heeney in Legendary gold">
-            <div className="dh-phone" aria-hidden="true"><img src="/brand/docked/home/collection.webp" width="390" height="844" alt="" fetchPriority="high" /></div>
+            <div className="dh-phone" aria-hidden="true"><div className="dh-phone-screen"><img className="dh-phone-logo" src={fantasyAssets.compact} width="400" height="63" alt="" /><div className="dh-phone-tabs">{Object.entries(customerSportNames).map(([id, label]) => <span key={id} data-selected={id === "afl"}>{label}</span>)}</div><img src="/brand/docked/home/footy-collection.webp" width="390" height="534" alt="" fetchPriority="high" /></div></div>
             <div className="dh-fan" aria-hidden="true">{showcase.map(([name, team, tier]) => (
               <div className="dh-card" key={name}><CollectibleFace showNumber={false} card={{ name, team, sport: "afl", position: "MID", tier, serial: 1, max_supply: rarityRule(tier).lifetimeCap ?? undefined }} /></div>
             ))}</div>
@@ -71,7 +76,7 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
         </ul>
         <section className="dh-packs" id="packs" aria-labelledby="pack-title">
           <div className="dh-pack-art" aria-hidden="true">
-            {["standard","premium"].map(tier => <img key={tier} width="240" height="360" loading="lazy" src={`/brand/docked/packs/foil-v2/${tier}-afl-9-240.webp`} alt="" />)}
+            {samplePacks.map(asset => asset && <FoilPackFace key={asset.key} asset={asset} sizes="140px" loading="lazy" decorative />)}
           </div>
           <div><h2 id="pack-title">Open packs</h2><p>Standard or Premium</p>
             <Link className="dh-button" href={packShopHref()}>View packs <AppIcon name="arrow" size={17} /></Link>

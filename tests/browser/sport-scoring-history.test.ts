@@ -13,7 +13,7 @@ test.beforeAll(async () => {
     "tests/fixtures/sport-scoring-reference.tsx",
   );
 });
-const output = "docs/qa/scoring-pack-refinement-20261108/scoring";
+const output = process.env.SCORING_QA_OUTPUT ?? "docs/qa/scoring-pack-refinement-20261108/scoring";
 function response(url: URL): SportScoringHistory {
   const sport = url.searchParams.get("sport") as CustomerSport;
   const round = Number(url.searchParams.get("round") || 9);
@@ -132,7 +132,7 @@ for (const width of [320, 412, 1366])
     });
     await render();
     await expect(
-      page.getByRole("heading", { name: "NFL Scoring", exact: true }),
+      page.getByRole("heading", { name: "Gridiron Scoring", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("combobox", { name: "Competition" }),
@@ -171,7 +171,7 @@ for (const width of [320, 412, 1366])
         targets: v.nodes.map((n) => n.target),
       })),
     ).toEqual([]);
-    for (const sport of ["AFL", "NRL"]) {
+    for (const sport of ["Footy", "Rugby"]) {
       await page.getByRole("button", { name: sport, exact: true }).click();
       await expect(
         page.getByRole("heading", { name: `${sport} Scoring`, exact: true }),
@@ -193,7 +193,7 @@ for (const width of [320, 412, 1366])
         fullPage: true,
       });
     }
-    await page.getByRole("button", { name: "NFL", exact: true }).click();
+    await page.getByRole("button", { name: "Gridiron", exact: true }).click();
     await expect(rounds).toHaveValue("9");
     await expect(
       page.getByRole("button", { name: "NBA", exact: true }),

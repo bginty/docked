@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import { useEffect, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import { rarityLabel } from "@/core/card-rarity";
@@ -128,7 +129,7 @@ export function CollectionSwapPicker({
             >
               {["nfl", "afl", "nrl"].map((s) => (
                 <option key={s} value={s}>
-                  {s.toUpperCase()}
+                  {sportDisplayName(s)}
                 </option>
               ))}
             </select>
@@ -161,7 +162,7 @@ export function CollectionSwapPicker({
                 <legend>Cards from other members</legend>
                 {rows.length === 0 && (
                   <p role="status">
-                    No {sport.toUpperCase()} cards are available to request on
+                    No {sportDisplayName(sport)} cards are available to request on
                     this page. Check another sport or come back later.
                   </p>
                 )}

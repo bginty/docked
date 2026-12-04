@@ -1,3 +1,4 @@
+import { sportDisplayName } from "@/core/customer-sports";
 import type {
   IngestionHealth,
   IngestionJobs,
@@ -47,7 +48,7 @@ export function IngestionOperationsView({
         competition activation.
       </p>
       <p>
-        <a href="/admin/nfl-history">NFL operations</a> ·{" "}
+        <a href="/admin/nfl-history">Gridiron operations</a> ·{" "}
         <a href="/admin/sports">Sport activation evidence</a>
       </p>
       {notice && <p role="status">{notice}</p>}
@@ -69,7 +70,7 @@ export function IngestionOperationsView({
           <div className="admin-records">
             {health.data.map((s) => (
               <article key={s.sport} className="admin-workspace-panel">
-                <h2>{s.sport.toUpperCase()}</h2>
+                <h2>{sportDisplayName(s.sport)}</h2>
                 <p>
                   {s.provider ?? "No provider"} · {label(s.activation)}
                 </p>
@@ -133,7 +134,7 @@ export function IngestionOperationsView({
                   className="admin-workspace-panel"
                 >
                   <h3>
-                    {c.sport.toUpperCase()} · {c.season}
+                    {sportDisplayName(c.sport)} · {c.season}
                   </h3>
                   <p>
                     {c.imported}/{c.fixtures} fixtures imported · {c.complete}{" "}
@@ -155,7 +156,7 @@ export function IngestionOperationsView({
               {diagnostics.data.reviews.length ? (
                 diagnostics.data.reviews.map((r) => (
                   <p key={r.id}>
-                    {r.sport.toUpperCase()} · {r.provider} · {r.external_id} ·{" "}
+                    {sportDisplayName(r.sport)} · {r.provider} · {r.external_id} ·{" "}
                     {label(r.reason)} · {date(r.created_at)}
                   </p>
                 ))
@@ -170,7 +171,7 @@ export function IngestionOperationsView({
               {diagnostics.data.failures.length ? (
                 diagnostics.data.failures.map((r) => (
                   <p key={r.id}>
-                    {r.sport.toUpperCase()} ·{" "}
+                    {sportDisplayName(r.sport)} ·{" "}
                     {r.fixture ?? "No fixture assigned"} · {label(r.reason)} ·{" "}
                     {date(r.created_at)}
                   </p>
@@ -191,7 +192,7 @@ export function IngestionOperationsView({
               {diagnostics.data.corrections.length ? (
                 diagnostics.data.corrections.map((r) => (
                   <p key={r.seq}>
-                    {r.sport.toUpperCase()} · {r.entity} · Revision {r.revision}{" "}
+                    {sportDisplayName(r.sport)} · {r.entity} · Revision {r.revision}{" "}
                     · {label(r.kind)}
                   </p>
                 ))

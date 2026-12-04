@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSport } from "./sport-context";
@@ -79,7 +80,7 @@ export function SportScoringHistory({ sport }: { sport: CustomerSport }) {
     <>
       <header className="sport-scoring-header">
         <div>
-          <h1>{sport.toUpperCase()} Scoring</h1>
+          <h1>{sportDisplayName(sport)} Scoring</h1>
           <p>{sport === "nfl" ? "Full PPR" : "Event scoring"}</p>
         </div>
         <Link

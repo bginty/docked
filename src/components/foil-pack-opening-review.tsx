@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import { useEffect, useState } from "react";
 import { FantasySheet } from "./fantasy-player-sheet";
 import { FoilPackArtwork } from "./foil-pack-artwork";
@@ -17,7 +18,7 @@ export function FoilPackOpeningReview({
 }) {
   const [phase, setPhase] = useState<"sealed" | "tearing" | "reveal">("sealed");
   const sport = premium ? "nrl" : "afl";
-  const name = `${sport.toUpperCase()} ${premium ? "Premium" : "Standard"} 9 Pack`;
+  const name = `${sportDisplayName(sport)} ${premium ? "Premium" : "Standard"} 9 Pack`;
   const props = { name, premium, sport, count: 9 };
   useEffect(() => {
     if (phase !== "tearing") return;
@@ -100,7 +101,7 @@ export function FoilPackOpeningReview({
         </div>
         <p className="foil-open-label">
           <strong>{premium ? "Premium" : "Standard"}</strong> ·{" "}
-          {sport.toUpperCase()} · 9 cards
+          {sportDisplayName(sport)} · 9 cards
         </p>
         {phase === "sealed" ? (
           <button

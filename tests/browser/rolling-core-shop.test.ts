@@ -100,7 +100,7 @@ for (const scenario of [
       await expect(reward).toContainText("Try again shortly.");
       await expect(claim).toBeEnabled();
     } else if (scenario === "lost response") {
-      await expect(reward).toContainText("Your free AFL pack is claimed!");
+      await expect(reward).toContainText("Your free Footy pack is claimed!");
       await expect(
         reward.getByRole("button", { name: "Open saved pack" }),
       ).toBeVisible();
@@ -246,7 +246,7 @@ for (const delayedRetry of [false, true])
         "https://fixture.invalid/fantasy/cards?tab=packs&sport=afl",
       );
       const reward = page.getByRole("region", { name: "Daily Core pack" });
-      await expect(reward).toContainText("Three free AFL Core cards.");
+      await expect(reward).toContainText("Three free Footy Core cards.");
       await expect(reward.locator("time")).toHaveCount(0);
       for (const width of [320, 360, 412, 1024]) {
         await page.setViewportSize({ width, height: 840 });
@@ -265,10 +265,10 @@ for (const delayedRetry of [false, true])
       await reward.getByRole("button", { name: "Claim daily pack" }).click();
       await expect(reward.locator("time")).toHaveAttribute("datetime", nextAt);
       await expect(reward).toContainText(
-        `Your free ${delayedRetry ? "NRL" : "AFL"} pack is claimed!`,
+        `Your free ${delayedRetry ? "Rugby" : "Footy"} pack is claimed!`,
       );
       await expect(reward.locator(".daily-core-wrapper")).toHaveText(
-        delayedRetry ? "NRL" : "AFL",
+        delayedRetry ? "Rugby" : "Footy",
       );
       if (!delayedRetry)
         await reward.screenshot({

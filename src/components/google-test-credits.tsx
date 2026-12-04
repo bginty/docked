@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayText } from "@/core/customer-sports";
 import { creditTopUpPlan, selectedCreditPack } from "@/core/credit-top-up";
 import affordable from "../../config/affordable-credit-products.json";
 import { purchaseTiming } from "@/core/purchase-performance";
@@ -382,7 +383,7 @@ function GoogleCredits({
       )}
       {selected && plan && (
         <p aria-live="polite">
-          {selected.name} costs {selected.priceCredits.toLocaleString("en-AU")}{" "}
+          {sportDisplayText(selected.name)} costs {selected.priceCredits.toLocaleString("en-AU")}{" "}
           credits.{" "}
           {plan.amounts.length ? (
             <>

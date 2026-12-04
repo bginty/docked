@@ -34,7 +34,12 @@
 .dh-product { position:relative; justify-self:end; width:min(100%,595px); aspect-ratio:1.25; isolation:isolate; }
 .dh-product::before { content:""; position:absolute; inset:40% 0 -1% 0; background:radial-gradient(ellipse at 45% 63%,#d29f361f,transparent 55%),radial-gradient(ellipse at 76% 80%,#2087f34d,transparent 55%); }
 .dh-phone { position:absolute; right:4%; top:-2%; width:40%; padding:1.15%; background:linear-gradient(128deg,#bacadd,#25394e 15%,#050a14 67%,#829bb4); border:1px solid #a3b7ca; border-radius:12% / 6%; transform:perspective(900px) rotateY(-12deg) rotateZ(6deg); box-shadow:4px 7px 0 #050c17,9px 18px 40px #010713c4; }
-.dh-phone img { display:block; width:100%; height:auto; border-radius:9% / 4.5%; }
+.dh-phone-screen { border-radius:9% / 4.5%; overflow:hidden; background:#0b1220; container-type:inline-size; }
+.dh-phone-screen img { display:block; width:100%; height:auto; }
+.dh-phone-screen .dh-phone-logo { width:43%; margin:5.2% 4%; }
+.dh-phone-tabs { display:flex; gap:1%; margin:4% 3%; padding:1%; border:1px solid #203348; border-radius:2cqw; color:#b7c5d4; font:700 4.3cqw/2.4 Arial,sans-serif; text-align:center; }
+.dh-phone-tabs span { flex:1; }
+.dh-phone-tabs [data-selected="true"] { color:white; background:#075edf; border-radius:1.5cqw; }
 .dh-fan { position:absolute; inset:0; pointer-events:none; }
 .dh-card { position:absolute; width:38%; bottom:4%; left:23%; transform:rotate(3deg); border-radius:8%; box-shadow:0 8px 20px #030916bd,0 0 16px #eabd5470; }
 .dh-card:first-child { left:0; bottom:5%; transform:rotate(-19deg) scale(.84); box-shadow:0 0 14px #3f9dff77; }
@@ -48,8 +53,8 @@
 .dh-steps small { color:#bed0e4; font-size:clamp(.63rem,1vw,.8rem); }
 .dh-packs { display:grid; grid-template-columns:1fr 1fr; align-items:center; text-align:center; min-height:220px; padding:12px 5%; gap:12px; margin:24px 0; overflow:hidden; border:1px solid #2c5688; border-radius:18px; background:radial-gradient(ellipse at 30% 95%,#204c87,#081b36 37%,#040d20 72%); }
 .dh-pack-art { position:relative; width:min(100%,335px); height:196px; justify-self:center; }
-.dh-pack-art img { position:absolute; top:0; left:3%; width:56%; height:98%; object-fit:contain; transform:rotate(-11deg); filter:drop-shadow(-3px 5px 9px #0086ff48); }
-.dh-pack-art img+img { left:40%; transform:rotate(5deg); filter:drop-shadow(3px 5px 8px #e5a74648); }
+.dh-pack-art > .foil-pack-face { position:absolute; top:0; left:3%; height:98%; width:auto; aspect-ratio:2/3; transform:rotate(-11deg); filter:drop-shadow(-3px 5px 9px #0086ff48); }
+.dh-pack-art > .foil-pack-face + .foil-pack-face { left:40%; transform:rotate(5deg); filter:drop-shadow(3px 5px 8px #e5a74648); }
 .dh-packs h2 { font-size:clamp(1.8rem,4vw,3.4rem); }
 .dh-packs p { color:#c9d8e9; margin:.45rem 0 .85rem; }
 .dh-sports { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }

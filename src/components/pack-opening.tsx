@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayText } from "@/core/customer-sports";
 import { rarityStyle } from "@/core/rarity-theme";
 import { brand } from "@/brand/brand";
 import { PackOpeningError } from "@/core/pack-opening-error";
@@ -506,7 +507,7 @@ export default function PackOpening(props: PackOpeningProps) {
     <>
       <FantasySheet
         className={`pack-sheet pack-viewport pack-stage-${stage}${prototype ? " pack-cinema-v2-sheet" : ""}`}
-        title={props.replay ? "Replay pack result" : props.name}
+        title={props.replay ? "Replay pack result" : sportDisplayText(props.name)}
         onClose={requestClose}
         historyEntry={
           props.sport !== "basketball" &&
@@ -1119,7 +1120,7 @@ export default function PackOpening(props: PackOpeningProps) {
                     disabled={props.completionBusy}
                     onClick={props.nextPack.open}
                   >
-                    Open next pack · {props.nextPack.name}
+                    Open next pack · {sportDisplayText(props.nextPack.name)}
                   </button>
                 )}
                 {props.teamHref !== null && (

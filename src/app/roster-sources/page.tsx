@@ -8,7 +8,7 @@ export default function RosterSources() {
     <main className="page-shell">
       <h1>Player data sources</h1>
       <section id="season-averages">
-        <h2>2026 NFL averages through Week 11</h2>
+        <h2>2026 Gridiron averages through Week 11</h2>
         <p>
           Docked calculates full-PPR base points per regular-season appearance
           for quarterbacks, running backs, wide receivers and tight ends.
@@ -41,9 +41,9 @@ export default function RosterSources() {
         </p>
       </section>
       <section>
-        <h2>2026 AFL and NRL season averages</h2>
+        <h2>2026 Footy and Rugby season averages</h2>
         <p>
-          AFL card averages use AFL Fantasy Classic scoring. A kick earns 3
+          Footy card averages use AFL Fantasy Classic scoring. A kick earns 3
           points, a handball 2, a mark 3, a tackle 4 and a goal 6. A behind,
           hitout or free kick for earns 1 point. A free kick against costs 3.
           Docked divides the home-and-away total by the player’s appearances,
@@ -54,7 +54,7 @@ export default function RosterSources() {
           <a href="https://www.afl.com.au/news/1464392/afl-fantasy-for-dummies-how-to-play-scoring-system-more">AFL Fantasy scoring</a>
         </p>
         <p>
-          NRL cards show NRL Fantasy points per regular-season appearance in
+          Rugby cards show NRL Fantasy points per regular-season appearance in
           rounds 1–27. Per-game statistics use the same appearances.
           <a href="https://fantasy.nrl.com/help/guidelines">
             {" "}
@@ -72,7 +72,7 @@ export default function RosterSources() {
       </section>
       <h2>Real-player beta rosters</h2>
       <p>
-        NBA, AFL and NRL beta cards use real player names, teams and positions
+        NBA, Footy and Rugby beta cards use real player names, teams and positions
         checked against Wikipedia roster lists and player profiles on 23 October
         2026 (Sydney time). Conflicting teams, unsupported positions and
         unresolved identities are excluded.
@@ -103,21 +103,21 @@ export default function RosterSources() {
       </p>
       <ul>
         <li>NBA: 517 players across 30 teams.</li>
-        <li>AFL: 545 players across 18 clubs.</li>
-        <li>NRL: 337 players across 17 clubs.</li>
+        <li>Footy: 545 players across 18 clubs.</li>
+        <li>Rugby: 337 players across 17 clubs.</li>
       </ul>
       <p>
         Jersey numbers are shown only where the roster and player profile agree:
-        517 NBA and 542 AFL players. Unresolved numbers remain blank. NRL has no
+        517 NBA and 542 Footy players. Unresolved numbers remain blank. Rugby has no
         permanent jersey numbers in this snapshot.{" "}
         <a href="/data/rosters/jersey-evidence-2026-10-23.json" download>
           Download jersey-number evidence and attribution
         </a>
       </p>
       <p>
-        NRL uses the existing provisional beta positions. Players verified only
+        Rugby uses the existing provisional beta positions. Players verified only
         as hookers are excluded because that format has no approved dedicated
-        hooker slot. Three NRL clubs use their latest retained 2026 squad
+        hooker slot. Three Rugby clubs use their latest retained 2026 squad
         revision, checked against current player profiles; next-season transfers
         are not treated as current membership.
       </p>

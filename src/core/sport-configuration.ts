@@ -30,7 +30,7 @@ const aflGroups = [
 ];
 export const aflConfiguration: SportConfiguration = {
   id: "afl",
-  label: "AFL",
+  label: "Footy",
   formatVersion: "docked-afl-22-v1",
   formatStatus: "approved",
   field: "oval",
@@ -79,7 +79,7 @@ function proposedSport(
 }
 export const nrlConfiguration = proposedSport(
   "nrl",
-  "NRL",
+  "Rugby",
   "pitch",
   "round",
   [
@@ -152,7 +152,7 @@ export const nbaWeeklyConfiguration: SportConfiguration = {
 export const sportConfigurations: Record<string, SportConfiguration> = {
   nfl: {
     id: "nfl",
-    label: "NFL",
+    label: "Gridiron",
     formatVersion: nflSeven.version,
     formatStatus: "existing",
     field: "gridiron",

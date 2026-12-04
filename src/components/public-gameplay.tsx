@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import { PublicClubhouse } from "./public-clubhouse";
 import { OpeningRoundPrizes } from "./opening-round-prizes";
 import { PersonalTeam } from "./personal-team";
@@ -39,7 +40,7 @@ function CompetitionWorkspace({ sport }: { sport: PublicSport }) {
   if (error)
     return (
       <section className="fantasy-panel">
-        <h1>{sport.toUpperCase()} Play</h1>
+        <h1>{sportDisplayName(sport)} Play</h1>
         <p role="alert">
           Your competitions could not load. Check your account eligibility and
           try again.
@@ -48,7 +49,7 @@ function CompetitionWorkspace({ sport }: { sport: PublicSport }) {
       </section>
     );
   if (!state)
-    return <p role="status">Loading {sport.toUpperCase()} competitionsâ€¦</p>;
+    return <p role="status">Loading {sportDisplayName(sport)} competitionsâ€¦</p>;
   if (!state.competitions.length) return <p>No competition rounds are open.</p>;
   return (
     <SportSandbox
@@ -98,7 +99,7 @@ function PublicRankings({ sport }: { sport: PublicSport }) {
     );
   return (
     <section className="fantasy-panel">
-      <h1>{sport.toUpperCase()} leaderboard</h1>
+      <h1>{sportDisplayName(sport)} leaderboard</h1>
       {failed ? (
         <>
           <p role="alert">Rankings could not be loaded.</p>

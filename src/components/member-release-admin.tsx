@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import { useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import {
@@ -107,7 +108,7 @@ export function MemberReleaseAdmin({ initial }: { initial: PrizeAdminView }) {
             >
               {view.competitions.map((c) => (
                 <option value={c.id} key={c.id}>
-                  {c.sport.toUpperCase()} · {c.name} · {c.season} · Week{" "}
+                  {sportDisplayName(c.sport)} · {c.name} · {c.season} · Week{" "}
                   {c.week}
                 </option>
               ))}
@@ -385,7 +386,7 @@ export function MemberReleaseAdmin({ initial }: { initial: PrizeAdminView }) {
         {view.rewardAudit?.map((r) => (
           <details key={r.reference}>
             <summary>
-              {r.sport.toUpperCase()} · Place {r.place} · {r.status}
+              {sportDisplayName(r.sport)} · Place {r.place} · {r.status}
             </summary>
             <p>
               Recipient: {r.recipient} · Competition: {r.competition} · Round:{" "}

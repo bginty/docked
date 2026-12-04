@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import { useState, useEffect, useRef } from "react";
 import { AppIcon } from "./app-icon";
 
@@ -217,9 +218,7 @@ export function RollingCoreReward({
     }
   }
   const paused = claimState.issuancePaused === true;
-  const packSport = (
-    paused || claimState.canClaim ? sport : claimState.sport
-  )?.toUpperCase();
+  const packSport = sportDisplayName((paused || claimState.canClaim ? sport : claimState.sport) ?? "");
   const nextAt = claimState.nextAt && new Date(claimState.nextAt);
   const savedId = claimState.packId;
   return (
@@ -293,7 +292,7 @@ export function RollingCoreReward({
           Your earlier claim was saved.{" "}
           <button onClick={() => onOpen(recovered.id, recovered.opened)}>
             {recovered.opened ? "View" : "Open"} saved{" "}
-            {recovered.sport.toUpperCase()} pack
+            {sportDisplayName(recovered.sport)} pack
           </button>
         </p>
       )}

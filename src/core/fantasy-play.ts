@@ -1,11 +1,12 @@
+import { customerSportNames } from "./customer-sports";
 import type { FantasyCard, FantasyCompetition, FantasyState } from "./fantasy";
 
 // These are the existing Docked football rules, not an imported FPL squad.
 export const footballFormation = { GK: 1, DEF: 4, MID: 4, FWD: 2 };
 export const fantasySports = [
   { id: "football", name: "Football", ready: true },
-  { id: "afl", name: "AFL", ready: false },
-  { id: "nfl", name: "NFL", ready: true },
+  { id: "afl", name: customerSportNames.afl, ready: false },
+  { id: "nfl", name: customerSportNames.nfl, ready: true },
   { id: "basketball", name: "Basketball", ready: false },
 ] as const;
 export function formationFor(

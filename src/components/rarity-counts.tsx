@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import { rarities, rarityRule } from "@/core/card-rarity";
 import { rarityStyle } from "@/core/rarity-theme";
@@ -45,7 +46,7 @@ export function RarityCounts({
             key={tier}
             style={rarityStyle(tier)}
             href={`/fantasy/cards?sport=${encodeURIComponent(sport)}&rarity=${tier}`}
-            aria-label={`View ${count} ${rarityRule(tier).label} cards in ${sport.toUpperCase()}`}
+            aria-label={`View ${count} ${rarityRule(tier).label} cards in ${sportDisplayName(sport)}`}
           >
             {content}
           </Link>

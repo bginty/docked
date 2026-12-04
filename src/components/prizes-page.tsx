@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSport } from "./sport-context";
@@ -205,7 +206,7 @@ export function PrizesPage({
         >
           <h2>Upcoming weekly prizes</h2>
           <p>
-            Approved {sport.toUpperCase()} {competitionName(mode)} schedule ·
+            Approved {sportDisplayName(sport)} {competitionName(mode)} schedule ·
             Test Docked Credits have no cash value.
           </p>
           <p>

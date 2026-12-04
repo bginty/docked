@@ -1,3 +1,5 @@
+import { FoilPackFace } from "./foil-pack-face";
+import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import type { PublicSport } from "@/core/public-customer";
 import { finishedFoilPack } from "@/core/foil-pack-artwork";
@@ -16,7 +18,7 @@ export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
     openingPrizeSeason,
     openingPrizeRound,
   );
-  const league = sport.toUpperCase();
+  const league = sportDisplayName(sport);
   const leaderboard = `/fantasy/results?sport=${sport}`;
   if (!groups.length)
     return (
@@ -90,15 +92,7 @@ export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
                 {art && (
                   <div className="round-prizes-packs" aria-hidden="true">
                     {[0, 1, 2].map((layer) => (
-                      <img
-                        key={layer}
-                        src={art.src}
-                        srcSet={art.srcSet}
-                        sizes="(max-width: 420px) 76px, 110px"
-                        alt=""
-                        width="240"
-                        height="360"
-                      />
+                      <FoilPackFace key={layer} asset={art} sizes="(max-width: 420px) 76px, 110px" decorative />
                     ))}
                   </div>
                 )}

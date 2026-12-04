@@ -155,3 +155,28 @@
     animation: none !important;
   }
 }
+
+.foil-pack-face {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  container-type: inline-size;
+}
+.foil-pack-face > img { display: block; width: 100%; height: auto; }
+.foil-sport-name {
+  position: absolute;
+  left: 22%;
+  top: 49.5%;
+  width: 56%;
+  height: 7%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(90deg, #071528, #102847 50%, #071528);
+  color: #edf7ff;
+  font: 750 8cqw/1 Arial, sans-serif;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.foil-pack-face[data-tier="PREMIUM"] .foil-sport-name { color: #ffe8ae; background: linear-gradient(90deg, #201606, #34270f, #201606); }
+.foil-pack-face[data-tier="STARTER"] .foil-sport-name { color: #111c2c; background: linear-gradient(90deg, #a4b6c8, #e3eaf0, #a4b6c8); }

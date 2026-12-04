@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -79,7 +80,7 @@ function packLabel(p: {
   family: "STANDARD" | "PREMIUM";
   size: number;
 }) {
-  return `${p.sport.toUpperCase()} · ${p.family === "PREMIUM" ? "Premium" : "Standard"} ${p.size}-card pack`;
+  return `${sportDisplayName(p.sport)} · ${p.family === "PREMIUM" ? "Premium" : "Standard"} ${p.size}-card pack`;
 }
 function counts(lines: OwnerPackAwardCommand["lines"]) {
   return lines.reduce(

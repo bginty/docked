@@ -1,3 +1,4 @@
+import { sportDisplayName, sportDisplayText, packSportId } from "@/core/customer-sports";
 import { fantasyAssets } from "@/brand/fantasy-assets";
 import { finishedFoilPack, type FoilPackProps } from "@/core/foil-pack-artwork";
 import { FoilPackArtwork } from "./foil-pack-artwork";
@@ -24,11 +25,7 @@ function ClassicPackArtwork({
   sport?: string;
   count?: number;
 }) {
-  const sportLabel = (
-    sport ??
-    name.match(/\b(NFL|AFL|NRL)\b/i)?.[1] ??
-    ""
-  ).toUpperCase();
+  const sportLabel = sportDisplayName(sport ?? packSportId(name) ?? "");
   const cards =
     count ?? (core ? 4 : Number(name.match(/\b(1|3|9)\b/)?.[1]) || undefined);
   return (
@@ -50,7 +47,7 @@ function ClassicPackArtwork({
           <b>{cards}</b> {core ? "Core cards" : cards === 1 ? "card" : "cards"}
         </span>
       )}
-      <span className="sr-only">{name}</span>
+      <span className="sr-only">{sportDisplayText(name)}</span>
       <span className="wrapper-crimp wrapper-crimp-bottom" aria-hidden="true" />
     </div>
   );

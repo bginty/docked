@@ -1,12 +1,13 @@
 "use client";
+import { customerSportNames } from "@/core/customer-sports";
 import { useSport } from "./sport-context";
 import { isHiddenWorkspaceSport } from "@/core/workspace-sport";
 
 const sports = [
-  ["nfl", "NFL"],
+  ["nfl", customerSportNames.nfl],
   ["basketball", "NBA"],
-  ["afl", "AFL"],
-  ["nrl", "NRL"],
+  ["afl", customerSportNames.afl],
+  ["nrl", customerSportNames.nrl],
 ] as const;
 
 /** One workspace preference; authorization remains on every sport API. */

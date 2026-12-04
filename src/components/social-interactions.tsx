@@ -1,4 +1,5 @@
 "use client";
+import { customerSportNames, sportDisplayName } from "@/core/customer-sports";
 import { CollectibleViewer, type ViewerCard } from "./collectible-viewer";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -391,13 +392,13 @@ export function SocialCard({
               <span className="social-card-sport">
                 {(
                   {
-                    nfl: "NFL",
+                    nfl: customerSportNames.nfl,
                     basketball: "NBA",
-                    afl: "AFL",
-                    nrl: "NRL",
+                    afl: customerSportNames.afl,
+                    nrl: customerSportNames.nrl,
                     football: "EPL",
                   } as Record<string, string>
-                )[card.sport] ?? card.sport.toUpperCase()}
+                )[card.sport] ?? sportDisplayName(card.sport)}
               </span>
               <FantasyCardArtwork
                 card={{

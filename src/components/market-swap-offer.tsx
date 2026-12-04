@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import { useEffect, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import { rarityLabel } from "@/core/card-rarity";
@@ -13,7 +14,7 @@ export function SwapCardFace({ card }: { card: SwapChoice }) {
         variant="compact"
       />
       <span className="swap-copy">
-        {card.sport.toUpperCase()} · Copy #{card.serial}
+        {sportDisplayName(card.sport)} · Copy #{card.serial}
       </span>
     </span>
   );
@@ -117,7 +118,7 @@ export function MarketSwapOffer({
                   key={card.id}
                   data-card-id={card.id}
                   aria-pressed={selected?.id === card.id}
-                  aria-label={`${card.name}, ${rarityLabel(card.rarity)}, ${card.sport.toUpperCase()}, copy #${card.serial}`}
+                  aria-label={`${card.name}, ${rarityLabel(card.rarity)}, ${sportDisplayName(card.sport)}, copy #${card.serial}`}
                   onClick={() => setGive(card.id)}
                 >
                   <SwapCardFace card={card} />

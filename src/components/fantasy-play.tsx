@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayText } from "@/core/customer-sports";
 import { useSport, useSportDraftGuard } from "./sport-context";
 import { CollectibleFace } from "./collectible-face";
 import { rarityFrame, rarityStyle } from "@/core/rarity-theme";
@@ -314,12 +315,12 @@ function LegacyFantasyPlay({
       </header>
       <p className="simulation-label">
         {data.nfl_beta
-          ? "FREE NFL BETA · POST-GAME SCORING"
+          ? "FREE Gridiron BETA · POST-GAME SCORING"
           : "OWNER QA · FICTIONAL FOOTBALL · SIMULATED POINTS"}
       </p>
       {data.nfl_beta && (
         <p className="app-auth-hint">
-          Free test cards have no cash value. NFL points arrive after games, not
+          Free test cards have no cash value. Gridiron points arrive after games, not
           live. Post-game scoring is being verified; unavailable results stay
           pending.
         </p>
@@ -334,7 +335,7 @@ function LegacyFantasyPlay({
           </h2>
           <p>
             {data.nfl_beta
-              ? "EPL is coming later. NFL is available now; we’ll add more sports when their data and scoring are ready."
+              ? "EPL is coming later. Gridiron is available now; we’ll add more sports when their data and scoring are ready."
               : "This sport is not available yet. Explore your collection and community while we prepare it."}
           </p>
           <Link href="/fantasy/social">Explore the community</Link>
@@ -428,7 +429,7 @@ function LegacyFantasyPlay({
                 </strong>
                 <small>
                   {data.nfl_beta
-                    ? "NFL beta round · ties share rank"
+                    ? "Gridiron beta round · ties share rank"
                     : "QA competition only"}
                 </small>
               </div>
@@ -500,7 +501,7 @@ function LegacyFantasyPlay({
                         )
                         .map((c) => (
                           <option key={c.id} value={c.id}>
-                            {c.name} · Round {c.round}
+                            {sportDisplayText(c.name)} · Round {c.round}
                           </option>
                         ))}
                     </select>
@@ -586,7 +587,7 @@ function LegacyFantasyPlay({
                       </option>
                       {history.map((c) => (
                         <option key={c.id} value={c.id}>
-                          {c.name} · Round {c.round}
+                          {sportDisplayText(c.name)} · Round {c.round}
                           {c.scored_at ? " · scored" : " · awaiting scores"}
                         </option>
                       ))}
@@ -834,12 +835,12 @@ function LegacyFantasyPlay({
             <aside className="play-sidebar">
               {data.nfl_beta ? (
                 <section className="fantasy-panel">
-                  <h2>NFL round rankings</h2>
+                  <h2>Gridiron round rankings</h2>
                   <p>
                     Post-game totals and shared-rank rankings appear after your
                     round is locked and results are collected.
                   </p>
-                  <Link href="/fantasy/results">View NFL Rankings</Link>
+                  <Link href="/fantasy/results">View Gridiron Rankings</Link>
                 </section>
               ) : (
                 <section className="fantasy-panel">
@@ -875,9 +876,9 @@ function LegacyFantasyPlay({
                 </h2>
                 <p>
                   {data.cards.length
-                    ? `${data.cards.filter((c) => c.sport === sport).length} ${data.nfl_beta ? "NFL beta" : "football"} cards owned. Each has an edition and serial.`
+                    ? `${data.cards.filter((c) => c.sport === sport).length} ${data.nfl_beta ? "Gridiron beta" : "football"} cards owned. Each has an edition and serial.`
                     : data.nfl_beta
-                      ? "Claim your ten free NFL beta cards in Cards, then select your seven starters."
+                      ? "Claim your ten free Gridiron beta cards in Cards, then select your seven starters."
                       : "Claim and open your free Starter pack in Cards, then return to select your XI."}
                 </p>
                 <Link className="button" href="/fantasy/cards">
@@ -890,11 +891,11 @@ function LegacyFantasyPlay({
                 <h2>Scoring, clearly separated</h2>
                 <p>
                   {data.nfl_beta
-                    ? "Points come from your locked NFL team and collected post-game statistics. Free rounds use equal scoring; only labelled RARITY TEST rounds apply the displayed card multipliers. No cash prizes or real-money play."
+                    ? "Points come from your locked Gridiron team and collected post-game statistics. Free rounds use equal scoring; only labelled RARITY TEST rounds apply the displayed card multipliers. No cash prizes or real-money play."
                     : "Weekly and season fantasy points come from recorded competition entries. Championship points reward round placings. Daily gameplay rewards are separate."}
                 </p>
                 <p>
-                  NFL post-game results are kept separate from simulated
+                  Gridiron post-game results are kept separate from simulated
                   competitions. Missing statistics remain pending.
                 </p>
                 <Link href="/fantasy/results">

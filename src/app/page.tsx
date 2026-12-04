@@ -8,9 +8,9 @@ import { fantasyAssets } from "@/brand/fantasy-assets";
 import { publicOrigin, publicSearchEnabled } from "@/server/public-search";
 
 export const dynamic = "force-dynamic";
-const title = "Docked Fantasy – AFL, NRL and NFL collectible cards";
+const title = "Docked Fantasy – Footy, Rugby and Gridiron collectible cards";
 const description =
-  "Collect AFL, NRL and NFL player cards, build your fantasy team and trade eligible cards with other members. Play Docked Fantasy on the web, iPhone and Android.";
+  "Collect Footy, Rugby and Gridiron player cards, build your fantasy team and trade eligible cards with other members. Play Docked Fantasy on the web, iPhone and Android.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const index = await publicSearchEnabled();

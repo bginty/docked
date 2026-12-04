@@ -1,3 +1,4 @@
+import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import { DateTime } from "luxon";
 import type { Operations } from "@/core/owner-operations";
@@ -328,7 +329,7 @@ export function OwnerOperationsDetail({ data }: { data: Operations | null }) {
           <h2>Feed operations</h2>
           <dl className="command-facts">
             <div>
-              <dt>Latest NFL roster observation</dt>
+              <dt>Latest Gridiron roster observation</dt>
               <dd>{time(c?.lastRosterSync ?? null)}</dd>
             </div>
             <div>
@@ -392,7 +393,7 @@ export function OwnerOperationsDetail({ data }: { data: Operations | null }) {
                 <li key={c.id}>
                   <strong>{c.name}</strong>
                   <span>
-                    {c.sport.toUpperCase()} · Round {c.round} · {c.entries}{" "}
+                    {sportDisplayName(c.sport)} · Round {c.round} · {c.entries}{" "}
                     entries
                   </span>
                   <span>

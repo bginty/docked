@@ -1,3 +1,4 @@
+import { customerSportNames } from "./customer-sports";
 /** App UI context only: never grants identity, region, or tester permissions. */
 export function isPendingEmailChange(params: URLSearchParams) {
   // Supabase's PKCE first-confirmation response has no session/code. This
@@ -19,7 +20,7 @@ export function appAuthCallbackDestination(next: string | null) {
 }
 
 export const appSports = [
-  ["nfl", "NFL"],
-  ["afl", "AFL"],
-  ["nrl", "NRL"],
+  ["nfl", customerSportNames.nfl],
+  ["afl", customerSportNames.afl],
+  ["nrl", customerSportNames.nrl],
 ] as const;

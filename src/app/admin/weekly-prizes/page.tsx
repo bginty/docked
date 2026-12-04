@@ -1,3 +1,4 @@
+import { sportDisplayName } from "@/core/customer-sports";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin-shell";
 import { FantasyLoadError } from "@/components/fantasy-load-error";
@@ -81,7 +82,7 @@ export default async function WeeklyPrizes({
             <select name="sport" defaultValue={selected.data?.sport ?? "afl"}>
               {["afl", "nfl", "nrl"].map((s) => (
                 <option key={s} value={s}>
-                  {s.toUpperCase()}
+                  {sportDisplayName(s)}
                 </option>
               ))}
             </select>
@@ -123,7 +124,7 @@ export default async function WeeklyPrizes({
             action={saveWeeklyPrize.bind(null, selected.data, plan.revision)}
           >
             <h2>
-              {selected.data.sport.toUpperCase()} ·{" "}
+              {sportDisplayName(selected.data.sport)} ·{" "}
               {selected.data.mode === "OPEN"
                 ? "All-Star Draft"
                 : "Traditional Draft"}{" "}

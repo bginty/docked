@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -136,7 +137,7 @@ export function ReferralPanelView({ sport }: { sport: PublicSport }) {
           {panel.code
             ? "Earn one free spin for each eligible referral that qualifies before the promotion closes. No purchase required."
             : "You can collect your earned referral packs here."}{" "}
-          {panel.automatic && panel.code && <>New invites earn packs for {sport.toUpperCase()}. </>}
+          {panel.automatic && panel.code && <>New invites earn packs for {sportDisplayName(sport)}. </>}
           <Link href="/rewards">Referral rules and privacy</Link>
         </p>
       </header>
@@ -186,7 +187,7 @@ export function ReferralPanelView({ sport }: { sport: PublicSport }) {
             {panel.available} free {panel.available === 1 ? "spin" : "spins"}
           </strong>
           <p>
-            {(panel.next?.sport ?? sport).toUpperCase()}{" "}
+            {sportDisplayName(panel.next?.sport ?? sport)}{" "}
             {isStandardReferral(nextWeights) ? "Standard" : "Core"} packs
           </p>
           <p>
@@ -214,7 +215,7 @@ export function ReferralPanelView({ sport }: { sport: PublicSport }) {
       </div>
       {lastPrize && (
         <p role="status">
-          You won a {lastPrize.count}-card {lastPrize.sport.toUpperCase()}{" "}
+          You won a {lastPrize.count}-card {sportDisplayName(lastPrize.sport)}{" "}
           {lastPrize.type === "STANDARD" ? "Standard pack." : "Core pack."}
         </p>
       )}

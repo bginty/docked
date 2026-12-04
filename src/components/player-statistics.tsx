@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import { useId, useState } from "react";
 import Link from "next/link";
 import type {
@@ -231,7 +232,7 @@ export function PlayerStatistics({
     >
       <div className="statistics-season">
         <span>
-          {sport === "football" ? "EPL" : sport.toUpperCase()} · {position}
+          {sport === "football" ? "EPL" : sportDisplayName(sport)} · {position}
         </span>
         <label>
           <span className="sr-only">Season</span>

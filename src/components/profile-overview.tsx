@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
@@ -89,7 +90,7 @@ export function ProfileOverview({
         />
         <div>
           <h1>{displayName}</h1>
-          <p>Your profile · {sport.toUpperCase()}</p>
+          <p>Your profile · {sportDisplayName(sport)}</p>
         </div>
         <div className="profile-header-actions">
           <Link className="pack-control secondary" href="/profile?tab=about">
@@ -144,7 +145,7 @@ export function ProfileOverview({
             View Rankings
           </NavigationShortcut>
           <NavigationShortcut compact href={packShopHref(sport, "history")}>
-            {sport.toUpperCase()} Pack History
+            {sportDisplayName(sport)} Pack History
           </NavigationShortcut>
         </div>
       </section>

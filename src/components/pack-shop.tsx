@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName, sportDisplayText } from "@/core/customer-sports";
 import { useEffect, useRef, useState } from "react";
 import { NavigationShortcut } from "./navigation-shortcut";
 import { useSearchParams } from "next/navigation";
@@ -302,7 +303,7 @@ export function PackShop({
           <p className="eyebrow">CARDS / PACKS</p>
           <h1>
             {s.economyEnabled
-              ? `${sport === "basketball" ? "NBA" : sport.toUpperCase()} Packs`
+              ? `${sport === "basketball" ? "NBA" : sportDisplayName(sport)} Packs`
               : "Your packs"}
           </h1>
         </div>
@@ -486,7 +487,7 @@ export function PackShop({
                           ? "Premium"
                           : p.tier === "STANDARD"
                             ? "Standard"
-                            : p.name}
+                            : sportDisplayText(p.name)}
                       </button>
                       {s.wallet.reviewRequired ? (
                         <p className="small-note">

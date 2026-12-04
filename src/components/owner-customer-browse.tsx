@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { publicSports, isPublicSport } from "@/core/public-customer";
@@ -46,12 +47,12 @@ export function OwnerCustomerBrowse() {
         <PublicClubhouse sport={sport} />
       ) : catalogue ? (
         <section className="fantasy-panel pack-shop">
-          <h1>{sport.toUpperCase()} packs</h1>
+          <h1>{sportDisplayName(sport)} packs</h1>
           <Link
             className="pack-control secondary"
             href={"/fantasy/play?sport=" + sport}
           >
-            Back to {sport.toUpperCase()} clubhouse
+            Back to {sportDisplayName(sport)} clubhouse
           </Link>
           {(["STANDARD", "PREMIUM"] as const).map((tier) => (
             <section className="pack-family" data-family={tier} key={tier}>

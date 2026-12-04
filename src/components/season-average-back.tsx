@@ -12,7 +12,7 @@ const format = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 2 });
 const scoreLabels: Record<SummarySport, string> = {
   afl: "Classic fantasy points per game",
   nfl: "Docked base points per game",
-  nrl: "NRL Fantasy points per game",
+  nrl: "Fantasy points per game",
 };
 export function SeasonAverageBack({
   sport,

@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 
 import { lazy, Suspense, useCallback, useState } from "react";
 import { fantasyAssets } from "@/brand/fantasy-assets";
@@ -15,7 +16,7 @@ const PackOpening = lazy(() => import("./pack-opening"));
 const positions = ["QB", "QB", "RB", "RB", "RB", "WR", "WR", "WR", "TE", "TE"];
 export const previewReceipt: PackReceipt = {
   id: "design-preview-starter-v1",
-  name: "NFL starter pack",
+  name: "Gridiron starter pack",
   opened_at: "2026-10-11T00:00:00Z",
   cards: positions.map((position, i) => ({
     id: "design-card-" + i,
@@ -131,7 +132,7 @@ export function previewPackReceipt(
   return {
     id: "reveal-preview-v2-" + sport + "-" + (tier ?? "nine"),
     name:
-      sport.toUpperCase() +
+      sportDisplayName(sport) +
       " " +
       (tier ? "single-card preview" : "nine-card preview"),
     opened_at: "2026-10-11T00:00:00Z",

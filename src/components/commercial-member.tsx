@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayText } from "@/core/customer-sports";
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import Link from "next/link";
@@ -383,7 +384,7 @@ export function CommercialMember({
                 <time dateTime={h.at}>
                   {new Date(h.at).toLocaleDateString("en-AU")}
                 </time>{" "}
-                · {h.label} · {h.change > 0 ? "+" : ""}
+                · {sportDisplayText(h.label)} · {h.change > 0 ? "+" : ""}
                 {h.change.toLocaleString("en-AU")} Docked Credits
               </p>
             ))}

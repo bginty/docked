@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayName } from "@/core/customer-sports";
 import { useState } from "react";
 import { points, sports, type Rules, type Sport } from "@/core/scoring-v1";
 import type { results, Audit } from "@/core/scoring-engine";
@@ -33,7 +34,7 @@ export function ScoringReview({ data }: { data: ScoringDemo }) {
       <p>
         Explore two fictional teams and their saved scoring history. These are
         synthetic fixtures, not real match results or your cards. No live feed
-        is connected for EPL, NFL or AFL.
+        is connected for EPL, Gridiron or Footy.
       </p>
       <p>
         <a href="/fantasy/scoring/how-it-works">How scoring works →</a> ·{" "}
@@ -48,7 +49,7 @@ export function ScoringReview({ data }: { data: ScoringDemo }) {
           >
             {sports.map((s) => (
               <option key={s} value={s}>
-                {s.toUpperCase()} · simulated only
+                {sportDisplayName(s)} · simulated only
               </option>
             ))}
           </select>
@@ -101,7 +102,7 @@ export function ScoringReview({ data }: { data: ScoringDemo }) {
             <p>
               {team.rank === null
                 ? `Known subtotal: ${points(team.knownCentipoints)} · not a final zero`
-                : `Rank ${team.rank} in this ${sport.toUpperCase()} period`}{" "}
+                : `Rank ${team.rank} in this ${sportDisplayName(sport)} period`}{" "}
               · {team.status}
             </p>
             {team.players.map((p, i) => (

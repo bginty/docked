@@ -1,3 +1,4 @@
+import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import type { PublicSport } from "@/core/public-customer";
 
@@ -5,7 +6,7 @@ export function PublicClubhouse({ sport }: { sport: PublicSport }) {
   return (
     <nav className="clubhouse-links" aria-labelledby="clubhouse-heading">
       <h1 id="clubhouse-heading" className="sr-only">
-        {sport.toUpperCase()} clubhouse
+        {sportDisplayName(sport)} clubhouse
       </h1>
       <Link
         className="pack-control secondary"

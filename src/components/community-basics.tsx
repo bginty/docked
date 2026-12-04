@@ -1,3 +1,4 @@
+import { customerSportNames } from "@/core/customer-sports";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SportIcon } from "./sport-icon";
@@ -84,7 +85,7 @@ export function SportChips({
         ["", "All sports"],
         ["football", "Football"],
         ["basketball", "Basketball"],
-        ["nfl", "NFL"],
+        ["nfl", customerSportNames.nfl],
         ["tennis", "Tennis"],
       ].map(([sport, label]) => (
         <Link

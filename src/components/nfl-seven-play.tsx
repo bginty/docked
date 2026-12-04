@@ -1,4 +1,5 @@
 "use client";
+import { sportDisplayText } from "@/core/customer-sports";
 import { eligibleInRound, isFreeCore } from "@/core/free-core";
 import { NavigationShortcut } from "./navigation-shortcut";
 import { SevenField } from "./seven-field";
@@ -578,7 +579,7 @@ export function NflSevenPlay({
       />
       {!hasFutureCompetition(rounds, now) && (
         <p className="play-round-availability" role="status">
-          No upcoming NFL competition has been published. Practice and existing
+          No upcoming Gridiron competition has been published. Practice and existing
           results remain available. For player scores across all available
           rounds,{" "}
           <Link href="/fantasy/scoring/how-it-works?sport=nfl">
@@ -679,9 +680,9 @@ export function NflSevenPlay({
         <div className="lineup-continuity" role="status">
           <p>
             Your team was carried forward from{" "}
-            {data.competitions.find(
+            {sportDisplayText(data.competitions.find(
               (c) => c.id === rollover.source_competition_id,
-            )?.name ?? "the previous round"}{" "}
+            )?.name ?? "the previous round")}{" "}
             {entry
               ? draft?.dirty
                 ? "and entered. Your latest edits are unsaved; the confirmed entry remains in place."
@@ -1123,7 +1124,7 @@ export function NflSevenPlay({
             </p>
 
             <p>
-              Base NFL points × locked rarity multiplier, including negative
+              Base Gridiron points × locked rarity multiplier, including negative
               scores, rounded once to two decimals (half away from zero).
               Corrections use the saved rules. Missing data stays pending. Other
               members cannot inspect your selections.

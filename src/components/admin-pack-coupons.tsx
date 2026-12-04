@@ -130,10 +130,10 @@ export function AdminPackCoupons({ initial }: { initial: Data }) {
             value={sport}
             onChange={(e) => setSport(e.target.value as CouponTerms["sport"])}
           >
-            <option value="nfl">NFL</option>
+            <option value="nfl">Gridiron</option>
             <option value="football">EPL</option>
-            <option value="afl">AFL</option>
-            <option value="nrl">NRL</option>
+            <option value="afl">Footy</option>
+            <option value="nrl">Rugby</option>
           </select>
         </label>
         <div className="form-split">
