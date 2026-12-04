@@ -94,20 +94,31 @@ function useEditingViewport(authenticated: boolean) {
         Math.abs(viewport.scale - 1) < 0.05 &&
         baseline - viewport.height > Math.max(120, baseline * 0.18);
       node.dataset.keyboardOpen = String(open);
+      if (open) {
+        node.style.setProperty("--editing-viewport-height", viewport.height + "px");
+        node.style.setProperty("--editing-viewport-top", viewport.offsetTop + "px");
+      } else {
+        node.style.removeProperty("--editing-viewport-height");
+        node.style.removeProperty("--editing-viewport-top");
+      }
     };
     const schedule = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(update);
     };
     viewport.addEventListener("resize", schedule);
+    viewport.addEventListener("scroll", schedule);
     document.addEventListener("focusin", schedule);
     document.addEventListener("focusout", schedule);
     return () => {
       cancelAnimationFrame(frame);
       viewport.removeEventListener("resize", schedule);
+      viewport.removeEventListener("scroll", schedule);
       document.removeEventListener("focusin", schedule);
       document.removeEventListener("focusout", schedule);
       delete node.dataset.keyboardOpen;
+      node.style.removeProperty("--editing-viewport-height");
+      node.style.removeProperty("--editing-viewport-top");
     };
   }, [authenticated]);
   return shell;

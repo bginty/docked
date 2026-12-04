@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { LockerRoom } from "../../src/components/locker-room";
-createRoot(document.getElementById("fixture-root")!).render(
+import { AppShell } from "../../src/components/app-shell";
+const room = (
   <LockerRoom
     channel="main"
     initial={{
@@ -19,4 +20,7 @@ createRoot(document.getElementById("fixture-root")!).render(
       },
     }}
   />,
+);
+createRoot(document.getElementById("fixture-root")!).render(
+  new URLSearchParams(location.search).has("shell") ? <AppShell authenticated>{room}</AppShell> : room,
 );

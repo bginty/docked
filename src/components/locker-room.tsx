@@ -237,6 +237,15 @@ export function LockerRoom({
     refresh = useRef<() => void>(() => {}),
     bottom = useRef(true);
   useEffect(() => {
+    const timeline = box.current;
+    if (!timeline) return;
+    const resize = new ResizeObserver(() => {
+      if (bottom.current && !pageAnchor.current) timeline.scrollTop = timeline.scrollHeight;
+    });
+    resize.observe(timeline);
+    return () => resize.disconnect();
+  }, []);
+  useEffect(() => {
     if (draftOwner !== initial.viewer) {
       channelDrafts.clear();
       draftOwner = initial.viewer;
@@ -429,7 +438,10 @@ export function LockerRoom({
         <div className={styles.roomTitle}>
           <h1>The Locker Room</h1>
           <span>{channels[channel]}</span>
+          {personalName && <small className={styles.typingIdentity}> · as {asDocked ? "Docked" : personalName}</small>}
         </div>
+        <button className={styles.doneTyping} type="button" onMouseDown={(event) => event.preventDefault()}
+          onClick={() => composer.current?.blur()}>Done</button>
         <button onClick={() => {
           setAgreed(joined);
           setAnnouncement(prefs?.announcement ?? "anonymous");
@@ -685,6 +697,18 @@ export function LockerRoom({
             );
           })}
         </div>
+        {(newMessages || pageAnchor.current) && (
+          <button type="button" className={styles.jumpLatest} onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              pageAnchor.current = "";
+              bottom.current = true;
+              setNew(false);
+              if (box.current) box.current.scrollTop = box.current.scrollHeight;
+              refresh.current();
+            }}>
+            {newMessages ? "New messages ↓" : "Latest messages ↓"}
+          </button>
+        )}
       </div>
       <dialog
         ref={sheet}
@@ -824,20 +848,10 @@ export function LockerRoom({
           </>
         )}
       </dialog>
-      {(newMessages || pageAnchor.current) && (
-        <button
-          onClick={() => {
-            pageAnchor.current = "";
-            bottom.current = true;
-            setNew(false);
-            refresh.current();
-          }}
-        >
-          {newMessages ? "New messages ↓" : "Latest messages"}
-        </button>
-      )}
+      {!connected && <small role="status">Connecting to live messages…</small>}
+      {error && !options && !selected && <p role="alert">{error}</p>}
       {joined && recentHandles.length > 0 && <div className={styles.mentionChoices} aria-label="Suggested members">
-        {recentHandles.map(handle => <button key={handle} type="button" onClick={() => {
+        {recentHandles.map(handle => <button key={handle} type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => {
           const value = body.slice(0, body.lastIndexOf("@")) + "@" + handle + " ";
           if (value.length > 500) return;
           channelDrafts.set(channel, value);
@@ -957,13 +971,11 @@ export function LockerRoom({
             }}
           />
         </label>
-        <button disabled={pending || !(body.trim() || cardId)}>
+        <button disabled={pending || !(body.trim() || cardId)} onMouseDown={(event) => event.preventDefault()}>
           <AppIcon name="arrow" />
           <span className={styles.srOnly}>Send</span>
         </button>
       </form>
-      {!connected && <small role="status">Connecting to live messages…</small>}
-      {error && !options && !selected && <p role="alert">{error}</p>}
       {viewer && (
         <CollectibleViewer
           card={viewer}

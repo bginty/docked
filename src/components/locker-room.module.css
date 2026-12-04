@@ -62,6 +62,10 @@
   color: #bbcee5;
   font-size: 0.81rem;
 }
+.doneTyping,
+.typingIdentity {
+  display: none;
+}
 .heading h1 {
   margin: 0;
   font-size: clamp(1.15rem, 3vw, 1.65rem);
@@ -128,8 +132,9 @@
 }
 .transcript {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
+  overflow: hidden;
   position: relative;
   isolation: isolate;
   background: radial-gradient(
@@ -157,6 +162,17 @@
   min-height: 0;
   scrollbar-width: thin;
   padding: 0.55rem clamp(0.55rem, 1.8vw, 1rem);
+}
+.lounge .jumpLatest {
+  position: absolute;
+  inset: auto .5rem .35rem auto;
+  min-height: 36px;
+  border-radius: 2rem;
+  background: #102d4e;
+  box-shadow: 0 2px 8px #0006;
+}
+.transcript:has(.jumpLatest) .timeline {
+  padding-bottom: 3rem;
 }
 .timeline > article {
   margin: 0 0 0.7rem;
@@ -494,6 +510,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+  flex-shrink: 0;
   gap: 0.38rem;
   padding: 0.25rem;
   border: 1px solid #325780;
@@ -581,18 +598,11 @@
     padding: 0.15rem 0.8rem;
     font-size: 0.65rem;
   }
-  :global(.community-shell[data-keyboard-open="true"])
-    :global(.app-workspace):has(.lounge) {
-    height: 100dvh;
-  }
 }
 @media (max-height: 28rem) {
   .lounge {
     min-block-size: 11rem;
     block-size: 85dvh;
-  }
-  .timeline {
-    min-height: 3rem;
   }
 }
 .mentionChoices {
@@ -600,4 +610,84 @@
   flex-wrap: wrap;
   gap: .4rem;
   padding: .4rem .75rem;
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+  :global(.community-shell[data-keyboard-open="true"]) :global(.app-workspace):has(.lounge) {
+    position: fixed;
+    inset: var(--editing-viewport-top, 0px) 0 auto;
+    height: var(--editing-viewport-height, 100dvh);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 35;
+    background: #03152f;
+    padding: var(--app-safe-top, 0px) var(--app-safe-right, 0px) 0 var(--app-safe-left, 0px);
+    box-sizing: border-box;
+  }
+  :global(.docked-native) :global(.community-shell[data-keyboard-open="true"]) :global(.app-workspace):has(.lounge) {
+    padding-top: max(24px, var(--app-safe-top, 0px));
+  }
+  :global(.community-shell[data-keyboard-open="true"]) :global(.app-workspace):has(.lounge) > :global(.app-topbar),
+  :global(.community-shell[data-keyboard-open="true"]) :global(.app-workspace):has(.lounge) > :global(.app-footnote),
+  :global(.community-shell[data-keyboard-open="true"]) .lounge > nav,
+  :global(.community-shell[data-keyboard-open="true"]) .notificationRow,
+  :global(.community-shell[data-keyboard-open="true"]) .identity,
+  :global(.community-shell[data-keyboard-open="true"]) .roomIcon,
+  :global(.community-shell[data-keyboard-open="true"]) .roomTitle h1 {
+    display: none;
+  }
+  :global(.community-shell[data-keyboard-open="true"]) :global(.app-content):has(> .lounge) {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+  :global(.community-shell[data-keyboard-open="true"]) .lounge {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    margin: 0 auto;
+    gap: .25rem;
+    padding: 0 .5rem .25rem;
+    border: 0;
+    border-radius: 0;
+  }
+  :global(.community-shell[data-keyboard-open="true"]) .heading {
+    flex: none;
+    padding-block: 0;
+  }
+  :global(.community-shell[data-keyboard-open="true"]) .roomTitle > span {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  :global(.community-shell[data-keyboard-open="true"]) .typingIdentity {
+    display: inline;
+    color: var(--muted);
+  }
+  :global(.community-shell[data-keyboard-open="true"]) .heading .doneTyping {
+    display: inline-block;
+    color: #a7d3ff;
+    font-weight: 650;
+  }
+  :global(.community-shell[data-keyboard-open="true"]) .mentionChoices {
+    flex: none;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0;
+  }
+  :global(.community-shell[data-keyboard-open="true"]) .mentionChoices button {
+    flex: none;
+    min-height: 40px;
+  }
+  :global(.community-shell[data-keyboard-open="true"]) .composer textarea {
+    max-height: min(5rem, calc(var(--editing-viewport-height, 100dvh) * .2));
+    scroll-margin-block: 0;
+  }
 }

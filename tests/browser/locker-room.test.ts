@@ -91,11 +91,13 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
     }
     return route.fulfill({
       contentType: "text/html",
-      body: '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><body class="fantasy-mode" style="background:#0a1322;margin:0"><div class="community-shell"><div class="app-workspace"><div class="app-content" id="fixture-root"></div></div></div></body>',
+      body: '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><body class="fantasy-mode" style="background:#0a1322;margin:0"><div id="fixture-root"></div></body>',
     });
   });
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("https://fixture.invalid/fantasy/social?founder");
+  await page.goto("https://fixture.invalid/fantasy/social?founder&shell");
+  await page.evaluate(() => Object.assign(window, {demoPath: "/fantasy/social"}));
+  await page.locator("html").evaluate(el => el.classList.add("docked-native"));
   const layout = await readFile("src/app/layout.tsx", "utf8");
   const styles = [...layout.matchAll(/import "\.\/([^"\n]+\.css)"/g)].map(
     (m) => "src/app/" + m[1],
@@ -117,9 +119,15 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
   const preferences = page.getByRole("button", { name: "Preferences" });
   const settings = page.getByRole("dialog", { name: "Lounge preferences" });
   for (const height of [740, 420]) {
-    await page.setViewportSize({width: 360, height});
-    await page.locator(".community-shell").evaluate((el, open) => el.setAttribute("data-keyboard-open", String(open)), height === 420);
     await page.getByRole("textbox").focus();
+    await page.setViewportSize({width: 360, height});
+    if (height === 420) {
+      await expect(page.getByRole("button", {name:"Done", exact:true})).toBeVisible();
+      await expect(toggle).toBeHidden();
+      await expect(roomTabs).toBeHidden();
+      await expect(page.locator(".app-footnote")).toBeHidden();
+      expect((await page.locator(".timeline").boundingBox())!.height).toBeGreaterThan(220);
+    }
     await preferences.click();
     await expect(settings).toBeVisible();
     const rect = (await settings.boundingBox())!;
@@ -136,18 +144,56 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
     await expect(page.getByRole("textbox")).toBeEditable();
   }
   await page.setViewportSize({width: 360, height: 740});
-  await page.locator(".community-shell").evaluate(el => el.removeAttribute("data-keyboard-open"));
+  await expect(toggle).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "The Locker Room", exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: /AFL/ })).toContainText("●");
   await expect(page.getByRole("link", { name: /NBA/ })).toHaveCount(0);
   await page.getByRole("textbox").fill("Hello @ri");
+  // Some Android WebViews only shrink and pan the visual viewport.
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Object.defineProperties(viewport, {
+      height: {configurable:true, value:410}, offsetTop: {configurable:true, value:27},
+    });
+    viewport.dispatchEvent(new Event("resize"));
+    viewport.dispatchEvent(new Event("scroll"));
+  });
+  await expect(page.getByRole("button", {name:"Done", exact:true})).toBeVisible();
+  const send = page.getByRole("button", {name:"Send",exact:true});
+  await expect(send).toBeEnabled();
+  await expect(page.getByRole("button", {name:"Great card!",exact:true})).toBeInViewport();
+  const sendBox = (await send.boundingBox())!;
+  expect(sendBox.y + sendBox.height).toBeLessThanOrEqual(437);
+  expect((await page.locator(".timeline").boundingBox())!.height).toBeGreaterThan(200);
+  expect(await send.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  })).toBe(true);
+  if (process.env.DOCKED_CHAT_PREVIEW)
+    await page.screenshot({path:process.env.DOCKED_CHAT_PREVIEW.replace(/\.png$/, "-typing.png")});
   await page.getByRole("button",{name:"@river",exact:true}).click();
   await expect(page.getByRole("textbox")).toHaveValue("Hello @river ");
+  await expect(page.getByRole("textbox")).toBeFocused();
+  await page.getByRole("button", {name:"Done",exact:true}).click();
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Reflect.deleteProperty(viewport, "height");
+    Reflect.deleteProperty(viewport, "offsetTop");
+    viewport.dispatchEvent(new Event("resize"));
+  });
+  await expect(toggle).toBeVisible();
+  await expect(page.getByLabel("Post and react as")).toBeVisible();
+  await expect(page.getByRole("textbox")).toHaveValue("Hello @river ");
   await page.getByRole("textbox").fill("First pull!");
-  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await page.setViewportSize({width: 360, height: 420});
+  await expect(page.getByRole("button", {name:"Done",exact:true})).toBeVisible();
+  await send.click();
   await expect(page.locator("article").last()).toContainText("First pull!");
+  await expect(page.getByRole("textbox")).toBeFocused();
+  await expect(page.getByRole("textbox")).toHaveValue("");
+  await page.setViewportSize({width: 360, height: 740});
   expect(rows).toHaveLength(5);
   for (const value of ["10d", "1d", "30m", "10s"])
     await expect(
