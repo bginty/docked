@@ -25,8 +25,8 @@ export async function decideCase(form: FormData) {
   returnToCase(form, result);
 }
 
-function returnToCase(form: FormData, result: string): never {
-  const id = z.string().uuid().safeParse(form.get("caseId"));
+function returnToCase(form: FormData, result: string, field: "caseId" | "request" = "caseId"): never {
+  const id = z.string().uuid().safeParse(form.get(field));
   redirect(
     "/staff/withdrawal-reviews?result=" +
       result +
@@ -62,9 +62,9 @@ export async function reviewPayout(form: FormData) {
   try {
     await decidePayout(form);
   } catch {
-    result = "retry";
+    result = "payout-retry";
   }
-  returnToCase(form, result);
+  returnToCase(form, result, "request");
 }
 
 export async function recordSettlement(form: FormData) {

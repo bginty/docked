@@ -78,8 +78,8 @@ export default async function Page({
             and references before retrying.
           </p>
         )}
-        {result === "payout" && (
-          <p role="status">Withdrawal decision recorded.</p>
+        {result === "payout-retry" && !payouts.some((r) => r.id === ticket) && (
+          <p role="alert">Couldn’t confirm the withdrawal decision. Open the assigned request to check its status before making a payment.</p>
         )}
         {payouts.length > 0 && (
           <section>
@@ -90,6 +90,16 @@ export default async function Page({
                   {Number(r.credits).toLocaleString("en-AU")} credits ·{" "}
                   {formatAud(Number(r.credits))} requested
                 </h3>
+                {ticket === r.id && (result === "payout" || result === "payout-retry") && (
+                  r.status === "pending" ? (
+                    <p role="alert">
+                      This withdrawal is still pending. Keep the bank transfer on hold.
+                      {" "}<a href={"?case=" + r.id}>Refresh request status</a>
+                    </p>
+                  ) : (
+                    <p role="status"><strong>Withdrawal status: {r.status}.</strong></p>
+                  )
+                )}
                 <p>
                   {date(r.created_at)} · {r.status} · {r.verification}
                   {r.mask && " · Account ending " + r.mask.slice(-4)}
