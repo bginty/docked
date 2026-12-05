@@ -31,7 +31,15 @@ export async function ownerOperations(
           return row.value;
         })
         .catch(() => undefined);
-      return { ...r.value, publicSummary: summary } as Operations;
+      const dailySignins = await tx
+        .savepoint(
+          (nested) => nested`
+          select to_char(day, 'YYYY-MM-DD') as day, users::integer, signins::integer
+          from private.owner_daily_signins(${filters.start}::date, ${filters.end}::date)
+          order by day desc`,
+        )
+        .catch(() => undefined);
+      return { ...r.value, publicSummary: summary, dailySignins } as Operations;
     }
     const [state] =
       await tx`select document from credits_sandbox.state where id`;

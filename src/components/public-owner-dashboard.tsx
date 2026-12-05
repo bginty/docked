@@ -77,6 +77,13 @@ export function PublicOwnerDashboard({
   period?: string;
 }) {
   const summary = data?.publicSummary;
+  const signinDays = data?.dailySignins;
+  const latest = signinDays?.[0];
+  const sydneyDate =
+    data &&
+    new Date(data.generatedAt).toLocaleDateString("en-CA", {
+      timeZone: "Australia/Sydney",
+    });
   const cards = data ? raritySupply(data.inventory) : [];
   const kpis = [
     ["Commercial customers", data?.metrics.customers, "users", "blue"],
@@ -136,6 +143,70 @@ export function PublicOwnerDashboard({
             </div>
           </article>
         ))}
+      </section>
+      <section className="owner-reference-panel">
+        <h2>Sign-in activity</h2>
+        {latest ? (
+          <>
+            <p>
+              {latest.day === sydneyDate ? "Today so far" : latest.day} · Sydney
+              time
+            </p>
+            <dl className="commercial-facts">
+              <div>
+                <dt>Users signed in</dt>
+                <dd>
+                  {latest.users == null ? "Unavailable" : format(latest.users)}
+                </dd>
+              </div>
+              <div>
+                <dt>Total sign-ins</dt>
+                <dd>
+                  {latest.signins == null
+                    ? "Unavailable"
+                    : format(latest.signins)}
+                </dd>
+              </div>
+            </dl>
+            <p>
+              Each account counts once per day. Total sign-ins include repeat
+              password logins on the app and website, including staff.
+            </p>
+            <details>
+              <summary>Daily sign-in history</summary>
+              <div className="commercial-table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Date in Sydney</th>
+                      <th scope="col">Users signed in</th>
+                      <th scope="col">Total sign-ins</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {signinDays?.map((row) => (
+                      <tr key={row.day}>
+                        <th scope="row">{row.day}</th>
+                        <td>
+                          {row.users == null
+                            ? "Unavailable"
+                            : format(row.users)}
+                        </td>
+                        <td>
+                          {row.signins == null
+                            ? "Unavailable"
+                            : format(row.signins)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </>
+        ) : (
+          <p>Sign-in figures are unavailable for this period.</p>
+        )}
       </section>
       {data && !summary && (
         <p role="alert">

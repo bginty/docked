@@ -32,6 +32,11 @@ export function operationFilters(input: Record<string, string | undefined>) {
   return { ...v, startAt: start.toUTC().toISO()!, endAt: end.toUTC().toISO()! };
 }
 export type Operations = {
+  dailySignins?: {
+    day: string;
+    users: number | null;
+    signins: number | null;
+  }[];
   publicSummary?: import("./public-owner-summary").PublicOwnerSummary;
   reference?: OwnerReferenceData;
   centre?: import("./owner-command-centre").CommandCentre;
