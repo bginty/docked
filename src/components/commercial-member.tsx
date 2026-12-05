@@ -330,7 +330,7 @@ export function CommercialMember({
           <div className="actions">
             {!reviewOnly && (
               <Link className="button" href="/profile/withdrawals">
-                View withdrawable balance
+                Request a withdrawal
               </Link>
             )}
             <a className="button" href="/refund-help">Email support about a refund</a>

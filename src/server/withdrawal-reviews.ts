@@ -186,18 +186,31 @@ export function linkTransfer(
 
 export type PayoutItem = {
   id: string;
-  case_id: string;
+  case_id: string | null;
   credits: number | string;
+  can_approve: boolean;
+  verification: string;
+  sources: {
+    origin: string;
+    provider: string;
+    reference: string;
+    credits: number;
+    funding: string;
+  }[];
   status: "pending" | "approved" | "declined";
-  mask: string;
+  mask: string | null;
   created_at: Date | string;
 };
 
 type PayoutWallet = {
+  requestable: number;
   available: number;
   caseId: string | null;
   mask: string | null;
-  requests: Omit<PayoutItem, "case_id">[];
+  requests: Pick<
+    PayoutItem,
+    "id" | "credits" | "status" | "mask" | "created_at"
+  >[];
 };
 
 export async function payoutWallet(
@@ -206,7 +219,7 @@ export async function payoutWallet(
   return withSession(who, async (tx) => {
     const [row] = await tx<
       { wallet: PayoutWallet }[]
-    >`select private.payout_wallet() wallet`;
+    >`select private.member_withdrawal_wallet() wallet`;
     return row.wallet;
   });
 }
@@ -214,7 +227,7 @@ export async function payoutWallet(
 export async function submitPayout(form: FormData) {
   const who = await requireIdentity();
   const request = z.string().uuid().parse(form.get("request"));
-  const verifiedCase = z.string().uuid().parse(form.get("caseId"));
+
   const amount = z
     .string()
     .regex(/^[1-9][0-9]{0,9}$/)
@@ -222,7 +235,7 @@ export async function submitPayout(form: FormData) {
   await withSession(
     who,
     (tx) =>
-      tx`select private.submit_payout(${request}::uuid,${verifiedCase}::uuid,${amount}::bigint)`,
+      tx`select private.submit_wallet_review(${request}::uuid,${amount}::bigint)`,
   );
   return request;
 }
@@ -232,7 +245,7 @@ export function payoutReviews(ticket?: string) {
     (tx) =>
       tx<
         PayoutItem[]
-      >`select * from private.payout_review_items(${ticket ?? null}::uuid)`,
+      >`select * from private.withdrawal_request_details(${ticket ?? null}::uuid)`,
   );
 }
 
@@ -240,7 +253,8 @@ export function decidePayout(form: FormData) {
   const request = z.string().uuid().parse(form.get("request"));
   const decision = z.enum(["approved", "declined"]).parse(form.get("outcome"));
   return reviewerSession(
-    (tx) => tx`select private.review_payout(${request}::uuid,${decision})`,
+    (tx) =>
+      tx`select private.decide_withdrawal_request(${request}::uuid,${decision})`,
   );
 }
 

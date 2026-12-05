@@ -87,26 +87,50 @@ export default async function Page({
             {payouts.map((r) => (
               <article key={r.id}>
                 <h3>
-                  {formatAud(Number(r.credits))} · Account ending{" "}
-                  {r.mask.slice(-4)}
+                  {Number(r.credits).toLocaleString("en-AU")} credits ·{" "}
+                  {formatAud(Number(r.credits))} requested
                 </h3>
                 <p>
-                  {r.credits.toLocaleString()} credits · {date(r.created_at)} ·{" "}
-                  {r.status}
+                  {date(r.created_at)} · {r.status} · {r.verification}
+                  {r.mask && " · Account ending " + r.mask.slice(-4)}
                 </p>
                 <p>
-                  Request {r.id} ·{" "}
-                  <a href={"?case=" + r.case_id}>Verification case</a>
+                  Request {r.id}{" "}
+                  {r.case_id && (
+                    <a href={"?case=" + r.case_id}>Verification case</a>
+                  )}
                 </p>
+                <h4>Where the credits came from</h4>
+                <ul>
+                  {r.sources.map((source, index) => (
+                    <li key={index}>
+                      {source.credits.toLocaleString("en-AU")} credits ·{" "}
+                      {source.origin} · {source.provider} · {source.funding}
+                      <br />
+                      <small>Reference {source.reference}</small>
+                    </li>
+                  ))}
+                </ul>
                 {r.status === "pending" && (
                   <form action={reviewPayout}>
                     <input type="hidden" name="request" value={r.id} />
-                    <input type="hidden" name="caseId" value={r.case_id} />
+                    <input
+                      type="hidden"
+                      name="caseId"
+                      value={r.case_id ?? r.id}
+                    />
                     <p>
-                      Approval finalises the reserved credits for manual
-                      payment. Declining releases them.
+                      {r.can_approve
+                        ? "Approval finalises the reserved funds for manual payment."
+                        : "Approval requires verified identity, a verified bank account and confirmed cash funding for the full amount."}{" "}
+                      Declining releases the hold.
                     </p>
-                    <button className="button" name="outcome" value="approved">
+                    <button
+                      className="button"
+                      name="outcome"
+                      value="approved"
+                      disabled={!r.can_approve}
+                    >
                       Approve withdrawal
                     </button>{" "}
                     <button className="button" name="outcome" value="declined">
@@ -139,7 +163,7 @@ export default async function Page({
             trying again.
           </p>
         )}
-        {cases.length === 0 && !ticket && (
+        {cases.length === 0 && payouts.length === 0 && !ticket && (
           <p>
             {ticket
               ? "This case is no longer awaiting your review."
@@ -156,7 +180,7 @@ export default async function Page({
             <button className="button">Find case</button>
           </form>
         )}
-        {ticket && !cases.length && !history.length && (
+        {ticket && !cases.length && !history.length && !payouts.length && (
           <p>No matching case is available to your account.</p>
         )}
         {cases.map((c) => (

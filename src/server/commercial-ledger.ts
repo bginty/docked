@@ -34,7 +34,7 @@ import {
 } from "../core/owner-pack-awards";
 type Authorize = (tx: Sql, member: string) => Promise<void>;
 type AuthorizeOwner = (tx: Sql) => Promise<void>;
-import { eligibleMarketPack, spendableCreditLot } from "./market-funding";
+import { eligibleMarketPack, spendableCreditLot, unreservedCredits } from "./market-funding";
 import storeRelease from "../../config/mobile-store-release.json";
 
 export function commercialReceiptKey(
@@ -480,7 +480,7 @@ export class CommercialLedger {
   async wallet(member: string, sql: Sql = this.sql) {
     uuid.parse(member);
     const [r] = await sql`select coalesce(sum(l.remaining),0)::text balance,
-      coalesce(sum(l.remaining) filter(where ${spendableCreditLot(sql, this.environment, false)}),0)::text available,
+      coalesce(sum(${unreservedCredits(sql)}) filter(where ${spendableCreditLot(sql, this.environment, false)}),0)::text available,
       exists(select 1 from commercial_billing.recovery_cases where member_id=${member} and state='OPEN') held
       from commercial_billing.lots l where l.member_id=${member} and l.remaining>0`;
     const balance = integer(r.balance);
@@ -502,7 +502,7 @@ export class CommercialLedger {
   ): Promise<Funding> {
     await this.noHold(tx, member);
     const lots =
-      await tx`select l.* from commercial_billing.lots l where l.member_id=${member} and l.remaining>0 and ${spendableCreditLot(tx, this.environment, market)} order by l.created_at,l.id for update of l`;
+      await tx`select l.id,l.receipt,${unreservedCredits(tx)} as remaining from commercial_billing.lots l where l.member_id=${member} and ${unreservedCredits(tx)}>0 and ${spendableCreditLot(tx, this.environment, market)} order by l.created_at,l.id for update of l`;
     if (lots.reduce((s, l) => s + integer(l.remaining), 0) < amount)
       throw Error("Insufficient Docked Credits");
     let remaining = amount;

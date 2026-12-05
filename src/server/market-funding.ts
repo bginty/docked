@@ -1,6 +1,11 @@
 import type { Sql } from "postgres";
 import type { BillingEnvironment } from "../core/commercial-billing";
 
+// Some isolated billing fixtures predate wallet withdrawal reservations.
+export function unreservedCredits(sql: Sql) {
+  return sql`greatest(l.remaining - coalesce((to_jsonb(l)->>\'withdrawal_reserved\')::bigint, 0), 0)`;
+}
+
 // The wallet lot keeps the original provider receipt through every resale.
 export function eligibleMarketLot(sql: Sql, environment: BillingEnvironment) {
   return sql`(l.source = l.receipt or l.source ~ '^closed-loop-v1:[a-f0-9-]{36}:[0-9]+$')

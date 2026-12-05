@@ -49,12 +49,14 @@ export default async function WithdrawalPage({
           ) : (
             <>
               <h2>
-                {wallet.available.toLocaleString("en-AU")} withdrawable credits
-                · {formatAud(wallet.available)}
+                {wallet.requestable.toLocaleString("en-AU")} credits available
+                to request
               </h2>
               <p>
-                Settled AUD card sales and funded cash prizes count towards this
-                balance. App Store and Google Play top-ups are for in-app spending only.
+                Support checks your identity, bank account and where the credits
+                came from. Settled AUD sales and funded cash prizes can be paid
+                out. Support can review store-funded credits, but those credits
+                remain for in-app spending.
               </p>
               {result === "received" && submitted?.status === "pending" && (
                 <p role="status">
@@ -64,13 +66,14 @@ export default async function WithdrawalPage({
               )}
               {result === "balance" && (
                 <p role="alert">
-                  That amount exceeds your available withdrawal balance.
+                  That amount exceeds the credits currently available to
+                  request.
                 </p>
               )}
               {result === "verification" && (
                 <p role="alert">
-                  Check your verification and bank account before requesting a
-                  withdrawal.
+                  This account is currently unable to submit a withdrawal
+                  request.
                 </p>
               )}
               {result === "check" && (
@@ -96,10 +99,13 @@ export default async function WithdrawalPage({
                   </a>
                 </p>
               )}
-              {wallet.caseId && wallet.available > 0 && (
+              {wallet.requestable > 0 && (
                 <form action={requestWithdrawal} className="identity-form">
                   <input type="hidden" name="request" value={randomUUID()} />
-                  <input type="hidden" name="caseId" value={wallet.caseId} />
+                  <p>
+                    {formatAud(wallet.available)} currently has confirmed cash
+                    funding.
+                  </p>
                   <label>
                     Credits to withdraw{" "}
                     <input
@@ -108,14 +114,13 @@ export default async function WithdrawalPage({
                       inputMode="numeric"
                       min="1"
                       step="1"
-                      max={wallet.available}
+                      max={wallet.requestable}
                       required
                     />
                   </label>
                   <p>
-                    100 credits = A$1. Docked will reserve the amount and notify
-                    support. A declined request returns the credits to your
-                    available balance.
+                    100 eligible credits = A$1. Your requested credits are held
+                    while Support reviews them. A decline releases the hold.
                   </p>
                   <button className="button primary" type="submit">
                     Request withdrawal
@@ -138,7 +143,9 @@ export default async function WithdrawalPage({
                         }
                       </strong>
                       <p>
-                        Account ending {r.mask.slice(-4)} ·{" "}
+                        {r.mask
+                          ? "Account ending " + r.mask.slice(-4) + " · "
+                          : ""}
                         {new Date(r.created_at).toLocaleDateString("en-AU", {
                           timeZone: "Australia/Sydney",
                         })}

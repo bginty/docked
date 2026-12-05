@@ -1,4 +1,4 @@
-import { eligibleMarketLot, eligibleMarketPack } from "./market-funding";
+import { eligibleMarketLot, eligibleMarketPack, unreservedCredits } from "./market-funding";
 import type { Sql } from "postgres";
 import { z } from "zod";
 import { createHash } from "node:crypto";
@@ -146,7 +146,7 @@ export class CommercialMarketView {
         const [facets] =
           await sql`select coalesce(jsonb_agg(distinct snapshot->>'team'),'[]') teams,coalesce(jsonb_agg(distinct snapshot->>'position'),'[]') positions from (${base}) f`;
         const [balance] =
-          await sql`select coalesce(sum(remaining),0)::text amount,exists(select 1 from commercial_billing.recovery_cases where member_id=${this.member} and state='OPEN') held from commercial_billing.lots l where member_id=${this.member} and ${eligibleMarketLot(sql, this.ledger.environment)}`;
+          await sql`select coalesce(sum(${unreservedCredits(sql)}),0)::text amount,exists(select 1 from commercial_billing.recovery_cases where member_id=${this.member} and state='OPEN') held from commercial_billing.lots l where member_id=${this.member} and ${eligibleMarketLot(sql, this.ledger.environment)}`;
         const amount = integer(balance.amount);
         const decorate = (r: any): MarketplaceView["rows"][number]["card"] => ({
           ...commercialCard(
