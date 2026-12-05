@@ -31,16 +31,14 @@ export function PersonalTeam({ sport }: { sport: PublicSport }) {
   return (
     <section className="fantasy-panel team-builder" aria-label="Team builder">
       <h2>My team</h2>
-      <select
-        aria-label="Lineup format"
-        value={mode}
-        onChange={(e) => setMode(e.target.value as NflMode)}
-      >
-        <option value="SALARY_CAP">
-          {sportDisplayName(sport)} Traditional Draft
-        </option>
-        <option value="OPEN">{sportDisplayName(sport)} All-Star Draft</option>
-      </select>
+      <div className="owned-sports" role="group" aria-label="Lineup format">
+        <button type="button" aria-pressed={mode === "OPEN"} onClick={() => setMode("OPEN")}>
+          All Star
+        </button>
+        <button type="button" aria-pressed={mode === "SALARY_CAP"} onClick={() => setMode("SALARY_CAP")}>
+          Traditional
+        </button>
+      </div>
       <TeamEditor key={sport + mode} sport={sport} mode={mode} />
     </section>
   );

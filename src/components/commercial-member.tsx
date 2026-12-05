@@ -327,14 +327,12 @@ export function CommercialMember({
               <p role="status">Loading balance…</p>
             )}
           </section>
-          <div className="actions">
+          <nav className="clubhouse-links" aria-label="Wallet support">
             {!reviewOnly && (
-              <Link className="button" href="/profile/withdrawals">
-                Request a withdrawal
-              </Link>
+              <Link className="pack-control secondary" href="/profile/withdrawals">Request a withdrawal</Link>
             )}
-            <a className="button" href="/refund-help">Email support about a refund</a>
-          </div>
+            <a className="pack-control secondary" href="/refund-help">Email support about a refund</a>
+          </nav>
           {store && (
             <WalletCredits
               creditPack={creditPack}

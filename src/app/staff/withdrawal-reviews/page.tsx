@@ -121,8 +121,8 @@ export default async function Page({
                     />
                     <p>
                       {r.can_approve
-                        ? "Approval finalises the reserved funds for manual payment."
-                        : "Approval requires verified identity, a verified bank account and confirmed cash funding for the full amount."}{" "}
+                        ? "Approval finalises the held credits. Make the transfer in Westpac, then record its reference here."
+                        : "Approval requires verified identity, a verified bank account and eligible proceeds covering the full request."}{" "}
                       Declining releases the hold.
                     </p>
                     <button
@@ -138,10 +138,10 @@ export default async function Page({
                     </button>
                   </form>
                 )}
-                {r.status === "approved" &&
-                  !history.some((h) =>
-                    h.transfers.some((t) => t.request === r.id),
-                  ) && (
+                {r.status === "paid" && <p>Manual payment recorded.</p>}
+                {r.status === "approved" && r.case_id && (
+                  <section aria-label="Manual payment">
+                    <p>Approved for {formatAud(Number(r.credits))}. Check Westpac for an existing transfer for this request before sending.</p>
                     <a
                       href={"/staff/withdrawal-reviews/payout/" + r.id}
                       target="_blank"
@@ -149,7 +149,16 @@ export default async function Page({
                     >
                       View verified payment details
                     </a>
-                  )}
+                    <form action={attachTransfer}>
+                      <input type="hidden" name="request" value={r.id} />
+                      <input type="hidden" name="caseId" value={r.case_id} />
+                      <label>Westpac reference for the completed transfer
+                        <input name="transfer" required minLength={3} maxLength={80} />
+                      </label>
+                      <button className="pack-control secondary" type="submit">Record payment</button>
+                    </form>
+                  </section>
+                )}
               </article>
             ))}
           </section>

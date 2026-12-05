@@ -88,7 +88,7 @@ export function ReleasePolicyPage({
           <h2>Requesting a withdrawal</h2>
           <p>
             Once your identity and bank account are verified, you can request a withdrawal
-            from settled AUD card sales and funded cash prizes. App Store and Google Play
+            from eligible completed card sales and funded cash prizes. App Store and Google Play
             top-ups are for in-app spending only.
           </p>
           <p><Link href="/profile/withdrawals">View your withdrawable balance and requests</Link></p>

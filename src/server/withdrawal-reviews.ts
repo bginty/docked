@@ -197,7 +197,7 @@ export type PayoutItem = {
     credits: number;
     funding: string;
   }[];
-  status: "pending" | "approved" | "declined" | "cancelled";
+  status: "pending" | "approved" | "paid" | "declined" | "cancelled";
   mask: string | null;
   created_at: Date | string;
 };

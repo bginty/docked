@@ -76,7 +76,7 @@ export default async function Page({
         competition’s saved rules. Clearly labelled practice fixtures and test
         inventory are separate from verified results and permanent collectibles.
         {publicCustomersEnabled() ? (
-          <>After identity and bank verification, you can <Link href="/profile/withdrawals">request a withdrawal</Link> from settled AUD card sales and funded cash prizes.</>
+          <>After identity and bank verification, you can <Link href="/profile/withdrawals">request a withdrawal</Link> from eligible completed card sales and funded cash prizes.</>
         ) : "Test credits have no cash value. Cash prizes and withdrawals are disabled."}
       </p>
       {section === "legacy-support" && (

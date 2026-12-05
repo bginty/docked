@@ -54,9 +54,9 @@ export default async function WithdrawalPage({
               </h2>
               <p>
                 Support checks your identity, bank account and where the credits
-                came from. Settled AUD sales and funded cash prizes can be paid
-                out. Support can review store-funded credits, but those credits
-                remain for in-app spending.
+                came from. You can withdraw proceeds from eligible completed card
+                sales, after commission, and funded cash prizes. Your own store
+                top-ups are for in-app spending only.
               </p>
               {result === "received" && submitted?.status === "pending" && (
                 <p role="status">
@@ -114,10 +114,6 @@ export default async function WithdrawalPage({
               {wallet.requestable > 0 && (
                 <form action={requestWithdrawal} className="identity-form">
                   <input type="hidden" name="request" value={randomUUID()} />
-                  <p>
-                    {formatAud(wallet.available)} currently has confirmed cash
-                    funding.
-                  </p>
                   <label>
                     Credits to withdraw{" "}
                     <input
@@ -149,7 +145,8 @@ export default async function WithdrawalPage({
                         {
                           {
                             pending: "Pending review",
-                            approved: "Approved",
+                            approved: "Approved · awaiting manual payment",
+                            paid: "Payment recorded",
                             declined: "Declined",
                             cancelled: "Cancelled by you",
                           }[r.status]

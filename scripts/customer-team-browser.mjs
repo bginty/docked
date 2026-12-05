@@ -184,8 +184,7 @@ try {
     });
     await page.goto("http://127.0.0.1:" + server.address().port);
     await page
-      .getByRole("combobox")
-      .first()
+      .getByRole("button", { name: "Traditional", pressed: true })
       .waitFor({ timeout: 5000 })
       .catch((e) => {
         console.log("Page:", page.url());
@@ -216,10 +215,10 @@ try {
     await marker("QB1").click();
     await choose("Reserve Quarterback");
     assert.match(await marker("QB1").innerText(), /Reserve Quarterback/i);
-    await page.getByLabel("Lineup format").selectOption("OPEN");
+    await page.getByRole("group", { name: "Lineup format" }).getByRole("button", { name: "All Star" }).click();
     await page
-      .getByRole("option", { name: "NFL All-Star Draft" })
-      .waitFor({ state: "attached" });
+      .getByRole("button", { name: "All Star", pressed: true })
+      .waitFor();
     await marker("RB2").waitFor();
     assert.match(await marker("RB2").innerText(), /Add player/);
     await page.getByRole("button", { name: "Auto Fill" }).click();
@@ -338,7 +337,7 @@ try {
       assert.equal(await filled.count(), 0);
       await page.getByRole("button", { name: "Reload saved team" }).click();
       await filled.waitFor();
-      await page.getByLabel("Lineup format").selectOption("OPEN");
+      await page.getByRole("group", { name: "Lineup format" }).getByRole("button", { name: "All Star" }).click();
       await field.waitFor();
       assert.equal(await filled.count(), 0);
       await page.getByRole("button", { name: "Auto Fill" }).click();
@@ -446,7 +445,7 @@ try {
     assert.equal(await tileByName("Test Runner").isDisabled(), true);
     assert.match(await tileByName("Test Runner").innerText(), /In lineup.*RB2/);
     await picker.getByRole("button", { name: "Close panel" }).click();
-    await page.getByLabel("Lineup format").selectOption("OPEN");
+    await page.getByRole("group", { name: "Lineup format" }).getByRole("button", { name: "All Star" }).click();
     await marker("QB1").click();
     await picker.getByText(/No salary cap/).waitFor();
     await tileByName("Avery Stone").click();

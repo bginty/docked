@@ -445,7 +445,6 @@
 .personal-pitch { max-width: 620px; margin: 1rem auto; }
 .personal-pitch .field-toolbar { position: static; display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
 .team-builder { padding: clamp(6px, 1.5vw, 14px); }
-.team-builder > select { display: block; width: 100%; min-height: 44px; background: #102033; color: #f2f8fc; border: 1px solid #789fb7; border-radius: 8px; padding-inline: 10px; }
 .personal-team-editor { border: 0; padding: 0; }
 .personal-team-editor legend { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 /* Keep the formation readable at phone width. The original collectible opens in the player sheet. */
