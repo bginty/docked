@@ -25,21 +25,12 @@ test("paid launch landing preserves product/pack prices and clear exclusions", (
   );
   assert.match(html, /href="\/app\/signup"/);
   for (const text of [
-    "A$49 for 4,900",
-    "A$7 for 700",
-    "A$19 for 1,900",
-    "A$99 for 9,900",
-    "including GST",
-    "1 card for 100",
-    "3 for 300",
-    "9 for 700",
-    "1 card for 700",
-    "3 for 1,900",
-    "9 for 4,900",
-    "One A$49 purchase provides exactly 4,900",
-    "NFL",
-    "AFL",
-    "NRL",
+    "GST included",
+    "Footy",
+    "Rugby",
+    "Gridiron",
+    "top-ups are for in-app spending only",
+    "eligible completed card sales and funded cash prizes",
     "18 or older",
     "Australian mobile",
     "fixed-price listings",
@@ -47,10 +38,21 @@ test("paid launch landing preserves product/pack prices and clear exclusions", (
     "does not claim endorsement",
   ])
     assert(html.includes(text), text);
+  for (const [price, credits] of [[7, "700"], [19, "1,900"], [49, "4,900"], [99, "9,900"]]) {
+    assert(html.includes(`<strong>A$${price}</strong><span>${credits} <small>credits</small>`));
+  }
+  for (const [tier, prices] of [["Standard", ["100", "300", "700"]], ["Premium", ["700", "1,900", "4,900"]]] as const) {
+    const panel = html.split(`aria-label="${tier} pack prices">`)[1]?.split("</section>")[0];
+    assert(panel);
+    ["1 card", "3 cards", "9 cards"].forEach((size, i) => {
+      assert(panel.includes(`<dt>${size}</dt><dd>${prices[i]} credits</dd>`));
+    });
+  }
   assert(!html.includes("NBA"));
   assert(!html.includes("Marketplace trading and swaps are unavailable"));
   for (const href of [
-    "/commercial-policy",
+    "/refund-policy#pack-prices",
+    "/profile/withdrawals",
     "/refund-policy",
     "/privacy",
     "mailto:support@docked.com.au",

@@ -70,7 +70,7 @@ export function ReleasePolicyPage({
             !apple || !replacedAppleSections[id]?.includes(section.title),
         )
         .map((section) => (
-          <section key={section.title}>
+          <section key={section.title} id={id === "refund-policy" && section.title === "Credit packages and pack contents" ? "pack-prices" : undefined}>
             <h2>
               {privateOffers &&
               id === "commercial-policy" &&

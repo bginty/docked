@@ -4,9 +4,11 @@ import { customerSportNames } from "../core/customer-sports";
 import Link from "next/link";
 import { fantasyAssets } from "../brand/fantasy-assets";
 import { commercialProducts } from "../core/commercial-billing";
+import { commercialPackOffers } from "../core/paid-pack-catalogue";
 import { rarityRule, type Rarity } from "../core/card-rarity";
 import { packShopHref } from "../core/pack-presentation";
 import { AppIcon, type AppIconName } from "./app-icon";
+import { AdminIcon } from "./admin-icon";
 import { CollectibleFace } from "./collectible-face";
 
 const actions: readonly [string, string, AppIconName][] = [
@@ -30,10 +32,20 @@ const sports = [
   ["Gridiron", "/brand/docked/admin/sidebar-football.webp"],
 ];
 
-const samplePacks = [false, true].map(premium => finishedFoilPack({ name: "", sport: "afl", count: 9, premium }));
+const packTiers = (["STANDARD", "PREMIUM"] as const).map(tier => ({
+  tier,
+  title: tier === "STANDARD" ? "Standard" : "Premium",
+  artwork: finishedFoilPack({ name: "", sport: "afl", count: 9, premium: tier === "PREMIUM" }),
+  offers: commercialPackOffers.filter(offer => offer.type === tier).sort((a, b) => a.cards - b.cards),
+}));
 
-const topUps = [...commercialProducts].sort((a, b) => a.credits - b.credits)
-  .map(p => `A$${p.audCents / 100} for ${p.credits.toLocaleString("en-AU")}`);
+const topUps = [...commercialProducts].sort((a, b) => a.credits - b.credits);
+const guideSteps = [
+  { label: "Collect cards", icon: <AdminIcon name="cards" /> },
+  { label: "Build lineup", icon: <AppIcon name="lineup" /> },
+  { label: "Sell & swap", icon: <AppIcon name="swap" /> },
+  { label: "Compete", icon: <AppIcon name="trophy" /> },
+];
 
 export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
   return (
@@ -76,7 +88,7 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
         </ul>
         <section className="dh-packs" id="packs" aria-labelledby="pack-title">
           <div className="dh-pack-art" aria-hidden="true">
-            {samplePacks.map(asset => asset && <FoilPackFace key={asset.key} asset={asset} sizes="140px" loading="lazy" decorative />)}
+            {packTiers.map(({ artwork }) => artwork && <FoilPackFace key={artwork.key} asset={artwork} sizes="140px" loading="lazy" decorative />)}
           </div>
           <div><h2 id="pack-title">Open packs</h2><p>Standard or Premium</p>
             <Link className="dh-button" href={packShopHref()}>View packs <AppIcon name="arrow" size={17} /></Link>
@@ -85,15 +97,51 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
         <ul className="dh-sports" aria-label="Available sports">
           {sports.map(([league, art]) => <li key={league}><img src={art} alt="" loading="lazy" /><strong>{league}</strong></li>)}
         </ul>
-        <details className="dh-guide">
-          <summary>Pack prices &amp; how to play</summary>
-          <p>Australian top-ups, including GST: {topUps.join(", ")} credits. App Store and Google Play top-ups are for in-app spending only.</p>
-          <p>After identity and bank verification, you can <Link href="/profile/withdrawals">request a withdrawal</Link> from eligible completed card sales and funded cash prizes.</p>
-          <p>Standard packs: 1 card for 100 credits, 3 for 300, or 9 for 700. Premium packs: 1 card for 700 credits, 3 for 1,900, or 9 for 4,900. One A$49 purchase provides exactly 4,900 credits.</p>
-          <p>Check Market for fixed-price listings and open swap periods. Core cards can be swapped during an open period. Practice results earn no prizes.</p>
-          <p>For Australian residents aged 18 or older. Verify your email and an Australian mobile number. Beta credits, cards and packs do not transfer into commercial participation.</p>
-          <Link href="/commercial-policy">Pack prices and rarity probabilities</Link>
-        </details>
+        <section className="dh-guide" aria-labelledby="pack-guide">
+          <h2 id="pack-guide">Pack prices &amp; how to play</h2>
+          <h3 className="dh-guide-heading"><AdminIcon name="credits" />Credit top-ups</h3>
+          <ul className="dh-top-ups" aria-label="Australian credit top-ups">
+            {topUps.map(product => (
+              <li key={product.id}>
+                <strong>A${product.audCents / 100}</strong>
+                <span>{product.credits.toLocaleString("en-AU")} <small>credits</small></span>
+              </li>
+            ))}
+          </ul>
+          <p className="dh-guide-caption">GST included. App Store and Google Play top-ups are for in-app spending only.</p>
+          <div className="dh-pack-prices">
+            {packTiers.map(({ tier, title, artwork, offers }) => (
+                <section className="dh-tier" data-tier={tier} key={tier} aria-label={title + " pack prices"}>
+                  {artwork && <FoilPackFace asset={artwork} sizes="(max-width: 670px) 60px, 120px" loading="lazy" decorative />}
+                  <h3>{title}</h3>
+                  <dl>
+                    {offers.map(offer => (
+                      <div key={offer.id}>
+                        <dt>{offer.cards} {offer.cards === 1 ? "card" : "cards"}</dt>
+                        <dd>{offer.priceCredits.toLocaleString("en-AU")} credits</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+            ))}
+          </div>
+          <div className="dh-odds"><Link className="dh-button" href="/refund-policy#pack-prices">Pack prices &amp; rarity probabilities <AppIcon name="arrow" size={17} /></Link></div>
+          <h3 className="dh-guide-heading"><AppIcon name="gamepad" />How to play</h3>
+          <ol className="dh-play-steps">
+            {guideSteps.map(step => <li key={step.label}>{step.icon}<strong>{step.label}</strong></li>)}
+          </ol>
+          <div className="dh-play-note">
+            <AppIcon name="info" />
+            <p>Use <b>Market</b> for fixed-price listings. Swap <b>Core cards</b> during open trade periods. Practice results earn no prizes.</p>
+          </div>
+          <div className="dh-guide-terms">
+            <AppIcon name="shield" />
+            <div>
+              <p>For Australian residents aged 18 or older. Verify your email and an Australian mobile number. Beta credits, cards and packs do not transfer into commercial participation.</p>
+              <p>After identity and bank verification, you can <Link href="/profile/withdrawals">request a withdrawal</Link> from eligible completed card sales and funded cash prizes.</p>
+            </div>
+          </div>
+        </section>
         <footer className="dh-footer">
           <nav aria-label="Help and policies"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refund-policy">Purchases and refunds</Link><a href="mailto:support@docked.com.au">Support</a></nav>
           <p>Australia · 18+ · Docked is independent and does not claim endorsement by a league, club or player.</p>

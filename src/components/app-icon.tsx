@@ -16,8 +16,16 @@ export type AppIconName =
   | "shield"
   | "trophy"
   | "settings"
+  | "gamepad"
+  | "lineup"
+  | "swap"
+  | "info"
   | "arrow";
 const paths: Record<AppIconName, ReactNode> = {
+  gamepad: <path d="M8 6h8c3 0 4 2 5 6l1 5c.5 3-2 4-4 2l-3-3H9l-3 3c-2 2-4.5 1-4-2l1-5c1-4 2-6 5-6Zm-2 5h5m-2.5-2.5v5M16 10h.01M18 13h.01" />,
+  lineup: <><path d="M6 3h12l4 17H2L6 3Z" /><circle cx="12" cy="7" r="1" /><circle cx="8" cy="14" r="1" /><circle cx="16" cy="14" r="1" /></>,
+  swap: <path d="M3 9 6 5h14m-4-4 4 4-4 4M21 15l-3 4H4m4 4-4-4 4-4" />,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6m0-10h.01" /></>,
   feed: (
     <>
       <rect x="4" y="3" width="16" height="18" rx="3" />
