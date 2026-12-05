@@ -197,7 +197,7 @@ export type PayoutItem = {
     credits: number;
     funding: string;
   }[];
-  status: "pending" | "approved" | "declined";
+  status: "pending" | "approved" | "declined" | "cancelled";
   mask: string | null;
   created_at: Date | string;
 };
@@ -236,6 +236,16 @@ export async function submitPayout(form: FormData) {
     who,
     (tx) =>
       tx`select private.submit_wallet_review(${request}::uuid,${amount}::bigint)`,
+  );
+  return request;
+}
+
+export async function cancelPayout(form: FormData) {
+  const who = await requireIdentity();
+  const request = z.string().uuid().parse(form.get("request"));
+  await withSession(
+    who,
+    (tx) => tx`select private.cancel_withdrawal_request(${request}::uuid)`,
   );
   return request;
 }

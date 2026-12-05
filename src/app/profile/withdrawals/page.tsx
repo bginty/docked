@@ -5,7 +5,7 @@ import {
   payoutWallet,
   withdrawalIntakeStatus,
 } from "@/server/withdrawal-reviews";
-import { requestWithdrawal } from "./request-action";
+import { cancelWithdrawal, requestWithdrawal } from "./request-action";
 import { randomUUID } from "node:crypto";
 import { formatAud } from "@/core/redemption-money";
 import { FantasyLoadError } from "@/components/fantasy-load-error";
@@ -62,6 +62,18 @@ export default async function WithdrawalPage({
                 <p role="status">
                   Request received. Your credits are reserved for support to
                   review.
+                </p>
+              )}
+              {result === "cancelled" && submitted?.status === "cancelled" && (
+                <p role="status">
+                  Withdrawal cancelled. The hold on your credits has been
+                  released.
+                </p>
+              )}
+              {result === "decided" && (
+                <p role="status">
+                  This request has already been reviewed. Its final status is
+                  shown below.
                 </p>
               )}
               {result === "balance" && (
@@ -139,6 +151,7 @@ export default async function WithdrawalPage({
                             pending: "Pending review",
                             approved: "Approved",
                             declined: "Declined",
+                            cancelled: "Cancelled by you",
                           }[r.status]
                         }
                       </strong>
@@ -151,6 +164,14 @@ export default async function WithdrawalPage({
                         })}
                       </p>
                       <p>Request {r.id}</p>
+                      {r.status === "pending" && (
+                        <form action={cancelWithdrawal}>
+                          <input type="hidden" name="request" value={r.id} />
+                          <button className="button" type="submit">
+                            Cancel withdrawal
+                          </button>
+                        </form>
+                      )}
                     </article>
                   ))}
                 </section>

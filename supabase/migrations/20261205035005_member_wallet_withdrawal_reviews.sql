@@ -185,3 +185,41 @@ begin
   end loop;
 end $acl$;
 grant execute on function private.member_withdrawal_wallet(),private.submit_wallet_review(uuid,bigint),private.withdrawal_request_details(uuid),private.decide_withdrawal_request(uuid,text) to docked_app;
+
+-- The outcome row is the single terminal decision for both staff and member actions.
+alter table commercial_billing.payout_decisions add column cancelled_by uuid references commercial_billing.accounts(member_id);
+alter table commercial_billing.payout_decisions alter column reviewer drop not null;
+alter table commercial_billing.payout_decisions drop constraint payout_decisions_outcome_check;
+alter table commercial_billing.payout_decisions add constraint payout_decisions_outcome_check check (
+  (outcome in ('approved','declined') and reviewer is not null and cancelled_by is null)
+  or (outcome='cancelled' and cancelled_by is not null and reviewer is null and verified_case is null)
+);
+do $cash$
+declare body text;
+begin
+  select pg_get_functiondef('commercial_billing.available_payout_settlements(uuid)'::regprocedure) into body;
+  if strpos(body,'d.outcome is distinct from ''declined''')=0 then raise exception 'Unexpected settlement reservation definition'; end if;
+  execute replace(body,'d.outcome is distinct from ''declined''','(d.outcome is null or d.outcome=''approved'')');
+end $cash$;
+
+create function private.cancel_withdrawal_request(requested uuid) returns void
+language plpgsql security definer set search_path='' as $$
+declare member uuid:=auth.uid(); prior text;
+begin
+  if member is null or private.active_member_session() is not true then raise insufficient_privilege; end if;
+  perform 1 from commercial_billing.payout_requests r left join commercial_billing.payout_intakes i on i.request_id=r.id
+    left join commercial_billing.withdrawal_manual_cases c on c.id=r.case_id
+    where r.id=requested and coalesce(i.member_id,c.member_id)=member;
+  if not found then raise insufficient_privilege; end if;
+  perform 1 from commercial_billing.accounts where member_id=member for update;
+  select outcome into prior from commercial_billing.payout_decisions where request_id=requested;
+  if found then
+    if prior='cancelled' then return; end if;
+    raise exception 'Request already decided' using errcode='55000';
+  end if;
+  update commercial_billing.lots l set withdrawal_reserved=l.withdrawal_reserved-a.credits
+    from commercial_billing.payout_wallet_allocations a where a.request_id=requested and a.lot_id=l.id;
+  insert into commercial_billing.payout_decisions(request_id,outcome,cancelled_by) values(requested,'cancelled',member);
+end$$;
+revoke all on function private.cancel_withdrawal_request(uuid) from public,anon,authenticated,service_role;
+grant execute on function private.cancel_withdrawal_request(uuid) to docked_app;

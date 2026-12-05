@@ -24,7 +24,7 @@ for (const width of [390, 1280]) {
     await page.goto("https://fixture.invalid/fantasy/test-wallet");
     await page.addScriptTag({ content: script });
     await expect(page.getByText("900 available to spend")).toBeVisible();
-    const withdrawals = page.getByRole("link", { name: "View withdrawable balance" });
+    const withdrawals = page.getByRole("link", { name: "Request a withdrawal" });
     await expect(withdrawals).toBeVisible();
     await expect(withdrawals).toHaveAttribute("href", "/profile/withdrawals");
     await expect(page.locator("body")).not.toContainText(/no cash redemption|cannot be withdrawn|not withdrawable/i);
