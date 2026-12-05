@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
+import { normalizedPhone } from "@/core/public-phone";
 export function PublicPhoneVerification() {
-  const [phone, setPhone] = useState("+61");
+  const [phone, setPhone] = useState("");
   const [token, setToken] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -26,6 +27,15 @@ export function PublicPhoneVerification() {
       Date.now() < (action === "send" ? sendAfter : verifyAfter)
     )
       return;
+    let destination: string;
+    try {
+      destination = normalizedPhone(phone);
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Check your mobile number.",
+      );
+      return;
+    }
     const controller = new AbortController();
     active.current = controller;
     setBusy(true);
@@ -46,7 +56,7 @@ export function PublicPhoneVerification() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action,
-            phone,
+            phone: destination,
             ...(action === "verify" ? { token } : {}),
           }),
         },
@@ -110,6 +120,8 @@ export function PublicPhoneVerification() {
         <input
           type="tel"
           autoComplete="tel"
+          placeholder="0491 570 006"
+          aria-describedby="mobile-number-help"
           value={phone}
           maxLength={40}
           required
@@ -117,6 +129,9 @@ export function PublicPhoneVerification() {
           onChange={(e) => setPhone(e.target.value)}
         />
       </label>
+      <small id="mobile-number-help">
+        Enter your full 04 number, or use +61 and leave off the first 0.
+      </small>
       {sent && (
         <>
           {!uncertain && (

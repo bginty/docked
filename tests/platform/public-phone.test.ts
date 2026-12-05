@@ -24,11 +24,32 @@ test("phone evidence must come from confirmed Auth fields, never a typed number"
     verifiedPhone({ phone: "invalid", phone_confirmed_at: "2026-01-01" }),
     false,
   );
-  assert.equal(normalizedPhone("+61 (400) 000-001"), "+61400000001");
-  assert.equal(normalizedPhone("0400 000 001"), "+61400000001");
-  assert.equal(normalizedPhone("61400000001"), "+61400000001");
-  for (const invalid of [
+  assert.equal(
+    verifiedPhone({
+      phone: "+61 0400 000 001",
+      phone_confirmed_at: "2026-01-01",
+    }),
+    false,
+  );
+});
+test("local, international and international-with-local-zero inputs use the same SMS destination", () => {
+  for (const input of [
+    "0400 000 001",
+    "+61400000001",
+    "61400000001",
+    "+61 (400) 000-001",
     "+61 0400 000 001",
+    "+610400000001",
+    "+61 (0)400 000 001",
+    "+61\u00a0400\u202f000\u202f001",
+  ]) {
+    assert.equal(normalizedPhone(input), "+61400000001");
+  }
+  for (const invalid of [
+    "+61",
+    "+61 00400 000 001",
+    "+61+61400000001",
+    "+610290000000",
     "+61290000000",
     "+14155550123",
     "04abc00001",

@@ -40,21 +40,30 @@ test("public phone form preserves number on failure, requests no real SMS and fi
       });
   });
   await page.goto("http://127.0.0.1:4197/phone");
-  await page
-    .getByLabel("Australian mobile number (04 or +614)")
-    .fill("+61400000000");
+  await page.clock.install();
+  const mobile = page.getByLabel("Australian mobile number (04 or +614)");
+  await expect(mobile).toHaveValue("");
+  await mobile.fill("+61 0491");
+  await page.getByRole("button", { name: "Send code", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Australian mobile number",
+  );
+  expect(requests).toHaveLength(0);
+  await mobile.fill("0491 570 006");
   await page.getByRole("button", { name: "Send code", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("Unable to send");
-  await expect(
-    page.getByLabel("Australian mobile number (04 or +614)"),
-  ).toHaveValue("+61400000000");
+  await expect(mobile).toHaveValue("0491 570 006");
+  expect(requests[0]).toEqual({ action: "send", phone: "+61491570006" });
+  await page.clock.fastForward(61_000);
+  await mobile.fill("+61 0491 570 006");
   await page.getByRole("button", { name: "Send code", exact: true }).click();
   await expect(page.getByLabel("Verification code")).toBeVisible();
+  expect(requests[1]).toEqual({ action: "send", phone: "+61491570006" });
   await page.getByLabel("Verification code").fill("000000");
   await page.getByRole("button", { name: "Verify phone", exact: true }).click();
   expect(requests[2]).toEqual({
     action: "verify",
-    phone: "+61400000000",
+    phone: "+61491570006",
     token: "000000",
   });
   for (const width of [320, 390, 1280]) {
