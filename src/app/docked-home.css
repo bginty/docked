@@ -132,16 +132,12 @@
 .dh-guide-terms { align-items: start; padding-block: .3rem 0; color: #c2cedd; }
 .dh-guide-terms p + p { margin-top: .35rem; }
 .dh-guide-terms a { color: #a2dcff; }
-@media (min-width: 390px) and (max-width: 570px) {
-  .dh-tier { grid-template-columns: minmax(34px, .37fr) minmax(0, 1fr); padding: 8px 6px; gap: .4rem 5px; }
-  .dh-tier dl > div { padding-inline: .25em; }
-}
-@media (max-width: 389px) {
-  .dh-tier { grid-template-columns: auto 1fr; gap: .4rem .35rem; }
-  .dh-tier > .foil-pack-face { grid-row: 1; width: clamp(30px, 9vw, 48px); }
+@media (max-width: 540px) {
+  .dh-tier { grid-template-columns: auto 1fr; align-content: start; gap: .4rem .4rem; }
+  .dh-tier > .foil-pack-face { grid-row: 1; width: clamp(34px, 11vw, 56px); }
   .dh-tier dl { grid-column: 1 / -1; }
+  .dh-play-steps strong { max-width: 7ch; }
 }
-@media (max-width: 520px) { .dh-play-steps strong { max-width: 7ch; } }
 @media (max-width: 340px) {
   .dh-pack-prices { grid-template-columns: 1fr; }
   .dh-tier { grid-template-columns: 58px 1fr; }
