@@ -25,7 +25,6 @@ test("paid launch landing preserves product/pack prices and clear exclusions", (
   );
   assert.match(html, /href="\/app\/signup"/);
   for (const text of [
-    "GST included",
     "Footy",
     "Rugby",
     "Gridiron",
@@ -33,14 +32,14 @@ test("paid launch landing preserves product/pack prices and clear exclusions", (
     "eligible completed card sales and funded cash prizes",
     "18 or older",
     "Australian mobile",
-    "fixed-price listings",
-    "Practice results earn no prizes",
+    "How to play",
     "does not claim endorsement",
   ])
     assert(html.includes(text), text);
   for (const [price, credits] of [[7, "700"], [19, "1,900"], [49, "4,900"], [99, "9,900"]]) {
-    assert(html.includes(`<strong>A$${price}</strong><span>${credits} <small>credits</small>`));
+    assert(html.includes(`<strong>$${price}</strong><span>${credits} <small>credits</small>`));
   }
+  assert.doesNotMatch(html, /GST included|dh-play-note|Use <b>Market<\/b>/);
   for (const [tier, prices] of [["Standard", ["100", "300", "700"]], ["Premium", ["700", "1,900", "4,900"]]] as const) {
     const panel = html.split(`aria-label="${tier} pack prices">`)[1]?.split("</section>")[0];
     assert(panel);

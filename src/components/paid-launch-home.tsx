@@ -103,12 +103,12 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
           <ul className="dh-top-ups" aria-label="Australian credit top-ups">
             {topUps.map(product => (
               <li key={product.id}>
-                <strong>A${product.audCents / 100}</strong>
+                <strong>${product.audCents / 100}</strong>
                 <span>{product.credits.toLocaleString("en-AU")} <small>credits</small></span>
               </li>
             ))}
           </ul>
-          <p className="dh-guide-caption">GST included. App Store and Google Play top-ups are for in-app spending only.</p>
+          <p className="dh-guide-caption">App Store and Google Play top-ups are for in-app spending only.</p>
           <div className="dh-pack-prices">
             {packTiers.map(({ tier, title, artwork, offers }) => (
                 <section className="dh-tier" data-tier={tier} key={tier} aria-label={title + " pack prices"}>
@@ -130,10 +130,6 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
           <ol className="dh-play-steps">
             {guideSteps.map(step => <li key={step.label}>{step.icon}<strong>{step.label}</strong></li>)}
           </ol>
-          <div className="dh-play-note">
-            <AppIcon name="info" />
-            <p>Use <b>Market</b> for fixed-price listings. Swap <b>Core cards</b> during open trade periods. Practice results earn no prizes.</p>
-          </div>
           <div className="dh-guide-terms">
             <AppIcon name="shield" />
             <div>

@@ -78,7 +78,7 @@
 .dh-guide h2 { font-size: clamp(1.55rem, 4.5vw, 2.5rem); }
 .dh-guide-heading { display: flex; align-items: center; gap: .6rem; margin: 1.1rem 0 .75rem; font-size: clamp(1.1rem, 2.4vw, 1.6rem); }
 .dh-guide-heading::after { content: ""; flex: 1; height: 1px; margin-left: .3rem; background: linear-gradient(90deg, #438ed0, #264264); }
-.dh-guide-heading svg, .dh-play-note > svg, .dh-guide-terms > svg { width: 1.45rem; height: 1.45rem; flex: none; color: #9fd8ff; }
+.dh-guide-heading svg, .dh-guide-terms > svg { width: 1.45rem; height: 1.45rem; flex: none; color: #9fd8ff; }
 .dh-top-ups, .dh-play-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -87,7 +87,7 @@
   margin: 0;
   padding: 0;
 }
-.dh-top-ups li, .dh-play-steps li, .dh-play-note {
+.dh-top-ups li, .dh-play-steps li {
   border: 1px solid #3a75a2;
   border-radius: 12px;
   background: radial-gradient(ellipse at 50% 120%, #123d62, transparent 64%), linear-gradient(155deg, #0a2440, #071323 64%);
@@ -127,9 +127,7 @@
 .dh-play-steps svg { width: clamp(1.65rem, 5.8vw, 2.6rem); height: auto; color: #9bd4ff; filter: drop-shadow(0 1px 5px #358bd063); }
 .dh-play-steps li:last-child svg { color: #ffda7d; }
 .dh-play-steps strong { font-size: clamp(.82rem, 2.3vw, 1.15rem); font-style: italic; line-height: 1.15; }
-.dh-play-note, .dh-guide-terms { display: flex; gap: .8rem; align-items: center; margin-top: .9rem; padding: .7rem .85rem; font-size: clamp(.8rem, 1.6vw, .94rem); line-height: 1.45; }
-.dh-play-note p { border-left: 1px solid #375a77; padding-left: .75rem; }
-.dh-guide-terms { align-items: start; padding-block: .3rem 0; color: #c2cedd; }
+.dh-guide-terms { display: flex; gap: .8rem; align-items: start; margin-top: .9rem; padding: .3rem .85rem 0; font-size: clamp(.8rem, 1.6vw, .94rem); line-height: 1.45; color: #c2cedd; }
 .dh-guide-terms p + p { margin-top: .35rem; }
 .dh-guide-terms a { color: #a2dcff; }
 @media (max-width: 540px) {
@@ -178,5 +176,6 @@
   .dh-packs p { font-size:.84rem; }
   .dh-packs .dh-button { min-height:40px; font-size:.78rem; padding:7px 9px; gap:4px; }
   .dh-sports { gap:6px; }
-  .dh-sports li { aspect-ratio:1.5; }
+  .dh-sports li { aspect-ratio:1.5; container-type:inline-size; grid-template-columns:minmax(0,1fr); padding-inline:6px; }
+  .dh-sports strong { font-size:clamp(.85rem,4vw,1.25rem); font-size:min(1.25rem,17cqi); white-space:nowrap; }
 }
