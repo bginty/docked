@@ -188,11 +188,8 @@ test("large-text shared card, channel drafts, viewer change and live subscriptio
       },
       [channel, viewer],
     );
-    await expect(
-      page.getByRole("link", {
-        name: channel === "main" ? "Main Lounge" : channel.toUpperCase(),
-      }),
-    ).toHaveAttribute("aria-current", "page");
+    const names: Record<string,string> = { main:"Main Lounge", afl:"Footy", nfl:"Gridiron", nrl:"Rugby" };
+    await expect(page.getByRole("heading", {name:names[channel],exact:true})).toBeVisible();
   }
   for (const channel of ["afl", "nfl", "nrl", "afl", "nfl", "nrl"]) {
     await show(channel);

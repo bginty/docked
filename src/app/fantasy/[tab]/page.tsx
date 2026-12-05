@@ -4,8 +4,9 @@ import { memberAccessFailure } from "@/core/member-access-recovery";
 import { StartupReady } from "@/components/startup-loading";
 import Link from "next/link";
 import { LockerRoom } from "@/components/locker-room";
+import { LoungeDirectory } from "@/components/lounge-directory";
 import { channelSchema } from "@/core/locker-room";
-import { canEnterLounge, loungeHistory } from "@/server/locker-room";
+import { canEnterLounge, loungeDirectory, loungeHistory } from "@/server/locker-room";
 import { SocialHome } from "@/components/social-home";
 import { z } from "zod";
 import { boundedRead } from "@/core/bounded-request";
@@ -80,6 +81,7 @@ export default async function FantasyPage({
 }: {
   params: Promise<{ tab: string }>;
   searchParams: Promise<{
+    rooms?: string;
     channel?: string;
     focus?: string;
     shareCard?: string;
@@ -265,8 +267,14 @@ export default async function FantasyPage({
       );
     }
     if (await canEnterLounge()) {
-      const channel = channelSchema.safeParse(query.channel).data ?? "main";
+      const requestedChannel = channelSchema.safeParse(query.channel).data;
+      const channel = requestedChannel ?? "main";
       const focus = z.uuid().safeParse(query.focus).data;
+      const sharedCard = z.uuid().safeParse(query.shareCard).data;
+      if (!requestedChannel && !focus && !deviceSettings && (!sharedCard || query.rooms === "1")) {
+        const data = await loungeDirectory();
+        return <AppShell authenticated><LoungeDirectory key={data.viewer} data={data} sharedCard={sharedCard} /></AppShell>;
+      }
       const initial = await loungeHistory(channel, undefined, focus);
       return (
         <AppShell authenticated>
@@ -276,7 +284,7 @@ export default async function FantasyPage({
             deviceSettings={deviceSettings}
             focus={focus}
             initial={initial}
-            sharedCard={z.uuid().safeParse(query.shareCard).data}
+            sharedCard={sharedCard}
           />
         </AppShell>
       );

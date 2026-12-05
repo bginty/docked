@@ -7,6 +7,7 @@ import {
   loungeHistory,
   loungeReactors,
   loungeUnread,
+  visitLounge,
   markLoungeRead,
   loungeSafety,
   recordRareReveal,
@@ -93,6 +94,7 @@ export async function POST(req: Request) {
           "reveal",
           "safety",
           "seen",
+          "presence",
         ]),
         input: z.unknown(),
       })
@@ -101,6 +103,10 @@ export async function POST(req: Request) {
           new TextDecoder().decode(await boundedCommunityBody(req, 5000)),
         ),
       );
+    if (body.action === "presence") {
+      const visit = z.strictObject({ channel: channelSchema.nullable() }).parse(body.input);
+      return reply(await visitLounge(visit.channel));
+    }
     if (body.action === "send")
       return reply({ id: await sendLoungeMessage(body.input) });
     if (body.action === "seen") await markLoungeRead(body.input);

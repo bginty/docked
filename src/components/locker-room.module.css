@@ -691,3 +691,134 @@
     scroll-margin-block: 0;
   }
 }
+
+.directory {
+  box-sizing: border-box;
+  width: min(100%, 54rem);
+  margin: 0 auto;
+  color: #f3f7ff;
+  background: #071321;
+  border: 1px solid #29425f;
+  border-radius: 1rem;
+  overflow: clip;
+}
+.directory *, .directory *::before { box-sizing: border-box; min-width: 0; }
+:global(.fantasy-mode) main.directory { min-height: 0; }
+.directoryHero, .roomTile {
+  background-color: #102642;
+  background-size: cover;
+  background-position: center;
+}
+.directoryHero {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: clamp(1.15rem, 3vw, 2.2rem);
+  background-image: linear-gradient(95deg,#07162ae8 15%,#092a46a8 62%,#08224140), url("/brand/docked/admin/three-sport-banner.webp");
+  border-bottom: 1px solid #36587a;
+}
+.directoryHero h1, .directoryBody h2, .peopleDialog h2 { margin: 0; letter-spacing: -.035em; line-height: 1.15; }
+.directoryHero h1 { font-size: clamp(1.55rem, 4vw, 2.45rem); }
+.directoryHero p { margin: .2rem 0 0; color: #d7e9fd; }
+.directory .roomIcon svg { width: 1.4rem; height: 1.4rem; }
+.directoryBody { display: grid; gap: .65rem; padding: clamp(.65rem, 2vw, 1.4rem); }
+.directoryBody h2 { font-size: 1.2rem; margin-top: .4rem; }
+.directoryBody p { margin: .25rem 0; }
+.directoryTabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; }
+.directoryTabs button, .peopleButton, .peopleDialog button {
+  display: flex; align-items: center; justify-content: center; gap: .4rem;
+  color: #f3f7ff; background: #11263b; border: 1px solid #405875;
+  border-radius: .65rem; min-height: 44px; font: inherit; font-weight: 650; cursor: pointer;
+}
+.directoryTabs button { padding: .3rem; font-size: .9rem; }
+.directoryTabs svg { width: 1.05rem; height: 1.05rem; }
+.directoryTabs button[aria-pressed="true"] { background: linear-gradient(135deg,#096dcf,#1248ad); border-color: #5eb7ff; }
+.roomList { display: grid; gap: .45rem; }
+.directory .roomTile, .notice, .mentionLink {
+  display: flex; align-items: center; gap: .75rem; color: #f4f8ff; text-decoration: none;
+  border: 1px solid #395674; border-radius: .8rem; padding: .68rem .8rem;
+}
+.directory .roomTile {
+  min-height: 4.55rem;
+  background-image: linear-gradient(90deg,#0a2039fa 6%,#0a2039f2 40%,#0c1e32a6 72%,#0b213950), var(--room-photo);
+}
+.roomTile[data-room="main"] { --room-photo: url("/brand/docked/packs/daily-core/stadium.webp"); }
+.roomTile[data-room="nfl"] { --room-photo: url("/brand/docked/admin/sidebar-football.webp"); background-position: 50% 40%; }
+.roomTile[data-room="afl"] { --room-photo: url("/brand/docked/prizes/afl-stadium.webp"); }
+.roomTile[data-room="nrl"] { --room-photo: url("/brand/docked/prizes/nrl-stadium.webp"); }
+.roomTile:hover, .roomTile:focus-visible { border-color: #6eb9fc; }
+.tileInfo, .notice > span, .mentionLink { display: grid; gap: .08rem; }
+.tileInfo { flex: 1; }.tileInfo strong { font-size: 1.08rem; }
+.tileInfo > span, .tileInfo small, .mentionLink small { color: #cadaeb; font-size: .83rem; }
+.tileInfo small { display: flex; align-items: center; gap: .3em; }
+.tileInfo small:empty { display: none; }
+.tileInfo small b { color: #90cfff; margin-inline-start: .2rem; }
+.roomTile > b, .notice > b, .mentionLink b { margin-inline-start: auto; font-size: 1.4rem; }
+.notice { background: #25231d; border-color: #a58248; }
+.notice > svg { flex: none; width: 1.35rem; color: #ffd181; }
+.notice strong { color: #ffdc94; }
+.notice span span, .mentionLink strong {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+.mentionLink { grid-template-columns: 1fr auto; background: #10253c; }
+.mentionLink small { grid-column: 1; }.mentionLink strong { grid-column: 1; }.mentionLink b { grid-column: 2; grid-row: 1/3; }
+.peopleButton, .lounge .peopleButton { padding: .35rem .75rem; justify-content: flex-start; width: 100%; }
+.onlineDot { display: inline-block; flex: none; width: .5em; height: .5em; border-radius: 100%; background: #7c8ea3; }
+.onlineDot[data-active="true"] { background: #51df9c; }
+.avatarStack { margin-left: auto; display: flex; padding-inline-start: .35rem; }
+.avatarStack b { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; margin-left: -.3rem; border-radius: 100%; background: #234579; border: 1px solid #6d9bbf; font-size: .63rem; }
+.peopleDialog {
+  box-sizing: border-box; width: min(28rem,calc(100vw - 1.5rem)); max-height: 72dvh; overflow-y: auto;
+  margin: auto; padding: 1rem; border: 1px solid #526784; border-radius: 1rem; color: #ecf4ff; background: #0b192b;
+}
+.peopleDialog::backdrop { background: #000a; }
+.peopleDialog header, .peopleDialog li { display: flex; align-items: center; gap: .75rem; }
+.peopleDialog header { justify-content: space-between; padding-bottom: .7rem; }
+.peopleDialog h2 { font-size: 1.3rem; }
+.peopleDialog small { display: block; color: #b8c7d8; }
+.peopleDialog ul { list-style: none; padding: 0; margin: 0; }
+.peopleDialog li { padding: .5rem 0; border-top: 1px solid #263a50; }
+.peopleDialog li > span:nth-child(2) { flex: 1; overflow-wrap: anywhere; }
+.peopleDialog button { min-width: 44px; }
+.heading .back {
+  color: #daeeff; width: 44px; min-height: 44px; display: grid; place-items: center;
+  text-decoration: none; font-size: 1.9rem; line-height: 1; position: relative;
+}
+.back i { position: absolute; top: 6px; right: 5px; border-radius: 50%; background: #6bbcff; width: 6px; height: 6px; }
+.lounge .heading .identity select { margin: 0; max-width: min(6rem,23vw); min-height: 44px; padding: .3rem; font-size: .85rem; }
+.roomTools { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .35rem; align-items: start; }
+.roomTools .notificationRow button { width: auto; padding: .35rem .5rem; font-size: .85rem; }
+.roomTools .notificationRow button > span:nth-child(2) { display: none; }
+.roomTools .switchTrack { width: 2rem; height: 1.15rem; }
+.roomTools .switchTrack::before { width: .8rem; height: .8rem; }
+.roomTools .notificationRow { max-width: 13rem; }
+.lounge .card { width: min(100%,clamp(7.5rem,26vw,10rem)); padding: .2rem; gap: .1rem; margin: .18rem 0; }
+.card > span { font-size: .67rem; line-height: 1.25; text-align: center; }
+.lounge .emojis { display: grid; grid-template-columns: repeat(auto-fit,minmax(44px,1fr)); border-radius: .65rem; }
+.lounge .counts { align-items: center; flex-wrap: wrap; }
+.lounge .counts .addReaction { font-size: .84rem; color: #dbeafe; min-height: 28px; min-width: 38px; padding: .1rem .4rem; }
+.transcript { background: linear-gradient(155deg,#081c32,#061424 85%); }
+.wallpaper { opacity: .035; }
+.lounge .bubble { color: #edf5ff; background: #193450; }
+.lounge [data-own] .bubble { background: #174d74; }
+.lounge .sentTime { color: #c0d5e9; }
+.lounge [data-notice] .bubble { background: #2e291e; border: 1px solid #a38043; }
+.lounge [data-notice] .byline strong { color: #ffda92; }
+.lounge .composer textarea { field-sizing: fixed; height: 44px; }
+@media (max-width: 420px) { .roomTools .avatarStack { display: none; }.roomTools .peopleButton > span:last-child { margin-left: auto; } }
+@media (max-width: 760px) {
+  .directory .directoryHero { padding: .8rem; }
+  .directory .directoryBody { gap: .45rem; padding: .55rem; }
+  .directory .directoryBody > a, .directory .roomList > a { margin: 0; }
+  .directory .directoryTabs button { gap: .2rem; font-size: .83rem; padding: .2rem; white-space: nowrap; }
+  .directory .notice { padding: .45rem .65rem; }
+  .directory .directoryBody h2 { margin: .3rem 0 0; }
+  .directory .roomTile { min-height: 4.35rem; padding: .4rem .65rem; gap: .55rem; }
+  .directory .tileInfo { line-height: 1.2; }
+  .directory .tileInfo > span { font-size: .78rem; }
+  .directory .roomIcon { width: 2.15rem; height: 2.15rem; }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  :global(.community-shell[data-keyboard-open="true"]) .roomTools { display: none; }
+  :global(.community-shell[data-keyboard-open="true"]) .roomTitle h1 { display: inline; font-size: 1rem; }
+}

@@ -3,6 +3,46 @@ import { readFile } from "node:fs/promises";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
 import type { LoungeMessage } from "../../src/core/locker-room";
 
+test("room directory shows active members, unread rooms and links to personal chats and mentions", async ({page}) => {
+  const script = await bundleCommunityFixture("tests/fixtures/locker-room.tsx");
+  await page.route("https://fixture.invalid/**", async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/locker-room") return route.fulfill({ json: {
+      viewer:"fixture", members:[{name:"Scout",handle:"scout",room:"afl"}], counts:{lobby:0,main:0,afl:1,nfl:0,nrl:0},
+    } });
+    if (path.startsWith("/brand/")) {
+      const image = await readFile((process.env.DOCKED_TEST_PUBLIC ?? "public") + path).catch(() => null);
+      return image ? route.fulfill({body:image,contentType:"image/webp"}) : route.fulfill({status:404});
+    }
+    return route.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#071321"><div id="fixture-root"></div>'});
+  });
+  await page.setViewportSize({width:360,height:740});
+  await page.goto("https://fixture.invalid/fantasy/social?directory&shell");
+  await page.evaluate(() => Object.assign(window, {demoPath:"/fantasy/social"}));
+  const layout = await readFile("src/app/layout.tsx", "utf8");
+  for (const match of layout.matchAll(/import "\.\/([^"\n]+\.css)"/g)) {
+    await page.addStyleTag({content:await readFile("src/app/" + match[1], "utf8")});
+  }
+  await page.addStyleTag({content: (await readFile("src/components/locker-room.module.css","utf8")).replace(/:global\(([^)]+)\)/g,"$1")});
+  await page.addScriptTag({content:script});
+  const rooms = page.getByRole("navigation",{name:"Lounge channels"});
+  await expect(rooms.getByRole("link")).toHaveCount(4);
+  await expect(rooms).not.toContainText(/\b(?:AFL|NFL|NRL|NBA)\b/);
+  await expect(rooms.getByRole("link",{name:/Footy/})).toHaveAttribute("href","/fantasy/social?channel=afl");
+  await expect(rooms.getByRole("link",{name:/Footy/})).toContainText("1 online");
+  await expect(page.getByText("Weekend pack news")).toBeVisible();
+  if (process.env.DOCKED_DIRECTORY_PREVIEW) await page.screenshot({path:process.env.DOCKED_DIRECTORY_PREVIEW});
+  await page.getByRole("button",{name:"1 online"}).click();
+  await expect(page.getByRole("dialog")).toContainText("@scout · Footy");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button",{name:"My chats"}).click();
+  await expect(rooms.getByRole("link")).toHaveCount(1);
+  await expect(rooms).toContainText("Gridiron");
+  await page.getByRole("button",{name:"Mentions"}).click();
+  await expect(page.getByRole("link",{name:/Great pull/})).toHaveAttribute("href",/channel=nrl&focus=2222/);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test("mobile Lounge posting, reaction, channel choices and reconnection refresh", async ({
   page,
   context,
@@ -59,6 +99,9 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
       }
       if (req.method() === "POST") {
         const { action, input } = req.postDataJSON();
+        if (action === "presence") return route.fulfill({json:{
+          viewer:"fixture",members:[{name:"River",handle:"river",room:"main"}],counts:{main:1,nfl:0,afl:0,nrl:0,lobby:0},
+        }});
         if (action === "send")
           rows.push({
             id: input.requestId,
@@ -112,10 +155,12 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
   }
   await page.addScriptTag({ content: script });
   await expect(page.getByLabel("Post and react as")).toBeVisible();
-  const roomTabs = page.getByRole("navigation", { name: "Lounge channels" });
+  const people = page.getByRole("button", { name: "1 online" });
   const toggle = page.getByRole("switch", { name: "Notifications" });
-  const tabsBox = (await roomTabs.boundingBox())!;
-  expect((await toggle.boundingBox())!.y).toBeGreaterThanOrEqual(tabsBox.y + tabsBox.height - 1);
+  await people.click();
+  await expect(page.getByRole("dialog", {name:"Online members"})).toContainText("@river");
+  await page.getByRole("button", {name:"Close member list"}).click();
+  expect(Math.abs((await toggle.boundingBox())!.y - (await people.boundingBox())!.y)).toBeLessThan(5);
   const preferences = page.getByRole("button", { name: "Preferences" });
   const settings = page.getByRole("dialog", { name: "Lounge preferences" });
   for (const height of [740, 420]) {
@@ -124,7 +169,7 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
     if (height === 420) {
       await expect(page.getByRole("button", {name:"Done", exact:true})).toBeVisible();
       await expect(toggle).toBeHidden();
-      await expect(roomTabs).toBeHidden();
+      await expect(people).toBeHidden();
       await expect(page.locator(".app-footnote")).toBeHidden();
       expect((await page.locator(".timeline").boundingBox())!.height).toBeGreaterThan(220);
     }
@@ -146,9 +191,9 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
   await page.setViewportSize({width: 360, height: 740});
   await expect(toggle).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "The Locker Room", exact: true }),
+    page.getByRole("heading", { name: "Main Lounge", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: /Footy/ })).toContainText("●");
+  await expect(page.getByRole("link", {name:"Choose a Lounge"})).toHaveAttribute("href","/fantasy/social");
   await expect(page.getByRole("link", { name: /NBA/ })).toHaveCount(0);
   await page.getByRole("textbox").fill("Hello @ri");
   // Some Android WebViews only shrink and pan the visual viewport.
@@ -211,6 +256,7 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
     page.getByRole("button", { name: "🔥", exact: true }),
   ).toHaveCount(0);
   await own.click();
+  await expect(dialog.getByRole("button", {name:"🎉",exact:true})).toBeVisible();
   await expect(
     dialog.getByRole("button", { name: "Block member" }),
   ).toHaveCount(0);

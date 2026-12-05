@@ -105,6 +105,25 @@ test("Lounge migration: verified member admission, consent, ownership of message
       [ids[0]],
     );
     const mid = (await send(ids[0]))[0].id;
+    await d.q("insert into private.lounge_presence(profile_id,channel) values($1,'afl')", [ids[0]]);
+    await assert.rejects(d.q("insert into private.lounge_presence(profile_id,channel) values($1,'nrl')", [ids[1]]), /row-level security/);
+    await d.q("insert into private.lounge_reactions(message_id,profile_id,emoji) values($1,$2,'⭐')", [mid, ids[0]]);
+    await d.q("delete from private.lounge_reactions where message_id=$1 and emoji='⭐'", [mid]);
+    await login(d.other);
+    assert.deepEqual(await d.q("select channel from private.lounge_presence"), [{channel:"afl"}]);
+    await d.pg.exec("reset role");
+    await d.q("update private.lounge_presence set seen_at=now()-interval '2 minutes'");
+    await login(d.other);
+    assert.deepEqual(await d.q("select channel from private.lounge_presence"), []);
+    await login(d.user);
+    await d.q("insert into private.lounge_presence(profile_id,channel) values($1,'nrl') on conflict(profile_id) do update set channel=excluded.channel,seen_at=now()", [ids[0]]);
+    await d.pg.exec("reset role");
+    await d.q("insert into private.social_blocks(actor_id,target_id) values($1,$2)", ids);
+    await login(d.other);
+    assert.deepEqual(await d.q("select channel from private.lounge_presence"), []);
+    await d.pg.exec("reset role");
+    await d.q("delete from private.social_blocks where actor_id=$1 and target_id=$2", ids);
+    await login(d.user);
     await assert.rejects(send(ids[0]), /duplicate key/);
     await assert.rejects(send(ids[1], randomUUID()), /row-level security/);
     await assert.rejects(send(ids[0], randomUUID(), "afl", mid), /foreign key/);

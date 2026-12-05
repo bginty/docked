@@ -12,6 +12,7 @@ import type { AwardedCard } from "@/core/pack-opening";
 import { AppIcon } from "./app-icon";
 import { boundedFetch } from "@/core/bounded-request";
 import { LoungeReactors } from "./lounge-reactors";
+import { PresenceList, useLoungePresence } from "./lounge-presence";
 import { WebPushSettings } from "./web-push-settings";
 import { LoungeNotificationSwitch } from "./lounge-notification-switch";
 import { enableNativeLoungeAlerts, NativeLoungeAlerts } from "./native-lounge-alerts";
@@ -161,6 +162,7 @@ export function LockerRoom({
     [cardId, setCardId] = useState(sharedCard);
   const [unread, setUnread] = useState(initial.unread);
   const [asDocked, setAsDocked] = useState(false);
+  const presence = useLoungePresence(initial.viewer, channel);
   const [personalName, setPersonalName] = useState(initial.personalNameForOfficial);
   const [native, setNative] = useState<boolean | null>(null);
   useEffect(() => setNative(Capacitor.isNativePlatform()), []);
@@ -212,8 +214,10 @@ export function LockerRoom({
   const sheet = useRef<HTMLDialogElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   const tag = /(?:^|\s)@([a-z0-9_]*)$/i.exec(body);
-  const recentHandles = tag ? [...new Set(rows.filter(m => m.profileId !== initial.viewer)
-    .map(m => m.handle).filter((h): h is string => !!h && h.startsWith(tag[1].toLowerCase())))].slice(0, 5) : [];
+  const recentHandles = tag ? [...new Set([
+    ...(presence?.members.filter(m => m.room === channel).map(m => m.handle) ?? []),
+    ...rows.filter(m => m.profileId !== initial.viewer).map(m => m.handle),
+  ].filter((h): h is string => !!h && h.startsWith(tag[1].toLowerCase())))].slice(0, 5) : [];
   useEffect(() => {
     if (selected && !sheet.current?.open) sheet.current?.showModal();
     if (!selected && sheet.current?.open) sheet.current.close();
@@ -432,14 +436,21 @@ export function LockerRoom({
   return (
     <main className={styles.lounge}>
       <div className={styles.heading}>
-        <span className={styles.roomIcon} aria-hidden="true">
-          <AppIcon name="community" />
-        </span>
+        <Link prefetch={false} className={styles.back} aria-label="Choose a Lounge"
+          href={cardId ? "/fantasy/social?rooms=1&shareCard=" + encodeURIComponent(cardId) : "/fantasy/social"}>
+          <span aria-hidden="true">‹</span>{unread.some(id => id !== channel) && <i aria-label="Unread rooms" />}
+        </Link>
         <div className={styles.roomTitle}>
-          <h1>The Locker Room</h1>
-          <span>{channels[channel]}</span>
+          <h1>{channels[channel]}</h1>
           {personalName && <small className={styles.typingIdentity}> · as {asDocked ? "Docked" : personalName}</small>}
         </div>
+        {personalName && <label className={styles.identity}>
+          <span className={styles.srOnly}>Post and react as</span>
+          <select title="Post and react as" value={asDocked ? "docked" : "personal"} disabled={pending}
+            onChange={(e) => { setAsDocked(e.target.value === "docked"); clearDraftKey(); }}>
+            <option value="personal">{personalName}</option><option value="docked">Docked</option>
+          </select>
+        </label>}
         <button className={styles.doneTyping} type="button" onMouseDown={(event) => event.preventDefault()}
           onClick={() => composer.current?.blur()}>Done</button>
         <button onClick={() => {
@@ -452,27 +463,12 @@ export function LockerRoom({
           <span className={styles.srOnly}>Preferences</span>
         </button>
       </div>
-      <nav aria-label="Lounge channels">
-        {Object.entries(channels).map(([id, name]) => (
-          <Link
-            prefetch={false}
-            key={id}
-            aria-current={channel === id ? "page" : undefined}
-            href={
-              "/fantasy/social?" +
-              new URLSearchParams({
-                channel: id,
-                ...(cardId ? { shareCard: cardId } : {}),
-              })
-            }
-          >
-            {name}
-            {id !== channel && unread.includes(id) && (
-              <span aria-label="unread messages"> ●</span>
-            )}
-          </Link>
-        ))}
-      </nav>
+      <div className={styles.roomTools}>
+        <PresenceList presence={presence} room={channel} mention={joined ? handle => {
+          const value = (body.trimEnd() ? body.trimEnd() + " " : "") + "@" + handle + " ";
+          if (value.length > 500) { setError("Make room in your message for this mention."); return; }
+          setBody(value); channelDrafts.set(channel, value); clearDraftKey(); composer.current?.focus();
+        } : undefined} />
       {!joined || native === null ? (
         <LoungeNotificationSwitch enabled={false} busy={native === null} onToggle={reviewGuidelines} />
       ) : native ? (
@@ -480,16 +476,7 @@ export function LockerRoom({
       ) : (
         <WebPushSettings lounge allowEnable={hasAlertCategories} ensureCategories={ensureAlertCategories} />
       )}
-      {personalName && (
-        <label className={styles.identity}>
-          Post and react as
-          <select value={asDocked ? "docked" : "personal"} disabled={pending}
-            onChange={(e) => { setAsDocked(e.target.value === "docked"); clearDraftKey(); }}>
-            <option value="personal">{personalName}</option>
-            <option value="docked">Docked</option>
-          </select>
-        </label>
-      )}
+      </div>
       {warning && <p role="status">Message from a moderator: {warning}</p>}
       {!joined && !options && (
         <button className={styles.join} onClick={reviewGuidelines}>
@@ -633,6 +620,7 @@ export function LockerRoom({
             return (
               <article
                 data-pull={m.announcement || undefined}
+                data-notice={m.important || undefined}
                 data-own={m.ownOfficialPost || m.profileId === initial.viewer || undefined}
                 id={"message-" + m.id}
                 key={m.id}
@@ -672,7 +660,6 @@ export function LockerRoom({
                       </span>
                     </button>
                     {m.card && <SharedCard card={m.card} onView={setViewer} />}
-                    {m.reactions.some((r) => r.total > 0) && (
                       <div className={styles.counts}>
                         {m.reactions
                           .filter((r) => r.total > 0)
@@ -689,8 +676,9 @@ export function LockerRoom({
                               {r.emoji} {r.total}
                             </button>
                           ))}
+                        <button type="button" className={styles.addReaction} aria-label={"React to " + m.displayName + "’s message"}
+                          aria-haspopup="dialog" onClick={() => openActions(m.id)}>☺ +</button>
                       </div>
-                    )}
                   </div>
                 </div>
               </article>
@@ -960,7 +948,7 @@ export function LockerRoom({
           <span className={styles.srOnly}>Message {channels[channel]}</span>
           <textarea
             ref={composer}
-            placeholder="Message or @mention a member…"
+            placeholder={"Message " + channels[channel] + "…"}
             rows={1}
             value={body}
             maxLength={500}

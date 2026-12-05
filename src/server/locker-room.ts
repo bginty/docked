@@ -12,6 +12,8 @@ import {
   loungeGuidelines,
   messageInput,
   type LoungeChannel,
+  type OnlineMember,
+  type LoungePresence,
   type LoungeMessage,
   type LoungePreferences,
 } from "@/core/locker-room";
@@ -74,6 +76,48 @@ export async function loungeUnread() {
       return { viewer: profile, unread: await readUnread(tx, profile) };
     },
   );
+}
+export async function loungeDirectory() {
+  checkFlag();
+  return withCommunityActor("community_social", false, async (tx, _who, profile) => {
+    await admit(tx, profile, false);
+    const [announcement] = await tx<{ id: string; body: string }[]>`
+      select id, body from private.lounge_messages where important and channel='main'
+      order by created_at desc,id desc limit 1`;
+    const myRooms = await tx<{ channel: LoungeChannel }[]>`
+      select distinct m.channel from private.lounge_messages m where m.author_id=${profile}`;
+    const mentions = await tx<{ id: string; channel: LoungeChannel; body: string }[]>`
+      select m.id,m.channel,m.body from private.social_notifications n
+      join private.lounge_messages m on m.id=n.lounge_message_id
+      where n.recipient_id=${profile} and n.group_key='Lounge mentions' and n.expires_at>now()
+      order by n.created_at desc,n.id desc limit 30`;
+    return { viewer: profile, unread: await readUnread(tx, profile), announcement: announcement ?? null,
+      myRooms: myRooms.map(r => r.channel), mentions };
+  });
+}
+
+export async function visitLounge(channel: LoungeChannel | null): Promise<LoungePresence> {
+  checkFlag();
+  return withCommunityActor("community_social", false, async (tx, _who, profile) => {
+    await admit(tx, profile, false);
+    await tx`insert into private.lounge_presence as existing(profile_id,channel) values (${profile},${channel})
+      on conflict(profile_id) do update set channel=excluded.channel,seen_at=now()
+      where existing.channel is distinct from excluded.channel or existing.seen_at < now()-interval '20 seconds'`;
+    const rows = await tx<(OnlineMember & { total: number })[]>`
+      select name,handle,room,total from (
+        select p.display_name as name,p.handle,l.channel as room,
+          count(*) over(partition by l.channel)::int total,
+          row_number() over(partition by l.channel order by l.seen_at desc,p.id) as seq
+        from private.lounge_presence l join private.social_profiles p on p.id=l.profile_id
+        where l.seen_at > now()-interval '90 seconds'
+      ) visible where seq <= 50 order by room nulls last,seq`;
+    const counts = { main: 0, nfl: 0, afl: 0, nrl: 0, lobby: 0 };
+    const members = rows.map(({ total, ...member }) => {
+      counts[member.room ?? "lobby"] = total;
+      return member;
+    });
+    return { viewer: profile, members, counts };
+  }, { scope: "lounge:presence", limit: 24 });
 }
 export async function loungeReactors(message: string, emoji: (typeof emojis)[number], after?: string) {
   checkFlag();
