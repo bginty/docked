@@ -1,5 +1,6 @@
 import { AppShell } from "@/components/app-shell";
-import { AppHeading, AccessGate } from "@/components/community-basics";
+import { AccessGate } from "@/components/community-basics";
+import "./inbox.css";
 import { NotificationCentre } from "@/components/notification-centre";
 import { appViewer } from "@/server/app-view";
 import { communityNotifications } from "@/server/community-social";
@@ -17,9 +18,7 @@ export default async function Notifications() {
   if (who && data.status === "ready") await schedulePreviewNotifications(who);
   return (
     <AppShell authenticated={!!who}>
-      <AppHeading eyebrow="YOUR INBOX" title="Stay in the conversation.">
-        Account notices and the updates you choose, in one place.
-      </AppHeading>
+      <h1 className="inbox-page-title">Notifications</h1>
       {!who ? (
         <AccessGate configured={configured} />
       ) : (

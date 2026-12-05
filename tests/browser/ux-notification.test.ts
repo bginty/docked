@@ -44,3 +44,48 @@ test("notification load failure offers retry without presenting default preferen
   ).toBe(true);
   expect(requests.every((method) => method === "GET")).toBe(true);
 });
+
+test("the mobile inbox keeps mentions readable, opens their destination and saves preferences", async ({ page }, testInfo) => {
+  const script = await bundleCommunityFixture("tests/fixtures/notification-ready.tsx");
+  const layout = await readFile("src/app/layout.tsx", "utf8");
+  const files = [...layout.matchAll(/import "\.\/(.+?\.css)";/g)].map((match) => match[1]);
+  files.push("notifications/inbox.css");
+  const styles = (await Promise.all(files.map((file) => readFile("src/app/" + file, "utf8")))).join("\n");
+  const writes: Record<string, unknown>[] = [];
+  await page.route("https://fixture.invalid/**", (route) => {
+    if (route.request().method() === "POST") {
+      writes.push(route.request().postDataJSON());
+      return route.fulfill({ json: { ok: true } });
+    }
+    return route.fulfill({contentType: "text/html", body: '<meta name="viewport" content="width=device-width, initial-scale=1"><main class="community-shell"><div class="app-content"><h1 class="inbox-page-title">Notifications</h1><div id="fixture-root"></div></div></main>'});
+  });
+  await page.setViewportSize({width: 360, height: 800});
+  await page.goto("https://fixture.invalid/notifications");
+  await page.addStyleTag({content: styles});
+  await page.addScriptTag({content: script});
+  const mention = page.getByRole("link", {name: "You were mentioned in the Lounge"});
+  await expect(mention).toBeVisible();
+  await expect(mention).toHaveCSS("color", "rgb(244, 248, 255)");
+  await expect(page.locator(".inbox-item")).toHaveCSS("background-color", "rgb(18, 37, 59)");
+  await expect(page.locator("#preferences")).not.toHaveAttribute("open");
+  await page.screenshot({path: testInfo.outputPath("inbox-phone.png")});
+  await page.getByRole("button", {name: "Mark read", exact: true}).click();
+  await expect(page.getByRole("status")).toContainText("Notification marked read.");
+  expect(writes[0]).toEqual({action:"read", id:"10000000-0000-4000-8000-000000000001"});
+  await page.getByRole("button", {name:"Mark all read"}).click();
+  await expect(page.getByRole("status")).toContainText("Notifications marked read.");
+  expect(writes[1]).toEqual({action:"read"});
+  await page.evaluate(() => { location.hash = "preferences"; });
+  await expect(page.locator("#preferences")).toHaveAttribute("open");
+  await page.getByLabel("Followed member posts").uncheck();
+  await page.getByRole("button", {name:"Save notification preferences"}).click();
+  await expect(page.locator(".inbox-feedback")).toContainText("preferences saved");
+  expect(writes[2]).toMatchObject({action:"preferences", followedMembers:false, social:true});
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({width, height: 800});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await page.locator("#preferences summary").click();
+  await mention.click();
+  await expect(page).toHaveURL(/\/fantasy\/social\?room=main$/);
+});

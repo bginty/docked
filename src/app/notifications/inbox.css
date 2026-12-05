@@ -1,0 +1,117 @@
+.inbox-page-title {
+  margin: 0 0 .5rem;
+  font-size: clamp(1.65rem, 4vw, 2.1rem);
+  line-height: 1.15;
+}
+.docked-inbox {
+  --inbox-line: #31435b;
+  --inbox-muted: #b7c7da;
+  --inbox-link: #9edaff;
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 48rem;
+  min-width: 0;
+  color: #f3f7fd;
+  color-scheme: dark;
+}
+.inbox-summary, .inbox-item-footer, .inbox-option, .inbox-destination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.docked-inbox :is(p, h2, ul, fieldset, legend) { margin: 0; }
+.inbox-summary p { font-weight: 650; }
+.docked-inbox .inbox-action, .docked-inbox .inbox-save {
+  min-height: 44px;
+  width: auto;
+  margin: 0;
+  padding: .4rem .8rem;
+  border-radius: .65rem;
+  border: 1px solid #45617e;
+  background: #152941;
+  color: var(--inbox-link);
+  cursor: pointer;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 650;
+}
+.docked-inbox button:disabled { opacity: .65; cursor: wait; }
+.docked-inbox :is(a, summary, button, input):focus-visible {
+  outline: 3px solid #83ceff;
+  outline-offset: 2px;
+}
+.docked-inbox .inbox-feedback { color: var(--inbox-link); }
+.inbox-settings, .inbox-item, .inbox-empty {
+  border: 1px solid var(--inbox-line);
+  border-radius: .85rem;
+  background: #111e30;
+}
+.inbox-settings { scroll-margin-top: 6rem; }
+.inbox-settings > summary {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 48px;
+  padding: .6rem .9rem;
+  cursor: pointer;
+  font-weight: 650;
+  list-style: none;
+}
+.inbox-settings > summary::-webkit-details-marker { display: none; }
+.inbox-settings > summary::after {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  margin: 0 .2rem .25rem auto;
+  border: solid var(--inbox-muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.inbox-settings[open] > summary::after { transform: rotate(225deg); margin-bottom: -.25rem; }
+.inbox-settings-body { padding: .9rem; border-top: 1px solid var(--inbox-line); }
+.inbox-settings-body fieldset { min-width: 0; padding: 0; border: 0; }
+.inbox-settings-body legend { padding: 0; font-weight: 700; }
+.inbox-settings-body .inbox-option {
+  display: flex;
+  min-height: 48px;
+  padding: .5rem 0;
+  border-bottom: 1px solid var(--inbox-line);
+  cursor: pointer;
+  font-weight: 500;
+  text-align: start;
+}
+.inbox-option input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0 .25rem;
+  accent-color: #1677e9;
+}
+.inbox-settings-body form > p { color: var(--inbox-muted); margin: .75rem 0; font-size: .875rem; }
+.docked-inbox .inbox-save { color: #fff; border-color: #478deb; background: #105bb8; }
+.inbox-settings-body > section { margin-top: 1rem; }
+.inbox-group { min-width: 0; }
+.docked-inbox .inbox-group > h2 { margin: 0 0 .5rem; font-size: 1rem; line-height: 1.35; color: #d1dded; }
+.inbox-items { display: grid; gap: .5rem; list-style: none; padding: 0; }
+.inbox-item { min-width: 0; padding: .2rem .85rem .45rem; }
+.inbox-item[data-unread="true"] { border-inline-start: 3px solid #55b9ff; background: #12253b; }
+.docked-inbox .inbox-destination {
+  min-height: 44px;
+  padding: .4rem 0;
+  color: #f4f8ff;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.35;
+}
+.inbox-destination:hover .inbox-item-title { text-decoration: underline; }
+.inbox-item-title { min-width: 0; overflow-wrap: anywhere; }
+.inbox-chevron { color: var(--inbox-link); font-size: 1.4rem; }
+.inbox-item-footer { flex-wrap: wrap; gap: .25rem .6rem; padding-bottom: .15rem; }
+.inbox-metadata { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem .6rem; color: var(--inbox-muted); font-size: .8125rem; }
+.inbox-read-state { display: inline-flex; align-items: center; gap: .3rem; }
+.inbox-item[data-unread="true"] .inbox-read-state { color: #9cddff; font-weight: 650; }
+.inbox-item[data-unread="true"] .inbox-read-state::before { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: currentColor; }
+.inbox-sale { margin-bottom: .5rem; color: #d1dded; font-size: .9rem; }
+.inbox-empty { display: flex; align-items: center; gap: .7rem; padding: 1rem; color: var(--inbox-muted); }

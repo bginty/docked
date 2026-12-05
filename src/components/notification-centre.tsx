@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type {
   CommunityNotifications,
   NotificationPreferences,
 } from "@/core/community-social";
 import { communityAction } from "./social-interactions";
-import { CommunityEmpty } from "./community-basics";
+import { AppIcon } from "./app-icon";
 import { LocalTimestamp } from "./local-timestamp";
 import { WebPushSettings } from "./web-push-settings";
 import { saleNotice } from "@/core/sale-notice";
@@ -20,6 +20,15 @@ export function NotificationCentre({ data }: { data: CommunityNotifications }) {
   const router = useRouter(),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
+  const settings = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    function openSettingsLink() {
+      if (window.location.hash === "#preferences" && settings.current) settings.current.open = true;
+    }
+    openSettingsLink();
+    window.addEventListener("hashchange", openSettingsLink);
+    return () => window.removeEventListener("hashchange", openSettingsLink);
+  }, [data.status]);
   async function mark(id?: string) {
     setBusy(true);
     try {
@@ -73,107 +82,72 @@ export function NotificationCentre({ data }: { data: CommunityNotifications }) {
         </button>
       </section>
     );
-  const groups = [...new Set(data.items.map((n) => n.groupKey))];
+  const groups = [...new Set(data.items.map((item) => item.groupKey))];
   return (
-    <>
-      <div className="section-row">
-        <h2>{data.unread} unread</h2>
+    <div className="docked-inbox">
+      <div className="inbox-summary">
+        <p>{data.unread === 0 ? "All caught up" : `${data.unread} unread`}</p>
         {data.unread > 0 && (
-          <button
-            className="button ghost small"
-            disabled={busy}
-            onClick={() => mark()}
-          >
+          <button type="button" className="inbox-action" disabled={busy} onClick={() => mark()}>
             Mark all read
           </button>
         )}
       </div>
-      {data.items.length ? (
-        groups.map((group) => (
-          <section key={group}>
-            <h2 className="notification-group-title">
-              {group === "market-sales"
-                ? "Card sales"
-                : group.replaceAll("_", " ")}
-            </h2>
-            <ul className="notification-list">
-              {data.items
-                .filter((n) => n.groupKey === group)
-                .map((n) => (
-                  <li
-                    key={n.id}
-                    className="notification-item"
-                    data-unread={!n.readAt}
-                  >
-                    <h2>
-                      <Link href={n.href}>
-                        {n.sale ? "Card sold" : n.title}
-                      </Link>
-                    </h2>
-                    {n.sale && (
-                      <>
-                        <p>{saleNotice(n.sale).body}</p>
-                        <p>{saleNotice(n.sale).detail}</p>
-                      </>
-                    )}
-                    <p className="small-note">{n.readAt ? "Read" : "Unread"}</p>
+      {message && <p role="status" className="inbox-feedback">{message}</p>}
+      <details className="inbox-settings" id="preferences" ref={settings}>
+        <summary><AppIcon name="settings" size={19} /> Notification settings</summary>
+        <div className="inbox-settings-body">
+          <form method="post" onSubmit={save}>
+            <fieldset disabled={busy}>
+              <legend>In-app alerts</legend>
+              {preferences.map(([key, label]) => (
+                <label className="inbox-option" key={key}>
+                  <span>{label}</span>
+                  <input name={key} type="checkbox" defaultChecked={data.preferences?.[key] ?? false} />
+                </label>
+              ))}
+            </fieldset>
+            <p>Essential account notices always appear in your inbox. Email alerts are unavailable.</p>
+            <button className="inbox-save" disabled={busy}>Save notification preferences</button>
+          </form>
+          <WebPushSettings />
+        </div>
+      </details>
+      {groups.map((group) => (
+        <section key={group} className="inbox-group">
+          <h2>{group === "market-sales" ? "Card sales" : group.replace(/[_-]/g, " ")}</h2>
+          <ul className="inbox-items">
+            {data.items.filter((n) => n.groupKey === group).map((n) => (
+              <li key={n.id} className="inbox-item" data-unread={!n.readAt}>
+                <Link href={n.href} className="inbox-destination">
+                  <span className="inbox-item-title">{n.sale ? "Card sold" : n.title}</span>
+                  <span aria-hidden="true" className="inbox-chevron">›</span>
+                </Link>
+                {n.sale && (
+                  <div className="inbox-sale">
+                    <p>{saleNotice(n.sale).body}</p>
+                    <p>{saleNotice(n.sale).detail}</p>
+                  </div>
+                )}
+                <div className="inbox-item-footer">
+                  <div className="inbox-metadata">
+                    <span className="inbox-read-state">{n.readAt ? "Read" : "Unread"}</span>
                     <LocalTimestamp value={n.createdAt} />
-                    {!n.readAt && (
-                      <div>
-                        <button
-                          className="button ghost small"
-                          disabled={busy}
-                          onClick={() => mark(n.id)}
-                        >
-                          Mark read
-                        </button>
-                      </div>
-                    )}
-                  </li>
-                ))}
-            </ul>
-          </section>
-        ))
-      ) : (
-        <CommunityEmpty title="You’re all caught up">
-          No notifications are available. Activity is never invented to fill
-          your inbox.
-        </CommunityEmpty>
+                  </div>
+                  {!n.readAt && (
+                    <button type="button" className="inbox-action" disabled={busy} onClick={() => mark(n.id)}>
+                      Mark read
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {!data.items.length && (
+        <div className="inbox-empty"><AppIcon name="bell" size={24} /><p>No notifications yet.</p></div>
       )}
-      <p role="status" className="form-message">
-        {message}
-      </p>
-      <section className="app-panel" id="preferences">
-        <h2>Choose what reaches you.</h2>
-        <form className="app-form" method="post" onSubmit={save}>
-          {preferences.map(([key, label]) => (
-            <label className="check" key={key}>
-              <input
-                name={key}
-                type="checkbox"
-                defaultChecked={data.preferences?.[key] ?? false}
-              />
-              <span>{label}</span>
-            </label>
-          ))}
-          <label className="check">
-            <input type="checkbox" disabled />
-            <span>Email notifications are not available</span>
-          </label>
-          <p className="form-help">
-            Optional categories are separate from essential account/system
-            notices. Existing consent, quiet hours and caps still apply.
-            Competition and deal notifications cannot be delivered while those
-            features are disabled. Research choices are stored separately and do
-            not enable delivery or create team follows. No loss-triggered or
-            chasing messages.
-          </p>
-          <button className="button" disabled={busy}>
-            Save notification preferences
-          </button>
-        </form>
-      </section>
-      <WebPushSettings />
-    </>
+    </div>
   );
 }
