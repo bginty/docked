@@ -1,0 +1,65 @@
+{
+  "source": "ad0024c7",
+  "origin": "http://127.0.0.1:3461",
+  "method": "Optimized Next.js with real isolated GoTrue and PostgreSQL",
+  "runs": [
+    {
+      "browser": "edge-1280",
+      "version": "158.0.4370.45",
+      "checked": "2026-12-06T02:24:18.735Z",
+      "viewport": {
+        "width": 1280,
+        "height": 850
+      },
+      "checks": [
+        "Signed in using the normal login form and real session, landed on Profile.",
+        "Profile displays the signed-in member, Add Credits/history/collection and settings destinations, and Log out.",
+        "The private collection-record and real credit balance loaded.",
+        "Copy email address feedback: Email address copied.",
+        "Used Help & Support from Profile, opened the refund email page, returned to Profile. Store refund and history links have their approved destinations.",
+        "Settings exposes MFA, privacy, notification preferences and Log out all devices. The authenticated export returned only the disposable member; payload was discarded.",
+        "Opened dedicated deletion confirmation, checked consequences, retention/export links and confirmation field, entered a partial word, cancelled via Back, confirmed it cleared, and returned to the same signed-in profile. No deletion submission."
+      ],
+      "endpoints": {
+        "/api/auth": 200,
+        "/api/public-gameplay": 200,
+        "/api/workspace-wallet": 200,
+        "/api/profile/collection-record": 200,
+        "GET /api/member (export)": 200
+      },
+      "missingChecks": [],
+      "pageErrors": [],
+      "externalRequestsBlocked": 0,
+      "deletionPosts": 0
+    },
+    {
+      "browser": "webkit-375",
+      "version": "26.6",
+      "checked": "2026-12-06T02:28:10.688Z",
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "checks": [
+        "Signed in using the normal login form and real session, landed on Profile.",
+        "Profile displays the signed-in member, Add Credits/history/collection and settings destinations, and Log out.",
+        "The private collection-record and real credit balance loaded.",
+        "Copy email address feedback: Email address copied.",
+        "Used Help & Support from Profile, opened the refund email page, returned to Profile. Store refund and history links have their approved destinations.",
+        "Settings exposes MFA, privacy, notification preferences and Log out all devices. The authenticated export returned only the disposable member; payload was discarded.",
+        "Opened dedicated deletion confirmation, checked consequences, retention/export links and confirmation field, entered a partial word, cancelled via Back, confirmed it cleared, and returned to the same signed-in profile. No deletion submission."
+      ],
+      "endpoints": {
+        "/api/auth": 200,
+        "/api/public-gameplay": 200,
+        "/api/workspace-wallet": 200,
+        "/api/profile/collection-record": 200,
+        "GET /api/member (export)": 200
+      },
+      "missingChecks": [],
+      "pageErrors": [],
+      "externalRequestsBlocked": 0,
+      "deletionPosts": 0
+    }
+  ]
+}

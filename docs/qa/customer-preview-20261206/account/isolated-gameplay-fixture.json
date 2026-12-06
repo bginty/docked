@@ -1,0 +1,63 @@
+{
+  "isolatedHost": "127.0.0.1",
+  "isolatedPort": "55632",
+  "migrations": 210,
+  "initial": [
+    {
+      "enabled": false,
+      "terms_version": null,
+      "privacy_version": null,
+      "current": null
+    }
+  ],
+  "before": [
+    {
+      "sport": "afl",
+      "visible": false,
+      "play_enabled": false
+    },
+    {
+      "sport": "nfl",
+      "visible": false,
+      "play_enabled": false
+    },
+    {
+      "sport": "nrl",
+      "visible": false,
+      "play_enabled": false
+    }
+  ],
+  "after": {
+    "row": [
+      {
+        "enabled": true,
+        "terms_version": "2026-10-draft",
+        "privacy_version": "2026-10-draft",
+        "current": true
+      }
+    ],
+    "sports": [
+      {
+        "sport": "afl",
+        "visible": true,
+        "play_enabled": true
+      },
+      {
+        "sport": "nfl",
+        "visible": true,
+        "play_enabled": true
+      },
+      {
+        "sport": "nrl",
+        "visible": true,
+        "play_enabled": true
+      }
+    ]
+  },
+  "commercialControlAfter": {
+    "environment": "commercial",
+    "sales_enabled": false,
+    "issuance_enabled": false,
+    "transfers_enabled": false
+  }
+}

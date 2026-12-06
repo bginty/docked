@@ -1,0 +1,32 @@
+[
+  {
+    "path": "/help",
+    "http": 200,
+    "mainElements": 2,
+    "nestedDepth": 2,
+    "landmarks": [
+      "main",
+      "page narrow member-help"
+    ]
+  },
+  {
+    "path": "/refund-help",
+    "http": 200,
+    "mainElements": 2,
+    "nestedDepth": 2,
+    "landmarks": [
+      "main",
+      "page narrow release-policy"
+    ]
+  },
+  {
+    "path": "/dashboard/delete",
+    "http": 200,
+    "mainElements": 2,
+    "nestedDepth": 2,
+    "landmarks": [
+      "main",
+      "app-settings"
+    ]
+  }
+]

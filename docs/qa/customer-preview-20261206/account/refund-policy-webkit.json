@@ -1,0 +1,34 @@
+{
+  "engine": "26.6",
+  "viewport": {
+    "width": 375,
+    "height": 667
+  },
+  "source": "644212f9",
+  "linkFrom": "/help",
+  "actualDestination": "/refund-policy",
+  "heading": "Purchases and refunds",
+  "confirmedGooglePlayText": true,
+  "followUpDirectHttp": 200,
+  "observedPolicyResponses": [
+    {
+      "path": "/refund-policy",
+      "method": "GET",
+      "rsc": true,
+      "status": 200
+    },
+    {
+      "path": "/refund-policy",
+      "method": "GET",
+      "rsc": true,
+      "status": 200
+    },
+    {
+      "path": "/refund-policy",
+      "method": "GET",
+      "rsc": true,
+      "status": 200
+    }
+  ],
+  "pageErrorTypes": []
+}

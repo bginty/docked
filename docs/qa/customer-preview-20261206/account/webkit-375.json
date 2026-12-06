@@ -1,0 +1,193 @@
+{
+  "origin": "http://127.0.0.1:3463/",
+  "engine": "webkit-375",
+  "version": "26.6",
+  "viewport": {
+    "width": 375,
+    "height": 667
+  },
+  "testedAt": "2026-12-06T02:42:51.853Z",
+  "failedAssets": [],
+  "httpRoutes": [
+    {
+      "path": "/app/login",
+      "status": 200
+    },
+    {
+      "path": "/refund-help",
+      "status": 200
+    },
+    {
+      "path": "/help",
+      "status": 200
+    }
+  ],
+  "routeTimingsMs": {
+    "loginThroughProfile": 7529,
+    "profileToHelp": 2835,
+    "profileToAccountSettings": 5384
+  },
+  "checks": [
+    "Signed in using the normal login form and real session, landed on Profile.",
+    "Profile displays the signed-in member, Add Credits/history/collection and settings destinations, and Log out.",
+    "The private collection-record and real credit balance loaded.",
+    "Copy email address feedback: Email address copied.",
+    "Used Help & Support from Profile, opened the refund email page, returned to Profile. Store refund and history links have their approved destinations.",
+    "Settings exposes MFA, privacy, notification preferences and Log out all devices. The authenticated export returned only the disposable member; payload was discarded.",
+    "Opened existing MFA setup and returned without enrolling; dismissed the native all-device logout confirmation and kept the session.",
+    "Opened dedicated deletion confirmation, checked consequences, retention/export links and confirmation field, entered a partial word, cancelled via Back, confirmed it cleared, and returned to the same signed-in profile. No deletion submission."
+  ],
+  "captures": [
+    {
+      "file": "webkit-375-profile.png",
+      "horizontalOverflow": 0,
+      "mainLandmarks": 1
+    },
+    {
+      "file": "webkit-375-profile-settings.png",
+      "horizontalOverflow": 0
+    },
+    {
+      "file": "webkit-375-help.png",
+      "horizontalOverflow": 0,
+      "mainLandmarks": 1
+    },
+    {
+      "file": "webkit-375-help-refunds.png",
+      "horizontalOverflow": 0
+    },
+    {
+      "file": "webkit-375-settings.png",
+      "horizontalOverflow": 0,
+      "mainLandmarks": 1
+    },
+    {
+      "file": "webkit-375-delete.png",
+      "horizontalOverflow": 0,
+      "mainLandmarks": 1
+    },
+    {
+      "file": "webkit-375-delete-confirmation.png",
+      "horizontalOverflow": 0
+    }
+  ],
+  "apiResponses": {
+    "/api/auth": 200,
+    "/api/public-gameplay": 200,
+    "/api/workspace-wallet": 200,
+    "/api/profile/collection-record": 200,
+    "GET /api/member (export)": 200
+  },
+  "pageErrors": [
+    "/127.0.0.1:3463/refund-policy?_rsc=ZdTarfbw62RIkTQ3 due to access control checks."
+  ],
+  "blockedRemote": [],
+  "unverified": [],
+  "deletionSubmissions": 0,
+  "runCompleted": true,
+  "refundHelpMainLandmarks": 1,
+  "settingsContrast": [
+    {
+      "label": "Account settings",
+      "ratio": 19.1
+    },
+    {
+      "label": "Profile and preferences",
+      "ratio": 17.8
+    },
+    {
+      "label": "My profile",
+      "ratio": 12.2
+    },
+    {
+      "label": "Edit community profile",
+      "ratio": 12.2
+    },
+    {
+      "label": "Sports preferences",
+      "ratio": 12.2
+    },
+    {
+      "label": "Notification preferences",
+      "ratio": 12.2
+    },
+    {
+      "label": "Notification inbox",
+      "ratio": 12.2
+    },
+    {
+      "label": "Security and privacy",
+      "ratio": 17.8
+    },
+    {
+      "label": "Multi-factor authentication",
+      "ratio": 12.2
+    },
+    {
+      "label": "Export account data",
+      "ratio": 12.2
+    },
+    {
+      "label": "Privacy and legal",
+      "ratio": 12.2
+    },
+    {
+      "label": "Delete account",
+      "ratio": 12.2
+    },
+    {
+      "label": "Help & Support",
+      "ratio": 19.1
+    },
+    {
+      "label": "Help & Support",
+      "ratio": 12.9
+    }
+  ],
+  "deletionContrast": [
+    {
+      "label": "Back to account settings",
+      "ratio": 12.9
+    },
+    {
+      "label": "Delete account",
+      "ratio": 19.1
+    },
+    {
+      "label": "You’ll lose access to your profile",
+      "ratio": 14.4
+    },
+    {
+      "label": "Docked retains the ownership, comp",
+      "ratio": 14.4
+    },
+    {
+      "label": "data retention notice",
+      "ratio": 12.2
+    },
+    {
+      "label": "Read the full deletion information",
+      "ratio": 12.2
+    },
+    {
+      "label": "Export your account data before yo",
+      "ratio": 14.4
+    },
+    {
+      "label": "Export your account data",
+      "ratio": 12.2
+    },
+    {
+      "label": "Type DELETE to confirm",
+      "ratio": 11.2
+    },
+    {
+      "label": "confirm",
+      "ratio": 19.1
+    },
+    {
+      "label": "Delete my account",
+      "ratio": 7.4
+    }
+  ]
+}
