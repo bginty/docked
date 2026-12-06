@@ -1,3 +1,4 @@
+import { StartupReady } from "@/components/startup-loading";
 import { AdminShell } from "@/components/admin-shell";
 import { FantasyLoadError } from "@/components/fantasy-load-error";
 import {
@@ -58,14 +59,19 @@ export default async function Page({
           : "Account enabled",
       }
     : null;
-  return (
-    <AdminShell role={who.role} displayName={displayName} active="packs">
+  const awards = (
       <OwnerPackAwards
         key={who.user.id}
         ownerId={who.user.id}
         initialView={view}
         initialRecipient={recipient}
       />
-    </AdminShell>
   );
+  if (process.env.DOCKED_OWNER_QUICK_DASHBOARD === "true" && process.env.DOCKED_HOSTED_PRODUCTION === "true" && process.env.SITE_URL === "https://docked.com.au")
+    return <main className="panel">
+      <StartupReady />
+      <nav className="actions" aria-label="Owner navigation"><a className="admin-control" href="/admin/operations">Owner dashboard</a><a className="admin-control" href="https://staff.docked.com.au/admin/operations">Full staff dashboard</a></nav>
+      {awards}
+    </main>;
+  return <AdminShell role={who.role} displayName={displayName} active="packs">{awards}</AdminShell>;
 }

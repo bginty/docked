@@ -4,7 +4,7 @@ import { z } from "zod";
 import { currentConsentVersions } from "@/core/auth-readiness";
 import { assertIsolatedPublicPreview } from "@/core/isolated-public-preview.mjs";
 import { ownerPackAwardCommand } from "@/core/owner-pack-awards";
-import { requireRole } from "./auth";
+import { commercialToolOwner } from "@/server/commercial-tool-owner";
 import { commercialRuntime } from "./commercial-runtime";
 import { rateLimit } from "./db";
 
@@ -21,7 +21,7 @@ async function awardContext(
   access: "read" | "mutation",
   expectedOwner?: string,
 ) {
-  const actor = await requireRole(["owner"]);
+  const actor = await commercialToolOwner();
   // Bind a saved review to the verified owner even when another owner signs in
   // in a different tab. The header is an expectation, never an authority.
   if (

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { requireRole, sameOrigin } from "@/server/auth";
+import { commercialToolOwner, commercialToolOrigin } from "@/server/commercial-tool-owner";
 import { commercialRuntime } from "@/server/commercial-runtime";
 import { boundedCommunityBody } from "@/core/community-social";
 export const runtime = "nodejs";
@@ -16,7 +16,7 @@ const denied = () =>
  * issuance or activation operation is exposed by this endpoint. */
 export async function GET() {
   try {
-    await requireRole(["owner"]);
+    await commercialToolOwner();
     const { ledger, worker } = await commercialRuntime();
     const cases =
       await ledger.sql`select id,member_id,exposure_credits,reason,state,revision,created_at from commercial_billing.recovery_cases where state='OPEN' order by created_at,id limit 50`;
@@ -33,9 +33,9 @@ export async function GET() {
   }
 }
 export async function POST(req: Request) {
-  if (!sameOrigin(req)) return denied();
+  if (!commercialToolOrigin(req)) return denied();
   try {
-    const who = await requireRole(["owner"]);
+    const who = await commercialToolOwner();
     const v = z
       .object({
         action: z.literal("waive_completed_refund_hold"),
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
       v.reason,
       who.user.id,
       async () => {
-        const fresh = await requireRole(["owner"]);
+        const fresh = await commercialToolOwner();
         if (fresh.user.id !== who.user.id || fresh.sessionId !== who.sessionId)
           throw Error("Review session changed");
       },

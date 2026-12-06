@@ -9,6 +9,7 @@ import { adminUnreadNotifications } from "@/server/admin-unread-notifications";
 import { FantasyLoadError } from "@/components/fantasy-load-error";
 import { memberAccessFailure } from "@/core/member-access-recovery";
 import { PublicOwnerDashboard } from "@/components/public-owner-dashboard";
+import { OwnerQuickDashboard } from "@/components/owner-quick-dashboard";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Owner dashboard",
@@ -32,6 +33,8 @@ export default async function OperationsPage({
       />
     );
   }
+  if (process.env.DOCKED_BETA_STAGING !== "true" && process.env.DOCKED_HOSTED_PRODUCTION === "true" && process.env.DOCKED_OWNER_QUICK_DASHBOARD === "true")
+    return <OwnerQuickDashboard who={who} period={(await searchParams).period} />;
   const [displayName, unreadCount] = await Promise.all([
     adminDisplayName(who),
     adminUnreadNotifications(),

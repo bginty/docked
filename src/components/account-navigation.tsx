@@ -7,7 +7,7 @@ export function OwnerViewSwitch({ customer = false }: { customer?: boolean }) {
       action={"/api/owner-view?mode=" + (customer ? "owner" : "customer")}
     >
       <button className="pack-control primary" type="submit">
-        {customer ? "Return to Owner Dashboard" : "View as Customer"}
+        {customer ? "Full staff dashboard" : "View as Customer"}
       </button>
     </form>
   );
@@ -16,6 +16,9 @@ export function CustomerViewBanner() {
   return (
     <aside className="actions" aria-label="Owner navigation">
       <strong>Customer View — Your Own Account</strong>
+      <form method="post" action="/api/owner-view?mode=quick">
+        <button className="pack-control primary" type="submit">Quick owner dashboard</button>
+      </form>
       <OwnerViewSwitch customer />
     </aside>
   );

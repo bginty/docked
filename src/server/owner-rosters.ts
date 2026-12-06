@@ -7,7 +7,7 @@ import {
   rosterActivationCommand,
 } from "@/core/commercial-player-roster";
 import { assertIsolatedPublicPreview } from "@/core/isolated-public-preview.mjs";
-import { requireRole } from "./auth";
+import { commercialToolOwner } from "@/server/commercial-tool-owner";
 import { commercialRuntime } from "./commercial-runtime";
 import { CommercialPlayerRosterStore } from "./commercial-player-roster";
 import { rateLimit } from "./db";
@@ -25,7 +25,7 @@ async function rosterContext(
   access: "read" | "export" | "mutation",
   expectedOwner?: string,
 ) {
-  const actor = await requireRole(["owner"]);
+  const actor = await commercialToolOwner();
   if (
     (expectedOwner !== undefined || access === "mutation") &&
     (!z.string().uuid().safeParse(expectedOwner).success ||

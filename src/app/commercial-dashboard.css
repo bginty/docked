@@ -53,3 +53,9 @@
     grid-column: auto;
   }
 }
+
+.owner-quick { max-width: 56rem; margin: auto; padding: clamp(1rem, 4vw, 2.5rem); }
+.owner-quick-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: .75rem; margin: 1.25rem 0; }
+.owner-quick-metrics div { padding: 1rem; background: #10243a; border: 1px solid #365573; border-radius: .75rem; color: #e9f5ff; }
+.owner-quick-metrics dd { margin: .4rem 0 0; font-size: 1.4rem; font-weight: 700; overflow-wrap: anywhere; }
+.owner-quick [aria-current="page"] { background: #0759ac; color: white; }

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { boundedCommunityBody } from "@/core/community-social";
 import { OwnerPackAwardRejected } from "@/core/owner-pack-awards";
-import { sameOrigin } from "@/server/auth";
+import { commercialToolOrigin } from "@/server/commercial-tool-owner";
 import {
   OwnerPackAwardAccessError,
   ownerPackAward,
@@ -75,7 +75,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!sameOrigin(request))
+  if (!commercialToolOrigin(request))
     return Response.json({ error: "Origin denied" }, { status: 403, headers });
   try {
     const owner = expectedOwner(request);

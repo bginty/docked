@@ -39,6 +39,7 @@ async function load(
   stubs: Record<string, unknown>,
   env: Record<string, string> = {},
 ) {
+  stubs = { "server-only": {}, ...(stubs["@/server/auth"] ? { "./auth": stubs["@/server/auth"] } : {}), ...stubs };
   const result = await build({
     entryPoints: [entry],
     bundle: true,
@@ -378,4 +379,42 @@ test("owner award adapter cannot activate beta or a disabled commercial service"
       /unavailable in this environment/,
     );
   }
+});
+
+test("commercial handoff requires an enabled first-party receiver, verified owner and matching staff identity", async () => {
+  const h = new Headers({origin:"https://staff.docked.com.au", authorization:"Bearer synthetic", "x-docked-owner":owner});
+  let verified = 0;
+  const helper = await load("src/server/commercial-tool-owner.ts", {
+    "server-only": {}, "next/headers": {headers: async () => h},
+    "./auth": { sameOrigin: () => false, verifiedStaffToolOwner: async (token: string) => {
+      assert.equal(token, "synthetic"); verified++; return {user:{id:owner},aal:"aal2"};
+    }, requireRole: async () => { throw Error("No customer-site session"); } },
+  }, {DOCKED_HOSTED_PRODUCTION:"true",SITE_URL:"https://docked.com.au",DOCKED_STAFF_TOOLS_OWNER_IDS:owner});
+  assert.equal((await helper.commercialToolOwner()).user.id, owner);
+  assert.equal(verified,1);
+  h.set("x-docked-owner",member);
+  await assert.rejects(helper.commercialToolOwner(),/Role denied/);
+  h.set("x-docked-owner",owner); h.set("cookie","unrelated=fixture");
+  await assert.rejects(helper.commercialToolOwner(),/Role denied/);
+  h.delete("cookie"); h.set("origin","https://fixture.invalid");
+  await assert.rejects(helper.commercialToolOwner(),/Role denied/);
+});
+
+test("quick owner dashboard totals registrations, AUD charges and refunds and retains pack awards on a reporting failure", async () => {
+  let days: unknown = [{day:"2026-12-06",customers:2,sales:1900,refunds:0},{day:"2026-12-07",customers:3,sales:700,refunds:150}];
+  const page = await load("src/components/owner-quick-dashboard.tsx", {
+    "./account-navigation": {OwnerViewSwitch:()=>null,LogoutControls:()=>null}, "./startup-loading": {StartupReady:()=>null},
+    "@/server/db": {db:()=>({begin:async(fn:any)=>fn(async()=>[{days}])})},
+  },{DOCKED_HOSTED_PRODUCTION:"true",SITE_URL:"https://docked.com.au"});
+  const {renderToStaticMarkup} = nativeRequire("react-dom/server");
+  const render = async()=>renderToStaticMarkup(await page.OwnerQuickDashboard({period:"7",who:{user:{id:owner},sessionId:session,aal:"aal2"}}));
+  let html = await render();
+  assert.ok(html.includes("<dt>New registrations</dt><dd>5</dd>"));
+  assert.ok(html.includes("$26.00")); assert.ok(html.includes("$1.50"));
+  days = [{day:"2026-12-07",customers:0,sales:0,refunds:0}];
+  assert.ok((await render()).includes("$0.00"));
+  days = null; html = await render();
+  assert.ok(html.includes("temporarily unavailable")); assert.ok(!html.includes("$0.00"));
+  assert.ok(html.includes('href="/admin/pack-awards"'));
+  assert.ok(html.includes('href="https://staff.docked.com.au/admin/operations"'));
 });

@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   if (!sameOrigin(request) || !publicCustomersEnabled())
     return new Response(null, { status: 403, headers });
   const mode = new URL(request.url).searchParams.get("mode");
-  if (mode !== "customer" && mode !== "owner")
+  if (mode !== "customer" && mode !== "owner" && mode !== "quick")
     return new Response(null, { status: 400, headers });
   const who = await requireRole(["owner"]).catch(() => null);
   if (!who?.postBetaOwner) return new Response(null, { status: 403, headers });
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       httpOnly: true,
       sameSite: "lax",
       secure: new URL(request.url).protocol === "https:",
-      ...(mode === "owner" ? { maxAge: 0 } : {}),
+      ...(mode !== "customer" ? { maxAge: 0 } : {}),
     },
   );
   return response;

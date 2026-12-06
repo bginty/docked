@@ -60,6 +60,9 @@ export const identity = cache(async function identity() {
   }
   const token = session.session?.access_token;
   if (!token) return null;
+  return verifiedIdentity(c, token);
+});
+async function verifiedIdentity(c: NonNullable<Awaited<ReturnType<typeof authClient>>>, token: string) {
   const {
     data: { user },
     error,
@@ -128,7 +131,7 @@ export const identity = cache(async function identity() {
     sessionId: claims.sessionId,
     authenticatedAt: claims.authenticatedAt,
   };
-});
+}
 // Account export and erasure remain available even when onboarding is incomplete.
 export async function requireAccountIdentity() {
   const who = await identity();
@@ -158,7 +161,17 @@ export async function requireIdentity() {
 export async function requireRole(roles: string[]) {
   // Staff emergency controls retain their existing strong MFA/role requirement;
   // customer phone onboarding must not lock the founder out of incident response.
-  const who = await requireAccountIdentity();
+  return checkRole(await requireAccountIdentity(), roles);
+}
+
+// Used only by the commercial owner-tool handlers after their first-party request check.
+export async function verifiedStaffToolOwner(token: string) {
+  const c = await authClient();
+  const who = c ? await verifiedIdentity(c, token) : null;
+  if (!who) throw Error("Authentication required");
+  return checkRole(who, ["owner"]);
+}
+async function checkRole(who: NonNullable<Awaited<ReturnType<typeof identity>>>, roles: string[]) {
   if (who.aal !== "aal2") throw new Error("Privileged MFA required");
   const sql = db();
   const rows =

@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { boundedCommunityBody } from "@/core/community-social";
-import { sameOrigin } from "./auth";
+import { commercialToolOrigin } from "@/server/commercial-tool-owner";
 import {
   OwnerRosterAccessError,
   ownerRosterActivation,
@@ -17,7 +17,7 @@ export async function ownerRosterMutationRequest(
   request: Request,
   action: "decisions" | "activation",
 ) {
-  if (!sameOrigin(request))
+  if (!commercialToolOrigin(request))
     return Response.json({ error: "Origin denied" }, { status: 403, headers });
   try {
     const expectedOwner = request.headers.get("x-docked-owner");
