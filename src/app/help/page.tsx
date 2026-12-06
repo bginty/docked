@@ -5,7 +5,7 @@ export const metadata = { title: "Help & Support" };
 
 export default function HelpPage() {
   return (
-    <main className="page narrow member-help">
+    <div className="page narrow member-help">
       <Link href="/fantasy/profile">Back to profile</Link>
       <h1>Help &amp; Support</h1>
       <section className="app-panel">
@@ -28,6 +28,6 @@ export default function HelpPage() {
         </div>
         <p><Link href="/refund-policy">Purchases and refunds policy</Link></p>
       </section>
-    </main>
+    </div>
   );
 }

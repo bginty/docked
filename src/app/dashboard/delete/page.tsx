@@ -17,7 +17,7 @@ export default async function DeleteAccount() {
   const who = configured ? await identity() : null;
   return (
     <AppShell authenticated={!!who}>
-      <main className="app-settings">
+      <div className="app-settings">
         <Link href="/dashboard">Back to account settings</Link>
         <h1>Delete account</h1>
         {who ? (
@@ -52,7 +52,7 @@ export default async function DeleteAccount() {
         ) : (
           <AccountSettingsSignIn configured={configured} />
         )}
-      </main>
+      </div>
     </AppShell>
   );
 }
