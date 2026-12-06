@@ -1,0 +1,32 @@
+# Locker Room sharing in the isolated customer preview
+
+The test member owned one synthetic Sydney MID Isaac Heeney card, an Icon edition with serial 1 of 1. The player and guernsey came from the DOCKED roster and artwork already in the customer branch. The edition and ownership were created specifically for this run. The customer's actual edition is unknown.
+
+## Mobile-width browser
+
+Microsoft Edge ran at 390 × 844 against a production-compiled Next app from `ad0024c7`. Both accounts signed in through the public app form. The app served the real collection, lounge directory, messages and posting routes. The test used no request interception.
+
+| Evidence | What appears on screen |
+| --- | --- |
+| [My Cards](01-my-cards.png) | The synthetic owner's Icon Heeney collectible. |
+| [Share](02-share.png) | The in-app share action and the separate external share option. |
+| [Select Lounge](03-lounges.png) | Main Lounge and Footy are eligible for an AFL card. |
+| [Return after sign-in](04-continue-after-sign-in.png) | The same owner can resume or discard an unposted card. |
+| [Footy draft](05-ready-to-post.png) | The selected DOCKED card and the explicit Post card button. |
+| [Posted in Footy](06-footy-post.png) | The Icon card in its conversation. |
+
+Revoking the session through the app's local logout handler required the owner to sign in again. Posting took one deliberate tap after signing back in, choosing Footy and accepting its first-visit guidelines. One HTTP 200 send created one message. A direct database read matched the message's copy ID and author to the issued card and its owner. The message carried no uploaded file or text. Sydney's horizontal guernsey artwork rendered with no unverified player number. The message survived reload, the draft cleared, and the second account could not resume the owner's later unposted draft. The document width matched the viewport. [Recorded requests and assertions](verification.json)
+
+## Test environment
+
+The isolated local stack used fresh credentials, a new PostgreSQL volume, GoTrue, Kong, Realtime and the normal restricted app roles. The 203 customer-branch migrations and seven historical prerequisites established the disposable database. The members had verified synthetic email and phone records and current local terms and privacy consent. The build used the existing application security headers. The local restricted role had SELECT permission on the session and identity columns used by the application for these two test members. The two RLS rules implementing this access existed only in the disposable database.
+
+The tests exercised customer code without a production deployment, external messages or transactions. The player card exists only in the disposable inventory. Results from these account and device combinations do not establish the customer's original device, cached build or exact tap sequence.
+
+## Independent member on the final candidate
+
+A second signed-in member opened Footy on `644212f9`, accepted its first-visit guidelines, and saw the persisted card in the conversation. The embedded card and full-size viewer both displayed the Sydney Icon. A database read verified the copy belonged to its original author. No send request came from the viewing account.
+
+The screenshot taken just after the baseline post still shows “Connecting to live messages…”. After the disposable Realtime gateway was configured with its tenant hostname, the ordinary app event stream returned HTTP 200 and emitted its ready event. On the final candidate, the reader's connection indicator cleared within about 1.1 seconds of the status check.
+
+[Footy from the second account](07-second-member-footy.png) · [Opened card](08-open-shared-card.png) · [Reader verification](viewer-verification.json)

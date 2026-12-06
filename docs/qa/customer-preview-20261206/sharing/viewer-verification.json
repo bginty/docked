@@ -1,0 +1,25 @@
+{
+  "commit": "644212f934e6ca1cfc466964812d10c5aebccec6",
+  "route": "/fantasy/social?channel=afl",
+  "firstVisitGuidelinesAccepted": true,
+  "viewerOpenedCard": true,
+  "artTemplate": "horizontal",
+  "liveMessagesConnection": {
+    "ready": true,
+    "waitMs": 1098,
+    "eventStreamStatuses": [
+      200
+    ]
+  },
+  "card": {
+    "rarity": "ICON",
+    "team": "Sydney",
+    "serial": "1",
+    "art_version": "afl-owner-2026-10-24-v1",
+    "independent_viewer": true,
+    "author_owns_copy": true,
+    "card_only": true
+  },
+  "sendRequests": 0,
+  "pageErrors": []
+}
