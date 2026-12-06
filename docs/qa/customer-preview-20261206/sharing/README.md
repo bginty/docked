@@ -36,3 +36,11 @@ The screenshot taken just after the baseline post still shows “Connecting to l
 The final candidate also ran inside the DOCKED debug APK on a dedicated Android API 36 emulator. With the device online, the signed-in My Cards route returned one owned Sydney Icon Heeney, serial 1/1. The session, wallet, sport access and collection requests returned HTTP 200. The screen capture shows the collection during loading. The card identity and edition were read from the rendered WebView once it finished loading.
 
 The emulator exited before the first share tap completed. The WebView also reported a `fromNative` JavaScript error during this run. Its relationship to the emulator exit is undetermined. No matching Main Lounge post existed afterward. Native sharing, background and return, and same-WebView sign-in recovery still need a stable Android device. [Device capture](android-collection-loading.png) · [Native run and exact loopback mappings](android-partial.json)
+
+## Browser background and return
+
+On the final candidate, the cardholder selected Footy and left a card ready to post in a 390-pixel-wide Edge tab. Bringing a second tab forward hid the original. Chromium then froze and reactivated the hidden tab. Returning to the first tab made it visible again. All four lifecycle events were browser-generated and trusted. The tab remained frozen for approximately 2.25 seconds.
+
+The same card stayed selected. There were zero send requests before the return. One explicit Post card tap returned HTTP 200 and added one matching Icon message in Footy. The database row matched the selected copy and its owner. The new message rendered Sydney artwork and remained visible after reload. Both event streams returned HTTP 200.
+
+[Before switching tabs](lifecycle/01-before-background.png) · [After foregrounding](lifecycle/02-after-foreground.png) · [Posted after return](lifecycle/03-posted-after-return.png) · [Lifecycle and database evidence](lifecycle/verification.json)

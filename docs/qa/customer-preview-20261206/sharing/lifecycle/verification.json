@@ -1,0 +1,55 @@
+{
+  "commit": "644212f934e6ca1cfc466964812d10c5aebccec6",
+  "browser": "Microsoft Edge 158.0.4370.45",
+  "viewport": 390,
+  "targetPath": "/fantasy/social?channel=afl",
+  "runtime": "Separate local headless Edge process. An actual second tab took foreground. Chromium froze and reactivated the hidden tab, which then returned to the foreground. No DOM lifecycle events were dispatched by the test.",
+  "lifecycle": [
+    {
+      "event": "visibilitychange",
+      "visibility": "hidden",
+      "trusted": true,
+      "ms": 29428
+    },
+    {
+      "event": "freeze",
+      "visibility": "hidden",
+      "trusted": true,
+      "ms": 29572
+    },
+    {
+      "event": "resume",
+      "visibility": "hidden",
+      "trusted": true,
+      "ms": 31824
+    },
+    {
+      "event": "visibilitychange",
+      "visibility": "visible",
+      "trusted": true,
+      "ms": 31829
+    }
+  ],
+  "postRequestsBeforeReturn": 0,
+  "postRequestsAfterReturn": 1,
+  "sendStatus": 200,
+  "sameDraftAfterReturn": true,
+  "persistedAfterReload": true,
+  "matchingMessageDelta": 1,
+  "message": {
+    "channel": "afl",
+    "name": "Isaac Heeney",
+    "rarity": "ICON",
+    "team": "Sydney",
+    "serial": "1",
+    "artwork": "afl-owner-2026-10-24-v1",
+    "author_owns_copy": true,
+    "copy_matches": true,
+    "card_only": true
+  },
+  "eventStreamStatuses": [
+    200,
+    200
+  ],
+  "pageErrors": []
+}
