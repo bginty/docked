@@ -1,7 +1,7 @@
 "use client";
 import { sportDisplayText } from "@/core/customer-sports";
 import { creditTopUpPlan, selectedCreditPack } from "@/core/credit-top-up";
-import affordable from "../../config/affordable-credit-products.json";
+import originalOffers from "../../config/store-credit-package-drafts.json";
 import { purchaseTiming } from "@/core/purchase-performance";
 import {
   Capacitor,
@@ -60,7 +60,7 @@ function eligibleOffer(
   if (mode === "test") return true;
   // v31 has no structured pricing and only knows the original two products.
   if (offer.priceMicros === undefined)
-    return !affordable.products.some((p) => p.id === product.id);
+    return originalOffers.products.some((p) => p.id === product.id);
   return (
     offer.purchaseOptionId === "buy-au" &&
     offer.discount === false &&

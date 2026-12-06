@@ -1,5 +1,6 @@
 import draft from "../../config/store-credit-package-drafts.json";
 import affordable from "../../config/affordable-credit-products.json";
+import proposed from "../../config/proposed-google-credit-product.json";
 import apple from "../../config/apple-store-product-drafts.json";
 import { commercialPackOffers, paidPackWeights } from "./paid-pack-catalogue";
 import { digest } from "./scoring-engine";
@@ -26,6 +27,20 @@ export const commercialPolicyVersion = "commercial-closed-loop-2026-11-01-v1";
 // The operator approves the exact IDs, prices, credits and versions together.
 // An edited catalogue needs a new approval. sales_enabled remains the kill switch.
 export const standingGoogleCreditSales = "until-revoked:" + digest(commercialProducts);
+export const googleProductsWith250: CommercialProduct[] = [
+  ...commercialProducts,
+  {
+    id: proposed.product.id,
+    credits: proposed.product.credits,
+    audCents: proposed.product.priceCents,
+    version: proposed.version,
+  },
+];
+export const googleCreditSalesWith250 = "until-revoked:" + digest(googleProductsWith250);
+/** Expiring approvals and the existing standing approval cover the original catalogue. */
+export function approvedGoogleProducts(approval: unknown) {
+  return approval === googleCreditSalesWith250 ? googleProductsWith250 : commercialProducts;
+}
 export const purchaserMarketTerms = "2026-11-28-seasonal-market-v4";
 export const standingMarketplaceTrading = "until-revoked:" + purchaserMarketTerms;
 export const commercialAppleProducts: CommercialProduct[] = apple.products.map(
@@ -104,7 +119,7 @@ export function assertCommercialApproval(
     approvalKey = scope;
   }
   if (approvalKey === "googlePlayCreditSales") {
-    if (c.approvals[approvalKey] !== standingGoogleCreditSales)
+    if (c.approvals[approvalKey] !== standingGoogleCreditSales && c.approvals[approvalKey] !== googleCreditSalesWith250)
       throw Error("Google Play credit catalogue approval pending");
   } else if (approvalKey === "appleCreditSales") {
     if (c.approvals[approvalKey] !== standingAppleCreditSales)

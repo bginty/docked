@@ -12,7 +12,8 @@ import {
   assertCommercialApproval,
   commercialPack,
   commercialAppleProducts,
-  commercialProducts,
+  approvedGoogleProducts,
+  googleProductsWith250,
   commercialSports,
   integer,
   type BillingEnvironment,
@@ -170,11 +171,10 @@ export class CommercialLedger {
     authorize: Authorize,
     provider: CommercialProvider = "google",
   ) {
-    const allowed =
-      provider === "apple" ? commercialAppleProducts : commercialProducts;
     return this.sql.begin(async (transaction) => {
       const tx = transaction as unknown as Sql;
-      await this.control(tx, "sales_enabled", provider);
+      const control = await this.control(tx, "sales_enabled", provider);
+      const allowed = provider === "apple" ? commercialAppleProducts : approvedGoogleProducts(control.approvals.googlePlayCreditSales);
       await authorize(tx, member);
       await this.noHold(tx, member);
       const products =
@@ -221,7 +221,8 @@ export class CommercialLedger {
           !Number.isFinite(Date.parse(r.providerAt))))
     )
       throw Error("Receipt environment or reference mismatch");
-    const products = apple ? commercialAppleProducts : commercialProducts;
+    // A previously bound receipt must remain reconcilable after product retirement.
+    const products = apple ? commercialAppleProducts : googleProductsWith250;
     const product = products.find((p) => p.id === r.product.id);
     if (!product || digest(product) !== digest(r.product))
       throw Error("Unapproved credit allocation");
@@ -256,7 +257,9 @@ export class CommercialLedger {
       if (!old) {
         if (!newCheckout)
           throw Error("Unbound notification cannot credit an account");
-        await this.control(tx, "sales_enabled", provider);
+        const control = await this.control(tx, "sales_enabled", provider);
+        if (!apple && !approvedGoogleProducts(control.approvals.googlePlayCreditSales).some((p) => p.id === product.id))
+          throw Error("Product activation pending");
         await this.noHold(tx, member);
         const [p] =
           await tx`select * from commercial_billing.lock_product(${product.id})`;

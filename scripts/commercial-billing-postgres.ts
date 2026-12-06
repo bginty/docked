@@ -9,7 +9,10 @@ import { commercialBrowser } from "./commercial-browser";
 import {
   commercialPack,
   commercialPolicyVersion,
+  googleProductsWith250,
   commercialProducts,
+  googleCreditSalesWith250,
+  standingGoogleCreditSales,
   type CommercialReceipt,
 } from "../src/core/commercial-billing";
 import { rarityRule } from "../src/core/card-rarity";
@@ -26,7 +29,7 @@ const member = randomUUID(),
 let seq = 0;
 function receipt(credits = 4900) {
   const token = `isolated-commercial-fixture-${++seq}`,
-    product = commercialProducts.find((p) => p.credits === credits)!;
+    product = googleProductsWith250.find((p) => p.credits === credits)!;
   const r: CommercialReceipt = {
     key: createHash("sha256")
       .update("docked.fantasy\0" + token)
@@ -111,6 +114,41 @@ async function main() {
   };
   await sql`update commercial_billing.control set environment='acceptance',sales_enabled=true,issuance_enabled=true,transfers_enabled=true,policy_version=${commercialPolicyVersion},approvals=${sql.json(approvals)}`;
   await sql`update commercial_billing.products set approved=true`;
+  await check("A$250 purchase requires exact catalogue approval and product activation, settles once and reconciles after retirement", async () => {
+    const customer = randomUUID();
+    const large = receipt(25000);
+    const sku = large.r.product;
+    assert.equal(commercialProducts.some((p) => p.id === sku.id), false);
+    await sql`insert into commercial_billing.products(id,credits,aud_cents,version,approved)
+      values(${sku.id},${sku.credits},${sku.audCents},${sku.version},false)`;
+    const approval = async (value: string) =>
+      sql`update commercial_billing.control set approvals=approvals || jsonb_build_object('googlePlayCreditSales',${value}::text)`;
+    const visible = async () => (await ledger.checkout(customer, authorize)).some((p) => p.id === sku.id);
+    await approval(googleCreditSalesWith250);
+    assert.equal(await visible(), false);
+    await assert.rejects(accept(large, customer), /activation pending/);
+    await approval(standingGoogleCreditSales);
+    await sql`update commercial_billing.products set approved=true where id=${sku.id}`;
+    assert.equal(await visible(), false);
+    await assert.rejects(accept(large, customer), /activation pending/);
+    await approval(googleCreditSalesWith250);
+    assert.equal(await visible(), true);
+    assert.equal((await ledger.checkout(customer, authorize, "apple")).some((p) => p.id === sku.id), false);
+    await Promise.all([accept(large, customer), accept(large, customer)]);
+    assert.equal((await ledger.wallet(customer)).spendable, 25000);
+    const [activity] = await sql`select count(*)::int entries, sum(l.amount)::int total
+      from commercial_billing.lines l join commercial_billing.journals j on j.id=l.journal
+      where j.receipt=${large.r.key} and j.unit='CREDITS' and l.account=${"member:" + customer}`;
+    assert.deepEqual({ entries: activity.entries, total: activity.total }, { entries: 1, total: 25000 });
+    await assert.rejects(accept(large, randomUUID()), /another account/);
+    await approval(standingGoogleCreditSales);
+    await refund(large, customer);
+    await refund(large, customer);
+    assert.equal((await ledger.wallet(customer)).spendable, 0);
+    await sql`update commercial_billing.products set approved=false where id=${sku.id}`;
+    await sql`update commercial_billing.control set approvals=approvals - 'googlePlayCreditSales'`;
+  });
+  if (process.argv.includes("--credit-250")) return;
   // All 3 pools are synthetic fixtures, never real players or permanent inventory.
   for (const sport of ["nfl", "afl", "nrl"])
     for (let i = 0; i < 12; i++) {

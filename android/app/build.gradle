@@ -9,6 +9,10 @@ def storeInternalBuild = billingQaBuild || storeCandidateBuild || memberTestBuil
 def creditProducts = new groovy.json.JsonSlurper().parse(file('../../config/store-credit-package-drafts.json')).products.collect { it.id }.join(',')
 
 def newCreditProducts = new groovy.json.JsonSlurper().parse(file('../../config/affordable-credit-products.json')).products.collect { it.id }.join(',')
+// Opt-in for a separately reviewed billing candidate. Ordinary builds keep the existing four IDs.
+def proposedCreditProduct = providers.gradleProperty('dockedTest250CreditProduct').orNull == 'true'
+        ? ',' + new groovy.json.JsonSlurper().parse(file('../../config/proposed-google-credit-product.json')).product.id
+        : ''
 
 android {
     namespace = "au.com.docked.app"
@@ -52,7 +56,7 @@ android {
             resValue 'string', 'google_api_key', client.api_key[0].current_key
             resValue 'string', 'gcm_defaultSenderId', firebase.project_info.project_number
             resValue 'string', 'project_id', firebase.project_info.project_id
-            buildConfigField 'String', 'DOCKED_COMMERCIAL_PRODUCTS', '"' + creditProducts + ',' + newCreditProducts + '"'
+            buildConfigField 'String', 'DOCKED_COMMERCIAL_PRODUCTS', '"' + creditProducts + ',' + newCreditProducts + proposedCreditProduct + '"'
             signingConfig signingConfigs.closedTestUpload
             debuggable false
             matchingFallbacks = ['release']

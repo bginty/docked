@@ -6,6 +6,7 @@ import {
 } from "../../src/server/google-commercial-verifier";
 import {
   commercialProducts,
+  googleProductsWith250,
   commercialPack,
   assertCommercialApproval,
 } from "../../src/core/commercial-billing";
@@ -64,10 +65,10 @@ function provider() {
     },
   };
 }
-for (const credits of [700, 1900]) {
+for (const credits of [700, 1900, 25000]) {
   test(`Provider fixture verifies purchase and recognises refund of ${credits} credit product`, async () => {
     const f = provider();
-    const sku = commercialProducts.find((p) => p.credits === credits)!;
+    const sku = googleProductsWith250.find((p) => p.credits === credits)!;
     f.purchase.productLineItem[0].productId = sku.id;
     f.order.lineItems[0].productId = sku.id;
     f.order.total.units = String(credits / 100);
