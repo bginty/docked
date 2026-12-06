@@ -140,6 +140,12 @@ async function main() {
       from commercial_billing.lines l join commercial_billing.journals j on j.id=l.journal
       where j.receipt=${large.r.key} and j.unit='CREDITS' and l.account=${"member:" + customer}`;
     assert.deepEqual({ entries: activity.entries, total: activity.total }, { entries: 1, total: 25000 });
+    const history = await new CommercialMemberView(ledger, customer, authorize).walletActivity();
+    assert.equal(history.member, customer);
+    assert.equal(history.wallet.spendable, 25000);
+    assert.deepEqual(history.history.map((entry) => entry.change), [25000]);
+    assert.deepEqual((await new CommercialMemberView(ledger, randomUUID(), authorize).walletActivity()).history, []);
+    await assert.rejects(new CommercialMemberView(ledger, customer, async () => { throw Error("Denied"); }).walletActivity(), /Denied/);
     await assert.rejects(accept(large, randomUUID()), /another account/);
     await approval(standingGoogleCreditSales);
     await refund(large, customer);

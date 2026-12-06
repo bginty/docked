@@ -27,7 +27,9 @@ export async function GET(req: Request) {
         ? await member.view.packs(Number(q.get("offset") ?? 0), q.get("packId"))
         : q.get("view") === "wallet"
           ? { member: member.member, wallet: await member.wallet() }
-          : await member.session(),
+          : q.get("view") === "wallet-activity"
+            ? await member.view.walletActivity()
+            : await member.session(),
       {
         headers,
       },

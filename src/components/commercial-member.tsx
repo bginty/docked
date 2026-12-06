@@ -63,6 +63,7 @@ export function CommercialMember({
     spendable: number;
     held: number;
     reviewRequired: boolean;
+    history: View["history"];
   } | null>(null);
   const [recovery, setRecovery] = useState(false),
     [completionError, setCompletionError] = useState("");
@@ -99,18 +100,19 @@ export function CommercialMember({
   async function refreshWallet() {
     const current = generation.current,
       request = ++walletRequest.current;
-    const r = await boundedFetch(endpoint + "?view=wallet", {
+    const r = await boundedFetch(endpoint + "?view=wallet-activity", {
       cache: "no-store",
     });
     if (!r.ok) throw Error("Wallet could not be refreshed.");
     const v = await r.json();
     if (v.member !== member) throw Error("Account changed.");
+    if (!v.wallet || !Array.isArray(v.history)) throw Error("Wallet activity could not be refreshed.");
     if (
       alive.current &&
       current === generation.current &&
       request === walletRequest.current
     )
-      setWallet(v.wallet);
+      setWallet({ ...v.wallet, history: v.history });
   }
   useEffect(() => {
     alive.current = true;
@@ -131,7 +133,7 @@ export function CommercialMember({
       setError("Device storage is required before confirming purchases.");
     }
     void Promise.all([
-      refresh(),
+      surface === "packs" || creditPack ? refresh() : Promise.resolve(),
       surface === "wallet" ? refreshWallet() : Promise.resolve(),
     ]).catch((e) => {
       if (alive.current && current === generation.current) setError(e.message);
@@ -140,7 +142,7 @@ export function CommercialMember({
       alive.current = false;
       generation.current++;
     };
-  }, [member, attempt, surface]);
+  }, [member, attempt, surface, creditPack]);
   async function purchase(command: unknown) {
     const current = generation.current;
     if (flight.current) throw Error("A purchase is already in progress.");
@@ -283,7 +285,7 @@ export function CommercialMember({
           </button>
         </div>
       )}
-      {!view && !error && (
+      {surface === "packs" && !view && !error && (
         <LightSweep compact label="Loading your wallet and packs…" />
       )}
       {recovery && (
@@ -306,11 +308,11 @@ export function CommercialMember({
       )}
       {surface === "wallet" && (
         <>
-          <section className="panel">
+          <section className="wallet-balance wallet-heading" aria-label="Credits balance">
             <h1>Docked Credits</h1>
             {wallet ? (
               <>
-                <strong>
+                <strong className="wallet-spendable">
                   {wallet.spendable.toLocaleString("en-AU")} available to spend
                 </strong>
                 {wallet.reviewRequired && (
@@ -327,31 +329,31 @@ export function CommercialMember({
               <p role="status">Loading balance…</p>
             )}
           </section>
+          <div id="add-credits">
+            {store && (
+              <WalletCredits
+                creditPack={creditPack}
+                packQuote={view?.products.find(
+                  (p) =>
+                    p.available &&
+                    p.sport === sport &&
+                    p.tier + "-" + p.cards === creditPack,
+                )}
+                spendable={
+                  wallet && !wallet.reviewRequired ? wallet.spendable : undefined
+                }
+                member={member}
+                onSettled={refreshWallet}
+              />
+            )}
+            {!store && <p role="status">Loading purchase options…</p>}
+          </div>
           <nav className="clubhouse-links" aria-label="Wallet support">
             {!reviewOnly && (
               <Link className="pack-control secondary" href="/profile/withdrawals">Request a withdrawal</Link>
             )}
             <a className="pack-control secondary" href="/refund-help">Email support about a refund</a>
           </nav>
-          {store && (
-            <WalletCredits
-              creditPack={creditPack}
-              packQuote={view?.products.find(
-                (p) =>
-                  p.available &&
-                  p.sport === sport &&
-                  p.tier + "-" + p.cards === creditPack,
-              )}
-              spendable={
-                wallet && !wallet.reviewRequired ? wallet.spendable : undefined
-              }
-              member={member}
-              onSettled={async () => {
-                await refreshWallet();
-                await refresh();
-              }}
-            />
-          )}
           {store === "apple" && (
             <nav aria-label="App Store purchase information">
               <Link href="/refund-policy?store=apple#apple-purchase-notice">
@@ -374,10 +376,10 @@ export function CommercialMember({
               My collection
             </NavigationShortcut>
           </div>
-          <section className="panel">
-            <h2>Recent credit activity</h2>
-            {view?.history.length === 0 && <p>No credit activity yet.</p>}
-            {view?.history.map((h) => (
+          <section className="panel" id="credit-history">
+            <h2>Transaction history</h2>
+            {wallet?.history.length === 0 && <p>No credit activity yet.</p>}
+            {wallet?.history.map((h) => (
               <p key={h.id}>
                 <time dateTime={h.at}>
                   {new Date(h.at).toLocaleDateString("en-AU")}

@@ -7,10 +7,13 @@ export function WorkspaceWalletLink() {
     <Link
       className="workspace-balance"
       href="/fantasy/test-wallet"
+      aria-label={wallet.value?.commercial
+        ? `${wallet.value.balance.toLocaleString("en-AU")} Docked Credits. Open wallet and add credits.`
+        : undefined}
       title={
         wallet.value?.commercial === false
           ? "Available test Docked Credits · no cash value"
-          : "View your Docked Credits wallet"
+          : "View your balance and add Docked Credits"
       }
     >
       <svg
@@ -32,7 +35,7 @@ export function WorkspaceWalletLink() {
             {wallet.status
               ? `Last checked · ${wallet.status}`
               : wallet.value.commercial
-                ? "Docked Credits"
+                ? "Add Credits"
                 : "test Docked Credits"}
           </span>
         </>

@@ -170,7 +170,7 @@ function AppleCredits({
     if (running.current) return;
     running.current = true;
     setBusy(true);
-    setMessage("");
+    setMessage(item ? "Opening the App Store to confirm your purchase…" : "Checking your purchases…");
     try {
       if (item) {
         const result = await purchaseDisplayedAppleOffer(apple, session!, item);
@@ -229,20 +229,22 @@ function AppleCredits({
           purchase.
         </p>
       )}
-      {items.map((item) => (
-        <button
-          key={item.id}
-          className="primary"
-          disabled={busy}
-          onClick={() => void run(item)}
-        >
-          {item.credits.toLocaleString("en-AU")}{" "}
-          {sandbox ? "test credits" : "Docked Credits"} · {item.price}
-          {plan?.amounts[0] === item.credits
-            ? " · Suggested for your pack"
-            : ""}
-        </button>
-      ))}
+      <div className="wallet-credit-actions credit-options">
+        {items.map((item) => (
+          <button
+            key={item.id}
+            className="pack-control primary"
+            disabled={busy}
+            onClick={() => void run(item)}
+          >
+            <span>{item.credits.toLocaleString("en-AU")}{" "}{sandbox ? "test credits" : "Docked Credits"}</span>{" "}
+            <strong>{item.price}</strong>
+            {plan?.amounts[0] === item.credits
+              ? " · Suggested for your pack"
+              : ""}
+          </button>
+        ))}
+      </div>
       {!items.length && <p>No App Store products are available.</p>}
       <button disabled={busy} onClick={() => void run()}>
         Check purchases

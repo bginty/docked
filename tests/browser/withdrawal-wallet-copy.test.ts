@@ -13,8 +13,8 @@ for (const width of [390, 1280]) {
         return route.fulfill({ contentType: "text/html", body: '<meta name="viewport" content="width=device-width, initial-scale=1"><div id="fixture-root"></div>' });
       }
       if (url.pathname === "/local-identity") return route.fulfill({ json: { member } });
-      if (url.pathname === "/api/workspace-wallet" || url.searchParams.get("view") === "wallet") {
-        return route.fulfill({ json: { member, wallet, environment: "commercial" } });
+      if (url.pathname === "/api/workspace-wallet" || url.searchParams.get("view") === "wallet-activity") {
+        return route.fulfill({ json: { member, wallet, history: [], environment: "commercial" } });
       }
       if (url.searchParams.get("view") === "packs") {
         return route.fulfill({ json: { member, environment: "commercial", products: [], packs: [], history: [] } });

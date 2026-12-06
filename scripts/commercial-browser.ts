@@ -65,6 +65,7 @@ export async function commercialBrowser(
           return json(
             u.searchParams.get("view") === "wallet"
               ? { member, wallet: await ledger.wallet(member) }
+              : u.searchParams.get("view") === "wallet-activity" ? await view.walletActivity()
               : await view.packs(Number(u.searchParams.get("offset") ?? 0)),
           );
         let raw = "";

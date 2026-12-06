@@ -82,7 +82,7 @@ export function GoogleCommercialCredits(props: {
   member: string;
   onSettled: () => Promise<void>;
 }) {
-  return <GoogleCredits {...props} mode="commercial" />;
+  return <GoogleCredits key={props.member} {...props} mode="commercial" />;
 }
 function GoogleCredits({
   member,
@@ -102,6 +102,7 @@ function GoogleCredits({
   const [items, setItems] = useState<(StoreItem & { credits: number })[]>([]),
     [session, setSession] = useState<Session | null>(null),
     [busy, setBusy] = useState(false),
+    [needsCheck, setNeedsCheck] = useState(false),
     [storeState, setStoreState] = useState<"loading" | "web" | "unavailable">(
       "loading",
     ),
@@ -137,16 +138,18 @@ function GoogleCredits({
       if (!purchases.length) {
         // An empty startup reconciliation is not a wallet mutation. Avoid
         // repeated wallet/pack loads and application-wide resume broadcasts.
-        running.current = false;
-        setBusy(false);
         return;
       }
       // Serial delivery also handles duplicate Play callbacks safely. Token never
       // enters browser persistence; the server inbox provides durable idempotency.
-      queue.current = queue.current
+      running.current = true;
+      setBusy(true);
+      setMessage("Verifying your purchase…");
+      const pending = queue.current
         .catch(() => {})
         .then(async () => {
           if (stopped) return;
+          let unresolved = false;
           for (const p of purchases.slice(0, 16)) {
             const timing = purchaseTiming(
               mode === "test" ? "google-test" : "google-commercial",
@@ -163,6 +166,7 @@ function GoogleCredits({
                   "Purchase verification is pending. Use Check purchases to retry.",
                 );
               const result = await r.json();
+              unresolved ||= result.state === "PENDING" || result.state === "REVIEW";
               timing(
                 result.state === "PURCHASED"
                   ? "confirmed"
@@ -174,7 +178,7 @@ function GoogleCredits({
               if (!stopped)
                 setMessage(
                   result.state === "PENDING"
-                    ? "Payment is pending; no credits added."
+                    ? "Payment is pending. Check purchases for an update."
                     : result.state === "PURCHASED"
                       ? mode === "test"
                         ? "Test purchase verified."
@@ -189,22 +193,30 @@ function GoogleCredits({
             }
           }
           if (!stopped) {
-            await settled.current();
+            setNeedsCheck(unresolved);
             window.dispatchEvent(new Event("docked-app-resume"));
+            try {
+              await settled.current();
+            } catch {
+              if (!stopped) setMessage("Purchase status checked. Refresh your wallet to see the latest balance.");
+            }
           }
         })
         .catch((e) => {
-          if (!stopped)
+          if (!stopped) {
+            setNeedsCheck(true);
             setMessage(
               e instanceof Error ? e.message : "Verification pending.",
             );
+          }
         })
         .finally(() => {
-          if (!stopped) {
+          if (!stopped && queue.current === pending) {
             running.current = false;
             setBusy(false);
           }
         });
+      queue.current = pending;
     };
     void (async () => {
       if (
@@ -219,10 +231,8 @@ function GoogleCredits({
         if (!stopped) setStoreState("unavailable");
         return;
       }
-      const s = await readSession();
-      const available = await billing.products();
+      const [s, available] = await Promise.all([readSession(), billing.products()]);
       if (stopped) return;
-      setSession(s);
       setDiagnostic(
         s.isolatedTestOnly
           ? `TEST connection: ${available.products.length} Google products; ${s.products.length} server-approved products. Store currencies: ${[...new Set(available.products.flatMap((p) => p.offers.map((o) => o.currency)))].join(", ") || "none"}.`
@@ -252,8 +262,9 @@ function GoogleCredits({
         // Includes time spent in Google's UI; not a server-only latency metric.
         checkoutTiming.current?.(e.responseCode === 0 ? "pending" : "failed");
         checkoutTiming.current = null;
-        if (e.responseCode === 0) receive(e.purchases);
+        if (e.responseCode === 0 && e.purchases.length) receive(e.purchases);
         else {
+          if (e.responseCode !== 1) setNeedsCheck(true);
           running.current = false;
           setBusy(false);
           setMessage(
@@ -267,7 +278,10 @@ function GoogleCredits({
         await listener.remove();
         return;
       }
-      receive((await billing.reconcile()).purchases);
+      const outstanding = await billing.reconcile();
+      if (stopped) return;
+      receive(outstanding.purchases);
+      setSession(s);
     })().catch(() => {
       if (!stopped) {
         setItems([]);
@@ -287,10 +301,13 @@ function GoogleCredits({
       <section className="panel">
         <h2>Add Docked Credits</h2>
         {storeState === "web" ? (
-          <p>
-            Open Docked in the installed Android app to buy credits through
-            Google Play.
-          </p>
+          <>
+            <p>Open the DOCKED app on your phone to add credits through your app store.</p>
+            <nav className="credit-store-links" aria-label="Get the DOCKED app">
+              <a href="https://play.google.com/store/apps/details?id=docked.fantasy&amp;gl=AU">Google Play</a>
+              <a href="https://apps.apple.com/au/app/docked-fantasy/id6838915065">App Store</a>
+            </nav>
+          </>
         ) : storeState === "unavailable" ? (
           <>
             <p>Google Play purchases are unavailable for this session.</p>
@@ -311,22 +328,22 @@ function GoogleCredits({
     );
   }
   async function buy(item: StoreItem) {
-    if (running.current) return;
+    if (running.current || needsCheck) return;
     running.current = true;
     setBusy(true);
-    setMessage("");
+    setMessage("Opening Google Play to confirm your purchase…");
     checkoutTiming.current = purchaseTiming(
       mode === "test" ? "google-test" : "google-commercial",
       "checkout",
     );
     try {
-      const s = await readSession();
+      const [s, available] = await Promise.all([readSession(), billing.products()]);
       if (
         s.accountBinding !== session!.accountBinding ||
         !s.products.some((p) => p.id === item.id)
       )
         throw Error("Account or product changed. Refresh before purchasing.");
-      const fresh = (await billing.products()).products.find(
+      const fresh = available.products.find(
           (p) => p.id === item.id,
         ),
         approved = s.products.find((p) => p.id === item.id),
@@ -374,13 +391,6 @@ function GoogleCredits({
           ? "Authorised license testing only. Continue only when Google shows a test payment method and confirms you will not be charged."
           : "Google Play confirms the price before you pay. Top-up credits are for in-app spending only."}
       </p>
-      {mode === "commercial" && (
-        <p>
-          Standard 9 costs 700 credits and Premium 9 costs 4,900 credits. One
-          A$49 purchase covers a Premium 9 pack. Check your available balance
-          before choosing a credit package.
-        </p>
-      )}
       {selected && plan && (
         <p aria-live="polite">
           {sportDisplayText(selected.name)} costs {selected.priceCredits.toLocaleString("en-AU")}{" "}
@@ -406,17 +416,16 @@ function GoogleCredits({
         </p>
       )}
       {items.length > 0 ? (
-        <div className="wallet-credit-actions">
+        <div className="wallet-credit-actions credit-options">
           {items.map((item) => (
             <button
               className="pack-control primary"
               key={item.id}
-              disabled={busy}
+              disabled={busy || needsCheck}
               onClick={() => void buy(item)}
             >
-              {item.credits.toLocaleString("en-AU")}{" "}
-              {mode === "test" ? "test credits" : "Docked Credits"} ·{" "}
-              {item.offers[0].price}
+              <span>{item.credits.toLocaleString("en-AU")}{" "}{mode === "test" ? "test credits" : "Docked Credits"}</span>{" "}
+              <strong>{item.offers[0].price}</strong>
               {plan?.amounts[0] === item.credits
                 ? " · Suggested for your pack"
                 : ""}
@@ -426,6 +435,7 @@ function GoogleCredits({
       ) : (
         <p>No products are currently available.</p>
       )}
+      {message && <p role="status" className="credit-status">{message}</p>}
       <div className="wallet-credit-actions">
         <button
           className="pack-control"
@@ -434,9 +444,11 @@ function GoogleCredits({
             if (running.current) return;
             running.current = true;
             setBusy(true);
+            setMessage("Checking your purchases…");
             void billing
               .reconcile()
               .then(async (data) => {
+                let unresolved = false;
                 for (const p of data.purchases.slice(0, 16)) {
                   const r = await boundedFetch(endpoint, {
                     method: "POST",
@@ -444,6 +456,8 @@ function GoogleCredits({
                     body: JSON.stringify({ token: p.token }),
                   });
                   if (!r.ok) throw Error("Verification pending. Retry later.");
+                  const observed = await r.json();
+                  unresolved ||= observed.state === "PENDING" || observed.state === "REVIEW";
                 }
                 const reconciled = await boundedFetch(
                   endpoint + "?action=reconcile",
@@ -457,9 +471,10 @@ function GoogleCredits({
                   throw Error("Server reconciliation pending. Retry later.");
                 const result = await reconciled.json();
                 await settled.current();
+                setNeedsCheck(unresolved);
                 window.dispatchEvent(new Event("docked-app-resume"));
                 setMessage(
-                  result.morePossible
+                  unresolved ? "A purchase is still pending or under review. Check again later." : result.morePossible
                     ? "Purchases checked. More may remain; check again shortly."
                     : "Available purchases checked.",
                 );
@@ -477,14 +492,17 @@ function GoogleCredits({
           className="pack-control"
           disabled={busy}
           onClick={() => {
-            if (!running.current) setRefreshAttempt((n) => n + 1);
+            if (!running.current) {
+              setStoreState("loading");
+              setSession(null);
+              setRefreshAttempt((n) => n + 1);
+            }
           }}
         >
           Refresh store prices
         </button>
       </div>
       {diagnostic && <p role="status">{diagnostic}</p>}
-      {message && <p role="status">{message}</p>}
     </section>
   );
 }

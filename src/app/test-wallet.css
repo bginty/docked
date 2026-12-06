@@ -160,6 +160,51 @@
 .wallet-balance p {
   margin: 8px 0;
 }
+.wallet-balance .wallet-spendable {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(1.1rem, 3vw, 1.55rem);
+}
+#add-credits,
+#credit-history {
+  scroll-margin-top: 5rem;
+}
+.test-wallet .credit-options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+.credit-options .pack-control.primary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 56px;
+  gap: 4px;
+  padding: 10px 12px;
+  background: #0755c4;
+  color: #fff;
+  text-align: left;
+}
+.credit-options .pack-control strong {
+  font-size: 1.1rem;
+}
+.credit-options .pack-control span {
+  font-size: .85rem;
+  line-height: 1.3;
+}
+.credit-status {
+  color: #d3e8ff;
+  font-weight: 600;
+}
+.credit-store-links {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.credit-store-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 .wallet-disclaimer {
   font-size: 0.82rem;
   max-width: 440px;

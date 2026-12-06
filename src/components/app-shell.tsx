@@ -307,7 +307,8 @@ export function AppShell({
               "/fantasy/packs",
             ].includes(destination) ? (
               <>
-                {destination !== "/fantasy/social" && <SportNavigation />}
+                {destination !== "/fantasy/social" &&
+                  !(commercialSurface && path === "/fantasy/test-wallet") && <SportNavigation />}
                 {destination === "/fantasy/social" ? (
                   children
                 ) : (

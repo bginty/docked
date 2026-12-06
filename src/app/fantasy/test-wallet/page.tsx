@@ -14,7 +14,7 @@ import { requireIdentity } from "@/server/auth";
 import { CommercialMember } from "@/components/commercial-member";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Docked · Packs & test wallet",
+  title: "Docked · Credit wallet",
   robots: { index: false, follow: false },
 };
 export default async function TestWalletPage({
