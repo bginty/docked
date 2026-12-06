@@ -42,6 +42,8 @@ The tests used an Android 16/API 36 Google APIs x86_64 emulator. Chrome and the 
 
 The read-only Git comparison found no common changed paths between tested customer application `3fffe6d1` and committed CRM candidate `5822e67d` from the stable base. The active CRM worktree was left untouched. Its uncommitted changes and later commits still require joint testing. [Scope and exact revisions](release-scope.json)
 
+The six local app listeners, auth gateway, database, emulator and ADB forwards were closed after testing. The emulator exited with code 0. Its dormant disk remains in the ignored local QA directory. Automatic shell safety review blocked recursive removal of that directory.
+
 ## Release rehearsal
 
 - Pin the current production SHA, final customer application SHA and nominated CRM candidate. Recheck committed path overlap and shared route, session, wallet, inventory and lounge contracts.
