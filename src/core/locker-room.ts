@@ -38,6 +38,7 @@ export const messageInput = z
     body: messageText,
     replyTo: z.uuid().nullable().default(null),
     cardId: z.uuid().nullable().default(null),
+    expectedCardOwner: z.uuid().optional(),
   })
   .refine(
     (value) => Boolean(value.body || value.cardId),

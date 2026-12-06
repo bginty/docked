@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { isCustomerSport } from "@/core/customer-sports";
-import { loungeCardHref, rememberLoungeCard } from "@/core/lounge-card-link";
+import { loungeCardHref, pendingLoungeCard, rememberLoungeCard } from "@/core/lounge-card-link";
 import { rarityLabel } from "@/core/card-rarity";
 import { FantasySheet } from "./fantasy-sheet";
 import { useEnvironmentPresentation } from "./environment-context";
@@ -30,6 +30,7 @@ export function PackPullShare({
   const { loungeAvailable } = useEnvironmentPresentation();
   const [open, setOpen] = useState(false);
   const [choosing, setChoosing] = useState(false);
+  const [requestId, setRequestId] = useState<string>();
   const [selected, setSelected] = useState<AwardedCard | null>(null);
   const [PullImagePreview, setPreview] = useState<
     (typeof import("./pack-pull-preview"))["default"] | null
@@ -85,6 +86,8 @@ export function PackPullShare({
         onFocus={canPost ? undefined : preload}
         onClick={() => {
           if (canPost) {
+            const saved = shareOwner ? pendingLoungeCard(shareOwner) : null;
+            setRequestId(shareOwner ? (saved?.id === card.id ? saved.requestId : crypto.randomUUID()) : undefined);
             setSelected(card);
             setError("");
             setChoosing(true);
@@ -109,10 +112,14 @@ export function PackPullShare({
         }}>
           <p>{rarityLabel(selected.tier)} · {selected.team}</p>
           <div className="card-share-options">
-            <Link className="pack-control primary" prefetch={false} href={loungeCardHref(selected.id, selected.sport)}
+            <Link className="pack-control primary" prefetch={false} href={loungeCardHref(selected.id, selected.sport, undefined, requestId)}
+              onAuxClick={event => {
+                if (event.button === 1 && shareOwner && requestId && isCustomerSport(selected.sport))
+                  rememberLoungeCard(shareOwner, selected.id, selected.sport, requestId);
+              }}
               onClick={event => {
-                if (shareOwner && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && isCustomerSport(selected.sport))
-                  rememberLoungeCard(shareOwner, selected.id, selected.sport);
+                if (shareOwner && requestId && !event.altKey && isCustomerSport(selected.sport))
+                  rememberLoungeCard(shareOwner, selected.id, selected.sport, requestId);
               }}>
               Share to Locker Room
             </Link>

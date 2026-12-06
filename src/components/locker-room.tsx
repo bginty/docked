@@ -1,6 +1,6 @@
 "use client";
 import type { CustomerSport } from "@/core/customer-sports";
-import { discardLoungeCard, loungeCardHref } from "@/core/lounge-card-link";
+import { canStoreLoungeDraft, discardLoungeCard, isLoungeDraftStorageKey, loungeCardHref, pendingLoungeCard } from "@/core/lounge-card-link";
 import Link from "next/link";
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -146,6 +146,8 @@ export function LockerRoom({
   channel,
   initial,
   sharedCard,
+  shareIntent,
+  shareMember,
   cardSport,
   focus,
   deviceSettings = false,
@@ -153,6 +155,8 @@ export function LockerRoom({
   channel: LoungeChannel;
   initial: Page;
   sharedCard?: string;
+  shareIntent?: string;
+  shareMember?: string;
   cardSport?: CustomerSport;
   focus?: string;
   deviceSettings?: boolean;
@@ -406,8 +410,11 @@ export function LockerRoom({
       window.removeEventListener("online", start);
     };
   }, [channel, initial.viewer]);
+  const runningAction = useRef(false);
+  const trackedShare = useRef(false);
   async function run(action: () => Promise<void>) {
-    if (pending) return;
+    if (runningAction.current) return;
+    runningAction.current = true;
     setPending(true);
     setError("");
     try {
@@ -415,6 +422,7 @@ export function LockerRoom({
     } catch (e) {
       setError(e instanceof Error ? e.message : "Please try again.");
     } finally {
+      runningAction.current = false;
       setPending(false);
     }
   }
@@ -422,13 +430,49 @@ export function LockerRoom({
     key.current = null;
   };
   function removeAttachment() {
-    if (cardId) discardLoungeCard(cardId);
+    if (cardId && shareMember && shareIntent) discardLoungeCard(shareMember, shareIntent);
     setCardId(undefined);
     const url = new URL(location.href);
     if (!url.searchParams.has("shareCard")) return;
     url.searchParams.delete("shareCard");
+    url.searchParams.delete("shareIntent");
     history.replaceState(history.state, "", url);
   }
+  useEffect(() => {
+    if (!sharedCard || !shareMember || !shareIntent) return;
+    const ended = () => {
+      const url = new URL(location.href);
+      if (url.searchParams.get("shareIntent") !== shareIntent) return;
+      setCardId(undefined);
+      url.searchParams.delete("shareCard");
+      url.searchParams.delete("shareIntent");
+      history.replaceState(history.state, "", url);
+      refresh.current();
+    };
+    const saved = pendingLoungeCard(shareMember);
+    if (saved?.requestId !== shareIntent) {
+      if (canStoreLoungeDraft()) ended();
+      return;
+    }
+    trackedShare.current = true;
+    const onStorage = (event: StorageEvent) => {
+      if (isLoungeDraftStorageKey(event.key) && pendingLoungeCard(shareMember)?.requestId !== shareIntent) ended();
+    };
+    const onVisible = () => {
+      if (!document.hidden && pendingLoungeCard(shareMember)?.requestId !== shareIntent) ended();
+    };
+    const timer = setTimeout(() => {
+      discardLoungeCard(shareMember, shareIntent);
+      ended();
+    }, Math.max(0, saved.expires - Date.now()));
+    window.addEventListener("storage", onStorage);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("storage", onStorage);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [sharedCard, shareMember, shareIntent]);
   async function older() {
     const first = rows[0];
     if (!first) return;
@@ -451,7 +495,7 @@ export function LockerRoom({
     <main className={styles.lounge}>
       <div className={styles.heading}>
         <Link prefetch={false} className={styles.back} aria-label="Choose a Lounge"
-          href={cardId ? loungeCardHref(cardId, cardSport ?? (channel === "main" ? undefined : channel)) : "/fantasy/social"}>
+          href={cardId ? loungeCardHref(cardId, cardSport ?? (channel === "main" ? undefined : channel), undefined, shareIntent) : "/fantasy/social"}>
           <span aria-hidden="true">‹</span>{unread.some(id => id !== channel) && <i aria-label="Unread rooms" />}
         </Link>
         <div className={styles.roomTitle}>
@@ -870,6 +914,11 @@ export function LockerRoom({
             reviewGuidelines();
             return;
           }
+          if (cardId && shareMember && shareIntent && trackedShare.current && pendingLoungeCard(shareMember)?.requestId !== shareIntent) {
+            removeAttachment();
+            setError("This draft has ended. Choose the card again to share it.");
+            return;
+          }
           void run(async () => {
             const slot =
               "docked:lounge:pending:" + initial.viewer + ":" + channel;
@@ -898,7 +947,7 @@ export function LockerRoom({
             } catch {
               /* In-memory recovery remains available when browser storage is disabled. */
             }
-            key.current ??= crypto.randomUUID();
+            key.current = cardId && shareIntent ? shareIntent : (key.current ?? crypto.randomUUID());
             try {
               sessionStorage.setItem(
                 slot,
@@ -908,6 +957,7 @@ export function LockerRoom({
             await command("send", {
               channel,
               requestId: key.current,
+              ...(cardId && shareIntent && shareMember && { expectedCardOwner: shareMember }),
               ...(asDocked && { asDocked }),
               body,
               replyTo: reply?.id ?? null,

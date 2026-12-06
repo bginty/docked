@@ -54,6 +54,7 @@ for (const [index, sport] of customerSports.entries()) {
     let sends = 0;
     let card: CollectionCard;
     let rows: LoungeMessage[] = [];
+    const sent = new Map<string, string>();
     await page.addInitScript(() => {
       const original = HTMLCanvasElement.prototype.toBlob;
       HTMLCanvasElement.prototype.toBlob = function (...args) {
@@ -61,7 +62,7 @@ for (const [index, sport] of customerSports.entries()) {
         return original.apply(this, args);
       };
     });
-    await page.route("https://fixture.invalid/**", async route => {
+    await page.context().route("https://fixture.invalid/**", async route => {
       const url = new URL(route.request().url());
       const path = url.pathname;
       if (path.startsWith("/brand/")) return route.fulfill(await packFixtureMarkup(path));
@@ -78,6 +79,10 @@ for (const [index, sport] of customerSports.entries()) {
         } });
       }
       if (path === "/api/locker-room") {
+        if (url.searchParams.get("scope") === "card-draft") {
+          return route.fulfill({ json: { member: viewer,
+            sport: url.searchParams.get("card") === card.id && !sent.has(url.searchParams.get("intent") ?? "") ? sport : null } });
+        }
         const input = route.request().postDataJSON();
         if (input?.action === "presence") return route.fulfill({ json: {
           viewer, counts: { main: 0, afl: 0, nfl: 0, nrl: 0, lobby: 0 }, members: [],
@@ -86,9 +91,13 @@ for (const [index, sport] of customerSports.entries()) {
           expect(input.input.cardId).toBe(card.id);
           expect(["main", sport]).toContain(input.input.channel);
           expect(input.input.body).toBe("");
+          const old = sent.get(input.input.requestId);
+          if (old) return route.fulfill({ json: { id: old } });
+          const id = randomUUID();
+          sent.set(input.input.requestId, id);
           sends++;
           rows = [{
-            announcement: false, id: randomUUID(), profileId: viewer, displayName: "Sample member",
+            announcement: false, id, profileId: viewer, displayName: "Sample member",
             created: new Date().toISOString(), channel: input.input.channel, body: "", card, reactions: [], replyTo: null,
           }];
           return route.fulfill({ json: { id: rows[0].id } });
@@ -128,7 +137,7 @@ for (const [index, sport] of customerSports.entries()) {
       const isEvidence = sport === "afl" && tierIndex === 0;
       expect(await page.locator("html").getAttribute("data-card-image-exports")).toBeNull();
       if (isEvidence) await capture(page, "after-share-360");
-      await expect(link).toHaveAttribute("href", new RegExp("rooms=1&shareCard=" + card.id + "&sport=" + sport + "$"));
+      await expect(link).toHaveAttribute("href", new RegExp("rooms=1&shareCard=" + card.id + "&sport=" + sport + "&shareIntent=[a-f0-9-]{36}$"));
       await link.tap();
       const rooms = page.getByRole("navigation", { name: "Lounge channels" });
       await expect(rooms.getByRole("link")).toHaveCount(2);
@@ -148,7 +157,40 @@ for (const [index, sport] of customerSports.entries()) {
       await expect(post).toBeVisible();
       await expect(page.locator('input[type="file"]')).toHaveCount(0);
       if (isEvidence) await capture(page, "after-post-draft-360");
-      await post.tap();
+      if (isEvidence) {
+        // A new tab shares device storage but starts with empty session storage.
+        const reopened = await page.context().newPage();
+        await reopened.goto("https://fixture.invalid/fantasy/social");
+        const recovered = reopened.getByRole("link", { name: "Continue sharing your card" });
+        await expect(recovered).toHaveAttribute("href", new URL(page.url()).pathname + new URL(page.url()).search);
+        await recovered.click();
+        await expect(reopened.getByRole("button", { name: "Post card" })).toBeVisible();
+        expect(sends).toBe(0);
+        const requestId = new URL(page.url()).searchParams.get("shareIntent")!;
+        const storeKey = "docked:lounge:share-draft:v2:" + requestId;
+        const stored = await page.evaluate(key => localStorage.getItem(key), storeKey);
+        expect(stored).toBeTruthy();
+        await Promise.all([page, reopened].map(tab => tab.locator("form").last().evaluate(form => (form as HTMLFormElement).requestSubmit())));
+        await expect.poll(() => sent.has(requestId)).toBe(true);
+        expect(sends).toBe(1);
+
+        // A browser that lost the successful response can still have its original draft.
+        await reopened.evaluate(([key, raw]) => localStorage.setItem(key, raw), [storeKey, stored!]);
+        await reopened.goto("https://fixture.invalid/fantasy/social");
+        await expect.poll(() => reopened.evaluate(key => localStorage.getItem(key), storeKey)).toBeNull();
+        await expect(recovered).toHaveCount(0);
+
+        // An outstanding draft whose copy has left this member's inventory also expires on recheck.
+        const otherIntent = "2380c2a9-3cab-4da4-b2bd-769b21ca78c0";
+        const otherKey = "docked:lounge:share-draft:v2:" + otherIntent;
+        const departed = { ...JSON.parse(stored!), id: "4c335fa5-a8ed-4585-b593-579025a4ae46" };
+        await reopened.evaluate(([key, raw]) => localStorage.setItem(key, raw), [otherKey, JSON.stringify(departed)]);
+        await reopened.reload();
+        await expect.poll(() => reopened.evaluate(key => localStorage.getItem(key), otherKey)).toBeNull();
+        await expect(recovered).toHaveCount(0);
+        expect(sends).toBe(1);
+        await reopened.close();
+      } else await post.tap();
       const shared = page.getByRole("button", { name: "Open shared " + card.name });
       await expect(shared).toContainText(tier.replaceAll("_", " "));
       await expect(shared.locator(".player-jersey")).toBeVisible();

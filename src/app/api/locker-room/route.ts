@@ -5,6 +5,7 @@ import { memberAccessFailure } from "@/core/member-access-recovery";
 import { sameOrigin } from "@/server/auth";
 import {
   loungeHistory,
+  loungeCardDraftStatus,
   loungeReactors,
   loungeUnread,
   visitLounge,
@@ -56,6 +57,9 @@ function failure(error: unknown) {
 export async function GET(req: Request) {
   try {
     const q = new URL(req.url).searchParams;
+    if (q.get("scope") === "card-draft") {
+      return reply(await loungeCardDraftStatus(z.uuid().parse(q.get("card")), z.uuid().parse(q.get("intent"))));
+    }
     if (q.get("scope") === "unread") return reply(await loungeUnread());
     if (q.get("scope") === "reactions") {
       return reply(await loungeReactors(z.uuid().parse(q.get("message")),

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { channels, type LoungeChannel } from "@/core/locker-room";
 import type { CustomerSport } from "@/core/customer-sports";
-import { discardLoungeCard, loungeCardHref, pendingLoungeCard, type LoungeCardDraft } from "@/core/lounge-card-link";
+import { chooseLoungeForDraft, discardLoungeCard, isLoungeDraftStorageKey, loungeCardHref, pendingLoungeCard, type LoungeCardDraft } from "@/core/lounge-card-link";
 import { AppIcon, type AppIconName } from "./app-icon";
 import { PresenceList, useLoungePresence } from "./lounge-presence";
 import styles from "./locker-room.module.css";
@@ -29,24 +29,34 @@ function DirectoryHeader({ description }: { description: string }) {
   </header>;
 }
 
-function RoomTile({ room, href, children }: { room: typeof rooms[number]; href: string; children?: ReactNode }) {
-  return <Link prefetch={false} href={href} data-room={room.id} className={styles.roomTile}>
+function RoomTile({ room, href, children, onChoose }: { room: typeof rooms[number]; href: string; children?: ReactNode; onChoose?: () => void }) {
+  return <Link prefetch={false} href={href} onClick={onChoose} data-room={room.id} className={styles.roomTile}>
     <span className={styles.roomIcon}><AppIcon name={room.icon} /></span>
     <span className={styles.tileInfo}><strong>{channels[room.id]}</strong><span>{room.description}</span>{children}</span>
     <b aria-hidden="true">›</b>
   </Link>;
 }
 
-export function LoungeCardRooms({ cardId, sport }: { cardId: string; sport?: CustomerSport }) {
+export function LoungeCardRooms({ cardId, sport, member, requestId, unavailable }: {
+  cardId: string; sport?: CustomerSport; member?: string; requestId?: string; unavailable?: boolean;
+}) {
+  useEffect(() => {
+    if (unavailable && member && requestId) discardLoungeCard(member, requestId);
+  }, [member, requestId, unavailable]);
+  if (unavailable) return <main className={styles.directory}>
+    <DirectoryHeader description="This card draft has already been posted or is no longer available." />
+    <Link href="/fantasy/social">Back to the Locker Room</Link>
+  </main>;
   return <main className={styles.directory}>
     <DirectoryHeader description="Choose where to post your card." />
     <div className={styles.directoryBody}>
       <h2>Choose a Lounge</h2>
       <nav className={styles.roomList} aria-label="Lounge channels">
         {rooms.filter(room => room.id === "main" || room.id === sport).map(room =>
-          <RoomTile key={room.id} room={room} href={loungeCardHref(cardId, sport, room.id)} />)}
+          <RoomTile key={room.id} room={room} href={loungeCardHref(cardId, sport, room.id, requestId)}
+            onChoose={() => { if (member && requestId) chooseLoungeForDraft(member, requestId, room.id); }} />)}
       </nav>
-      <Link href={sport ? "/fantasy/cards?sport=" + sport : "/fantasy/cards"} onClick={() => discardLoungeCard(cardId)}>Back to My Cards</Link>
+      <Link href={sport ? "/fantasy/cards?sport=" + sport : "/fantasy/cards"} onClick={() => { if (member && requestId) discardLoungeCard(member, requestId); }}>Back to My Cards</Link>
     </div>
   </main>;
 }
@@ -55,14 +65,47 @@ export function LoungeDirectory({ data, member }: { data: Directory; member?: st
   const [draft, setDraft] = useState<LoungeCardDraft | null>(null);
   useEffect(() => {
     if (!member) return;
-    const saved = pendingLoungeCard(member);
-    setDraft(saved);
-    if (!saved) return;
-    const timeout = setTimeout(() => {
-      discardLoungeCard(saved.id);
+    let current: AbortController | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const check = async () => {
+      current?.abort();
+      clearTimeout(timer);
+      const saved = pendingLoungeCard(member);
       setDraft(null);
-    }, Math.max(0, saved.expires - Date.now()));
-    return () => clearTimeout(timeout);
+      if (!saved) return;
+      const controller = new AbortController();
+      current = controller;
+      timer = setTimeout(() => {
+        controller.abort();
+        discardLoungeCard(member, saved.requestId);
+        setDraft(null);
+      }, Math.max(0, saved.expires - Date.now()));
+      try {
+        const query = new URLSearchParams({ scope: "card-draft", card: saved.id, intent: saved.requestId });
+        const response = await fetch("/api/locker-room?" + query, { signal: controller.signal, cache: "no-store" });
+        if (!response.ok) return;
+        const result = await response.json();
+        if (controller.signal.aborted) return;
+        if (result.member !== member || result.sport !== saved.sport) {
+          discardLoungeCard(member, saved.requestId);
+          return;
+        }
+        if (pendingLoungeCard(member)?.requestId === saved.requestId) setDraft(saved);
+      } catch { /* Keep the draft for the next authenticated connection. */ }
+    };
+    const onStorage = (event: StorageEvent) => { if (isLoungeDraftStorageKey(event.key)) void check(); };
+    const onVisible = () => { if (!document.hidden) void check(); };
+    void check();
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("online", check);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      current?.abort();
+      clearTimeout(timer);
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("online", check);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [member]);
   const [tab, setTab] = useState<"Lounge" | "My chats" | "Mentions">("Lounge");
   const presence = useLoungePresence(data.viewer, null);
@@ -70,11 +113,11 @@ export function LoungeDirectory({ data, member }: { data: Directory; member?: st
     <DirectoryHeader description="Community · Cards · Trades" />
     <div className={styles.directoryBody}>
       {draft && draft.member === member && <div className="card-share-options" aria-label="Card share draft">
-        <Link className="pack-control primary" prefetch={false} href={loungeCardHref(draft.id, draft.sport)}>
+        <Link className="pack-control primary" prefetch={false} href={loungeCardHref(draft.id, draft.sport, draft.channel, draft.requestId)}>
           Continue sharing your card
         </Link>
         <button type="button" className="pack-control secondary" onClick={() => {
-          discardLoungeCard(draft.id);
+          discardLoungeCard(draft.member, draft.requestId);
           setDraft(null);
         }}>Discard card draft</button>
       </div>}

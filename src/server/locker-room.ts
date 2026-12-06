@@ -1,10 +1,11 @@
 import "server-only";
 import { z } from "zod";
 import { cache } from "react";
+import { isCustomerSport } from "@/core/customer-sports";
 import { db } from "./db";
 import { requireIdentity } from "./auth";
 import { withCommunityActor, setCommunityClaims } from "./community-social";
-import { snapshotSocialCards } from "./social-card-projection";
+import { snapshotSocialCards, socialInventory } from "./social-card-projection";
 import {
   channels,
   emojis,
@@ -219,6 +220,19 @@ export async function saveLoungePreferences(input: unknown) {
     { scope: "lounge:preferences", limit: 12 },
   );
 }
+export async function loungeCardDraftStatus(cardId: string, requestId?: string) {
+  checkFlag();
+  return withCommunityActor("community_social", false, async (tx, who, profile) => {
+    await admit(tx, profile, false);
+    if (requestId) {
+      const [sent] = await tx`select 1 from private.lounge_messages where author_id=${profile} and request_id=${requestId}`;
+      if (sent) return { member: who.user.id, sport: null };
+    }
+    const card = (await socialInventory(tx, who.user.id)).find(copy => copy.id === cardId);
+    return { member: who.user.id, sport: card && isCustomerSport(card.sport) ? card.sport : null };
+  }, { scope: "lounge:card-draft", limit: 60 });
+}
+
 export async function sendLoungeMessage(input: unknown) {
   checkFlag();
   const p = messageInput.parse(input);
@@ -228,6 +242,7 @@ export async function sendLoungeMessage(input: unknown) {
     async (tx, who, id) => {
       await admit(tx, id, true);
       await authorizePersona(tx, p.asDocked);
+      if (p.expectedCardOwner && p.expectedCardOwner !== who.user.id) throw Error("Access denied");
       const [old] =
         await tx`select id,channel,body,as_docked,reply_to,card->>'id' as card_id from private.lounge_messages where author_id=${id} and request_id=${p.requestId}`;
       if (old) {

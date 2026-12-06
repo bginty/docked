@@ -7,7 +7,7 @@ import { LoungeCardRooms, LoungeDirectory } from "@/components/lounge-directory"
 import { channelSchema } from "@/core/locker-room";
 import { isCustomerSport } from "@/core/customer-sports";
 import { loungeCardHref } from "@/core/lounge-card-link";
-import { canEnterLounge, loungeDirectory, loungeHistory } from "@/server/locker-room";
+import { canEnterLounge, loungeCardDraftStatus, loungeDirectory, loungeHistory } from "@/server/locker-room";
 import { SocialHome } from "@/components/social-home";
 import { z } from "zod";
 import { boundedRead } from "@/core/bounded-request";
@@ -86,6 +86,7 @@ export default async function FantasyPage({
     channel?: string;
     focus?: string;
     shareCard?: string;
+    shareIntent?: string;
     settings?: string;
     tab?: string;
     sport?: string;
@@ -256,9 +257,10 @@ export default async function FantasyPage({
     const deviceSettings = query.settings === "alerts";
     const requestedChannel = channelSchema.safeParse(query.channel).data;
     const sharedCard = z.uuid().safeParse(query.shareCard).data;
-    const cardSport = isCustomerSport(query.sport) ? query.sport : undefined;
+    let cardSport = isCustomerSport(query.sport) ? query.sport : undefined;
+    const shareIntent = z.uuid().safeParse(query.shareIntent).data;
     const next = sharedCard
-      ? loungeCardHref(sharedCard, cardSport, requestedChannel)
+      ? loungeCardHref(sharedCard, cardSport, requestedChannel, shareIntent)
       : deviceSettings ? "/fantasy/social?settings=alerts" : "/fantasy/social";
     let member: string;
     try {
@@ -273,11 +275,18 @@ export default async function FantasyPage({
         </main>
       );
     }
-    if ((!query.shareCard || sharedCard) && await canEnterLounge()) {
+    if ((!query.shareCard || sharedCard) && (!query.shareIntent || shareIntent) && await canEnterLounge()) {
+      if (sharedCard) {
+        const verified = await loungeCardDraftStatus(sharedCard, shareIntent);
+        if (!verified.sport || (requestedChannel && requestedChannel !== "main" && requestedChannel !== verified.sport)) {
+          return <AppShell authenticated><LoungeCardRooms cardId={sharedCard} member={member} requestId={shareIntent} unavailable /></AppShell>;
+        }
+        cardSport = verified.sport;
+      }
       const channel = requestedChannel ?? "main";
       const focus = z.uuid().safeParse(query.focus).data;
       if (!requestedChannel && !focus && !deviceSettings) {
-        if (sharedCard) return <AppShell authenticated><LoungeCardRooms cardId={sharedCard} sport={cardSport} /></AppShell>;
+        if (sharedCard) return <AppShell authenticated><LoungeCardRooms cardId={sharedCard} sport={cardSport} member={member} requestId={shareIntent} /></AppShell>;
         const data = await loungeDirectory();
         return <AppShell authenticated><LoungeDirectory key={data.viewer} data={data} member={member} /></AppShell>;
       }
@@ -285,12 +294,14 @@ export default async function FantasyPage({
       return (
         <AppShell authenticated>
           <LockerRoom
-            key={[initial.viewer, channel, focus, sharedCard].join(":")}
+            key={[initial.viewer, channel, focus, sharedCard, shareIntent].join(":")}
             channel={channel}
             deviceSettings={deviceSettings}
             focus={focus}
             initial={initial}
             sharedCard={sharedCard}
+            shareMember={member}
+            shareIntent={shareIntent}
             cardSport={cardSport}
           />
         </AppShell>
