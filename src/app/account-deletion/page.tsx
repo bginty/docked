@@ -21,7 +21,7 @@ export default function AccountDeletionInformation() {
         <Link className="button" href="/dashboard/delete">
           Open deletion confirmation
         </Link>
-        <Link className="button ghost" href="/login">
+        <Link className="button ghost" href="/app/login?next=%2Ffantasy%2Fprofile">
           Sign in
         </Link>
       </div>

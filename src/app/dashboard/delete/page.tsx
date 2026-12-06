@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
-import { AccessGate } from "@/components/community-basics";
+import { AccountSettingsSignIn } from "@/components/account-settings-sign-in";
 import { ApiForm, Field } from "@/components/forms";
 import { identity } from "@/server/auth";
 import { config } from "@/server/config";
@@ -50,7 +50,7 @@ export default async function DeleteAccount() {
             </ApiForm>
           </section>
         ) : (
-          <AccessGate configured={configured} />
+          <AccountSettingsSignIn configured={configured} />
         )}
       </main>
     </AppShell>

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { identity } from "@/server/auth";
 import { config } from "@/server/config";
 import { AppShell } from "@/components/app-shell";
-import { AppHeading, AccessGate } from "@/components/community-basics";
+import { AppHeading } from "@/components/community-basics";
+import { AccountSettingsSignIn } from "@/components/account-settings-sign-in";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Account settings",
@@ -17,7 +18,7 @@ export default async function Dashboard() {
       <div className="app-settings">
         <AppHeading eyebrow="PROFILE" title="Account settings" />
         {!who ? (
-          <AccessGate configured={settings.database && settings.auth} />
+          <AccountSettingsSignIn configured={Boolean(settings.database && settings.auth)} />
         ) : (
           <>
             <section className="app-panel" id="preferences">
