@@ -236,10 +236,18 @@ test("a pending payment keeps checkout paused while the member checks its status
 test("a fixture-approved A$250 package shows its exact price and credits the verified amount", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   const flow = await walletFixture(page, { candidate: true });
-  await page
-    .getByRole("button", { name: /25,000 Docked Credits.*A\$250.00/ })
-    .click();
+  const offer = page.getByRole("button", { name: /25,000 Docked Credits.*A\$250.00/ });
+  await expect(offer).toBeEnabled();
+  if (process.env.DOCKED_WALLET_SCREENSHOTS) {
+    mkdirSync(process.env.DOCKED_WALLET_SCREENSHOTS, { recursive: true });
+    await offer.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: path.join(process.env.DOCKED_WALLET_SCREENSHOTS, "wallet-250-fixture-390.png"),
+    });
+  }
+  await offer.click();
   flow.release();
   await expect(
     page.getByRole("region", { name: "Credits balance" }),
