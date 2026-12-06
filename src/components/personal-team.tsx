@@ -13,6 +13,7 @@ import type { PublicSport } from "@/core/public-customer";
 import { boundedFetch } from "@/core/bounded-request";
 import { autoSelect } from "@/core/lineup-auto-select";
 import {
+  fitsSlot,
   sevenIssues,
   type NflMode,
   type SlotSelection,
@@ -189,6 +190,7 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
             const card = cards.find((item) => item.id === selected);
             const face = card && collectiblePresentation(card);
             const rule = card && rarityRule(card.tier);
+            const needsReplacement = card && !fitsSlot(card, slot.positions);
             return (
               <button
                 type="button"
@@ -197,7 +199,8 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
                 aria-label={
                   slot.id +
                   ": " +
-                  (card?.name ?? (selected ? "Unavailable card" : "Add player"))
+                  (card?.name ?? (selected ? "Unavailable card" : "Add player")) +
+                  (needsReplacement ? " · Review changed position" : "")
                 }
                 style={card ? rarityStyle(card.tier) : undefined}
                 onClick={() => setActiveSlot(slot.id)}
@@ -213,6 +216,7 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
                       <span>
                         <strong>{face.name}</strong>
                         <small>{face.location}</small>
+                        {needsReplacement && <small>Position changed · Review</small>}
                       </span>
                     </span>
                   </>

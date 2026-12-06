@@ -1,0 +1,97 @@
+--- a/src/server/commercial-ledger.ts
++++ b/src/server/commercial-ledger.ts
+@@ -970,7 +970,7 @@
+         openedAt: new Date(pack.opened_at).toISOString(),
+         product: pack.product,
+         cards:
+-          await tx`select c.id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition where c.pack=${id} order by c.slot`,
++          await tx`select c.id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,commercial_billing.current_card_snapshot(d.sport,d.player_id::text,d.snapshot) snapshot from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition where c.pack=${id} order by c.slot`,
+       };
+     });
+   }
+--- a/src/server/commercial-market-view.ts
++++ b/src/server/commercial-market-view.ts
+@@ -85,7 +85,7 @@
+           trading &&
+           modes?.swaps && period.is_open &&
+           (q.tab === "swaps" || q.listing || q.sell || q.give || q.swapPage !== undefined)
+-            ? await sql`select c.id,d.snapshot,d.rarity,d.sport,d.lifetime_cap,c.serial
++            ? await sql`select c.id,commercial_billing.current_card_snapshot(d.sport,d.player_id::text,d.snapshot) snapshot,d.rarity,d.sport,d.lifetime_cap,c.serial
+           from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack join commercial_billing.definitions d on d.id=c.definition
+           where c.owner_id=${this.member} and not c.locked and d.sport in ('afl','nfl','nrl') and ${eligibleMarketPack(sql, this.ledger.environment)}
+           and (d.rarity<>'CORE' or ${period.revision>0})
+@@ -99,14 +99,14 @@
+           q.tab === "swaps" && hasSwaps
+             ? await sql`select s.id,s.taker=${this.member} incoming,s.fee,s.expires,
+           case when s.state='OPEN' and s.expires<=clock_timestamp() then 'EXPIRED' else s.state end status,
+-          jsonb_build_object('id',a.id,'sport',da.sport,'snapshot',da.snapshot,'rarity',da.rarity,'lifetime_cap',da.lifetime_cap,'serial',a.serial) a,
+-          jsonb_build_object('id',b.id,'sport',db.sport,'snapshot',db.snapshot,'rarity',db.rarity,'lifetime_cap',db.lifetime_cap,'serial',b.serial) b
++          jsonb_build_object('id',a.id,'sport',da.sport,'snapshot',commercial_billing.current_card_snapshot(da.sport,da.player_id::text,da.snapshot),'rarity',da.rarity,'lifetime_cap',da.lifetime_cap,'serial',a.serial) a,
++          jsonb_build_object('id',b.id,'sport',db.sport,'snapshot',commercial_billing.current_card_snapshot(db.sport,db.player_id::text,db.snapshot),'rarity',db.rarity,'lifetime_cap',db.lifetime_cap,'serial',b.serial) b
+           from commercial_billing.card_swaps s join commercial_billing.cards a on a.id=s.offered join commercial_billing.cards b on b.id=s.requested
+           join commercial_billing.definitions da on da.id=a.definition join commercial_billing.definitions db on db.id=b.definition
+           where s.maker=${this.member} or s.taker=${this.member} order by s.created_at desc,s.id limit 100`
+             : [];
+         const base = sql`select l.id,l.card,l.seller,l.buyer,l.price,l.fee_policy,l.revision,l.state,l.fee,l.net,l.sold_at,
+-    c.definition,c.serial,c.owner_id,c.locked,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot,
++    c.definition,c.serial,c.owner_id,c.locked,d.player_id,d.sport,d.rarity,d.lifetime_cap,commercial_billing.current_card_snapshot(d.sport,d.player_id::text,d.snapshot) snapshot,
+     coalesce((select min(a.created_at) from commercial_billing.audit a where a.action='market-request' and a.details->'result'->>'listing'=l.id::text and a.details->>'kind'='list'),p.created_at) created_at,
+     (select max(a.created_at) from commercial_billing.audit a where a.action='market-request' and a.details->'result'->>'listing'=l.id::text and a.details->>'kind'='cancel-listing') cancelled_at,
+     (select a.details->'result'->'receipt' from commercial_billing.audit a where a.action='market-request' and a.details->'result'->>'listing'=l.id::text and a.details->>'kind'='buy' order by a.id limit 1) receipt
+@@ -205,7 +205,7 @@
+             outgoingSwap = offer.pending;
+           }
+           const [r] =
+-            await sql`select c.id,c.definition,c.serial,c.owner_id,c.locked,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot,(select id from commercial_billing.listings where card=c.id and state='OPEN') listing_id from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id::text=${q.sell} and c.owner_id=${this.member} and d.sport=${q.sport} and ${eligibleMarketPack(sql, this.ledger.environment)}`;
++            await sql`select c.id,c.definition,c.serial,c.owner_id,c.locked,d.player_id,d.sport,d.rarity,d.lifetime_cap,commercial_billing.current_card_snapshot(d.sport,d.player_id::text,d.snapshot) snapshot,(select id from commercial_billing.listings where card=c.id and state='OPEN') listing_id from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id::text=${q.sell} and c.owner_id=${this.member} and d.sport=${q.sport} and ${eligibleMarketPack(sql, this.ledger.environment)}`;
+           if (r)
+             inventory.push({
+               ...decorate(r),
+--- a/src/server/commercial-member-view.ts
++++ b/src/server/commercial-member-view.ts
+@@ -191,9 +191,11 @@
+           transfers = this.marketEnabled && control.transfers_enabled === true &&
+             (await sql`select commercial_billing.market_member_can_trade(${this.member}::uuid) ok`)[0].ok === true;
+         } catch {}
+-        const commercial = sql`select c.id::text id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot,(select max(e.created_at) from commercial_billing.ownership_events e where e.card=c.id and e.to_member=c.owner_id) acquired_at,null::jsonb preserved,(c.locked or not (${transfers ? eligibleMarketPack(sql, this.ledger.environment) : sql`true`})) locked from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.owner_id=${this.member} and d.sport=${q.sport} and p.opened_at is not null`;
++        const commercial = sql`select c.id::text id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,commercial_billing.current_card_snapshot(d.sport,d.player_id::text,d.snapshot) snapshot,(select max(e.created_at) from commercial_billing.ownership_events e where e.card=c.id and e.to_member=c.owner_id) acquired_at,null::jsonb preserved,(c.locked or not (${transfers ? eligibleMarketPack(sql, this.ledger.environment) : sql`true`})) locked from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.owner_id=${this.member} and d.sport=${q.sport} and p.opened_at is not null`;
+         const inventory = this.includePreserved
+-          ? sql`${commercial} union all select p.id,null::uuid,p.serial,null::uuid,${q.sport}::text,p.rarity,null::integer,p.snapshot,p.acquired_at,p.preserved,true from commercial_billing.preserved_collection_rows(${this.member}::uuid,${q.sport}) p where not exists(select 1 from commercial_billing.cards c where c.id::text=p.id)`
++          ? sql`${commercial} union all select p.id,null::uuid,p.serial,null::uuid,${q.sport}::text,p.rarity,null::integer,
++            commercial_billing.current_card_snapshot(${q.sport},coalesce(p.preserved#>>'{card,canonical_player_id}',p.preserved#>>'{card,player_id}',p.preserved#>>'{player,fixturePlayerId}',p.preserved#>>'{player,id}',''),p.snapshot),
++            p.acquired_at,p.preserved,true from commercial_billing.preserved_collection_rows(${this.member}::uuid,${q.sport}) p where not exists(select 1 from commercial_billing.cards c where c.id::text=p.id)`
+           : commercial;
+         const averages = this.averagesForSport(q.sport);
+         const projection = Object.keys(averages).length
+@@ -250,6 +252,7 @@
+             if (r.preserved)
+               return {
+                 ...preservedCollectionCard(r.preserved, acquired),
++                ...(r.snapshot.position ? { position: r.snapshot.position } : {}),
+                 averageScore: r.average_score ?? null,
+               };
+             return {
+--- a/src/server/locker-room.ts
++++ b/src/server/locker-room.ts
+@@ -164,7 +164,9 @@
+         case when m.as_docked then 'Docked' when m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named') then 'DOCKED' else p.display_name end as "displayName",
+         case when m.as_docked or (m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named')) then ${officialProfileId}::uuid else p.id end as "profileId",
+         (m.as_docked and m.author_id=${profile}) as "ownOfficialPost",
+-        to_char(m.created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as created, m.body,m.card,parent.id as "replyTo",
++        to_char(m.created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as created, m.body,
++        commercial_billing.current_card_snapshot(coalesce(m.card->>'sport',''),coalesce(m.card->>'canonical_player_id',m.card->>'player_id',''),m.card) card,
++        parent.id as "replyTo",
+         coalesce((select jsonb_agg(jsonb_build_object('emoji',r.emoji,'total',r.total,'mine',r.mine,'mineAsDocked',r.mine_as_docked) order by r.emoji)
+           from (select emoji,count(*) total,bool_or(profile_id=${profile}) mine,
+             bool_or(profile_id=${profile} and as_docked) mine_as_docked from private.lounge_reactions
+--- a/src/server/commercial-market-ledger.ts
++++ b/src/server/commercial-market-ledger.ts
+@@ -308,7 +308,7 @@
+           await access.party(tx, listing.seller);
+           await this.noHold(tx, listing.seller);
+           const [card] =
+-            await tx`select c.id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id=${listing.card} and c.owner_id=${listing.seller} and not c.locked and ${eligibleMarketPack(tx, this.environment)} for update of c`;
++            await tx`select c.id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,commercial_billing.current_card_snapshot(d.sport,d.player_id::text,d.snapshot) snapshot from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id=${listing.card} and c.owner_id=${listing.seller} and not c.locked and ${eligibleMarketPack(tx, this.environment)} for update of c`;
+           if (!card || !commercialSports.includes(card.sport))
+             throw new CommercialMarketRejected("Card unavailable.");
+           if (card.rarity === "CORE")
