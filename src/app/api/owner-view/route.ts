@@ -11,8 +11,13 @@ export async function POST(request: Request) {
     return new Response(null, { status: 400, headers });
   const who = await requireRole(["owner"]).catch(() => null);
   if (!who?.postBetaOwner) return new Response(null, { status: 403, headers });
+  const dedicatedStaff = mode === "owner" &&
+    process.env.DOCKED_HOSTED_PRODUCTION === "true" &&
+    process.env.SITE_URL === "https://docked.com.au";
   const response = NextResponse.redirect(
-    new URL(mode === "customer" ? "/app" : "/admin/operations", request.url),
+    dedicatedStaff
+      ? new URL("https://staff.docked.com.au/admin/operations")
+      : new URL(mode === "customer" ? "/app" : "/admin/operations", request.url),
     { status: 303, headers },
   );
   response.cookies.set(

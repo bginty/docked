@@ -587,7 +587,7 @@ test("Owner preference writes require same-origin public AAL2 Owner authority an
         },
       },
     },
-    { DOCKED_PUBLIC_CUSTOMERS: "true" },
+    { DOCKED_PUBLIC_CUSTOMERS: "true", DOCKED_HOSTED_PRODUCTION: "true", SITE_URL: "https://docked.com.au" },
   );
   const post = (mode: string) =>
     route.POST(
@@ -613,7 +613,7 @@ test("Owner preference writes require same-origin public AAL2 Owner authority an
   const leave = await post("owner");
   assert.equal(
     leave.headers.get("location"),
-    "https://docked.com.au/admin/operations",
+    "https://staff.docked.com.au/admin/operations",
   );
   assert.equal(leave.cookies.get(first.name).maxAge, 0);
   assert.equal((await post("other")).status, 400);
