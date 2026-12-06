@@ -1,0 +1,124 @@
+{
+  "commit": "644212f934e6ca1cfc466964812d10c5aebccec6",
+  "profile": "Playwright WebKit, iPhone 13 touch and viewport emulation on Windows",
+  "testKind": "Local production-compiled Next with real GoTrue, restricted PostgreSQL roles and synthetic owned inventory",
+  "stages": [
+    {
+      "stage": "authenticating owner",
+      "path": "blank"
+    },
+    {
+      "stage": "opened own collection",
+      "path": "/fantasy/cards"
+    },
+    {
+      "stage": "eligible rooms shown",
+      "path": "/fantasy/social"
+    },
+    {
+      "stage": "signed out share requires login",
+      "path": "/app/login"
+    },
+    {
+      "stage": "entered Footy lounge",
+      "path": "/fantasy/social"
+    },
+    {
+      "stage": "posted card rendered",
+      "path": "/fantasy/social"
+    },
+    {
+      "stage": "persisted after reload and draft cleared",
+      "path": "/fantasy/social"
+    },
+    {
+      "stage": "another account cannot resume",
+      "path": "/fantasy/social"
+    }
+  ],
+  "proof": {
+    "reauthLanding": "/fantasy/social (copy retained)",
+    "message": {
+      "channel": "afl",
+      "name": "Isaac Heeney",
+      "rarity": "ICON",
+      "team": "Sydney",
+      "serial": "1",
+      "art_version": "afl-owner-2026-10-24-v1",
+      "copy_matches": true,
+      "owner_matches": true,
+      "card_only": true
+    },
+    "jersey": {
+      "uniform": "guernsey",
+      "team": "SYD",
+      "art": "horizontal",
+      "numberSource": "unavailable"
+    },
+    "firstVisitAccepted": false,
+    "viewport": {
+      "viewport": 390,
+      "documentWidth": 390
+    },
+    "signedInReads": {
+      "/api/analytics": 200,
+      "/api/public-gameplay": 200,
+      "/api/workspace-wallet": 200
+    },
+    "canceledReadPaths": [
+      "/api/workspace-wallet",
+      "/api/analytics",
+      "/api/public-gameplay"
+    ]
+  },
+  "pathsDuringShare": [
+    "/fantasy/social"
+  ],
+  "requests": [
+    {
+      "path": "/api/auth",
+      "action": "login",
+      "status": 200
+    },
+    {
+      "path": "/api/auth",
+      "action": "logout",
+      "status": 200
+    },
+    {
+      "path": "/api/auth",
+      "action": "login",
+      "status": 200
+    },
+    {
+      "path": "/api/locker-room",
+      "action": "send",
+      "status": 200
+    },
+    {
+      "path": "/api/auth",
+      "action": "logout",
+      "status": 200
+    },
+    {
+      "path": "/api/auth",
+      "action": "login",
+      "status": 200
+    },
+    {
+      "path": "/api/auth",
+      "action": "logout",
+      "status": 200
+    }
+  ],
+  "postCount": 1,
+  "browser": "26.6",
+  "errors": [
+    "/127.0.0.1:3463/api/analytics due to access control checks.",
+    "/127.0.0.1:3463/api/public-gameplay due to access control checks.",
+    "/127.0.0.1:3463/api/workspace-wallet due to access control checks.",
+    "/127.0.0.1:3463/api/analytics due to access control checks.",
+    "/127.0.0.1:3463/api/public-gameplay due to access control checks.",
+    "/127.0.0.1:3463/api/workspace-wallet due to access control checks."
+  ]
+}
