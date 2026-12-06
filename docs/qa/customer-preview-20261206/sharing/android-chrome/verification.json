@@ -60,5 +60,10 @@
   },
   "pageErrors": [],
   "capture": "04-posted.png is the raw Android device screenshot of the matching card in Main. The guest system Digital Wellbeing dialog obscured the earlier screencaps, which were omitted.",
-  "input": "Browser touch events sent to the actual Android Chrome renderer via DevTools. The guest system dialog covered earlier raw device frames."
+  "input": "Browser touch events sent to the actual Android Chrome renderer via DevTools. The guest system dialog covered earlier raw device frames.",
+  "readerFollowup": {
+    "mainCardOpened": true,
+    "additionalSendRequests": 0,
+    "capture": "07-full-card-browser-capture.png uses the real Android Chrome compositor after opening a persisted card."
+  }
 }

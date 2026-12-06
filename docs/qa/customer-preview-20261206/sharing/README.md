@@ -51,7 +51,7 @@ The actual Android Chrome browser on API 36 opened an existing Footy post and it
 
 Android Home brought the Nexus launcher forward. The original Chrome task (9) was absent when Chrome returned. The standard launcher started a new Chrome task (13), and the debugging browser reattached with a single blank tab. The authenticated session persisted. The pending card was absent in the new tab, and the owner reselected it from My Cards. The test confirmed that Main still contained zero messages for this copy before tapping Post card.
 
-One HTTP 200 send created one Main message with the selected copy, its actual owner, serial 1/1 and the approved Sydney guernsey artwork. The owner opened that message’s full card viewer. The final raw device screenshot shows the card in Main. The guest’s Digital Wellbeing dialog obscured earlier device screenshots, so only the clear post screenshot is included here. [Main Lounge on Android Chrome](android-chrome/04-posted.png) · [Android Chrome results](android-chrome/verification.json)
+One HTTP 200 send created one Main message with the selected copy, its actual owner, serial 1/1 and the approved Sydney guernsey artwork. The owner opened that message’s full card viewer. The final raw device screenshot shows the card in Main. The guest’s Digital Wellbeing dialog obscured earlier device screenshots. A later read-only visit captured the full viewer through the Android Chrome compositor. [Main Lounge on Android Chrome](android-chrome/04-posted.png) · [Opened Icon card](android-chrome/07-full-card-browser-capture.png) · [Android Chrome results](android-chrome/verification.json)
 
 ## Verified Android WebView journeys
 
