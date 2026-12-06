@@ -1,0 +1,83 @@
+{
+  "checked": "2026-12-06 Australia/Sydney",
+  "platform": {
+    "paymentPassed": 40,
+    "accessAndSharingPassed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "tests": [
+      "four Australian consumable offers are discoverable by a configured build, and default billing is closed",
+      "account or environment changes, a disabled session, vanished offers and changed prices prevent checkout",
+      "suggested top-up follows the actual available pack quote",
+      "previous Google approvals retain their exact offers and only the six-product approval adds $500",
+      "Provider fixture verifies purchase and recognises refund of 700 credit product",
+      "Provider fixture verifies purchase and recognises refund of 1900 credit product",
+      "Provider fixture verifies purchase and recognises refund of 25000 credit product",
+      "Provider fixture verifies purchase and recognises refund of 50000 credit product",
+      "verified commercial receipt uses provider identity, exact AUD charge and account",
+      "TEST receipts cannot cross commercial boundary in either direction",
+      "reject manipulated account",
+      "reject manipulated product",
+      "reject manipulated region",
+      "reject manipulated quantity",
+      "reject manipulated option",
+      "reject manipulated orderToken",
+      "reject manipulated orderProduct",
+      "reject manipulated currency",
+      "pending without order remains pending and is not a verified charge",
+      "partial refunds are held, full refund is cumulative without double counting",
+      "amount drift records a charge needing review, never silently changes credit allocation",
+      "provider outages do not leak tokens or invent successful purchases",
+      "integer money and unchanged sport-specific pack configuration",
+      "push acknowledges only durable persistence; duplicate is still successful",
+      "host scheduler accepts only its secret and cannot use browser credentials",
+      "invalid Google identity or alternate callback never reaches persistence",
+      "scheduled worker requires independent server credential, never a member session",
+      "closed billing services do not connect or run jobs",
+      "existing legacy scheduler keeps dormant commercial jobs closed",
+      "commercial refund recovery continues with checkout disabled",
+      "one queue outage does not prevent the other queue from recovering",
+      "retired beta setting never runs the legacy worker in a paid public runtime",
+      "a rejected commercial worker still waits for eligible historical work",
+      "signed Google push produces only a stable refresh hint, no client credit or member",
+      "wrong push account, unverified email, browser origin and cookies denied",
+      "wrong issuer/audience/signature and expired tokens rejected by cryptographic verifier",
+      "wrong subscription/package, malformed/oversized body and ambiguous notifications rejected",
+      "voided purchase and test notifications do not carry executable refund amounts",
+      "Apple checkout requires its own four-product approval and honours revocation",
+      "ongoing regional rules preserve age, state, features, revocation and finite review dates",
+      "display names preserve bookmarks and legacy pack artwork identities",
+      "mobile/web scope includes only NFL AFL NRL and rejects hidden sport even with legacy flags",
+      "store preparation cannot activate money, prizes or public access",
+      "a card-share draft belongs to one member and expires in its tab",
+      "support command rejects forged identity, unexpected fields and invalid targets",
+      "actual support HTTP endpoint rejects cross-origin, oversize, malformed and unauthenticated actions without disclosure",
+      "public operations reads public projection without any sandbox wallet read"
+    ]
+  },
+  "ledger": {
+    "runtime": "PostgreSQL 17.10, new loopback cluster, synthetic receipts",
+    "groups": [
+      "PASS migration reapplication leaves gates closed and creates no accounts",
+      "PASS $250 AUD purchase requires its exact catalogue and active product, settles once and reconciles after retirement",
+      "PASS $500 AUD purchase requires its exact catalogue and active product, settles once and reconciles after retirement"
+    ],
+    "exitCode": 0,
+    "observed": [
+      "Two concurrent acceptances per SKU each produced one credit posting and one customer transaction.",
+      "Balances increased by 25,000 and 50,000 spendable credits. Purchased credits were not withdrawable.",
+      "Two full refund notifications per SKU returned spendable balances to zero after catalogue retirement.",
+      "Invalid price, stale approval, pending or cancelled payment and account-review conditions did not issue credit."
+    ]
+  },
+  "testedApplications": [
+    "644212f934e6ca1cfc466964812d10c5aebccec6",
+    "3fffe6d14c2a2db3b9e677faa5f6baa0d7d7988a"
+  ],
+  "finalRun": {
+    "allPlatform": 47,
+    "failed": 0,
+    "skipped": 0,
+    "postgresAssertionGroups": 3
+  }
+}

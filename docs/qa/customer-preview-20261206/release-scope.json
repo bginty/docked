@@ -1,0 +1,14 @@
+{
+  "stableProduction": "9ce1147b41a46e415f8e4d2b0a40eaa82db85201",
+  "initialCustomer": "ad0024c702ffa45626027793283796f569a6fc8d",
+  "accountFix": "644212f934e6ca1cfc466964812d10c5aebccec6",
+  "testedApplication": "3fffe6d14c2a2db3b9e677faa5f6baa0d7d7988a",
+  "crmCommitted": "5822e67d3e907151951086507187b623fa65d404",
+  "changedCustomerPaths": 178,
+  "changedCrmPaths": 249,
+  "commonPaths": [],
+  "applicationDeltaAfterInitialAcceptance": [
+    "src/components/locker-room.module.css"
+  ],
+  "scope": "Read-only Git references from the customer worktree. CRM worktree and its uncommitted contents were not opened."
+}
