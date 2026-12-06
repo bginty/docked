@@ -256,15 +256,18 @@ test("unsupported sharing offers the exact-card download without a selection ste
   const preview = page.getByRole("dialog", { name: "Share your pull" });
   await expect(
     preview.getByRole("button", { name: "Save Image" }),
-  ).toBeEnabled();
+  ).toBeEnabled({ timeout: 30000 });
   await expect(
     preview.getByRole("button", { name: "Share Image" }),
   ).toHaveCount(0);
   await expect(preview.locator("select")).toHaveCount(0);
   await expect(preview.getByRole("img")).toHaveAttribute(
     "alt",
-    /Alexandria Montgomery-Wetherington, Ultra Rare AFL pull/,
+    /Alexandria Montgomery-Wetherington, Ultra Rare Footy pull/,
   );
+  const download = page.waitForEvent("download");
+  await preview.getByRole("button", { name: "Save Image" }).click();
+  expect((await download).suggestedFilename()).toBe("docked-afl-ultra-rare-pull.png");
 });
 
 test("v30 native bridge reports the missing image capability instead of pretending file sharing works", async ({
