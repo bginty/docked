@@ -116,7 +116,7 @@ test("large-text shared card, channel drafts, viewer change and live subscriptio
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("https://fixture.invalid/fantasy/social");
   await page.addStyleTag({
-    content: css.join("\n") + "\nhtml{font-size:200%}body{margin:0}",
+    content: css.join("\n").replace(/:global\(([^)]+)\)/g, "$1") + "\nhtml{font-size:200%}body{margin:0}",
   });
   await page.addScriptTag({ content: bundle });
   const share = page.getByRole("button", { name: "Open shared " + card.name });
@@ -128,19 +128,40 @@ test("large-text shared card, channel drafts, viewer change and live subscriptio
     ),
   ).toBe(true);
   const face = share.locator(".collectible-face");
-  const collision = await face.evaluate((el) => {
-    const bounds = (s: string) => el.querySelector(s)!.getBoundingClientRect();
-    const name = bounds(".collectible-name"),
-      city = bounds(".collectible-city"),
-      edition = bounds(".collectible-edition");
-    return {
-      nameBottom: name.bottom,
-      cityTop: city.top,
-      cityBottom: city.bottom,
-      editionTop: edition.top,
-    };
+  async function expectClearLabels() {
+    const gaps = await face.evaluate((el) => {
+      function textBounds(selector: string) {
+        const range = document.createRange();
+        range.selectNodeContents(el.querySelector(selector)!);
+        return range.getBoundingClientRect();
+      }
+      const first = textBounds(".collectible-given");
+      const surname = textBounds(".collectible-family");
+      const team = textBounds(".collectible-city");
+      const serial = textBounds(".collectible-serial");
+      const jersey = el.querySelector(".player-jersey")!.getBoundingClientRect();
+      const rarity = textBounds(".rarity-badge-name");
+      return {
+        jerseyToName: first.top - jersey.bottom,
+        rarityToName: first.top - rarity.bottom,
+        firstToSurname: surname.top - first.bottom,
+        surnameToTeam: team.top - surname.bottom,
+        teamToSerial: serial.top - team.bottom,
+        frameClearance: el.getBoundingClientRect().bottom - serial.bottom,
+      };
+    });
+    for (const [label, gap] of Object.entries(gaps)) {
+      expect(gap, label).toBeGreaterThanOrEqual(0);
+    }
+  }
+  await expectClearLabels();
+  // Android WebView renders an 8px serial on the compact Lounge card.
+  // Exercise that actual text metric as well as the large-text view above.
+  const nativeText = await page.addStyleTag({
+    content: "html{font-size:100%}.card .collectible-serial{font-size:8px}",
   });
-  expect(collision.nameBottom).toBeLessThanOrEqual(collision.cityTop + 2);
+  await expectClearLabels();
+  await nativeText.evaluate((tag) => tag.remove());
   const snapshot = process.env.DOCKED_VISUAL_EVIDENCE;
   if (snapshot) {
     await mkdir(snapshot, { recursive: true });

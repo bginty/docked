@@ -801,6 +801,22 @@
 .roomTools .switchTrack::before { width: .8rem; height: .8rem; }
 .roomTools .notificationRow { max-width: 13rem; }
 .lounge .card { width: min(100%,clamp(7.5rem,26vw,10rem)); padding: .2rem; gap: .1rem; margin: .18rem 0; }
+.card :global(.collectible-face) {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.card :global(.collectible-name),
+.card :global(.collectible-city),
+.card :global(.collectible-edition) {
+  position: static;
+  flex: none;
+  margin-inline: 9%;
+}
+.card :global(.collectible-name) { height: auto; gap: 3px; }
+.card :global(.collectible-city) { padding-top: 0; }
+.card :global(.collectible-edition) { margin-bottom: 9%; }
 .card > span { font-size: .67rem; line-height: 1.25; text-align: center; }
 .lounge .emojis { display: grid; grid-template-columns: repeat(auto-fit,minmax(44px,1fr)); border-radius: .65rem; }
 .lounge .counts { align-items: center; flex-wrap: wrap; }
