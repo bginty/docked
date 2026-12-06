@@ -4,8 +4,10 @@ import { memberAccessFailure } from "@/core/member-access-recovery";
 import { StartupReady } from "@/components/startup-loading";
 import Link from "next/link";
 import { LockerRoom } from "@/components/locker-room";
-import { LoungeDirectory } from "@/components/lounge-directory";
+import { LoungeCardRooms, LoungeDirectory } from "@/components/lounge-directory";
 import { channelSchema } from "@/core/locker-room";
+import { isCustomerSport } from "@/core/customer-sports";
+import { loungeCardHref } from "@/core/lounge-card-link";
 import { canEnterLounge, loungeDirectory, loungeHistory } from "@/server/locker-room";
 import { SocialHome } from "@/components/social-home";
 import { z } from "zod";
@@ -254,40 +256,54 @@ export default async function FantasyPage({
   if (tab === "social") {
     const query = await searchParams;
     const deviceSettings = query.settings === "alerts";
+    const requestedChannel = channelSchema.safeParse(query.channel).data;
+    const sharedCard = z.uuid().safeParse(query.shareCard).data;
+    const cardSport = isCustomerSport(query.sport) ? query.sport : undefined;
+    const next = sharedCard
+      ? loungeCardHref(sharedCard, cardSport, requestedChannel)
+      : deviceSettings ? "/fantasy/social?settings=alerts" : "/fantasy/social";
+    let member: string;
     try {
-      await requireIdentity();
+      member = (await requireIdentity()).user.id;
     } catch {
       return (
         <main className="fantasy-gate">
           <StartupReady />
           <h1>Social</h1>
           <p>Sign in to see your feed.</p>
-          <Link href={deviceSettings ? "/app/login?next=%2Ffantasy%2Fsocial%3Fsettings%3Dalerts" : "/app/login?next=%2Ffantasy%2Fsocial"}>Sign in</Link>
+          <Link href={"/app/login?next=" + encodeURIComponent(next)}>Sign in</Link>
         </main>
       );
     }
-    if (await canEnterLounge()) {
-      const requestedChannel = channelSchema.safeParse(query.channel).data;
+    if ((!query.shareCard || sharedCard) && await canEnterLounge()) {
       const channel = requestedChannel ?? "main";
       const focus = z.uuid().safeParse(query.focus).data;
-      const sharedCard = z.uuid().safeParse(query.shareCard).data;
-      if (!requestedChannel && !focus && !deviceSettings && (!sharedCard || query.rooms === "1")) {
+      if (!requestedChannel && !focus && !deviceSettings) {
+        if (sharedCard) return <AppShell authenticated><LoungeCardRooms cardId={sharedCard} sport={cardSport} /></AppShell>;
         const data = await loungeDirectory();
-        return <AppShell authenticated><LoungeDirectory key={data.viewer} data={data} sharedCard={sharedCard} /></AppShell>;
+        return <AppShell authenticated><LoungeDirectory key={data.viewer} data={data} member={member} /></AppShell>;
       }
       const initial = await loungeHistory(channel, undefined, focus);
       return (
         <AppShell authenticated>
           <LockerRoom
-            key={initial.viewer + channel + String(focus ?? "")}
+            key={[initial.viewer, channel, focus, sharedCard].join(":")}
             channel={channel}
             deviceSettings={deviceSettings}
             focus={focus}
             initial={initial}
             sharedCard={sharedCard}
+            cardSport={cardSport}
           />
         </AppShell>
       );
+    }
+    if (query.shareCard) {
+      return <AppShell authenticated><section className="fantasy-panel">
+        <h1>Share to Locker Room</h1>
+        <p>The Locker Room is unavailable. Your card has not been posted.</p>
+        <Link className="button" href={cardSport ? "/fantasy/cards?sport=" + cardSport : "/fantasy/cards"}>Back to My Cards</Link>
+      </section></AppShell>;
     }
     const feedTab = query.tab === "following" ? query.tab : "latest";
     const socialSport = workspaceSport(

@@ -1,4 +1,6 @@
 "use client";
+import type { CustomerSport } from "@/core/customer-sports";
+import { discardLoungeCard, loungeCardHref } from "@/core/lounge-card-link";
 import Link from "next/link";
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -144,12 +146,14 @@ export function LockerRoom({
   channel,
   initial,
   sharedCard,
+  cardSport,
   focus,
   deviceSettings = false,
 }: {
   channel: LoungeChannel;
   initial: Page;
   sharedCard?: string;
+  cardSport?: CustomerSport;
   focus?: string;
   deviceSettings?: boolean;
 }) {
@@ -306,6 +310,8 @@ export function LockerRoom({
           setViewer(null);
           channelDrafts.clear();
           setBody("");
+          setCardId(undefined);
+          setReply(null);
           setError("Your account changed. Reopen the Lounge.");
           return;
         }
@@ -415,6 +421,14 @@ export function LockerRoom({
   const clearDraftKey = () => {
     key.current = null;
   };
+  function removeAttachment() {
+    if (cardId) discardLoungeCard(cardId);
+    setCardId(undefined);
+    const url = new URL(location.href);
+    if (!url.searchParams.has("shareCard")) return;
+    url.searchParams.delete("shareCard");
+    history.replaceState(history.state, "", url);
+  }
   async function older() {
     const first = rows[0];
     if (!first) return;
@@ -437,7 +451,7 @@ export function LockerRoom({
     <main className={styles.lounge}>
       <div className={styles.heading}>
         <Link prefetch={false} className={styles.back} aria-label="Choose a Lounge"
-          href={cardId ? "/fantasy/social?rooms=1&shareCard=" + encodeURIComponent(cardId) : "/fantasy/social"}>
+          href={cardId ? loungeCardHref(cardId, cardSport ?? (channel === "main" ? undefined : channel)) : "/fantasy/social"}>
           <span aria-hidden="true">‹</span>{unread.some(id => id !== channel) && <i aria-label="Unread rooms" />}
         </Link>
         <div className={styles.roomTitle}>
@@ -905,7 +919,7 @@ export function LockerRoom({
             channelDrafts.delete(channel);
             setBody("");
             setReply(null);
-            setCardId(undefined);
+            removeAttachment();
             key.current = null;
             bottom.current = true;
             refresh.current();
@@ -927,7 +941,7 @@ export function LockerRoom({
           <button
             type="button"
             onClick={() => {
-              setCardId(undefined);
+              removeAttachment();
               clearDraftKey();
             }}
           >
@@ -959,9 +973,8 @@ export function LockerRoom({
             }}
           />
         </label>
-        <button disabled={pending || !(body.trim() || cardId)} onMouseDown={(event) => event.preventDefault()}>
-          <AppIcon name="arrow" />
-          <span className={styles.srOnly}>Send</span>
+        <button type="submit" className={cardId ? styles.postCard : undefined} disabled={pending || !(body.trim() || cardId)} onMouseDown={(event) => event.preventDefault()}>
+          {cardId ? "Post card" : <><AppIcon name="arrow" /><span className={styles.srOnly}>Send</span></>}
         </button>
       </form>
       {viewer && (

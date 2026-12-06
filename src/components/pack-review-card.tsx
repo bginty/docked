@@ -9,11 +9,13 @@ import { PackPullShare } from "./pack-pull-share";
 export function PackReviewCard({
   card,
   owned,
+  shareOwner,
   bestPull = false,
   onView,
 }: {
   card: AwardedCard;
   owned: boolean;
+  shareOwner?: string;
   bestPull?: boolean;
   onView: (card: AwardedCard) => void;
 }) {
@@ -41,7 +43,7 @@ export function PackReviewCard({
         </div>
       </div>
       <div className="pack-summary-card-actions">
-        <PackPullShare card={card} owned={owned} />
+        <PackPullShare card={card} owned={owned} shareOwner={shareOwner} />
         <button
           type="button"
           className="pack-control secondary pack-review-view"

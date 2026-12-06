@@ -2,6 +2,19 @@
   min-height: 44px;
 }
 
+.card-share-options {
+  display: grid;
+  gap: .65rem;
+  margin-block: 1rem;
+}
+.card-share-options > :is(a,button) {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  text-align: center;
+  text-decoration: none;
+}
+
 .pack-pull-trigger-prominent {
   border: 1px solid #e0c274;
   color: #fff5d9;

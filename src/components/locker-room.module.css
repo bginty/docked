@@ -553,6 +553,14 @@
   flex: 1 0 100%;
   text-align: start;
 }
+.composer button.postCard {
+  flex-basis: auto;
+  width: auto;
+  padding-inline: .85rem;
+  border-radius: 1.4rem;
+  font-size: .95rem;
+  font-weight: 700;
+}
 @media (max-width: 760px) {
   .lounge .bubble {
     font-size: 0.875rem;

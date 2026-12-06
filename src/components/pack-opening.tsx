@@ -481,6 +481,7 @@ export default function PackOpening(props: PackOpeningProps) {
       </div>
       <div className="pack-minor-actions">
         <PackPullShare
+          shareOwner={props.userId}
           owned
           card={card}
           prominent={headlinePull(card)}
@@ -1028,6 +1029,7 @@ export default function PackOpening(props: PackOpeningProps) {
                   <div>
                     {cinematic && (
                       <PackPullShare
+                        shareOwner={props.userId}
                         owned
                         card={card}
                         prominent={headlinePull(card)}
@@ -1081,6 +1083,7 @@ export default function PackOpening(props: PackOpeningProps) {
               >
                 {receipt.cards.map((c) => (
                   <PackReviewCard
+                    shareOwner={props.userId}
                     key={c.id}
                     card={c}
                     owned={newlyOpened}
@@ -1216,6 +1219,7 @@ export default function PackOpening(props: PackOpeningProps) {
           </button>
           <Suspense fallback={<p role="status">Loading player details…</p>}>
             <PackPlayerDetails
+              shareOwner={props.userId}
               key={inspected.id}
               card={inspected}
               owned={newlyOpened}

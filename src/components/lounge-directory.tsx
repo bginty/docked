@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { channels, type LoungeChannel } from "@/core/locker-room";
+import type { CustomerSport } from "@/core/customer-sports";
+import { discardLoungeCard, loungeCardHref, pendingLoungeCard, type LoungeCardDraft } from "@/core/lounge-card-link";
 import { AppIcon, type AppIconName } from "./app-icon";
 import { PresenceList, useLoungePresence } from "./lounge-presence";
 import styles from "./locker-room.module.css";
@@ -20,15 +22,62 @@ type Directory = {
 function roomHref(room: LoungeChannel, message?: string) {
   return "/fantasy/social?channel=" + room + (message ? "&focus=" + message + "#message-" + message : "");
 }
-export function LoungeDirectory({ data, sharedCard }: { data: Directory; sharedCard?: string }) {
+function DirectoryHeader({ description }: { description: string }) {
+  return <header className={styles.directoryHero}>
+    <span className={styles.roomIcon}><AppIcon name="community" /></span>
+    <div><h1>The Locker Room</h1><p>{description}</p></div>
+  </header>;
+}
+
+function RoomTile({ room, href, children }: { room: typeof rooms[number]; href: string; children?: ReactNode }) {
+  return <Link prefetch={false} href={href} data-room={room.id} className={styles.roomTile}>
+    <span className={styles.roomIcon}><AppIcon name={room.icon} /></span>
+    <span className={styles.tileInfo}><strong>{channels[room.id]}</strong><span>{room.description}</span>{children}</span>
+    <b aria-hidden="true">›</b>
+  </Link>;
+}
+
+export function LoungeCardRooms({ cardId, sport }: { cardId: string; sport?: CustomerSport }) {
+  return <main className={styles.directory}>
+    <DirectoryHeader description="Choose where to post your card." />
+    <div className={styles.directoryBody}>
+      <h2>Choose a Lounge</h2>
+      <nav className={styles.roomList} aria-label="Lounge channels">
+        {rooms.filter(room => room.id === "main" || room.id === sport).map(room =>
+          <RoomTile key={room.id} room={room} href={loungeCardHref(cardId, sport, room.id)} />)}
+      </nav>
+      <Link href={sport ? "/fantasy/cards?sport=" + sport : "/fantasy/cards"} onClick={() => discardLoungeCard(cardId)}>Back to My Cards</Link>
+    </div>
+  </main>;
+}
+
+export function LoungeDirectory({ data, member }: { data: Directory; member?: string }) {
+  const [draft, setDraft] = useState<LoungeCardDraft | null>(null);
+  useEffect(() => {
+    if (!member) return;
+    const saved = pendingLoungeCard(member);
+    setDraft(saved);
+    if (!saved) return;
+    const timeout = setTimeout(() => {
+      discardLoungeCard(saved.id);
+      setDraft(null);
+    }, Math.max(0, saved.expires - Date.now()));
+    return () => clearTimeout(timeout);
+  }, [member]);
   const [tab, setTab] = useState<"Lounge" | "My chats" | "Mentions">("Lounge");
   const presence = useLoungePresence(data.viewer, null);
   return <main className={styles.directory}>
-    <header className={styles.directoryHero}>
-      <span className={styles.roomIcon}><AppIcon name="community" /></span>
-      <div><h1>The Locker Room</h1><p>Community · Cards · Trades</p></div>
-    </header>
+    <DirectoryHeader description="Community · Cards · Trades" />
     <div className={styles.directoryBody}>
+      {draft && draft.member === member && <div className="card-share-options" aria-label="Card share draft">
+        <Link className="pack-control primary" prefetch={false} href={loungeCardHref(draft.id, draft.sport)}>
+          Continue sharing your card
+        </Link>
+        <button type="button" className="pack-control secondary" onClick={() => {
+          discardLoungeCard(draft.id);
+          setDraft(null);
+        }}>Discard card draft</button>
+      </div>}
       <div className={styles.directoryTabs} role="group" aria-label="Locker Room views">
         {(["Lounge", "My chats", "Mentions"] as const).map((name, index) =>
           <button type="button" key={name} aria-pressed={name === tab} onClick={() => setTab(name)}>
@@ -46,13 +95,10 @@ export function LoungeDirectory({ data, sharedCard }: { data: Directory; sharedC
         </Link>) : <p>When someone tags you in a room, their message appears here.</p>
         : <nav className={styles.roomList} aria-label="Lounge channels">
           {rooms.filter(r => tab === "Lounge" || data.myRooms.includes(r.id)).map(r =>
-            <Link prefetch={false} key={r.id} href={roomHref(r.id) + (sharedCard ? "&shareCard=" + sharedCard : "")} data-room={r.id} className={styles.roomTile}>
-              <span className={styles.roomIcon}><AppIcon name={r.icon} /></span>
-              <span className={styles.tileInfo}><strong>{channels[r.id]}</strong><span>{r.description}</span>
-                <small>{presence && <><i className={styles.onlineDot} data-active={presence.counts[r.id] > 0} /> {presence.counts[r.id]} online</>}
-                {data.unread.includes(r.id) && <b>Unread</b>}</small></span>
-              <b aria-hidden="true">›</b>
-            </Link>)}
+            <RoomTile key={r.id} room={r} href={roomHref(r.id)}>
+              <small>{presence && <><i className={styles.onlineDot} data-active={presence.counts[r.id] > 0} /> {presence.counts[r.id]} online</>}
+              {data.unread.includes(r.id) && <b>Unread</b>}</small>
+            </RoomTile>)}
           {tab === "My chats" && !data.myRooms.length && <p>Your rooms appear here after you post or reply.</p>}
         </nav>}
     </div>

@@ -561,6 +561,7 @@ function CollectionInventory({
         >
           <Viewer
             card={detail}
+            shareOwner={member}
             owned={
               detail.inventory === "collectible" && !detail.preserveArtwork
             }
