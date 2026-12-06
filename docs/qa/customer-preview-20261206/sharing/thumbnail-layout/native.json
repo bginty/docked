@@ -1,0 +1,211 @@
+{
+  "commit": "3fffe6d14c2a2db3b9e677faa5f6baa0d7d7988a",
+  "environment": "DOCKED Android Capacitor WebView on local Google APIs AVD",
+  "test": "Signed-in existing Main Lounge post using compiled CSS; zero traffic interception and no injected stylesheet",
+  "before": {
+    "width": 360,
+    "artSize": [
+      112.27,
+      168.41
+    ],
+    "screen": 1.5,
+    "labels": {
+      "first": {
+        "text": "Isaac",
+        "box": {
+          "x": 37.92,
+          "y": 117.33,
+          "width": 36.44,
+          "height": 8.16
+        },
+        "inkLine": {
+          "x": 37.92,
+          "y": 116,
+          "width": 36.44,
+          "height": 10
+        },
+        "font": "Sora, system-ui, sans-serif",
+        "size": "8px",
+        "lineHeight": "8.16px"
+      },
+      "surname": {
+        "text": "Heeney",
+        "box": {
+          "x": 33.47,
+          "y": 126.6,
+          "width": 45.32,
+          "height": 12.02
+        },
+        "inkLine": {
+          "x": 33.47,
+          "y": 125.27,
+          "width": 45.32,
+          "height": 14.67
+        },
+        "font": "Sora, system-ui, sans-serif",
+        "size": "11.7879px",
+        "lineHeight": "12.0236px"
+      },
+      "team": {
+        "text": "Sydney",
+        "box": {
+          "x": 10.1,
+          "y": 143.14,
+          "width": 92.06,
+          "height": 12.74
+        },
+        "inkLine": {
+          "x": 36.91,
+          "y": 145.48,
+          "width": 38.46,
+          "height": 10
+        },
+        "font": "Sora, system-ui, sans-serif",
+        "size": "8px",
+        "lineHeight": "10.4px"
+      },
+      "serial": {
+        "text": "#001 / 1",
+        "box": {
+          "x": 10.1,
+          "y": 148.27,
+          "width": 34.83,
+          "height": 9.2
+        },
+        "inkLine": {
+          "x": 10.1,
+          "y": 147.6,
+          "width": 34.83,
+          "height": 10
+        },
+        "font": "Sora, system-ui, sans-serif",
+        "size": "8px",
+        "lineHeight": "9.2px"
+      }
+    },
+    "firstSurname": {
+      "x": 36.44,
+      "y": 0.73
+    },
+    "teamSerial": {
+      "x": 8.02,
+      "y": 7.88
+    },
+    "teamSerialBox": {
+      "x": 34.83,
+      "y": 7.61
+    }
+  },
+  "after": {
+    "width": 360,
+    "artSize": [
+      112.27,
+      168.41
+    ],
+    "screen": 1.5,
+    "labels": {
+      "first": {
+        "text": "Isaac",
+        "box": {
+          "x": 37.92,
+          "y": 110.86,
+          "width": 36.44,
+          "height": 8.16
+        },
+        "inkLine": {
+          "x": 37.92,
+          "y": 109.53,
+          "width": 36.44,
+          "height": 10
+        },
+        "font": "Sora, system-ui, sans-serif",
+        "size": "8px",
+        "lineHeight": "8.16px"
+      },
+      "surname": {
+        "text": "Heeney",
+        "box": {
+          "x": 33.47,
+          "y": 122.02,
+          "width": 45.32,
+          "height": 12.02
+        },
+        "inkLine": {
+          "x": 33.47,
+          "y": 120.69,
+          "width": 45.32,
+          "height": 14.67
+        },
+        "font": "Sora, system-ui, sans-serif",
+        "size": "11.7879px",
+        "lineHeight": "12.0236px"
+      },
+      "team": {
+        "text": "Sydney",
+        "box": {
+          "x": 10.1,
+          "y": 136.04,
+          "width": 92.06,
+          "height": 11.06
+        },
+        "inkLine": {
+          "x": 36.91,
+          "y": 136.71,
+          "width": 38.46,
+          "height": 10
+        },
+        "font": "Sora, system-ui, sans-serif",
+        "size": "8px",
+        "lineHeight": "10.4px"
+      },
+      "serial": {
+        "text": "#001 / 1",
+        "box": {
+          "x": 10.1,
+          "y": 149.1,
+          "width": 34.83,
+          "height": 9.2
+        },
+        "inkLine": {
+          "x": 10.1,
+          "y": 148.44,
+          "width": 34.83,
+          "height": 10
+        },
+        "font": "Sora, system-ui, sans-serif",
+        "size": "8px",
+        "lineHeight": "9.2px"
+      }
+    },
+    "firstSurname": {
+      "x": 36.44,
+      "y": 0
+    },
+    "teamSerial": {
+      "x": 8.02,
+      "y": 0
+    },
+    "teamSerialBox": {
+      "x": 34.83,
+      "y": 0
+    }
+  },
+  "style": {
+    "artLayout": "flex",
+    "namePosition": "static",
+    "jerseyClearance": 1.42,
+    "editionClearance": 10.1,
+    "loadedStylesheets": [
+      {
+        "asset": "/_next/static/css/2bc53c883891a239.css",
+        "sha256": "2fba813f2a1e032458ed968c1ea61549e7ff5f9a4b9679eac69a55fa43f73b2a"
+      }
+    ]
+  },
+  "cardPostRequests": 0,
+  "userAgent": "Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BP22.250325.006; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36",
+  "viewport": [
+    360,
+    686
+  ]
+}

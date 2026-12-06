@@ -2,6 +2,18 @@
 
 The test member owned one synthetic Sydney MID Isaac Heeney card, an Icon edition with serial 1 of 1. The player and guernsey came from the DOCKED roster and artwork already in the customer branch. The edition and ownership were created specifically for this run. The customer's actual edition is unknown.
 
+## Shared card layout on the corrected build
+
+At a viewport width of 360 CSS pixels, the original Android WebView placed Sydney and the serial on intersecting text lines. The overlap measured 8.02 pixels horizontally and 7.88 vertically. Commit `3fffe6d1` gives those labels their own rows. The same Heeney card was read from the persisted Main conversation on each client. The tests waited for fonts and layout, compared text ranges and verified the SHA-256 hash of the stylesheet served by the compiled Next app.
+
+| Client | First name and surname vertical intersection, before → after | Team and serial vertical intersection, before → after | Corrected artwork |
+| --- | --- | --- | --- |
+| DOCKED Android WebView | 0.73 px → 0 | 7.88 px → 0 | [Thumbnail](thumbnail-layout/native-card.png) · [Conversation](thumbnail-layout/native-room.png) · [Measurements](thumbnail-layout/native.json) |
+| Android Chrome | 0.73 px → 0 | 3.83 px → 0 | [Thumbnail](thumbnail-layout/chrome-card.png) · [Conversation](thumbnail-layout/chrome-room.png) · [Measurements](thumbnail-layout/chrome.json) |
+| Microsoft Edge mobile viewport | 1.74 px → 0 | 3.54 px → 0 | [Thumbnail](thumbnail-layout/edge-card.png) · [Conversation](thumbnail-layout/edge-room.png) · [Measurements](thumbnail-layout/edge.json) |
+
+Chrome and Edge had horizontal separation between the team and serial before the change. On the corrected build, the jersey cleared the first-name box by 1.42–5.46 pixels across these clients. The serial retained at least 10.03 pixels of lower-frame clearance. [Original Android WebView before correction](native-final/04-posted.png)
+
 ## Mobile-width browser
 
 Microsoft Edge ran at 390 × 844 against a production-compiled Next app from `ad0024c7`. Both accounts signed in through the public app form. The app served the real collection, lounge directory, messages and posting routes. The test used no request interception.
