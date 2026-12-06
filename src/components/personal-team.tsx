@@ -190,7 +190,8 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
             const card = cards.find((item) => item.id === selected);
             const face = card && collectiblePresentation(card);
             const rule = card && rarityRule(card.tier);
-            const needsReplacement = card && !fitsSlot(card, slot.positions);
+            const acceptedPositions = configuration.slots.find((item) => item.id === slot.id)?.positions;
+            const needsReplacement = card && acceptedPositions && !fitsSlot(card, acceptedPositions);
             return (
               <button
                 type="button"
