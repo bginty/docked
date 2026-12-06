@@ -10,9 +10,13 @@ def creditProducts = new groovy.json.JsonSlurper().parse(file('../../config/stor
 
 def newCreditProducts = new groovy.json.JsonSlurper().parse(file('../../config/affordable-credit-products.json')).products.collect { it.id }.join(',')
 // Opt-in for a separately reviewed billing candidate. Ordinary builds keep the existing four IDs.
-def proposedCreditProduct = providers.gradleProperty('dockedTest250CreditProduct').orNull == 'true'
+def sixCreditProducts = providers.gradleProperty('dockedTest500CreditProduct').orNull == 'true'
+def proposedCreditProduct = sixCreditProducts || providers.gradleProperty('dockedTest250CreditProduct').orNull == 'true'
         ? ',' + new groovy.json.JsonSlurper().parse(file('../../config/proposed-google-credit-product.json')).product.id
         : ''
+if (sixCreditProducts) {
+    proposedCreditProduct += ',' + new groovy.json.JsonSlurper().parse(file('../../config/proposed-google-credit-product-500.json')).product.id
+}
 
 android {
     namespace = "au.com.docked.app"

@@ -120,7 +120,7 @@ try {
                               ? "scripts/apple-review-postgres.ts"
                               : "scripts/commercial-billing-postgres.ts",
           ]),
-      ...(process.argv.includes("--credit-250") ? ["--credit-250"] : []),
+      ...process.argv.filter((arg) => ["--credit-250", "--credit-top-ups"].includes(arg)),
       ...(process.argv.includes("--browser") ? ["--browser"] : []),
       ...(process.argv.includes("--founder-email-drill")
         ? ["--founder-email-drill"]

@@ -1,0 +1,18 @@
+{
+  "version": "au-google-credits-500-2026-12-06-v1",
+  "status": "prepared-inactive",
+  "packageName": "docked.fantasy",
+  "currency": "AUD",
+  "territories": ["AU"],
+  "tax": "AU standard GST inclusive",
+  "multiQuantity": false,
+  "product": {
+    "id": "docked_credits_50000_v1",
+    "title": "50,000 Docked Credits",
+    "description": "50,000 Docked Credits for in-app spending on your Docked account. No bonus credits.",
+    "credits": 50000,
+    "bonusCredits": 0,
+    "priceCents": 50000,
+    "purchaseOptionId": "buy-au"
+  }
+}

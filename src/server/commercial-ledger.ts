@@ -13,7 +13,7 @@ import {
   commercialPack,
   commercialAppleProducts,
   approvedGoogleProducts,
-  googleProductsWith250,
+  googleProductsWith500,
   commercialSports,
   integer,
   type BillingEnvironment,
@@ -222,7 +222,7 @@ export class CommercialLedger {
     )
       throw Error("Receipt environment or reference mismatch");
     // A previously bound receipt must remain reconcilable after product retirement.
-    const products = apple ? commercialAppleProducts : googleProductsWith250;
+    const products = apple ? commercialAppleProducts : googleProductsWith500;
     const product = products.find((p) => p.id === r.product.id);
     if (!product || digest(product) !== digest(r.product))
       throw Error("Unapproved credit allocation");

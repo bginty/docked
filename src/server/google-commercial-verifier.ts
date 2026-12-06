@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import {
-  googleProductsWith250,
+  googleProductsWith500,
   type BillingEnvironment,
   type CommercialReceipt,
 } from "../core/commercial-billing";
@@ -139,7 +139,7 @@ export class GoogleCommercialVerifier {
       )
         throw Error();
       const item = p.productLineItem[0],
-        product = googleProductsWith250.find((x) => x.id === item.productId);
+        product = googleProductsWith500.find((x) => x.id === item.productId);
       if (!product || item.productOfferDetails.offerId) throw Error();
       const r: CommercialReceipt = {
         key: createHash("sha256")

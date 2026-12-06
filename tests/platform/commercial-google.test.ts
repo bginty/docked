@@ -5,14 +5,29 @@ import {
   googleAudCents,
 } from "../../src/server/google-commercial-verifier";
 import {
+  approvedGoogleProducts,
   commercialProducts,
-  googleProductsWith250,
+  googleCreditSalesWith500,
+  googleProductsWith500,
   commercialPack,
   assertCommercialApproval,
 } from "../../src/core/commercial-billing";
 const account = "a".repeat(64),
   token = "synthetic-provider-token",
   product = commercialProducts[0];
+
+test("previous Google approvals retain their exact offers and only the six-product approval adds $500", () => {
+  const knownFour = "until-revoked:99ab829a5df0bf59235e28328753084bbb92d9c5cb0d4d0ef0d55ece8031cabb";
+  const knownFive = "until-revoked:b11fa8204e1aa44a7504fbeae1b61ece7d1f9240bc596f35b642fa5a0433de41";
+  const amounts = (approval: unknown) => approvedGoogleProducts(approval)
+    .map((p) => [p.credits, p.audCents]).sort(([a], [b]) => a - b);
+  const four = [700, 1900, 4900, 9900].map((n) => [n, n]);
+  assert.deepEqual(amounts(knownFour), four);
+  assert.deepEqual(amounts("2099-01-01"), four);
+  assert.deepEqual(amounts(knownFive), [...four, [25000, 25000]]);
+  assert.deepEqual(amounts(googleCreditSalesWith500), [...four, [25000, 25000], [50000, 50000]]);
+});
+
 function provider() {
   const purchase = {
     orderId: "GPA.0000-0000-0000",
@@ -65,10 +80,10 @@ function provider() {
     },
   };
 }
-for (const credits of [700, 1900, 25000]) {
+for (const credits of [700, 1900, 25000, 50000]) {
   test(`Provider fixture verifies purchase and recognises refund of ${credits} credit product`, async () => {
     const f = provider();
-    const sku = googleProductsWith250.find((p) => p.credits === credits)!;
+    const sku = googleProductsWith500.find((p) => p.credits === credits)!;
     f.purchase.productLineItem[0].productId = sku.id;
     f.order.lineItems[0].productId = sku.id;
     f.order.total.units = String(credits / 100);
