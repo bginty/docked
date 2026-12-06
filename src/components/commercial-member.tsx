@@ -352,7 +352,7 @@ export function CommercialMember({
             {!reviewOnly && (
               <Link className="pack-control secondary" href="/profile/withdrawals">Request a withdrawal</Link>
             )}
-            <a className="pack-control secondary" href="/refund-help">Email support about a refund</a>
+            <Link className="pack-control secondary" href="/help">Help &amp; Support</Link>
           </nav>
           {store === "apple" && (
             <nav aria-label="App Store purchase information">

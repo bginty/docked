@@ -28,6 +28,6 @@ for (const width of [390, 1280]) {
     await expect(withdrawals).toBeVisible();
     await expect(withdrawals).toHaveAttribute("href", "/profile/withdrawals");
     await expect(page.locator("body")).not.toContainText(/no cash redemption|cannot be withdrawn|not withdrawable/i);
-    await expect(page.getByRole("link", { name: "Email support about a refund" })).toHaveAttribute("href", "/refund-help");
+    await expect(page.getByRole("link", { name: "Help & Support" })).toHaveAttribute("href", "/help");
   });
 }
