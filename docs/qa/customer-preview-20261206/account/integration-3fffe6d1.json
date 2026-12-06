@@ -1,0 +1,120 @@
+{
+  "sourceCommit": "3fffe6d14c2a2db3b9e677faa5f6baa0d7d7988a",
+  "application": "Locally compiled optimized Next.js application, real login form and session, isolated GoTrue and PostgreSQL, one disposable ordinary member",
+  "appOrigin": "http://127.0.0.1:3465/",
+  "runs": [
+    {
+      "engine": "edge-1280",
+      "version": "158.0.4370.45",
+      "viewport": {
+        "width": 1280,
+        "height": 850
+      },
+      "startedAtUtc": "2026-12-06T03:30:21.934Z",
+      "checksPassed": 9,
+      "routeTimingsMs": {
+        "loginThroughProfile": 6588,
+        "profileToHelp": 1624,
+        "profileToAccountSettings": 4337
+      },
+      "documentResponses": [
+        {
+          "path": "/app/login",
+          "status": 200
+        },
+        {
+          "path": "/refund-help",
+          "status": 200
+        },
+        {
+          "path": "/help",
+          "status": 200
+        },
+        {
+          "path": "/fantasy/profile",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "engine": "webkit-375",
+      "version": "26.6",
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "startedAtUtc": "2026-12-06T03:31:21.155Z",
+      "checksPassed": 9,
+      "routeTimingsMs": {
+        "loginThroughProfile": 1552,
+        "profileToHelp": 1369,
+        "profileToAccountSettings": 2976
+      },
+      "documentResponses": [
+        {
+          "path": "/app/login",
+          "status": 200
+        },
+        {
+          "path": "/refund-help",
+          "status": 200
+        },
+        {
+          "path": "/help",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "verifiedOnBoth": {
+    "checks": [
+      "Signed in using the normal login form and real session, landed on Profile.",
+      "Profile displays the signed-in member, Add Credits/history/collection and settings destinations, and Log out.",
+      "The private collection-record and real credit balance loaded.",
+      "Copy email address feedback: Email address copied.",
+      "Used Help & Support from Profile, opened the refund email page, returned to Profile. Store refund and history links have their approved destinations.",
+      "Settings exposes MFA, privacy, notification preferences and Log out all devices. The authenticated export returned only the disposable member; payload was discarded.",
+      "Opened existing MFA setup and returned without enrolling; dismissed the native all-device logout confirmation and kept the session.",
+      "Opened dedicated deletion confirmation, checked consequences, retention/export links and confirmation field, entered a partial word, cancelled via Back, confirmed it cleared, and returned to the same signed-in profile. No deletion submission.",
+      "Followed Add Credits from Profile to the correct wallet hash. The real wallet displayed the disposable balance, history and app-store handoff; no web checkout button, purchase or deletion request."
+    ],
+    "apiResponses": {
+      "/api/auth": 200,
+      "/api/public-gameplay": 200,
+      "/api/workspace-wallet": 200,
+      "/api/profile/collection-record": 200,
+      "GET /api/member (export)": 200,
+      "/api/store/google/commercial": 200
+    },
+    "walletDestination": "/fantasy/test-wallet#add-credits",
+    "storeCheckoutPosts": 0,
+    "accountDeletionSubmissions": 0,
+    "remoteConnectionAttempts": 0,
+    "uncaughtBrowserExceptions": 0,
+    "nextAssetsWithHttpErrors": 0,
+    "refundHelpMainLandmarks": 1,
+    "geometry": [
+      {
+        "screen": "profile",
+        "overflowPx": 0,
+        "mainLandmarks": 1
+      },
+      {
+        "screen": "help",
+        "overflowPx": 0,
+        "mainLandmarks": 1
+      },
+      {
+        "screen": "settings",
+        "overflowPx": 0,
+        "mainLandmarks": 1
+      },
+      {
+        "screen": "delete",
+        "overflowPx": 0,
+        "mainLandmarks": 1
+      }
+    ]
+  },
+  "limits": "WebKit used the iPhone SE profile on Windows. Store destinations and refund email links were inspected in the browser. No checkout, email, MFA enrollment, global logout or account deletion was submitted. Timings are individual local observations. Earlier screenshots of these account screens are in this directory."
+}
