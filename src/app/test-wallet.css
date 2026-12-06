@@ -172,6 +172,19 @@
 .test-wallet .credit-options {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
 }
+.test-wallet .credit-options:has(> :nth-child(6):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 760px) {
+  .test-wallet .credit-options:has(> :nth-child(6):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 279px) {
+  .test-wallet .credit-options:has(> :nth-child(6):last-child) {
+    grid-template-columns: 1fr;
+  }
+}
 .credit-options .pack-control.primary {
   display: flex;
   flex-direction: column;
