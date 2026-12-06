@@ -28,7 +28,7 @@ export function ProfileOverview({
   const { commercialSurface, publicCustomer } = useEnvironmentPresentation();
   const wallet = useWorkspaceWallet(
     data.user_id,
-    commercialSurface || publicCustomer,
+    Boolean(commercialSurface || publicCustomer),
   );
   const displayName =
     account?.displayName ||
