@@ -31,11 +31,11 @@ The screenshot taken just after the baseline post still shows “Connecting to l
 
 [Footy from the second account](07-second-member-footy.png) · [Opened card](08-open-shared-card.png) · [Reader verification](viewer-verification.json)
 
-## Android WebView
+## First Android WebView attempts
 
 The final candidate also ran inside the DOCKED debug APK on a dedicated Android API 36 emulator. With the device online, the signed-in My Cards route returned one owned Sydney Icon Heeney, serial 1/1. The session, wallet, sport access and collection requests returned HTTP 200. The screen capture shows the collection during loading. The card identity and edition were read from the rendered WebView once it finished loading.
 
-The emulator exited before the first share tap completed. The WebView also reported a `fromNative` JavaScript error during this run. Its relationship to the emulator exit is undetermined. No matching Main Lounge post existed afterward. Native sharing, background and return, and same-WebView sign-in recovery still need a stable Android device. [Device capture](android-collection-loading.png) · [Native run and exact loopback mappings](android-partial.json)
+The emulator exited before the first share tap completed. The WebView also reported a `fromNative` JavaScript error during this run. Its relationship to the emulator exit is undetermined. No matching Main Lounge post existed afterward. The subsequent hardware-rendered emulator run below verified native sharing, background and return, and same-WebView sign-in recovery. [Device capture](android-collection-loading.png) · [Native run and exact loopback mappings](android-partial.json)
 
 ## Browser background and return
 
@@ -52,3 +52,12 @@ The actual Android Chrome browser on API 36 opened an existing Footy post and it
 Android Home brought the Nexus launcher forward. The original Chrome task (9) was absent when Chrome returned. The standard launcher started a new Chrome task (13), and the debugging browser reattached with a single blank tab. The authenticated session persisted. The pending card was absent in the new tab, and the owner reselected it from My Cards. The test confirmed that Main still contained zero messages for this copy before tapping Post card.
 
 One HTTP 200 send created one Main message with the selected copy, its actual owner, serial 1/1 and the approved Sydney guernsey artwork. The owner opened that message’s full card viewer. The final raw device screenshot shows the card in Main. The guest’s Digital Wellbeing dialog obscured earlier device screenshots, so only the clear post screenshot is included here. [Main Lounge on Android Chrome](android-chrome/04-posted.png) · [Android Chrome results](android-chrome/verification.json)
+
+## Verified Android WebView journeys
+
+The hardware-rendered Android API 36 emulator ran the DOCKED debug APK against `644212f9`. Both tests used the actual Capacitor WebView, its native Android platform bridge, the signed-in member and PostgreSQL. Each run used one deliberate Post card action and created one matching message. The app retained the same 360 CSS-pixel width as the document.
+
+- **Android Home and return.** From My Cards, the owner selected Heeney, opened Share, chose Main and left a card ready to post. Android Home switched to the Nexus launcher. Reopening DOCKED returned to the same app process, room, owned card and actionable draft. The owner posted once, saw the card in Main and opened its full-size viewer. [Share options](native-final/01-share.png) · [Eligible lounges](native-final/02-lounges.png) · [Main draft](native-final/03-draft.png) · [Posted card](native-final/04-posted.png) · [Full viewer](native-final/05-viewer.png) · [Native results](native-final/verification.json)
+- **Session loss and sign-in.** With a fresh share draft, the test revoked the current local session through the app logout handler. Opening the card destination required a new sign-in. The same owner returned to the lounge directory, chose Continue sharing your card and selected Footy. No automatic send occurred. One explicit post added one message whose owner, copy, serial and approved Sydney artwork matched the card. [Continue after signing in](native-reauth/01-continue-after-sign-in.png) · [Recovered Footy draft](native-reauth/02-recovered-draft.png) · [Posted in Footy](native-reauth/03-posted-after-sign-in.png) · [Reauthentication results](native-reauth/verification.json)
+
+The native screenshots above are from the WebView compositor. They show a thumbnail layout issue in the tested build. After fonts and layout settled, the Sydney and serial text ranges overlapped by 8.02 × 7.88 CSS pixels. The full-size viewer showed the card clearly.
