@@ -2,6 +2,13 @@
 
 The test member owned one synthetic Sydney MID Isaac Heeney card, an Icon edition with serial 1 of 1. The player and guernsey came from the DOCKED roster and artwork already in the customer branch. The edition and ownership were created specifically for this run. The customer's actual edition is unknown.
 
+## Signed-in posting on the corrected build
+
+The DOCKED Android app and Android Chrome each issued one explicit card post on `3fffe6d1`. The app and the browser exercised separate member sessions. The two outgoing requests returned HTTP 200 and each added one matching row in its chosen room. Both viewers displayed the issued Heeney copy, Sydney guernsey, Icon rarity and serial 1/1. Neither journey recorded a page error.
+
+- In the app, the cardholder opened My Cards, chose Heeney and selected Share to Locker Room. Android Home backgrounded the app. Returning to the same process restored the original lounge picker and card. Revoking the local session then required the owner to sign in again. Continue sharing your card reopened the draft, and choosing Footy followed by Post card shared it. There were zero sends before the explicit post. [Picker after Android Home](native-release/01-picker-after-android-home.png) · [Continue after sign-in](native-release/02-continue-after-sign-in.png) · [Recovered draft](native-release/03-recovered-draft.png) · [New Footy post](native-release/04-posted-after-sign-in.png) · [Native acceptance record](native-release/verification.json)
+- In Android Chrome, the signed-in cardholder selected the same issued copy from My Cards, chose Main, tapped Post card and opened the newly persisted message. The card’s matching request and message IDs identified it separately from prior test posts. [Draft](android-chrome-release/01-main-draft.png) · [New Main post](android-chrome-release/02-posted.png) · [Opened card](android-chrome-release/03-full-card.png) · [Android Chrome acceptance record](android-chrome-release/verification.json)
+
 ## Shared card layout on the corrected build
 
 At a viewport width of 360 CSS pixels, the original Android WebView placed Sydney and the serial on intersecting text lines. The overlap measured 8.02 pixels horizontally and 7.88 vertically. Commit `3fffe6d1` gives those labels their own rows. The same Heeney card was read from the persisted Main conversation on each client. The tests waited for fonts and layout, compared text ranges and verified the SHA-256 hash of the stylesheet served by the compiled Next app.

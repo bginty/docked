@@ -1,0 +1,40 @@
+{
+  "commit": "3fffe6d14c2a2db3b9e677faa5f6baa0d7d7988a",
+  "package": "com.android.chrome",
+  "systemApi": "36",
+  "browser": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36",
+  "screen": {
+    "width": 360,
+    "height": 630,
+    "documentWidth": 360
+  },
+  "adbReverseMappings": [
+    "tcp:3000 → tcp:3466",
+    "tcp:55631 → tcp:55631"
+  ],
+  "steps": [
+    "Normal sign-in opened the local Android Chrome member experience",
+    "Authenticated cardholder opened My Cards and viewed owned Heeney",
+    "Two eligible rooms, Main and Footy",
+    "Selected the exact Heeney copy in Main and confirmed that it was still an unposted draft",
+    "Opened posted Sydney Icon card from the conversation"
+  ],
+  "routePaths": [
+    "/fantasy/social"
+  ],
+  "sendRequests": 1,
+  "sendStatus": 200,
+  "automaticSends": 0,
+  "mainMessageDelta": 1,
+  "message": {
+    "channel": "main",
+    "name": "Isaac Heeney",
+    "team": "Sydney",
+    "rarity": "ICON",
+    "serial": "1",
+    "artwork": "afl-owner-2026-10-24-v1",
+    "copy_matches": true,
+    "author_owns_card": true
+  },
+  "pageErrors": []
+}
