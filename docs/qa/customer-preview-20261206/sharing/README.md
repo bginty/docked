@@ -30,3 +30,9 @@ A second signed-in member opened Footy on `644212f9`, accepted its first-visit g
 The screenshot taken just after the baseline post still shows “Connecting to live messages…”. After the disposable Realtime gateway was configured with its tenant hostname, the ordinary app event stream returned HTTP 200 and emitted its ready event. On the final candidate, the reader's connection indicator cleared within about 1.1 seconds of the status check.
 
 [Footy from the second account](07-second-member-footy.png) · [Opened card](08-open-shared-card.png) · [Reader verification](viewer-verification.json)
+
+## Android WebView
+
+The final candidate also ran inside the DOCKED debug APK on a dedicated Android API 36 emulator. With the device online, the signed-in My Cards route returned one owned Sydney Icon Heeney, serial 1/1. The session, wallet, sport access and collection requests returned HTTP 200. The screen capture shows the collection during loading. The card identity and edition were read from the rendered WebView once it finished loading.
+
+The emulator exited before the first share tap completed. The WebView also reported a `fromNative` JavaScript error during this run. Its relationship to the emulator exit is undetermined. No matching Main Lounge post existed afterward. Native sharing, background and return, and same-WebView sign-in recovery still need a stable Android device. [Device capture](android-collection-loading.png) · [Native run and exact loopback mappings](android-partial.json)

@@ -1,0 +1,44 @@
+{
+  "commit": "644212f934e6ca1cfc466964812d10c5aebccec6",
+  "device": "Dedicated Android API 36 Google APIs AVD",
+  "package": "au.com.docked.app.preview",
+  "servingOrigin": "http://localhost:3000",
+  "adbReverseMappings": [
+    "tcp:3000 → tcp:3464",
+    "tcp:55631 → tcp:55631"
+  ],
+  "viewport": {
+    "physicalWidth": 540,
+    "physicalHeight": 1200,
+    "screenDensityDpi": 240
+  },
+  "path": "/fantasy/cards",
+  "observed": {
+    "signedIn": true,
+    "networkOnline": true,
+    "readyState": "complete",
+    "collection": "1 owned card",
+    "player": "Isaac Heeney",
+    "team": "Sydney",
+    "rarity": "ICON",
+    "serial": "#001 / 1",
+    "lastVerifiedHttpStatuses": {
+      "/api/app-session": 200,
+      "/api/public-gameplay": 200,
+      "/api/workspace-wallet": 200,
+      "/api/fantasy/collection": 200
+    }
+  },
+  "outcome": "Partial. The emulator process exited after the collection rendered and before the first share action could complete.",
+  "capture": "android-collection-loading.png shows the collection during loading; rendered card values were read from the actual WebView accessibility/DOM.",
+  "recordedAppErrors": [
+    "Cannot read properties of undefined (reading 'fromNative')"
+  ],
+  "mainLoungePostsForThisCopy": 0,
+  "unverified": [
+    "native share sheet and lounge picker",
+    "native background and return",
+    "same-WebView sign-in recovery",
+    "native card post"
+  ]
+}
