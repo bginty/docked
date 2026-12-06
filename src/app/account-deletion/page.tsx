@@ -10,7 +10,6 @@ export default function AccountDeletionInformation() {
   const sharedBetaIdentity = process.env.DOCKED_BETA_STAGING === "true";
   return (
     <div className="page narrow">
-      <p className="eyebrow">Docked account controls</p>
       <h1>Delete your account</h1>
       <p>
         You can request deletion from the web without installing the app. Sign

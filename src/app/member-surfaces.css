@@ -559,22 +559,20 @@
   :is(.picker-card, .owned-tile) .collectible-serial { white-space: nowrap; font-size: clamp(5px, 4.4cqi, 8px); line-height: 1; }
 }
 
-.member-help { overflow-wrap: anywhere; }
-.member-help .app-panel { margin-block: 1rem; }
+:is(.member-help, .app-settings) { overflow-wrap: anywhere; }
+:is(.member-help, .app-settings) .app-panel { margin-block: 1rem; }
 .member-help .actions { flex-wrap: wrap; gap: .75rem 1rem; align-items: center; }
 .member-help a, .member-help button { max-width: 100%; }
 .member-help .actions a { display: inline-flex; align-items: center; min-height: 44px; }
-.fantasy-mode .member-help .app-panel {
+.fantasy-mode :is(.member-help, .app-settings) .app-panel {
   background: #101827;
   border: 1px solid #304258;
   color: #f1f5ff;
 }
-.member-help .app-panel a:not(.pack-control) { color: #a8ddff; }
-.member-help .app-panel h2 { color: #fff; }
-.member-help .app-panel p { color: #e0e8f6; }
+.fantasy-mode :is(.member-help, .app-settings) .app-panel a:not(.pack-control) { color: #a8ddff; }
+.fantasy-mode :is(.member-help, .app-settings) .app-panel h2 { color: #fff; }
+.fantasy-mode :is(.member-help, .app-settings) .app-panel p { color: #e0e8f6; }
 
-.app-settings { overflow-wrap: anywhere; }
-.app-settings .app-panel { margin-block: 1rem; }
 .member-settings-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .4rem 1rem; }
 .member-settings-links a { display: flex; align-items: center; min-height: 44px; color: #a8ddff; }
 .profile-wallet .actions { flex-wrap: wrap; gap: .75rem 1rem; align-items: center; }

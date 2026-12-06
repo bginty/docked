@@ -3,7 +3,6 @@ import Link from "next/link";
 import { identity } from "@/server/auth";
 import { config } from "@/server/config";
 import { AppShell } from "@/components/app-shell";
-import { AppHeading } from "@/components/community-basics";
 import { AccountSettingsSignIn } from "@/components/account-settings-sign-in";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -16,7 +15,7 @@ export default async function Dashboard() {
   return (
     <AppShell authenticated={!!who}>
       <div className="app-settings">
-        <AppHeading eyebrow="PROFILE" title="Account settings" />
+        <header className="app-page-heading"><h1>Account settings</h1></header>
         {!who ? (
           <AccountSettingsSignIn configured={Boolean(settings.database && settings.auth)} />
         ) : (
