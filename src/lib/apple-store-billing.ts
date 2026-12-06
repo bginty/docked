@@ -37,6 +37,7 @@ export async function purchaseDisplayedAppleOffer(
   bridge: Pick<AppleStoreBridge, "capabilities" | "products" | "purchase">,
   displayed: Extract<AppleStoreSession, { enabled: true }>,
   item: AppleStoreProduct,
+  onCheckout?: () => void,
 ) {
   const current = await bridge.capabilities();
   if (
@@ -59,6 +60,7 @@ export async function purchaseDisplayedAppleOffer(
     throw Error(
       "The App Store offer changed. Refresh prices before purchasing.",
     );
+  onCheckout?.();
   return bridge.purchase({
     productId: item.id,
     accountBinding: current.accountBinding,

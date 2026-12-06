@@ -10,6 +10,10 @@ import {
 } from "../lib/apple-store-billing";
 
 type Session = Extract<AppleStoreSession, { enabled: true }>;
+const purchaseHoldKey = (s: Session) =>
+  `docked:apple-checkout:${s.environment}:${s.accountBinding}`;
+const pendingMessage =
+  "Your App Store purchase is awaiting confirmation. Check purchases for an update.";
 
 type Props = {
   member: string;
@@ -36,12 +40,28 @@ function AppleCredits({
   const [session, setSession] = useState<Session | null>(null),
     [items, setItems] = useState<Item[]>([]);
   const [busy, setBusy] = useState(false),
+    [needsCheck, setNeedsCheck] = useState(false),
+    [checked, setChecked] = useState(false),
     [message, setMessage] = useState(""),
     [loaded, setLoaded] = useState(false),
     [attempt, setAttempt] = useState(0);
   const running = useRef(false),
+    paused = useRef(false),
     active = useRef(true),
     settled = useRef(onSettled);
+  function holdCheckout(s: Session, hold: boolean) {
+    paused.current = hold;
+    try {
+      if (hold) localStorage.setItem(purchaseHoldKey(s), "1");
+      else localStorage.removeItem(purchaseHoldKey(s));
+    } catch {
+      /* Keep the current wallet protected when device storage is unavailable. */
+    }
+    if (active.current) {
+      setNeedsCheck(hold);
+      setChecked(false);
+    }
+  }
   useEffect(() => {
     settled.current = onSettled;
   }, [onSettled]);
@@ -62,10 +82,21 @@ function AppleCredits({
           return;
         const result = await apple.products();
         if (stopped) return;
+        try {
+          paused.current = localStorage.getItem(purchaseHoldKey(s)) === "1";
+        } catch {
+          /* Retain the in-memory state. */
+        }
+        setNeedsCheck(paused.current);
+        if (paused.current) setMessage(pendingMessage);
         setSession(s);
         setItems(result.products.filter((p) => p.currency === "AUD"));
         listener = await apple.addListener("purchaseSettled", () => {
           if (stopped) return;
+          const wasPaused = paused.current;
+          holdCheckout(s, false);
+          if (wasPaused)
+            setMessage("App Store purchase checked. Updating your wallet…");
           if (s.environment === "test") {
             void apple
               .capabilities()
@@ -89,8 +120,13 @@ function AppleCredits({
           void settled
             .current()
             .then(() => {
-              if (!stopped)
+              if (!stopped) {
                 window.dispatchEvent(new Event("docked-app-resume"));
+                if (wasPaused)
+                  setMessage(
+                    "App Store purchase checked. Your wallet is up to date.",
+                  );
+              }
             })
             .catch(() => {
               if (!stopped)
@@ -167,31 +203,55 @@ function AppleCredits({
         )
       : null;
   async function run(item?: Item) {
-    if (running.current) return;
+    if (running.current || (item && (!loaded || paused.current))) return;
     running.current = true;
     setBusy(true);
-    setMessage(item ? "Opening the App Store to confirm your purchase…" : "Checking your purchases…");
+    setChecked(false);
+    setMessage(
+      item
+        ? "Opening the App Store to confirm your purchase…"
+        : "Checking your purchases…",
+    );
     try {
       if (item) {
-        const result = await purchaseDisplayedAppleOffer(apple, session!, item);
+        const result = await purchaseDisplayedAppleOffer(
+          apple,
+          session!,
+          item,
+          () => {
+            if (!active.current) throw Error("Your purchase session changed.");
+            holdCheckout(session!, true);
+          },
+        );
+        if (result.state === "verified" || result.state === "cancelled")
+          holdCheckout(session!, false);
         if (active.current)
           setMessage(
             result.state === "verified"
               ? "Purchase verified. Check your wallet for the updated balance."
-              : result.state === "pending"
-                ? "Approval pending. No credits have been added."
-                : "Purchase cancelled.",
+              : result.state === "cancelled"
+                ? "Purchase cancelled."
+                : pendingMessage,
           );
       } else {
-        await apple.reconcile();
+        const result = await apple.reconcile();
         await settled.current();
-        if (active.current)
-          setMessage("Available unfinished purchases checked.");
+        if (active.current) {
+          // Ask to Buy can be pending even when StoreKit has no unfinished transaction.
+          setChecked(paused.current && result.checked);
+          setMessage(
+            paused.current
+              ? pendingMessage
+              : "Available unfinished purchases checked.",
+          );
+        }
       }
-    } catch {
+    } catch (error) {
       if (active.current)
         setMessage(
-          "Verification is pending or unavailable. Check purchases before trying another purchase.",
+          item && !paused.current && error instanceof Error
+            ? error.message
+            : "Verification is pending or unavailable. Check purchases before trying another purchase.",
         );
     } finally {
       running.current = false;
@@ -234,10 +294,13 @@ function AppleCredits({
           <button
             key={item.id}
             className="pack-control primary"
-            disabled={busy}
+            disabled={busy || !loaded || needsCheck}
             onClick={() => void run(item)}
           >
-            <span>{item.credits.toLocaleString("en-AU")}{" "}{sandbox ? "test credits" : "Docked Credits"}</span>{" "}
+            <span>
+              {item.credits.toLocaleString("en-AU")}{" "}
+              {sandbox ? "test credits" : "Docked Credits"}
+            </span>{" "}
             <strong>{item.price}</strong>
             {plan?.amounts[0] === item.credits
               ? " · Suggested for your pack"
@@ -250,6 +313,23 @@ function AppleCredits({
         Check purchases
       </button>
       {message && <p role="status">{message}</p>}
+      {needsCheck && checked && (
+        <div>
+          <p>
+            If Apple cancelled or declined the earlier purchase, you can return
+            to the credit options.
+          </p>
+          <button
+            disabled={busy}
+            onClick={() => {
+              holdCheckout(session, false);
+              setMessage("Credit options are available again.");
+            }}
+          >
+            Apple cancelled or declined my purchase
+          </button>
+        </div>
+      )}
     </section>
   );
 }
