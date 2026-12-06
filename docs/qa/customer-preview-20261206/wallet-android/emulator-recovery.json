@@ -1,0 +1,24 @@
+{
+  "device": "Disposable Android API 36 Google APIs x86_64 AVD",
+  "installedApp": "au.com.docked.app.preview",
+  "financialEnvironment": "Loopback preview. No Play account or licensed store.",
+  "supervisedExits": [
+    {
+      "finishedUtc": "2026-12-06T02:52:08.306Z",
+      "renderer": "SwiftShader",
+      "windowsExitCode": 3221225477,
+      "windowsStatus": "0xC0000005",
+      "lastHostFreeMemoryMiB": 1291,
+      "lastVerified": "The signed-in Android WebView rendered the owned Sydney Icon Isaac Heeney 1/1 in My Cards."
+    },
+    {
+      "finishedUtc": "2026-12-06T02:59:25.620Z",
+      "requestedRenderer": "ANGLE D3D11",
+      "effectiveRenderer": "SwiftShader",
+      "windowsExitCode": 3221225477,
+      "windowsStatus": "0xC0000005",
+      "lastHostFreeMemoryMiB": 889,
+      "lastVerified": "Android reported the local preview MainActivity in the foreground and published its WebView inspection socket. The wallet document had not been confirmed."
+    }
+  ]
+}

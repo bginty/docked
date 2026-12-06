@@ -1,0 +1,19 @@
+{
+  "apkSha256": "fa4e5bc3f6ac233d41f14001b7ea1b4b1893ef22475d4042add74898a6984f2d",
+  "sizeBytes": 14463162,
+  "applicationId": "au.com.docked.app.preview",
+  "nativeWebViewOrigin": "http://localhost:3000/app",
+  "mixedContent": false,
+  "variant": "local debug",
+  "webViewInspection": true,
+  "webAssets": [
+    "index.html",
+    "offline.html",
+    "shell.css"
+  ],
+  "nativeCommercialProducts": [],
+  "nativeTestProducts": [],
+  "nativeSourcesCompared": 4,
+  "nativeSourcesMatchCustomerCheckout": true,
+  "sdkApi": 36
+}

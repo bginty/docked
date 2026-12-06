@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-06T03:03:47.183Z",
+  "adbDevice": "disposable DockedCustomerQA36",
+  "browser": "com.android.chrome",
+  "origin": "http://localhost:3000",
+  "stages": [
+    "Attached to the Android Chrome browser",
+    "Normal local login form hydrated",
+    "Member authenticated through the login screen and reached social"
+  ]
+}

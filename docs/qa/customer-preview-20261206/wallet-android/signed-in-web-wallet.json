@@ -1,0 +1,39 @@
+{
+  "checkedAt": "2026-12-06T02:27:50.410Z",
+  "surface": "mobile-sized desktop Edge, unmocked Next routes",
+  "role": "disposable card-holder",
+  "entry": "Profile Add Credits",
+  "route": "/fantasy/test-wallet#add-credits",
+  "balance": "Docked Credits\n0 available to spend",
+  "history": "Transaction history\n\nNo credit activity yet.",
+  "layout": {
+    "width": 390,
+    "scrollWidth": 390
+  },
+  "offers": 0,
+  "playLink": "https://play.google.com/store/apps/details?id=docked.fantasy&gl=AU",
+  "appleLink": "https://apps.apple.com/au/app/docked-fantasy/id6838915065",
+  "timingMsFromProfileTapToBalance": 12119,
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/api/auth",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspace-wallet",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspace-wallet",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/store/google/commercial?view=wallet-activity",
+      "status": 200
+    }
+  ]
+}

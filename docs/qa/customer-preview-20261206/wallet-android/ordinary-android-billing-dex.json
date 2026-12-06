@@ -1,0 +1,33 @@
+{
+  "variant": "storeCommercialCandidate",
+  "gradleTask": ":app:dexBuilderStoreCommercialCandidate",
+  "offline": true,
+  "signed": false,
+  "installed": false,
+  "products": [
+    "docked_credits_4900_v1",
+    "docked_credits_9900_v1",
+    "docked_credits_700_v1",
+    "docked_credits_1900_v1"
+  ],
+  "contains250": false,
+  "contains500": false,
+  "artifacts": [
+    {
+      "name": "BuildConfig.class",
+      "sha256": "dadc06e02e9b05ae7c177229357b7112b7845d65f5c64f884bf676db6792b7e5"
+    },
+    {
+      "name": "DockedBillingPlugin.class",
+      "sha256": "520975cc867fcfb3787d4f2b852f5d30f1a6e7cd5550c0158a8ceb5110905035"
+    },
+    {
+      "name": "BuildConfig.dex",
+      "sha256": "160cee2c8487fd6eb0fa2d1b4e25c47a6e0a18c3d7bf7d7fcc3e87cd170d469f"
+    },
+    {
+      "name": "DockedBillingPlugin.dex",
+      "sha256": "84ab95610fd05543ac02a3737c946a4ac97a93679fa0e0f48114d68adfc1812d"
+    }
+  ]
+}

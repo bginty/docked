@@ -1,0 +1,45 @@
+{
+  "recordedAt": "2026-12-06T03:13:53.920Z",
+  "surface": "installed local DOCKED debug APK Android WebView",
+  "entry": "Direct wallet route",
+  "route": "/fantasy/test-wallet",
+  "balance": "Docked Credits\n0 available to spend",
+  "history": "Transaction history\n\nNo credit activity yet.",
+  "purchaseSection": "Add Docked Credits\n\nGoogle Play purchases are unavailable for this session.\n\nRefresh store prices",
+  "offers": 0,
+  "screen": {
+    "width": 360,
+    "height": 686,
+    "scrollWidth": 360
+  },
+  "userAgent": "Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BP22.250325.006; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36",
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/app-session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/public-gameplay"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspace-wallet"
+    },
+    {
+      "method": "GET",
+      "path": "/api/store/google/commercial"
+    }
+  ],
+  "billing": {
+    "enabled": false,
+    "environment": "test",
+    "products": []
+  },
+  "nonPurchaseRecovery": {
+    "systemHomeObserved": true,
+    "foregroundWallet": true,
+    "foregroundBalance": "Docked Credits\n0 available to spend",
+    "storeMutations": 0
+  }
+}
