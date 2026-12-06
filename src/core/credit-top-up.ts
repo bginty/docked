@@ -1,5 +1,10 @@
 import { commercialPackOffers } from "./paid-pack-catalogue";
 
+// Store offers have already been checked for AUD. Keep the store's digits and separators.
+export function displayAudStorePrice(price: string) {
+  return price.replace(/AU?\$/, "$");
+}
+
 export function selectedCreditPack(key?: string) {
   return commercialPackOffers.find((p) => p.type + "-" + p.cards === key);
 }

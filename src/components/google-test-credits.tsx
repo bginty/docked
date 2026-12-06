@@ -1,6 +1,6 @@
 "use client";
 import { sportDisplayText } from "@/core/customer-sports";
-import { creditTopUpPlan, selectedCreditPack } from "@/core/credit-top-up";
+import { creditTopUpPlan, displayAudStorePrice, selectedCreditPack } from "@/core/credit-top-up";
 import originalOffers from "../../config/store-credit-package-drafts.json";
 import { purchaseTiming } from "@/core/purchase-performance";
 import {
@@ -387,6 +387,7 @@ function GoogleCredits({
         {mode === "test" ? "Google Play test purchases" : "Add Docked Credits"}
       </h2>
       <p>
+        Prices in AUD.{" "}
         {mode === "test"
           ? "Authorised license testing only. Continue only when Google shows a test payment method and confirms you will not be charged."
           : "Google Play confirms the price before you pay. Top-up credits are for in-app spending only."}
@@ -401,7 +402,7 @@ function GoogleCredits({
               {plan.amounts
                 .map(
                   (n) =>
-                    items.find((item) => item.credits === n)!.offers[0].price,
+                    displayAudStorePrice(items.find((item) => item.credits === n)!.offers[0].price),
                 )
                 .join(" + ")}
               {plan.amounts.length > 1 &&
@@ -425,7 +426,7 @@ function GoogleCredits({
               onClick={() => void buy(item)}
             >
               <span>{item.credits.toLocaleString("en-AU")}{" "}{mode === "test" ? "test credits" : "Docked Credits"}</span>{" "}
-              <strong>{item.offers[0].price}</strong>
+              <strong>{displayAudStorePrice(item.offers[0].price)}</strong>
               {plan?.amounts[0] === item.credits
                 ? " · Suggested for your pack"
                 : ""}

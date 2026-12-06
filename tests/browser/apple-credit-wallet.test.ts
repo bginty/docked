@@ -130,7 +130,7 @@ async function wallet(
   });
   await page.goto("https://apple-wallet.test/fantasy/test-wallet");
   const buy = page.getByRole("button", {
-    name: /^700 Docked Credits A\$7\.00$/,
+    name: /^700 Docked Credits \$7\.00$/,
   });
   await expect(buy).toBeEnabled();
   await buy.evaluate((element: HTMLButtonElement) => {

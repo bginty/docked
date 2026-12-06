@@ -160,14 +160,12 @@ for (const width of [320, 390, 1280]) {
     for (const p of products)
       await expect(
         page.getByRole("button", {
-          name: new RegExp(
-            p.credits.toLocaleString("en-AU") +
-              ".*A\\$" +
-              p.credits / 100 +
-              "\\.00",
-          ),
+          name: `${p.credits.toLocaleString("en-AU")} Docked Credits $${(p.audCents / 100).toFixed(2)}`,
+          exact: true,
         }),
       ).toBeEnabled();
+    await expect(page.getByText(/Prices in AUD/)).toBeVisible();
+    await expect(page.locator(".credit-options strong")).toHaveText(["$7.00", "$19.00", "$49.00", "$99.00"]);
     await expect(page.getByText(/25,000 Docked Credits/)).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -188,7 +186,7 @@ test("one Google checkout waits for settlement and refreshes balance and history
   page,
 }) => {
   const flow = await walletFixture(page);
-  const buy = page.getByRole("button", { name: /700 Docked Credits.*A\$7.00/ });
+  const buy = page.getByRole("button", { name: /700 Docked Credits \$7.00/ });
   await buy.evaluate((button: HTMLButtonElement) => {
     button.click();
     button.click();
@@ -215,14 +213,14 @@ test("a pending payment keeps checkout paused while the member checks its status
 }) => {
   const flow = await walletFixture(page, { pending: true });
   await page
-    .getByRole("button", { name: /700 Docked Credits.*A\$7.00/ })
+    .getByRole("button", { name: /700 Docked Credits \$7.00/ })
     .click();
   flow.release();
   await expect(
     page.getByText("Payment is pending. Check purchases for an update."),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /700 Docked Credits.*A\$7.00/ }),
+    page.getByRole("button", { name: /700 Docked Credits \$7.00/ }),
   ).toBeDisabled();
   await expect(
     page.getByRole("button", { name: "Check purchases", exact: true }),
@@ -233,12 +231,12 @@ test("a pending payment keeps checkout paused while the member checks its status
   expect(flow.launches()).toBe(1);
 });
 
-test("a fixture-approved A$250 package shows its exact price and credits the verified amount", async ({
+test("a fixture-approved $250 AUD package shows its exact price and credits the verified amount", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const flow = await walletFixture(page, { candidate: true });
-  const offer = page.getByRole("button", { name: /25,000 Docked Credits.*A\$250.00/ });
+  const offer = page.getByRole("button", { name: /25,000 Docked Credits \$250.00/ });
   await expect(offer).toBeEnabled();
   if (process.env.DOCKED_WALLET_SCREENSHOTS) {
     mkdirSync(process.env.DOCKED_WALLET_SCREENSHOTS, { recursive: true });

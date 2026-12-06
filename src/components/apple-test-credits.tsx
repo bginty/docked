@@ -1,7 +1,7 @@
 "use client";
 import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { useEffect, useRef, useState } from "react";
-import { quotedCreditTopUpPlan } from "@/core/credit-top-up";
+import { displayAudStorePrice, quotedCreditTopUpPlan } from "@/core/credit-top-up";
 import {
   appleStoreBilling as apple,
   purchaseDisplayedAppleOffer,
@@ -270,6 +270,7 @@ function AppleCredits({
         </p>
       )}
       <p>
+        Prices in AUD.{" "}
         {sandbox
           ? "These are test credits in an isolated wallet. Continue only when Apple identifies a sandbox purchase."
           : "The App Store confirms the price before you pay. Top-up credits are for in-app spending only."}
@@ -281,7 +282,7 @@ function AppleCredits({
           {plan.amounts.length
             ? "Lowest available outlay: " +
               plan.amounts
-                .map((n) => items.find((item) => item.credits === n)!.price)
+                .map((n) => displayAudStorePrice(items.find((item) => item.credits === n)!.price))
                 .join(" + ") +
               "."
             : "Your balance covers this pack."}{" "}
@@ -301,7 +302,7 @@ function AppleCredits({
               {item.credits.toLocaleString("en-AU")}{" "}
               {sandbox ? "test credits" : "Docked Credits"}
             </span>{" "}
-            <strong>{item.price}</strong>
+            <strong>{displayAudStorePrice(item.price)}</strong>
             {plan?.amounts[0] === item.credits
               ? " · Suggested for your pack"
               : ""}
