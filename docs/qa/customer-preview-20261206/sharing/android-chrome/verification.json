@@ -1,0 +1,64 @@
+{
+  "commit": "644212f934e6ca1cfc466964812d10c5aebccec6",
+  "package": "com.android.chrome",
+  "systemApi": "36",
+  "browser": "133.0.6943.137",
+  "screen": {
+    "width": 360,
+    "height": 630,
+    "documentWidth": 360
+  },
+  "adbReverseMappings": [
+    "tcp:3000 → tcp:3464",
+    "tcp:55631 → tcp:55631"
+  ],
+  "androidActivityTransition": {
+    "background": "com.google.android.apps.nexuslauncher",
+    "foreground": "com.android.chrome",
+    "restoredBy": "Android launcher activity",
+    "originalTaskSeenAfterReturn": false,
+    "originalChromeTask": 9,
+    "newChromeTask": 13,
+    "newInitialActivity": "Chrome FirstRunActivity"
+  },
+  "reopenedTabs": [
+    {
+      "origin": "null",
+      "path": "blank",
+      "hasPending": false
+    }
+  ],
+  "originalPendingTabRestored": false,
+  "ownerSessionOnReturn": true,
+  "pendingDraftRecovered": false,
+  "steps": [
+    "Attached to final signed-in Android Chrome preview",
+    "Opened an existing persisted Footy post in Android Chrome before creating another",
+    "Authenticated cardholder opened My Cards and viewed owned Heeney",
+    "Two eligible rooms, Main and Footy",
+    "Main Lounge composer offers explicit Post card",
+    "Original Chrome task and tab were absent on return; the signed-in owner reselected the same card from My Cards",
+    "Confirmed exact owned draft and zero matching Main posts before deliberate send",
+    "Opened posted Sydney Icon card from the conversation"
+  ],
+  "routePaths": [
+    "/fantasy/social"
+  ],
+  "sendRequests": 1,
+  "sendStatus": 200,
+  "automaticSends": 0,
+  "mainMessageDelta": 1,
+  "message": {
+    "channel": "main",
+    "name": "Isaac Heeney",
+    "team": "Sydney",
+    "rarity": "ICON",
+    "serial": "1",
+    "artwork": "afl-owner-2026-10-24-v1",
+    "copy_matches": true,
+    "author_owns_card": true
+  },
+  "pageErrors": [],
+  "capture": "04-posted.png is the raw Android device screenshot of the matching card in Main. The guest system Digital Wellbeing dialog obscured the earlier screencaps, which were omitted.",
+  "input": "Browser touch events sent to the actual Android Chrome renderer via DevTools. The guest system dialog covered earlier raw device frames."
+}

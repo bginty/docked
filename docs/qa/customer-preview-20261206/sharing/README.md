@@ -44,3 +44,11 @@ On the final candidate, the cardholder selected Footy and left a card ready to p
 The same card stayed selected. There were zero send requests before the return. One explicit Post card tap returned HTTP 200 and added one matching Icon message in Footy. The database row matched the selected copy and its owner. The new message rendered Sydney artwork and remained visible after reload. Both event streams returned HTTP 200.
 
 [Before switching tabs](lifecycle/01-before-background.png) · [After foregrounding](lifecycle/02-after-foreground.png) · [Posted after return](lifecycle/03-posted-after-return.png) · [Lifecycle and database evidence](lifecycle/verification.json)
+
+## Android Chrome
+
+The actual Android Chrome browser on API 36 opened an existing Footy post and its Isaac Heeney viewer. From My Cards, the owner selected the Sydney Icon, opened Share, selected Main and reached the explicit Post card control. Chrome used a 360 × 630 CSS-pixel viewport.
+
+Android Home brought the Nexus launcher forward. The original Chrome task (9) was absent when Chrome returned. The standard launcher started a new Chrome task (13), and the debugging browser reattached with a single blank tab. The authenticated session persisted. The pending card was absent in the new tab, and the owner reselected it from My Cards. The test confirmed that Main still contained zero messages for this copy before tapping Post card.
+
+One HTTP 200 send created one Main message with the selected copy, its actual owner, serial 1/1 and the approved Sydney guernsey artwork. The owner opened that message’s full card viewer. The final raw device screenshot shows the card in Main. The guest’s Digital Wellbeing dialog obscured earlier device screenshots, so only the clear post screenshot is included here. [Main Lounge on Android Chrome](android-chrome/04-posted.png) · [Android Chrome results](android-chrome/verification.json)
