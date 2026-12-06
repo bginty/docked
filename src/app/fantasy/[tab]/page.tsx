@@ -1,4 +1,3 @@
-import { LogoutControls } from "@/components/account-navigation";
 import { FantasyLoadError } from "@/components/fantasy-load-error";
 import { memberAccessFailure } from "@/core/member-access-recovery";
 import { StartupReady } from "@/components/startup-loading";
@@ -146,7 +145,6 @@ export default async function FantasyPage({
       const social = await boundedRead(ownProfileIdentity()).catch(() => ({}));
       return (
         <AppShell authenticated customerView={ownerProfile}>
-          <LogoutControls allDevices />
           <ProfileOverview
             data={{
               user_id: who.user.id,

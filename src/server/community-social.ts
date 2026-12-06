@@ -394,6 +394,7 @@ export async function ownProfileIdentity() {
     {
       avatarUrl: null as string | null,
       displayName: undefined as string | undefined,
+      handle: undefined as string | undefined,
     },
     async (c) => {
       const profile = c.profileId
@@ -402,6 +403,7 @@ export async function ownProfileIdentity() {
       return {
         avatarUrl: profile?.avatarUrl ?? null,
         displayName: profile?.displayName,
+        handle: profile?.handle,
       };
     },
   );

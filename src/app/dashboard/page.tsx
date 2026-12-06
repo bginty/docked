@@ -2,7 +2,6 @@ import { LogoutControls } from "@/components/account-navigation";
 import Link from "next/link";
 import { identity } from "@/server/auth";
 import { config } from "@/server/config";
-import { ApiForm, Field } from "@/components/forms";
 import { AppShell } from "@/components/app-shell";
 import { AppHeading, AccessGate } from "@/components/community-basics";
 export const dynamic = "force-dynamic";
@@ -16,38 +15,46 @@ export default async function Dashboard() {
   return (
     <AppShell authenticated={!!who}>
       <div className="app-settings">
-        <AppHeading eyebrow="YOUR ACCOUNT" title="Settings & privacy" />
+        <AppHeading eyebrow="PROFILE" title="Account settings" />
         {!who ? (
           <AccessGate configured={settings.database && settings.auth} />
         ) : (
           <>
-            <nav className="tab-nav" aria-label="Account settings">
-              <Link href="/fantasy/profile">My profile</Link>
-              <Link href="/profile#edit">Community profile</Link>
-              <Link href="/app/onboarding?edit=preferences">
-                Sports & preferences
-              </Link>
-              <Link href="/notifications">Notifications</Link>
-              <Link href="/mfa">MFA settings</Link>
-              <Link href="/api/member">Export account data</Link>
-              <Link href="/contact">Help & support</Link>
-            </nav>
-            <section className="app-panel">
-              <h2>Account controls</h2>
-              <p>
-                Deletion revokes access and sessions. Minimal ownership, consent
-                and audit evidence is retained under the reviewed privacy
-                policy. Download your export first.
-              </p>
-              <ApiForm
-                endpoint="/api/member"
-                action="delete"
-                submit="Delete my account"
+            <section className="app-panel" id="preferences">
+              <h2>Profile and preferences</h2>
+              <nav
+                className="member-settings-links"
+                aria-label="Profile and preferences"
               >
-                <Field label="Type DELETE to confirm" name="confirm" required />
-              </ApiForm>
-              <LogoutControls allDevices />
+                <Link href="/fantasy/profile">My profile</Link>
+                <Link href="/profile#edit">Edit community profile</Link>
+                <Link href="/app/onboarding?edit=preferences">
+                  Sports preferences
+                </Link>
+                <Link href="/fantasy/social?settings=alerts">
+                  Notification preferences
+                </Link>
+                <Link href="/notifications">Notification inbox</Link>
+              </nav>
             </section>
+            <section className="app-panel" id="account-controls">
+              <h2>Security and privacy</h2>
+              <nav
+                className="member-settings-links"
+                aria-label="Security and privacy"
+              >
+                <Link href="/mfa">Multi-factor authentication</Link>
+                <a href="/api/member" download>
+                  Export account data
+                </a>
+                <Link href="/privacy">Privacy and legal</Link>
+                <Link href="/dashboard/delete">Delete account</Link>
+              </nav>
+            </section>
+            <p>
+              <Link href="/help">Help &amp; Support</Link>
+            </p>
+            <LogoutControls allDevices />
           </>
         )}
       </div>

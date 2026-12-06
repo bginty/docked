@@ -12,6 +12,8 @@ import type { FantasyState } from "@/core/fantasy";
 import type { PrivateAccountSummary } from "@/core/profile-overview";
 import { RarityCounts } from "./rarity-counts";
 import { useSport } from "./sport-context";
+import { LogoutControls } from "./account-navigation";
+import { useWorkspaceWallet } from "./use-workspace-wallet";
 import { MemberAvatar } from "./member-avatar";
 import { useEnvironmentPresentation } from "./environment-context";
 export function ProfileOverview({
@@ -24,15 +26,18 @@ export function ProfileOverview({
 }) {
   const { sport } = useSport();
   const { commercialSurface, publicCustomer } = useEnvironmentPresentation();
+  const wallet = useWorkspaceWallet(
+    data.user_id,
+    commercialSurface || publicCustomer,
+  );
   const displayName =
-    data.team_name ||
     account?.displayName ||
+    data.team_name ||
     data.members.find((m) => m.id === data.user_id)?.name ||
     "Your profile";
   const [record, setRecord] = useState<CollectionRecord | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
-  const [copyStatus, setCopyStatus] = useState("");
   const summary =
     record?.member === data.user_id && record.sport === sport ? record : null;
   useEffect(() => {
@@ -90,20 +95,61 @@ export function ProfileOverview({
         />
         <div>
           <h1>{displayName}</h1>
+          {account?.handle && <p>@{account.handle}</p>}
+          {data.team_name && data.team_name !== displayName && (
+            <p>{data.team_name}</p>
+          )}
           <p>Your profile · {sportDisplayName(sport)}</p>
         </div>
         <div className="profile-header-actions">
           <Link className="pack-control secondary" href="/profile?tab=about">
             Edit profile
           </Link>
-          <Link className="pack-control primary" href={packShopHref(sport)}>
+          <Link className="pack-control secondary" href={packShopHref(sport)}>
             Packs
-          </Link>
-          <Link className="pack-control secondary" href="/fantasy/test-wallet">
-            {commercialSurface || publicCustomer ? "Wallet" : "Test Wallet"}
           </Link>
         </div>
       </header>
+      <section
+        className="fantasy-panel profile-wallet"
+        aria-labelledby="profile-wallet-title"
+      >
+        <h2 id="profile-wallet-title">
+          {commercialSurface || publicCustomer
+            ? "DOCKED Credits"
+            : "Test wallet"}
+        </h2>
+        {(commercialSurface || publicCustomer) && (
+          <p aria-live="polite">
+            {wallet.value ? (
+              <>
+                <strong>{wallet.value.balance.toLocaleString("en-AU")}</strong>{" "}
+                available to spend
+              </>
+            ) : (
+              wallet.status || "Balance unavailable"
+            )}
+            {wallet.value && wallet.status && <small> · {wallet.status}</small>}
+          </p>
+        )}
+        <div className="actions">
+          <Link
+            className="pack-control primary"
+            href={
+              commercialSurface
+                ? "/fantasy/test-wallet#add-credits"
+                : "/fantasy/test-wallet"
+            }
+          >
+            {commercialSurface ? "Add Credits" : "Open wallet"}
+          </Link>
+          {commercialSurface && (
+            <Link href="/fantasy/test-wallet#credit-history">
+              Transaction history
+            </Link>
+          )}
+        </div>
+      </section>
       <section className="fantasy-panel">
         <h2>Collection & record</h2>
         <SportNavigation />
@@ -135,7 +181,7 @@ export function ProfileOverview({
         )}
         <div className="actions">
           <NavigationShortcut compact href={`/fantasy/cards?sport=${sport}`}>
-            View Collection
+            My Collection
           </NavigationShortcut>
           <NavigationShortcut
             compact
@@ -167,21 +213,37 @@ export function ProfileOverview({
                   : "Status unavailable"}
             </dd>
           </dl>
-          <NavigationShortcut compact icon="settings" href="/dashboard">
-            Manage Account
+          <NavigationShortcut compact href="/profile/identity-verification">
+            Identity verification
           </NavigationShortcut>
         </section>
         <section className="fantasy-panel">
-          <h2>Account shortcuts</h2>
-          <nav className="profile-shortcuts" aria-label="Account shortcuts">
+          <h2>Settings</h2>
+          <nav className="profile-shortcuts" aria-label="Profile settings">
+            <NavigationShortcut compact icon="settings" href="/dashboard">
+              Account settings
+            </NavigationShortcut>
+            <NavigationShortcut compact icon="shield" href="/mfa">
+              Security
+            </NavigationShortcut>
+            <NavigationShortcut
+              compact
+              icon="bell"
+              href="/fantasy/social?settings=alerts"
+            >
+              Notification preferences
+            </NavigationShortcut>
+            <NavigationShortcut compact icon="info" href="/help">
+              Help &amp; Support
+            </NavigationShortcut>
+            <NavigationShortcut compact icon="shield" href="/privacy">
+              Privacy and legal
+            </NavigationShortcut>
             <NavigationShortcut compact icon="feed" href="/profile/withdrawals">
               Withdrawals
             </NavigationShortcut>
-            <NavigationShortcut compact icon="settings" href="/dashboard">
-              Settings & Privacy
-            </NavigationShortcut>
             <NavigationShortcut compact icon="profile" href="/profile">
-              Social Profile
+              Social profile
             </NavigationShortcut>
             <span id="profile-install-slot" />
             {account?.staffRole && (
@@ -200,42 +262,7 @@ export function ProfileOverview({
           </nav>
         </section>
       </div>
-      <section className="fantasy-panel profile-support">
-        <NavigationShortcut compact href="/profile/identity-verification">
-          Identity verification
-        </NavigationShortcut>
-        <h2>Support & feedback</h2>
-        <p>
-          Have a question, spotted an issue or have an idea for Docked? We’d
-          love to hear from you.
-        </p>
-        <p>support@docked.com.au</p>
-        <div className="actions">
-          <NavigationShortcut compact href="mailto:support@docked.com.au">
-            Email support
-          </NavigationShortcut>
-          <button
-            type="button"
-            className="pack-control secondary"
-            onClick={async () => {
-              setCopyStatus("");
-              try {
-                await navigator.clipboard.writeText("support@docked.com.au");
-                setCopyStatus("Email address copied.");
-              } catch {
-                setCopyStatus(
-                  "Could not copy. Select and copy support@docked.com.au above.",
-                );
-              }
-            }}
-          >
-            Copy email
-          </button>
-        </div>
-        <p role="status" aria-live="polite">
-          {copyStatus}
-        </p>
-      </section>
+      <LogoutControls />
     </div>
   );
 }

@@ -3,6 +3,7 @@ export type PrivateAccountSummary = {
   emailVerified: boolean | null;
   avatarUrl?: string | null;
   displayName?: string;
+  handle?: string;
   staffRole?: string;
 };
 export type CollectionRecord = {

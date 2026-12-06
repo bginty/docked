@@ -572,3 +572,11 @@
 .member-help .app-panel a:not(.pack-control) { color: #a8ddff; }
 .member-help .app-panel h2 { color: #fff; }
 .member-help .app-panel p { color: #e0e8f6; }
+
+.app-settings { overflow-wrap: anywhere; }
+.app-settings .app-panel { margin-block: 1rem; }
+.member-settings-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .4rem 1rem; }
+.member-settings-links a { display: flex; align-items: center; min-height: 44px; color: #a8ddff; }
+.profile-wallet .actions { flex-wrap: wrap; gap: .75rem 1rem; align-items: center; }
+.profile-wallet .actions a { display: inline-flex; align-items: center; min-height: 44px; }
+.profile-wallet strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }

@@ -14,12 +14,12 @@ export default function AccountDeletionInformation() {
       <h1>Delete your account</h1>
       <p>
         You can request deletion from the web without installing the app. Sign
-        in, open Account settings, and use Account controls. Type DELETE to
+        in, open Account settings, and select Delete account. Type DELETE to
         confirm.
       </p>
       <div className="actions">
-        <Link className="button" href="/dashboard#account-controls">
-          Open account controls
+        <Link className="button" href="/dashboard/delete">
+          Open deletion confirmation
         </Link>
         <Link className="button ghost" href="/login">
           Sign in
