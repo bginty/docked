@@ -255,6 +255,9 @@
 @container prize-board (min-width: 51.25rem) {
   .round-prizes-formats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@container prize-board (max-width: 20rem) {
+  .round-prizes-placement:first-child .round-prizes-bundle strong { font-size: clamp(1.15rem, 1rem + .8cqi, 1.5rem); }
+}
 @container prize-board (max-width: 14rem) {
   .round-prizes-placement { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
   .round-prizes-placement dt { justify-self: start; padding-inline: .45rem; }
