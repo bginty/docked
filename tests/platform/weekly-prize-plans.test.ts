@@ -52,7 +52,7 @@ test("each 2027 opening round has five individual places in each format and its 
   assert.deepEqual(openingRoundPrizes("nfl", 2027, 1), []);
   assert.deepEqual([totalAud, premium, standard], [13500, 40, 40]);
 });
-test("weekly pack quantities and cash prizes apply per place and sport in 2027", () => {
+test("weekly packs and cash prizes and the season podium apply per sport in 2027", () => {
   for (const sport of ["afl", "nrl"] as const) {
     for (const period of ["weekly", "season"] as const) {
       const groups = prizesForPeriod(sport, 2027, period);
@@ -63,7 +63,10 @@ test("weekly pack quantities and cash prizes apply per place and sport in 2027",
               ["All Star", "Premium", 9, [[1, 1, 750, 5], [2, 2, 300, 2], [3, 5, 0, 1]]],
               ["Traditional", "Standard", 9, [[1, 1, 250, 5], [2, 2, 0, 5], [3, 5, 0, 3]]],
             ]
-          : [["All Star", "Premium", 9, [[1, 1, 5000, 0]]], ["Traditional", "Standard", 9, [[1, 1, 1500, 0]]]],
+          : [
+              ["All Star", "Premium", 9, [[1, 1, 5000, 0], [2, 2, 750, 0], [3, 3, 500, 0]]],
+              ["Traditional", "Standard", 9, [[1, 1, 1500, 0], [2, 2, 250, 0], [3, 3, 150, 0]]],
+            ],
       );
       assert.deepEqual(prizesForPeriod(sport, 2026, period), []);
       assert.deepEqual(prizesForPeriod("nfl", 2027, period), []);

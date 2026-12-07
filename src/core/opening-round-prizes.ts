@@ -29,7 +29,11 @@ const schedule: readonly (Omit<FormatPrizes, "placements"> &
       { first: 2, last: 2, aud: 300, packs: 2 },
       { first: 3, last: 5, aud: 0, packs: 1 },
     ],
-    season: [{ first: 1, last: 1, aud: 5000, packs: 0 }],
+    season: [
+      { first: 1, last: 1, aud: 5000, packs: 0 },
+      { first: 2, last: 2, aud: 750, packs: 0 },
+      { first: 3, last: 3, aud: 500, packs: 0 },
+    ],
   },
   {
     format: "Traditional",
@@ -45,7 +49,11 @@ const schedule: readonly (Omit<FormatPrizes, "placements"> &
       { first: 2, last: 2, aud: 0, packs: 5 },
       { first: 3, last: 5, aud: 0, packs: 3 },
     ],
-    season: [{ first: 1, last: 1, aud: 1500, packs: 0 }],
+    season: [
+      { first: 1, last: 1, aud: 1500, packs: 0 },
+      { first: 2, last: 2, aud: 250, packs: 0 },
+      { first: 3, last: 3, aud: 150, packs: 0 },
+    ],
   },
 ];
 
