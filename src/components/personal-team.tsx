@@ -287,6 +287,7 @@ export function TeamEditor({ sport, mode, week, initialSlot, onInitialSlotOpened
           . Remove each shared copy from one team and save.
         </p>
       )}
+      {week !== undefined && <p>Empty positions score zero. You can edit your team until the first kickoff.</p>}
       <div className="team-actions">
         <button
           disabled={
@@ -319,16 +320,17 @@ export function TeamEditor({ sport, mode, week, initialSlot, onInitialSlotOpened
           Clear team
         </button>
         <button
+          type="button"
           className="team-save"
-          disabled={!!check.errors.length || !!occupiedCopies.length || (week !== undefined && picks.length > 0 && picks.length !== configuration.slots.length)}
+          disabled={!!check.errors.length || !!occupiedCopies.length}
           onClick={() => void save()}
         >
-          {week === undefined ? "Save team" : picks.length ? `Save Round ${week} team` : "Save empty team"}
+          {saving ? "Saving…" : week === undefined ? "Save team" : picks.length ? `Save Round ${week} team` : "Save empty team"}
         </button>
       </div>
-      <p>{week === undefined ? "Your team stays private. You can save it with empty positions." : "Fill all seven positions to enter. Your team locks at the first kickoff."}</p>
-      <button onClick={refresh}>Reload saved team</button>
       <p role="status">{message}</p>
+      {week === undefined && <p>Your team stays private. You can save it with empty positions.</p>}
+      <button onClick={refresh}>Reload saved team</button>
     </fieldset>
   );
 }

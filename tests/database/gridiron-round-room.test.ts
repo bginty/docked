@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { randomUUID } from "node:crypto";
+import config from "../../config/nfl-seven-v1.json";
 import { gridironTestDb } from "../fixtures/gridiron-round-database";
 import type { GridironBoard } from "../../src/core/gridiron-rounds";
 
@@ -76,8 +78,9 @@ test("saved round teams lock and preserve historical scores, privacy and indepen
     await db.exec(
       "insert into public_gameplay.gridiron_weeks values(2026,14,now()-interval '1 hour',now()+interval '1 day',true,false)",
     );
-    await assert.rejects(save(14, 1), /Seven positions required/);
     await save(14, 1, "[]");
+    assert.deepEqual((await board(14)).players, []);
+    await save(14, 2);
     assert.equal((await board(13)).players?.length, 1);
     assert.equal(
       (await board(14)).seasonRows?.find((x) => x.mine)?.points,
@@ -89,15 +92,11 @@ test("saved round teams lock and preserve historical scores, privacy and indepen
       "update public_gameplay.gridiron_weeks set locks_at=now()-interval '10 minutes' where week=14",
     );
     await db.query(
-      "update public_gameplay.gridiron_entries e set slots=(select slots from public_gameplay.gridiron_entries where member=$1 and week=13) where member=$1 and week=14",
-      [u],
-    );
-    await db.query(
       "insert into commercial_billing.ownership_events(card,to_member,created_at) values($1,$2,now()-interval '40 minutes'),($1,$3,now()-interval '15 minutes'),($1,$2,now())",
       [card, u, v],
     );
     assert.deepEqual((await board(14)).players, []);
-    await assert.rejects(save(14, 2), /Round locked/);
+    await assert.rejects(save(14, 3), /Round locked/);
     await db.query(
       "insert into nfl_roster.current_evidence values($1,'gsis1',true)",
       [player],
@@ -177,6 +176,54 @@ test("saved round teams lock and preserve historical scores, privacy and indepen
     assert.equal(await detail(), null);
     await db.exec("reset role; set role authenticated");
     await assert.rejects(detail(), /permission denied/);
+  } finally {
+    await db.close();
+  }
+});
+
+test("a six-player entry with an empty QB scores in round and season standings in both formats", async () => {
+  const db = await gridironTestDb();
+  try {
+    await db.exec("insert into public_gameplay.gridiron_weeks values (2026,14,now()-interval '2 days',now()+interval '1 day',true,false)");
+    for (const mode of ["OPEN", "SALARY_CAP"]) {
+      const member = randomUUID();
+      await db.query("select set_config('test.member',$1,false)", [member]);
+      const picks: {slot: string; card: string}[] = [];
+      for (const slot of config.slots.filter((slot) => slot.id !== "QB1")) {
+        const card = randomUUID(), player = randomUUID();
+        await db.query("insert into commercial_billing.definitions values ($1,$2,'nfl','CORE',$3)", [
+          card, player, JSON.stringify({name: slot.id, position: slot.positions[0], team: "BUF"}),
+        ]);
+        await db.query("insert into commercial_billing.packs values ($1,now())", [card]);
+        await db.query("insert into commercial_billing.cards values ($1,$2,false,1,$1,$1)", [card, member]);
+        await db.query("insert into commercial_billing.ownership_events(card,to_member,created_at) values ($1,$2,now()-interval '1 day')", [card, member]);
+        await db.query("insert into public_gameplay.gridiron_points values (2026,14,$1,125,'fixture',now())", [player]);
+        picks.push({slot: slot.id, card});
+      }
+      const team = async (revision: number | null, selections: typeof picks | null, format = mode) =>
+        (await db.query<{team: {selections: typeof picks}}>(
+          "select public_gameplay.gridiron_team(2026,14,$1,$2,$3::jsonb) team",
+          [format, revision, selections === null ? null : JSON.stringify(selections)],
+        )).rows[0].team;
+      await team(0, picks.slice(0, 1));
+      assert.deepEqual((await team(1, picks)).selections, picks);
+      assert.deepEqual((await team(null, null)).selections, picks);
+      await assert.rejects(team(1, picks), /Team changed/);
+      await assert.rejects(team(2, [picks[0], picks[0]]), /Invalid cards/);
+      await assert.rejects(team(0, picks, mode === "OPEN" ? "SALARY_CAP" : "OPEN"), /Copy used in other lineup/);
+    }
+    await db.exec("update public_gameplay.gridiron_weeks set locks_at=now()-interval '1 hour' where season=2026 and week=14");
+    for (const mode of ["OPEN", "SALARY_CAP"]) {
+      const { board } = (await db.query<{board: GridironBoard}>(
+        "select public_gameplay.gridiron_board(2026,14,$1) board", [mode],
+      )).rows[0];
+      assert.equal(board.roundRows?.length, 1);
+      assert.equal(board.roundRows[0].selected, 6);
+      assert.equal(board.roundRows[0].played, 6);
+      assert.equal(board.roundRows[0].points, 750);
+      assert.equal(board.seasonRows?.[0].points, 750);
+      await assert.rejects(db.query("select public_gameplay.gridiron_team(2026,14,$1,2,'[]')", [mode]), /Round locked/);
+    }
   } finally {
     await db.close();
   }

@@ -36,6 +36,8 @@ for (const width of [360,1280]) test("Inspect a frozen player and replace an own
     return route.fulfill({ status:404 });
   });
   await page.goto("https://fixture.invalid/");
+  const mode = width === 360 ? "OPEN" : "SALARY_CAP";
+  if (mode === "OPEN") await page.getByRole("button", { name: "All Star" }).click();
   await page.getByRole("button",{ name:"View Sample Quarterback card and round stats" }).click();
   const sheet = page.getByRole("dialog", {name:player.name});
   await sheet.getByRole("button",{name:"Flip to Round 13 stats",exact:true}).click();
@@ -51,6 +53,19 @@ for (const width of [360,1280]) test("Inspect a frozen player and replace an own
   await page.getByRole("button",{name:"Save Round 14 team"}).click();
   await expect(page.getByText("Round 14 team saved.")).toBeVisible();
   expect(saves).toBe(1); expect(picks.find(p=>p.slot==="QB1")?.card).toBe("reserve");
+  await page.getByRole("button", { name: /^QB1: Reserve QB/ }).click();
+  await picker.getByText("Reserve QB · Current player").click();
+  await picker.getByRole("button", { name: "Remove from team" }).click();
+  await expect(page.getByText("6 / 7 positions filled")).toBeVisible();
+  await expect(page.getByText(/Empty positions score zero/)).toBeVisible();
+  const posted = page.waitForRequest(req => req.method() === "POST" && new URL(req.url()).searchParams.get("mode") === mode);
+  await page.getByRole("button", { name: "Save Round 14 team" }).click();
+  expect((await posted).postDataJSON().selections).toHaveLength(6);
+  await expect(page.getByText("Round 14 team saved.")).toBeVisible();
+  expect(picks.some(pick => pick.slot === "QB1")).toBe(false);
+  await page.getByRole("button", { name: "Reload saved team" }).click();
+  await expect(page.getByRole("button", { name: "QB1: Add player" })).toBeVisible();
+  await expect(page.getByText("6 / 7 positions filled")).toBeVisible();
   await page.getByRole("button",{name:"Previous round"}).click();
   await expect(page.getByRole("button",{name:"View Sample Quarterback card and round stats"})).toBeVisible();
 });
