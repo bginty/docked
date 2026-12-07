@@ -102,26 +102,52 @@ test("saved round teams lock and preserve historical scores, privacy and indepen
       "insert into nfl_roster.current_evidence values($1,'gsis1',true)",
       [player],
     );
-    await db.exec(
-      "insert into sports_feed.raw_revisions values(1,'weekly','newhash','nflverse',now()+interval '1 day','{\"dataset\":\"weekly\",\"season\":2026}');insert into sports_feed.postgame_cache values(1,'weekly',now());insert into sports_feed.completions values('verified-game');update public_gameplay.gridiron_weeks set finalised=true where week=13",
+    await db.exec("set role docked_app");
+    await assert.rejects(
+      db.query("select private.owner_gridiron_refresh(2026,13,'start')"),
+      /Owner MFA/,
     );
-    const batch = JSON.stringify([
-      { wk: 13, player, base: -5, game: "verified-game" },
-    ]);
-    await db.exec("set role docked_nfl_worker");
-    const publish = async () =>
-      db.query<{ changed: number }>(
-        "select public_gameplay.gridiron_apply_stats(2026,1,$1) changed",
-        [batch],
-      );
-    assert.equal((await publish()).rows[0].changed, 1);
-    assert.equal((await publish()).rows[0].changed, 0);
-    await db.exec("reset role");
+    await db.query("select set_config('test.owner',$1,false)", [u]);
+    const start = async () =>
+      (
+        await db.query<{ j: { run: string; state: string } }>(
+          "select private.owner_gridiron_refresh(2026,13,'start') j",
+        )
+      ).rows[0].j;
+    const job = await start();
+    assert.equal(job.state, "started");
+    assert.equal((await start()).state, "cooldown");
+    const game = "2026_13_MIN_SEA";
+    const receipt = JSON.stringify({
+      total: 14,
+      finals: [game],
+      scored: 1,
+      sourceHash: "a".repeat(64),
+    });
+    const finish = async (gameId: string) =>
+      (
+        await db.query<{ j: { state: string; result?: { updated: number } } }>(
+          "select private.owner_gridiron_finish($1,$2,$3) j",
+          [
+            job.run,
+            receipt,
+            JSON.stringify([{ player, base: -5, game: gameId }]),
+          ],
+        )
+      ).rows[0].j;
+    await assert.rejects(finish("2026_13_DAL_SEA"), /completed-game evidence/);
+    assert.equal((await finish(game)).result?.updated, 1);
+    assert.equal((await finish(game)).state, "saved");
     assert.equal((await board(13)).roundRows?.[0].points, -6);
     assert.equal(
       (await board(13)).weeks.find((w) => w.week === 13)?.final,
       false,
     );
+    await assert.rejects(
+      db.query("select * from private.gridiron_refreshes"),
+      /permission denied/,
+    );
+    await db.exec("reset role");
     await db.exec("set role authenticated");
     await assert.rejects(board(13), /permission denied/);
     await db.exec("reset role;set role docked_app");

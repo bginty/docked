@@ -13,6 +13,7 @@ import { rarityStyle } from "@/core/rarity-theme";
 import { rarityRule } from "@/core/card-rarity";
 import { PlayerJersey } from "./player-jersey";
 import { averageLabel } from "@/core/average-score";
+import { AdminIcon } from "./admin-icon";
 import { SevenField } from "./seven-field";
 import { TeamEditor } from "./personal-team";
 import "./gridiron-round-room.css";
@@ -26,6 +27,14 @@ const kickoff = new Intl.DateTimeFormat("en-AU", {
   minute: "2-digit",
   timeZoneName: "short",
 });
+function place(rank?: number | null) {
+  if (rank == null) return "—";
+  const suffix =
+    rank % 100 >= 11 && rank % 100 <= 13
+      ? "th"
+      : ({ 1: "st", 2: "nd", 3: "rd" }[rank % 10] ?? "th");
+  return rank + suffix;
+}
 function Table({ rows, season }: { rows: BoardRow[]; season: boolean }) {
   if (!rows.length)
     return (
@@ -37,7 +46,7 @@ function Table({ rows, season }: { rows: BoardRow[]; season: boolean }) {
     <table className="gr-table">
       <thead>
         <tr>
-          <th scope="col">Rank</th>
+          <th scope="col" aria-label="Rank">#</th>
           <th scope="col">Team</th>
           <th scope="col">{season ? "Rounds scored" : "Players scored"}</th>
           <th scope="col">Points</th>
@@ -52,8 +61,15 @@ function Table({ rows, season }: { rows: BoardRow[]; season: boolean }) {
               </span>
             </td>
             <th scope="row">
-              {row.name}
-              {row.mine && <small>Your team</small>}
+              <span className="gr-team-cell">
+                <span className="gr-crest" aria-hidden="true">
+                  {row.name.slice(0, 1).toUpperCase()}
+                </span>
+                <span>
+                  {row.name}
+                  {row.mine && <small>Your team</small>}
+                </span>
+              </span>
             </th>
             <td>
               {row.played} / {row.selected}
@@ -80,9 +96,9 @@ function RoundCard({ player }: { player: BoardPlayer }) {
       aria-pressed={back}
       onClick={() => setBack(!back)}
     >
-      <small>
-        {player.slot} · {rarityRule(player.tier).label} {player.tenths / 10}×
-      </small>
+      <span className="gr-tier">
+        {rarityRule(player.tier).label} {player.tenths / 10}×
+      </span>
       {back ? (
         <>
           <strong>{player.name}</strong>
@@ -90,10 +106,13 @@ function RoundCard({ player }: { player: BoardPlayer }) {
         </>
       ) : (
         <>
-          <PlayerJersey card={{ sport: "nfl", team: player.team ?? "" }} />
+          <span className="gr-kit">
+            <span>{player.slot}</span>
+            <PlayerJersey card={{ sport: "nfl", team: player.team ?? "" }} />
+          </span>
           <strong>{player.name}</strong>
           <small>{player.team}</small>
-          <b>
+          <b className={player.points === null ? "gr-pending" : undefined}>
             {player.points === null
               ? "Pending"
               : displayedPoints(player.points) + " pts"}
@@ -157,6 +176,20 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
   const editable = !!selected && !locked && now >= Date.parse(selected.opens);
   const mine = board?.roundRows?.find((row) => row.mine);
   const mineSeason = board?.seasonRows?.find((row) => row.mine);
+  const stateLabel =
+    leaderboard && season
+      ? board?.seasonProvisional
+        ? "Provisional"
+        : board?.seasonRows?.length
+          ? "Final"
+          : "Upcoming"
+      : selected?.final
+        ? "Final"
+        : locked
+          ? "Provisional"
+          : editable
+            ? "Open"
+            : "Upcoming";
   return (
     <section
       className="gr-room"
@@ -168,7 +201,7 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
           <h1>Leaderboard</h1>
         </header>
       ) : (
-        <h2>My team</h2>
+        <h2 className="gr-title">My team</h2>
       )}
       <div
         role="group"
@@ -182,6 +215,9 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
             aria-pressed={mode === m}
             onClick={() => setMode(m)}
           >
+            <span aria-hidden="true">
+              {m === "OPEN" ? "☆" : <AdminIcon name="trophy" />}
+            </span>
             {m === "OPEN" ? "All Star" : "Traditional"}
           </button>
         ))}
@@ -246,20 +282,8 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
                 ›
               </button>
             </div>
-            <span className="gr-status">
-              {leaderboard && season
-                ? board.seasonProvisional
-                  ? "Provisional"
-                  : board.seasonRows?.length
-                    ? "Final"
-                    : "Upcoming"
-                : selected.final
-                  ? "Final"
-                  : locked
-                    ? "Provisional"
-                    : editable
-                      ? "Open"
-                      : "Upcoming"}
+            <span className="gr-status" data-state={stateLabel}>
+              {stateLabel}
             </span>
           </div>
           {leaderboard ? (
@@ -273,18 +297,33 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
           ) : (
             <>
               <div className="gr-summary">
-                <div>
+                <div className="gr-total">
                   <strong>{displayedPoints(mine?.points)}</strong>
-                  <small>Team points</small>
+                  <small>Round points</small>
                 </div>
                 <div>
-                  <strong>{mine?.rank ?? "—"}</strong>
+                  <strong>{place(mine?.rank)}</strong>
                   <small>Round rank</small>
                 </div>
                 <div>
-                  <strong>{mineSeason?.rank ?? "—"}</strong>
+                  <strong>{place(mineSeason?.rank)}</strong>
                   <small>Season rank</small>
                 </div>
+                {locked && !!board.players?.length && (
+                  <p className="gr-progress">
+                    <span>
+                      <AdminIcon name="users" />
+                      <b>
+                        {mine?.played ?? 0} / {board.players.length}
+                      </b>{" "}
+                      players scored
+                    </span>
+                    <span>
+                      <AdminIcon name="cards" />
+                      <b>{board.players.length} / 7</b> filled
+                    </span>
+                  </p>
+                )}
               </div>
               {editable ? (
                 <>
@@ -306,10 +345,7 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
               ) : (
                 <>
                   <div className="gr-fieldbar">
-                    <span>
-                      {mine?.played ?? 0} / {board.players.length} players
-                      scored
-                    </span>
+                    <strong>Round {selected.week} lineup</strong>
                     <button aria-pressed={list} onClick={() => setList(!list)}>
                       {list ? "Field view" : "List view"}
                     </button>
@@ -338,6 +374,12 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
                 </>
               )}
             </>
+          )}
+          {locked && board.postgame && (
+            <p className="gr-source-note">
+              {board.postgame.completed} of {board.postgame.total} games final ·
+              Updated {kickoff.format(new Date(board.postgame.checked))}
+            </p>
           )}
           {locked && !selected.final && (
             <button type="button" onClick={() => retry((n) => n + 1)}>

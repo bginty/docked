@@ -98,15 +98,6 @@ export async function runNflCollection(
         };
       }
     }
-    // Publish from fresh, authorised sources only. Historical summaries and the legacy rounds remain independent.
-    if ((task === "weekly" || task === "pbp") && process.env.DOCKED_GRIDIRON_SCORE_SYNC === "true") {
-      try {
-        const { refreshGridironScores } = await import("./gridiron-postgame");
-        detail.gridiron = await refreshGridironScores(sql, season);
-      } catch (error) {
-        detail.gridiron = { status: "pending-review", diagnostic: collectionDiagnostic(error) };
-      }
-    }
     detail = { ...detail, task, season };
     await sql`update sports_feed.nfl_worker_runs set finished_at=clock_timestamp(),status=${String(detail.status)},detail=${sql.json(detail as never)} where id=${run.id}`;
     return detail;

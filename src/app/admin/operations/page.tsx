@@ -10,6 +10,7 @@ import { FantasyLoadError } from "@/components/fantasy-load-error";
 import { memberAccessFailure } from "@/core/member-access-recovery";
 import { PublicOwnerDashboard } from "@/components/public-owner-dashboard";
 import { OwnerQuickDashboard } from "@/components/owner-quick-dashboard";
+import { OwnerGridironScores } from "@/components/owner-gridiron-scores";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Owner dashboard",
@@ -58,6 +59,7 @@ export default async function OperationsPage({
           unreadCount={unreadCount}
         >
           <PublicOwnerDashboard data={data} period={selected.period} />
+          {process.env.DOCKED_GRIDIRON_MANUAL_REFRESH === "true" && <OwnerGridironScores owner={who.user.id} />}
         </AdminShell>
       );
     const params = new URLSearchParams({

@@ -42,6 +42,7 @@ export type GridironBoard = {
   roundRows?: BoardRow[];
   seasonRows?: BoardRow[];
   players?: BoardPlayer[];
+  postgame?: { completed: number; total: number; checked: string } | null;
   seasonProvisional?: boolean;
 };
 export function displayedPoints(cents: number | null | undefined) {

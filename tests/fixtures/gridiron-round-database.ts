@@ -7,6 +7,10 @@ export async function gridironTestDb() {
   const db = new PGlite();
   await db.exec(`
     create schema public_gameplay; create schema beta_fantasy; create schema launch_transition;
+    create schema private;
+    create function private.public_owner_actor() returns uuid language plpgsql as $$begin
+      if nullif(current_setting('test.owner',true),'') is null then raise exception 'Active Owner MFA required'; end if;
+      return current_setting('test.owner')::uuid; end$$;
     create schema credits_sandbox; create schema commercial_billing; create schema sports_feed; create schema nfl_roster;
     create role docked_nfl_worker;
     create table nfl_roster.current_evidence(player_id text,provider_id text,identity_verified boolean);
@@ -31,6 +35,7 @@ export async function gridironTestDb() {
     create table credits_sandbox.nba_fixture_players(id uuid primary key,identity jsonb);
     create table sports_feed.free_core_roster_beta(sport text,provider_player_id uuid,active boolean);
     grant usage on schema public_gameplay to docked_app, authenticated;
+    grant usage on schema private to docked_app;
   `);
   await db.query(
     "insert into credits_sandbox.rarity_configuration values($1,$2)",

@@ -1,5 +1,6 @@
 import { OwnerViewSwitch, LogoutControls } from "./account-navigation";
 import { StartupReady } from "./startup-loading";
+import { OwnerGridironScores } from "./owner-gridiron-scores";
 import type { requireRole } from "@/server/auth";
 import { db } from "@/server/db";
 import { operationFilters } from "@/core/owner-operations";
@@ -126,6 +127,7 @@ export async function OwnerQuickDashboard({
           to try again.
         </p>
       )}
+      {process.env.DOCKED_GRIDIRON_MANUAL_REFRESH === "true" && <OwnerGridironScores owner={who.user.id} />}
       <nav className="actions" aria-label="Owner actions">
         <a className="pack-control primary" href="/admin/pack-awards">
           Issue award packs

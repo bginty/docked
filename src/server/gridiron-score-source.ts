@@ -1,0 +1,176 @@
+import { createHash } from "node:crypto";
+import { parseStatisticsCsv } from "../core/postgame-nflverse";
+import { fetchNflDataset } from "./nflverse-bundle";
+import { gridironUpdates } from "./gridiron-postgame";
+import { gridironSeason } from "../core/gridiron-rounds";
+
+const scheduleURL =
+  "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv";
+export type ScoreTarget = {
+  wk: number;
+  player: string;
+  pos: string;
+  provider: string;
+};
+export type ScoreCache = {
+  scope?: string;
+  etag?: string;
+  scored?: number;
+  sourceHash?: string;
+  finals?: string[];
+  scoredPlayers?: string[];
+};
+export function roundGames(csv: string, week: number) {
+  const games = parseStatisticsCsv(csv, {
+    columns: [
+      "season",
+      "week",
+      "game_type",
+      "game_id",
+      "home_team",
+      "away_team",
+      "home_score",
+      "away_score",
+      "result",
+    ],
+    maxChars: 8_000_000,
+    maxRows: 30000,
+    maxColumns: 180,
+  }).filter(
+    (r) =>
+      r.season === String(gridironSeason) &&
+      r.week === String(week) &&
+      r.game_type === "REG",
+  );
+  if (
+    !games.length ||
+    games.length > 16 ||
+    new Set(games.map((g) => g.game_id)).size !== games.length
+  )
+    throw Error("Invalid round schedule");
+  const finals = new Set<string>();
+  for (const g of games) {
+    if (
+      !/^[A-Z]{2,3}$/.test(g.home_team) ||
+      !/^[A-Z]{2,3}$/.test(g.away_team) ||
+      g.home_team === g.away_team ||
+      g.game_id !==
+        [
+          gridironSeason,
+          String(week).padStart(2, "0"),
+          g.away_team,
+          g.home_team,
+        ].join("_")
+    )
+      throw Error("Game identity mismatch");
+    if (
+      [g.home_score, g.away_score, g.result].some(
+        (value) => value === "" || value === "NA",
+      )
+    )
+      continue;
+    if (
+      !/^\d+$/.test(g.home_score) ||
+      !/^\d+$/.test(g.away_score) ||
+      !/^-?\d+$/.test(g.result) ||
+      Number(g.home_score) - Number(g.away_score) !== Number(g.result)
+    )
+      throw Error("Invalid published game result");
+    finals.add(g.game_id);
+  }
+  return { total: games.length, finals };
+}
+async function readSchedule(fetcher: typeof fetch) {
+  const res = await fetcher(scheduleURL, {
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(20000),
+  });
+  const reader = res.body?.getReader();
+  if (!res.ok || !reader) throw Error("Schedule unavailable");
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  for (;;) {
+    const part = await reader.read();
+    if (part.done) break;
+    bytes += part.value.length;
+    if (bytes > 8_000_000) {
+      await reader.cancel();
+      throw Error("Schedule too large");
+    }
+    chunks.push(part.value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+// Owner-confirmed scope is 2026 Gridiron postgame fantasy points. Persist only derived scores and receipt metadata.
+export async function readRoundScores(
+  week: number,
+  targets: ScoreTarget[],
+  previous: ScoreCache = {},
+  fetcher = fetch,
+) {
+  const { total, finals } = roundGames(await readSchedule(fetcher), week);
+  if (previous.finals?.some((game) => !finals.has(game)))
+    throw Error("Previously completed game missing in schedule");
+  const scope = createHash("sha256")
+    .update(
+      JSON.stringify([
+        [...finals].sort(),
+        targets.map((t) => [t.player, t.provider, t.pos].join("/")).sort(),
+      ]),
+    )
+    .digest("hex");
+  const receipt = {
+    total,
+    finals: [...finals].sort(),
+    scope,
+    scored: 0,
+    etag: null as string | null,
+    sourceHash: null as string | null,
+  };
+  type Point = { player: string; base: number; game: string };
+  if (!finals.size || !targets.length)
+    return { receipt, points: [] as Point[] };
+  const csv = await fetchNflDataset(
+    "weekly",
+    gridironSeason,
+    { etag: scope === previous.scope ? previous.etag : null },
+    fetcher,
+  );
+  if (csv.notModified) {
+    if (scope !== previous.scope || !previous.etag)
+      throw Error("Invalid source cache response");
+    return {
+      receipt: {
+        ...receipt,
+        etag: previous.etag,
+        sourceHash: previous.sourceHash ?? null,
+        scored: previous.scored ?? 0,
+      },
+      points: [] as Point[],
+    };
+  }
+  const updates = gridironUpdates(
+    targets,
+    csv.body.rows,
+    finals,
+    gridironSeason,
+  );
+  const points = updates.flatMap((row) =>
+    row.base !== null && row.game
+      ? [{ player: row.player, base: row.base, game: row.game }]
+      : [],
+  );
+  const scoredNow = new Set(points.map((p) => p.player));
+  if (previous.scoredPlayers?.some((player) => !scoredNow.has(player)))
+    throw Error("Previously verified score missing in file");
+  return {
+    receipt: {
+      ...receipt,
+      etag: csv.etag,
+      sourceHash: csv.body.sourceSha256,
+      scored: points.length,
+    },
+    points,
+  };
+}

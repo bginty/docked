@@ -122,6 +122,8 @@ begin
     'week',r.week,'serverTime',statement_timestamp(),'roundRows',coalesce((select jsonb_agg(item order by n) from visible_rows where period='round'),'[]'),
     'seasonRows',coalesce((select jsonb_agg(item order by n) from visible_rows where period='season'),'[]'),
     'seasonProvisional',exists(select 1 from scores where not finalised or played<selected),
+    'postgame',(select jsonb_build_object('completed',(receipt->>'completed')::int,'total',(receipt->>'total')::int,'checked',finished_at)
+      from private.gridiron_refreshes where season=yr and week=r.week and state='saved' order by started_at desc limit 1),
     'players',coalesce((select jsonb_agg((e.slot-'card')||jsonb_build_object('points',case when r.locks_at<=statement_timestamp()
       then round(p.base_cents::numeric*(e.slot->>'tenths')::int/10)::int end) order by e.ord)
       from public_gameplay.gridiron_slots e
@@ -143,31 +145,74 @@ language sql stable security definer set search_path='' as $$
   join nfl_roster.current_evidence n on n.player_id::text=s->>'player' and n.identity_verified
   where w.season=yr and w.published and w.locks_at<=statement_timestamp()
 $$;
-create function public_gameplay.gridiron_apply_stats(yr integer,raw_key bigint,updates jsonb) returns integer
+revoke all on function public_gameplay.gridiron_scoring_targets(integer) from public,anon,authenticated,service_role,docked_app,docked_beta_app,docked_commercial_app,docked_nfl_worker;
+
+-- Manual owner refreshes. Each receipt covers one published round. No scheduled work or raw source retention.
+create table private.gridiron_refreshes (
+  id uuid primary key default gen_random_uuid(), season int not null, week int not null,
+  actor uuid not null, started_at timestamptz not null default clock_timestamp(), finished_at timestamptz,
+  state text not null default 'running' check (state in ('running','saved','failed')),
+  receipt jsonb, foreign key(season,week) references public_gameplay.gridiron_weeks
+);
+create index gridiron_refresh_lookup on private.gridiron_refreshes(season,week,started_at desc);
+alter table private.gridiron_refreshes enable row level security;
+revoke all on private.gridiron_refreshes from public,anon,authenticated,service_role,docked_app,docked_beta_app,docked_commercial_app;
+
+create function private.owner_gridiron_refresh(yr int,wk int,action text) returns jsonb
 language plpgsql security definer set search_path='' as $$
-declare src record; changed integer;
+declare actor_id uuid:=private.public_owner_actor(); w int; run private.gridiron_refreshes; prev jsonb; targets jsonb;
 begin
-  if jsonb_typeof(updates) is distinct from 'array' or jsonb_array_length(updates)>20000 then raise exception 'Invalid score batch'; end if;
-  select r.body_hash,c.checked_at into strict src from sports_feed.raw_revisions r
-    join sports_feed.postgame_cache c on c.raw_id=r.id and c.resource=r.resource
-    where r.id=raw_key and r.provider='nflverse' and r.expires_at>clock_timestamp()
-    and c.checked_at>clock_timestamp()-interval '24 hours' and r.body->>'dataset'='weekly' and (r.body->>'season')::int=yr for share of c;
-  with incoming as (select * from jsonb_to_recordset(updates) as i(wk int,player uuid,base int,game text)),
-  written as (
-    insert into public_gameplay.gridiron_points(season,week,player,base_cents,source_ref,observed_at)
-    select yr,i.wk,i.player,i.base,src.body_hash,src.checked_at from incoming i
-    join (select distinct wk,player from public_gameplay.gridiron_scoring_targets(yr)) t using(wk,player)
-    where i.base is null or exists (select 1 from sports_feed.completions c where c.game_id=i.game)
-    on conflict(season,week,player) do update set base_cents=excluded.base_cents,source_ref=excluded.source_ref,observed_at=excluded.observed_at
-    where public_gameplay.gridiron_points.observed_at<=excluded.observed_at
-      and public_gameplay.gridiron_points.base_cents is distinct from excluded.base_cents
-    returning week), reopened as (
-      update public_gameplay.gridiron_weeks w set finalised=false where w.season=yr and w.finalised
-      and w.week in(select week from written) returning week)
-  select count(*) into changed from written;
-  return changed;
+  if yr is distinct from 2026 or action is null or action not in ('status','start') then raise exception 'Invalid request'; end if;
+  select week into w from public_gameplay.gridiron_weeks where season=yr and published and locks_at<=clock_timestamp()
+    and (wk is null or wk=week) order by week desc limit 1;
+  if w is null then return jsonb_build_object('state','no-round'); end if;
+  if action='start' then
+    perform 1 from public_gameplay.gridiron_weeks where season=yr and week=w and published for update;
+    if not found then return jsonb_build_object('state','no-round'); end if;
+  end if;
+  select * into run from private.gridiron_refreshes where season=yr and week=w order by started_at desc limit 1;
+  if action='status' then return jsonb_build_object('week',w,'state',case when run.state='running' and run.started_at<=clock_timestamp()-interval '5 minutes' then 'interrupted' else coalesce(run.state,'ready') end,'checked',coalesce(run.finished_at,run.started_at),'result',run.receipt - 'etag' - 'scope' - 'sourceHash' - 'finals',
+    'weeks',(select jsonb_agg(week order by week desc) from public_gameplay.gridiron_weeks where season=yr and published and locks_at<=clock_timestamp())); end if;
+  if run.started_at>clock_timestamp()-interval '5 minutes' then return jsonb_build_object('state','cooldown','retryAt',run.started_at+interval '5 minutes','week',w); end if;
+  select receipt into prev from private.gridiron_refreshes where season=yr and week=w and state='saved' order by started_at desc limit 1;
+  prev:=coalesce(prev,'{}'::jsonb)||jsonb_build_object('scoredPlayers',(select coalesce(jsonb_agg(player),'[]') from public_gameplay.gridiron_points where season=yr and week=w and base_cents is not null));
+  select coalesce(jsonb_agg(to_jsonb(t)),'[]') into targets from public_gameplay.gridiron_scoring_targets(yr) t where t.wk=w;
+  if jsonb_array_length(targets)=0 then return jsonb_build_object('week',w,'state','no-targets'); end if;
+  insert into private.gridiron_refreshes(season,week,actor) values(yr,w,actor_id) returning * into run;
+  return jsonb_build_object('state','started','week',w,'run',run.id,'targets',targets,'previous',prev);
 end $$;
-revoke all on function public_gameplay.gridiron_scoring_targets(integer),public_gameplay.gridiron_apply_stats(integer,bigint,jsonb)
- from public,anon,authenticated,service_role,docked_app,docked_commercial_app,docked_beta_app;
-grant usage on schema public_gameplay to docked_nfl_worker;
-grant execute on function public_gameplay.gridiron_scoring_targets(integer),public_gameplay.gridiron_apply_stats(integer,bigint,jsonb) to docked_nfl_worker;
+
+create function private.owner_gridiron_finish(run_id uuid,report jsonb,points jsonb) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare actor_id uuid:=private.public_owner_actor(); r private.gridiron_refreshes; n int; final_count int; selected_count int; summary jsonb;
+begin
+  select * into strict r from private.gridiron_refreshes where id=run_id and actor=actor_id for update;
+  if r.state<>'running' then return jsonb_build_object('state',r.state,'week',r.week); end if;
+  perform 1 from public_gameplay.gridiron_weeks where season=r.season and week=r.week and published for update;
+  if not found or r.started_at<=clock_timestamp()-interval '5 minutes' or exists(select from private.gridiron_refreshes where season=r.season and week=r.week and started_at>r.started_at) then raise exception 'Refresh expired'; end if;
+  if report is null then
+    update private.gridiron_refreshes set state='failed',finished_at=clock_timestamp() where id=run_id;
+    return jsonb_build_object('state','failed','week',r.week);
+  end if;
+  if jsonb_typeof(points) is distinct from 'array' or jsonb_array_length(points)>2000 or jsonb_typeof(report->'finals') is distinct from 'array' then raise exception 'Invalid batch'; end if;
+  final_count:=jsonb_array_length(report->'finals');
+  if (report->>'total')::int not between 1 and 16 or final_count>(report->>'total')::int or
+    exists(select from jsonb_array_elements_text(report->'finals') f(game) where game !~ ('^'||r.season||'_'||r.week||'_[A-Z]{2,3}_[A-Z]{2,3}$')) or
+    exists(select from jsonb_to_recordset(points) i(player uuid,base integer,game text) where i.base is null or i.game is null or not ((report->'finals') ? i.game)
+      or not exists(select from public_gameplay.gridiron_scoring_targets(r.season) t where t.wk=r.week and t.player=i.player)) or
+    (jsonb_array_length(points)>0 and coalesce(report->>'sourceHash','') !~ '^[0-9a-f]{64}$') then raise exception 'Invalid completed-game evidence'; end if;
+  insert into public_gameplay.gridiron_points(season,week,player,base_cents,source_ref,observed_at)
+    select r.season,r.week,i.player,i.base,report->>'sourceHash',r.started_at from jsonb_to_recordset(points) i(player uuid,base integer)
+    on conflict(season,week,player) do update set base_cents=excluded.base_cents,source_ref=excluded.source_ref,observed_at=excluded.observed_at
+    where public_gameplay.gridiron_points.base_cents is distinct from excluded.base_cents;
+  get diagnostics n=row_count;
+  select count(distinct (s.slot->>'player')) into selected_count from public_gameplay.gridiron_slots s where s.season=r.season and s.week=r.week;
+  update public_gameplay.gridiron_weeks set finalised=(final_count=(report->>'total')::int and selected_count>0 and (report->>'scored')::int=selected_count)
+    where season=r.season and week=r.week;
+  summary:=report||jsonb_build_object('updated',n,'completed',final_count,'selected',selected_count);
+  update private.gridiron_refreshes set state='saved',finished_at=clock_timestamp(),receipt=summary where id=run_id;
+  return jsonb_build_object('state','saved','week',r.week,'checked',clock_timestamp(),'result',summary-'scope'-'etag'-'sourceHash'-'finals');
+end $$;
+revoke all on function private.owner_gridiron_refresh(integer,integer,text),private.owner_gridiron_finish(uuid,jsonb,jsonb)
+ from public,anon,authenticated,service_role,docked_beta_app,docked_commercial_app;
+grant execute on function private.owner_gridiron_refresh(integer,integer,text),private.owner_gridiron_finish(uuid,jsonb,jsonb) to docked_app;
