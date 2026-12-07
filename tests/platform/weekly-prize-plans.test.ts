@@ -60,8 +60,8 @@ test("weekly pack quantities and cash prizes apply per place and sport in 2027",
         groups.map((g) => [g.format, g.tier, g.cardsPerPack, g.placements.map((p) => [p.first, p.last, p.aud, p.packs])]),
         period === "weekly"
           ? [
-              ["All Star", "Premium", 9, [[1, 1, 750, 5], [2, 2, 300, 2], [3, 3, 0, 1], [4, 4, 0, 1], [5, 5, 0, 1]]],
-              ["Traditional", "Standard", 9, [[1, 1, 250, 5], [2, 2, 0, 3], [3, 3, 0, 5], [4, 4, 0, 1], [5, 5, 0, 1]]],
+              ["All Star", "Premium", 9, [[1, 1, 750, 5], [2, 2, 300, 2], [3, 5, 0, 1]]],
+              ["Traditional", "Standard", 9, [[1, 1, 250, 5], [2, 2, 0, 3], [3, 3, 0, 5], [4, 5, 0, 1]]],
             ]
           : [["All Star", "Premium", 9, [[1, 1, 5000, 0]]], ["Traditional", "Standard", 9, [[1, 1, 1500, 0]]]],
       );
