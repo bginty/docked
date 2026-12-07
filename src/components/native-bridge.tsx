@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -18,6 +18,10 @@ import { topModal } from "@/core/modal-lifecycle";
 import { nativeListenerScope } from "@/core/native-listener-scope";
 import { nativeReplyHref } from "@/core/lounge-native-push";
 import { observeNativeOpen } from "./count-native-open";
+import { NativeOpenPrompt } from "./native-open-prompt";
+function enteringApp(path: string) {
+  return Boolean(nativeAppRoute(path)) || nativeAuthenticationScreen(path);
+}
 export function isDockedNative() {
   return (
     typeof window !== "undefined" &&
@@ -30,9 +34,26 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const currentPath = useRef(pathname);
+  const pendingForeground = useRef(false);
+  const openCheck = useRef(0);
+  const [promptFor, setPromptFor] = useState<string | null>(null);
+  const checkOpen = useCallback((active: boolean) => {
+    const generation = ++openCheck.current;
+    pendingForeground.current = active && enteringApp(currentPath.current);
+    if (pendingForeground.current) return;
+    void observeNativeOpen(active).then(member => {
+      if (generation === openCheck.current && member !== undefined) setPromptFor(member);
+    });
+  }, []);
   useEffect(() => {
     currentPath.current = pathname;
-  }, [pathname]);
+    if (enteringApp(pathname)) {
+      openCheck.current++;
+      setPromptFor(null);
+    } else if (pendingForeground.current) {
+      checkOpen(true);
+    }
+  }, [pathname, checkOpen]);
   const [native, setNative] = useState(false),
     [online, setOnline] = useState(true),
     [message, setMessage] = useState("");
@@ -162,7 +183,7 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
           listeners.track(
             App.addListener("appStateChange", ({ isActive }) => {
               receivedStateChange = true;
-              if (alive && countOpens) void observeNativeOpen(isActive);
+              if (alive && countOpens) checkOpen(isActive);
               if (alive && isActive) {
                 if (nativeRefreshAllowed(currentPath.current, "resume"))
                   router.refresh();
@@ -194,7 +215,7 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
         if (!alive) return;
         if (countOpens) {
           void App.getState().then(({ isActive }) => {
-            if (alive && !receivedStateChange) void observeNativeOpen(isActive);
+            if (alive && !receivedStateChange) checkOpen(isActive);
           }).catch(() => {});
         }
         const connection = await Network.getStatus();
@@ -214,10 +235,11 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
       });
     return () => {
       alive = false;
+      openCheck.current++;
       for (const remove of cleanup) remove();
       document.documentElement.classList.remove("docked-native");
     };
-  }, [router, countOpens]);
+  }, [router, countOpens, checkOpen]);
   useEffect(() => {
     if (!isDockedNative()) return;
     const mapped = nativeAppRoute(pathname);
@@ -260,9 +282,15 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
       window.removeEventListener("docked-app-resume", resume);
     };
   }, [pathname, router]);
-  if (!native || (online && !message)) return null;
+  if (!native) return null;
   return (
-    <aside className="native-status" aria-label="App connection status">
+    <>
+    {countOpens && promptFor && !enteringApp(pathname) && <NativeOpenPrompt key={promptFor}
+      member={promptFor} onDone={() => {
+        openCheck.current++;
+        setPromptFor(current => current === promptFor ? null : current);
+      }} />}
+    {(!online || message) && <aside className="native-status" aria-label="App connection status">
       {!online && (
         <p role="alert">
           Offline. Current prices and private content cannot be verified.
@@ -270,7 +298,8 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
         </p>
       )}
       {message && <p role="status">{message}</p>}
-    </aside>
+    </aside>}
+    </>
   );
 }
 

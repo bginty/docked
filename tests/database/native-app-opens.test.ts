@@ -79,6 +79,22 @@ test("real app-open migration and queries enforce consent, deduplicate opens and
       ),
       /permission denied/,
     );
+    await pg.query(setOpenConsentQuery, [other, false, "test"]);
+    await pg.query(setOpenConsentQuery, [other, false, "test"]);
+    assert.deepEqual((await pg.query(openConsentQuery, [other])).rows, [
+      { granted: false },
+    ]);
+    assert.equal(
+      (
+        await pg.query(
+          "select id from private.consent_events where user_id=$1",
+          [other],
+        )
+      ).rows.length,
+      1,
+    );
+    await pg.query(recordOpenQuery, [other, randomUUID()]);
+    assert.equal(await total(today, today), "2");
     for (const role of ["anon", "authenticated"]) {
       await pg.exec("reset role; set role " + role);
       await assert.rejects(

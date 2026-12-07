@@ -3,7 +3,7 @@ import { requireAccountIdentity } from "@/server/auth";
 import { rateLimit } from "@/server/db";
 import {
   appOpenTrackingStart,
-  countsOpensFor,
+  openPreference,
   setOpenPreference,
 } from "@/server/native-app-opens";
 
@@ -35,7 +35,9 @@ export async function NativeOpenPreference({
   result?: string;
 }) {
   if (!appOpenTrackingStart()) return null;
-  const enabled = await countsOpensFor(member).catch(() => null);
+  const enabled = await openPreference(member)
+    .then((choice) => choice === true)
+    .catch(() => null);
   return (
     <section className="app-panel" id="app-opens">
       <h2>App usage sharing</h2>

@@ -86,6 +86,39 @@ async function load(
   return module.exports;
 }
 
+test("a prompt on a second device cannot override a saved choice or count an extra open", async () => {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const pg = new PGlite();
+  try {
+    await pg.exec(`create schema private;
+      create table private.consent_events(id uuid default gen_random_uuid(), user_id uuid, purpose text,
+        granted boolean, version text, actor text, created_at timestamptz);
+      create table private.native_app_opens(open_id uuid primary key);`);
+    const mod = await load("src/server/native-app-opens.ts", {
+      "@/core/auth-readiness": { currentConsentVersions: () => ({ privacy: "test" }) },
+      "./db": { db: () => ({
+        begin: (work: (tx: unknown) => Promise<unknown>) => pg.transaction(async connection => {
+          const tag = (parts: TemplateStringsArray, value: string) =>
+            connection.query(parts.join("$1"), [value]);
+          const unsafe = async (sql: string, args: unknown[]) => (await connection.query(sql, args)).rows;
+          return work(Object.assign(tag, { unsafe }));
+        }),
+      }) },
+    });
+    await mod.setOpenPreference(member, false, {});
+    await mod.setOpenPreference(member, true, { openId: session });
+    await mod.setOpenPreference(owner, true, { openId: owner });
+    await mod.setOpenPreference(owner, false);
+    await mod.setOpenPreference(owner, true, { openId: session });
+    assert.deepEqual((await pg.query("select user_id, granted from private.consent_events order by created_at")).rows, [
+      { user_id: member, granted: false }, { user_id: owner, granted: true }, { user_id: owner, granted: false },
+    ]);
+    assert.deepEqual((await pg.query("select open_id from private.native_app_opens")).rows, [{ open_id: owner }]);
+  } finally {
+    await pg.close();
+  }
+});
+
 class AccessError extends Error {
   constructor(
     message: string,
@@ -452,7 +485,8 @@ test("owner period shows total app opens, including zero, independently of purch
 
 test("native app open endpoint checks mobile client, privacy, sign-in, origin, payload and throttling", async () => {
   const calls: string[] = [];
-  let signedIn = true, allowed = true, consented = true;
+  let signedIn = true, allowed = true, consented: boolean | null = true;
+  const answers: unknown[][] = [];
   const api = await load("src/app/api/analytics/native-opens/route.ts", {
     "@/server/auth": {
       requireIdentity:async()=>{if(!signedIn) throw Error("signed out"); return {user:{id:member}};},
@@ -461,7 +495,8 @@ test("native app open endpoint checks mobile client, privacy, sign-in, origin, p
     "@/server/db": {rateLimit:async()=>allowed},
     "@/server/native-app-opens": {
       appOpenTrackingStart:()=>new Date(),
-      countsOpensFor:async()=>consented,
+      openPreference:async()=>consented,
+      setOpenPreference:async(...args:unknown[])=>answers.push(args),
       recordNativeOpen:async(user:string,id:string)=>calls.push(user + "/" + id),
     },
   });
@@ -487,6 +522,27 @@ test("native app open endpoint checks mobile client, privacy, sign-in, origin, p
   allowed=true; consented=true;
   assert.equal((await api.POST(request("POST",{"user-agent":"Mozilla (Linux; Android 15; wv)"}))).status,204);
   assert.deepEqual(calls,[member + "/" + session]);
+  consented=null;
+  assert.deepEqual(await (await api.GET(request("GET"))).json(),{enabled:false,promptFor:member});
+  consented=false;
+  assert.deepEqual(await (await api.GET(request("GET"))).json(),{enabled:false});
+  const put=(payload:object,headers:Record<string,string>={})=>api.PUT(new Request("https://docked.test/api/analytics/native-opens",
+    {method:"PUT",headers:{"user-agent":"DockedIOS",origin:"https://docked.test","content-type":"application/json",...headers},body:JSON.stringify(payload)}));
+  assert.equal((await put({member:owner,enabled:false})).status,409);
+  assert.equal((await put({member,enabled:true})).status,400);
+  assert.equal((await put({member,enabled:false,openId:session})).status,400);
+  assert.equal((await put({member,enabled:false},{origin:"https://elsewhere.test"})).status,403);
+  assert.equal((await put({member,enabled:false},{dnt:"1"})).status,403);
+  signedIn=false;
+  assert.deepEqual(await (await api.GET(request("GET"))).json(),{enabled:false});
+  assert.equal((await put({member,enabled:false})).status,401);
+  signedIn=true; allowed=false;
+  assert.equal((await put({member,enabled:false})).status,429);
+  allowed=true;
+  assert.equal(answers.length,0);
+  assert.equal((await put({member,enabled:false})).status,204);
+  assert.equal((await put({member,enabled:true,openId:session})).status,204);
+  assert.deepEqual(JSON.parse(JSON.stringify(answers)),[[member,false,{}],[member,true,{openId:session}]]);
 });
 
 test("sharing preference shows its saved state and only the signed-in member can change it", async () => {
@@ -495,7 +551,7 @@ test("sharing preference shows its saved state and only the signed-in member can
     "@/server/auth":{requireAccountIdentity:async()=>({user:{id:actor}})},
     "@/server/db":{rateLimit:async()=>true},
     "@/server/native-app-opens":{
-      appOpenTrackingStart:()=>new Date(),countsOpensFor:async()=>enabled,
+      appOpenTrackingStart:()=>new Date(),openPreference:async()=>enabled,
       setOpenPreference:async(id:string,value:boolean)=>{assert.equal(id,member);enabled=value;},
     },
     "next/navigation":{redirect:(url:string)=>{throw Error(url);}},
