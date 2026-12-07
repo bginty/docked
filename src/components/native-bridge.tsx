@@ -17,6 +17,7 @@ import { brand } from "@/brand/brand";
 import { topModal } from "@/core/modal-lifecycle";
 import { nativeListenerScope } from "@/core/native-listener-scope";
 import { nativeReplyHref } from "@/core/lounge-native-push";
+import { observeNativeOpen } from "./count-native-open";
 export function isDockedNative() {
   return (
     typeof window !== "undefined" &&
@@ -25,7 +26,7 @@ export function isDockedNative() {
     ).Capacitor?.isNativePlatform?.()
   );
 }
-export function NativeBridge() {
+export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const currentPath = useRef(pathname);
@@ -133,6 +134,7 @@ export function NativeBridge() {
               );
           }
         }
+        let receivedStateChange = false;
         await Promise.all([
           listeners.track(
             App.addListener("appUrlOpen", ({ url }) => {
@@ -159,6 +161,8 @@ export function NativeBridge() {
           ),
           listeners.track(
             App.addListener("appStateChange", ({ isActive }) => {
+              receivedStateChange = true;
+              if (alive && countOpens) void observeNativeOpen(isActive);
               if (alive && isActive) {
                 if (nativeRefreshAllowed(currentPath.current, "resume"))
                   router.refresh();
@@ -188,6 +192,11 @@ export function NativeBridge() {
           ),
         ]);
         if (!alive) return;
+        if (countOpens) {
+          void App.getState().then(({ isActive }) => {
+            if (alive && !receivedStateChange) void observeNativeOpen(isActive);
+          }).catch(() => {});
+        }
         const connection = await Network.getStatus();
         if (!alive) return;
         lastConnected ??= connection.connected;
@@ -208,7 +217,7 @@ export function NativeBridge() {
       for (const remove of cleanup) remove();
       document.documentElement.classList.remove("docked-native");
     };
-  }, [router]);
+  }, [router, countOpens]);
   useEffect(() => {
     if (!isDockedNative()) return;
     const mapped = nativeAppRoute(pathname);

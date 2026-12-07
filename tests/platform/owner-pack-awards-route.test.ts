@@ -418,3 +418,98 @@ test("quick owner dashboard totals registrations, AUD charges and refunds and re
   assert.ok(html.includes('href="/admin/pack-awards"'));
   assert.ok(html.includes('href="https://staff.docked.com.au/admin/operations"'));
 });
+
+test("owner period shows total app opens, including zero, independently of purchase-report availability", async () => {
+  let opens: number | null = 12;
+  let range: string[] = [];
+  const page = await load("src/components/owner-quick-dashboard.tsx", {
+    "./account-navigation": {OwnerViewSwitch:()=>null,LogoutControls:()=>null},
+    "./startup-loading": {StartupReady:()=>null},
+    "@/server/db": {db:()=>({begin:async()=>null})},
+    "@/server/native-app-opens": {
+      appOpenTrackingStart:()=>new Date("2020-01-01T00:00:00Z"),
+      countNativeOpens:async (...dates: string[])=>{
+        range=dates;
+        if(opens === null) throw Error("unavailable");
+        return opens;
+      },
+    },
+  });
+  const {renderToStaticMarkup} = nativeRequire("react-dom/server");
+  const render = async(period:string)=>renderToStaticMarkup(await page.OwnerQuickDashboard({
+    period,who:{user:{id:owner},sessionId:session,aal:"aal2"},
+  }));
+  assert.match(await render("today"), /<dt>App opens<\/dt><dd>12<\/dd>/);
+  assert.equal(range[0],range[1]);
+  opens=0;
+  for (const days of [7,30]) {
+    assert.match(await render(String(days)),/<dt>App opens<\/dt><dd>0<\/dd>/);
+    assert.equal((Date.parse(range[1])-Date.parse(range[0]))/86_400_000+1,days);
+  }
+  opens=null;
+  assert.match(await render("today"),/<dt>App opens<\/dt><dd>Unavailable<\/dd>/);
+});
+
+test("native app open endpoint checks mobile client, privacy, sign-in, origin, payload and throttling", async () => {
+  const calls: string[] = [];
+  let signedIn = true, allowed = true, consented = true;
+  const api = await load("src/app/api/analytics/native-opens/route.ts", {
+    "@/server/auth": {
+      requireIdentity:async()=>{if(!signedIn) throw Error("signed out"); return {user:{id:member}};},
+      sameOrigin:(r:Request)=>r.headers.get("origin")==="https://docked.test",
+    },
+    "@/server/db": {rateLimit:async()=>allowed},
+    "@/server/native-app-opens": {
+      appOpenTrackingStart:()=>new Date(),
+      countsOpensFor:async()=>consented,
+      recordNativeOpen:async(user:string,id:string)=>calls.push(user + "/" + id),
+    },
+  });
+  const request=(method:string,extra:Record<string,string>={},id:string=session)=>
+    new Request("https://docked.test/api/analytics/native-opens",{method,
+      headers:{"user-agent":"DockedIOS","origin":"https://docked.test","content-type":"application/json",...extra},
+      ...(method==="POST" && {body:JSON.stringify({openId:id})})});
+  assert.equal((await (await api.GET(request("GET"))).json()).enabled,true);
+  consented=false;
+  assert.equal((await (await api.GET(request("GET"))).json()).enabled,false);
+  const deniedHeaders: Record<string,string>[] = [
+    {"user-agent":"Mozilla Chrome"},{dnt:"1"},{"sec-gpc":"1"},{origin:"https://elsewhere.test"},
+  ];
+  for(const extra of deniedHeaders) {
+    assert.equal((await api.POST(request("POST",extra))).status,403);
+  }
+  assert.equal((await api.POST(request("POST",{},"bad-id"))).status,400);
+  signedIn=false;
+  assert.equal((await api.POST(request("POST"))).status,401);
+  signedIn=true; allowed=false;
+  assert.equal((await api.POST(request("POST"))).status,429);
+  assert.equal(calls.length,0);
+  allowed=true; consented=true;
+  assert.equal((await api.POST(request("POST",{"user-agent":"Mozilla (Linux; Android 15; wv)"}))).status,204);
+  assert.deepEqual(calls,[member + "/" + session]);
+});
+
+test("sharing preference shows its saved state and only the signed-in member can change it", async () => {
+  let actor = member, enabled = false;
+  const settings = await load("src/components/native-open-preference.tsx", {
+    "@/server/auth":{requireAccountIdentity:async()=>({user:{id:actor}})},
+    "@/server/db":{rateLimit:async()=>true},
+    "@/server/native-app-opens":{
+      appOpenTrackingStart:()=>new Date(),countsOpensFor:async()=>enabled,
+      setOpenPreference:async(id:string,value:boolean)=>{assert.equal(id,member);enabled=value;},
+    },
+    "next/navigation":{redirect:(url:string)=>{throw Error(url);}},
+  });
+  const form = async()=>{
+    const section=await settings.NativeOpenPreference({member});
+    return section.props.children.find((child:{type?:string})=>child && child.type==="form");
+  };
+  actor=owner;
+  await assert.rejects((await form()).props.action(),/appOpens=error/);
+  assert.equal(enabled,false);
+  actor=member;
+  await assert.rejects((await form()).props.action(),/appOpens=saved/);
+  assert.equal(enabled,true);
+  await assert.rejects((await form()).props.action(),/appOpens=saved/);
+  assert.equal(enabled,false);
+});

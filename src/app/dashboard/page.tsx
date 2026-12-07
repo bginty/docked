@@ -4,12 +4,15 @@ import { identity } from "@/server/auth";
 import { config } from "@/server/config";
 import { AppShell } from "@/components/app-shell";
 import { AccountSettingsSignIn } from "@/components/account-settings-sign-in";
+import { NativeOpenPreference } from "@/components/native-open-preference";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Account settings",
   robots: { index: false, follow: false },
 };
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: {
+  searchParams: Promise<{ appOpens?: string }>;
+}) {
   const settings = config();
   const who = settings.database && settings.auth ? await identity() : null;
   return (
@@ -54,6 +57,7 @@ export default async function Dashboard() {
             <p>
               <Link href="/help">Help &amp; Support</Link>
             </p>
+            <NativeOpenPreference member={who.user.id} result={(await searchParams).appOpens} />
             <LogoutControls allDevices />
           </>
         )}

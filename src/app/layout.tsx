@@ -10,6 +10,7 @@ import "./mobile-app.css";
 import "./app-auth.css";
 import "./beta-experience.css";
 import { NativeBridge } from "@/components/native-bridge";
+import { nativeOpenStart } from "@/core/native-app-opens";
 import { environmentPresentation } from "@/server/presentation";
 import { EnvironmentProvider } from "@/components/environment-context";
 import { AnalyticsObserver } from "@/components/analytics-observer";
@@ -116,7 +117,7 @@ export default async function Layout({
               </div>
             )}
             <AnalyticsObserver />
-            <NativeBridge />
+            <NativeBridge countOpens={Boolean(nativeOpenStart(process.env.DOCKED_APP_OPENS_FROM))} />
             <a className="skip-link" href="#main">
               Skip to content
             </a>

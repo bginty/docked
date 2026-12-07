@@ -5,6 +5,10 @@ import { db } from "@/server/db";
 import { operationFilters } from "@/core/owner-operations";
 import { ownerReportPeriod } from "@/core/owner-report-period";
 import type { PublicOwnerSummary } from "@/core/public-owner-summary";
+import {
+  appOpenTrackingStart,
+  countNativeOpens,
+} from "@/server/native-app-opens";
 
 const aud = new Intl.NumberFormat("en-AU", {
   style: "currency",
@@ -23,14 +27,20 @@ export async function OwnerQuickDashboard({
     ...selected.query,
     ...(today && { start: selected.query.end }),
   });
-  const days = await db()
-    .begin(async (tx) => {
-      await tx`select set_config('request.jwt.claim.sub',${who.user.id},true), set_config('request.jwt.claims',${JSON.stringify({ sub: who.user.id, session_id: who.sessionId, aal: who.aal })},true)`;
-      const [row] =
-        await tx`select private.owner_commercial_summary(${filters.startAt}::timestamptz,${filters.endAt}::timestamptz)->'days' days`;
-      return row.days as PublicOwnerSummary["days"];
-    })
-    .catch(() => null);
+  const trackingStart = appOpenTrackingStart();
+  const [days, opens] = await Promise.all([
+    db()
+      .begin(async (tx) => {
+        await tx`select set_config('request.jwt.claim.sub',${who.user.id},true), set_config('request.jwt.claims',${JSON.stringify({ sub: who.user.id, session_id: who.sessionId, aal: who.aal })},true)`;
+        const [row] =
+          await tx`select private.owner_commercial_summary(${filters.startAt}::timestamptz,${filters.endAt}::timestamptz)->'days' days`;
+        return row.days as PublicOwnerSummary["days"];
+      })
+      .catch(() => null),
+    trackingStart
+      ? countNativeOpens(filters.start, filters.end).catch(() => null)
+      : null,
+  ]);
   const totals = days?.length
     ? days.reduce(
         (sum, day) => ({
@@ -71,24 +81,49 @@ export async function OwnerQuickDashboard({
       <p>
         {filters.start} – {filters.end} · Sydney
       </p>
-      {totals ? (
-        <dl className="owner-quick-metrics">
+      <dl className="owner-quick-metrics">
+        {totals && (
+          <>
+            <div>
+              <dt>New registrations</dt>
+              <dd>{totals.customers.toLocaleString("en-AU")}</dd>
+            </div>
+            <div>
+              <dt>Gross credit purchases · AUD</dt>
+              <dd>{aud.format(totals.sales / 100)}</dd>
+            </div>
+            <div>
+              <dt>Net refunds · AUD</dt>
+              <dd>{aud.format(totals.refunds / 100)}</dd>
+            </div>
+          </>
+        )}
+        {trackingStart && (
           <div>
-            <dt>New registrations</dt>
-            <dd>{totals.customers.toLocaleString("en-AU")}</dd>
+            <dt>App opens</dt>
+            <dd>
+              {opens === null ? "Unavailable" : opens.toLocaleString("en-AU")}
+            </dd>
           </div>
-          <div>
-            <dt>Gross credit purchases · AUD</dt>
-            <dd>{aud.format(totals.sales / 100)}</dd>
-          </div>
-          <div>
-            <dt>Net refunds · AUD</dt>
-            <dd>{aud.format(totals.refunds / 100)}</dd>
-          </div>
-        </dl>
-      ) : (
+        )}
+      </dl>
+      {trackingStart && (
+        <p>
+          Counts opted-in members opening the iPhone or Android app, including
+          returns after 30 seconds away. Tracking began{" "}
+          {trackingStart.toLocaleDateString("en-AU", {
+            timeZone: "Australia/Sydney",
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })}
+          .
+        </p>
+      )}
+      {!totals && (
         <p role="status">
-          Figures are temporarily unavailable. Reload to try again.
+          Registration and purchase figures are temporarily unavailable. Reload
+          to try again.
         </p>
       )}
       <nav className="actions" aria-label="Owner actions">
