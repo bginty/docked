@@ -9,7 +9,8 @@ import {
   prizeEdit,
   sydneyWeekStart,
 } from "../../src/core/weekly-prize-plans";
-import { openingRoundPrizes } from "../../src/core/opening-round-prizes";
+import { openingRoundPrizes, prizesForPeriod } from "../../src/core/opening-round-prizes";
+import { sportDisplayName } from "../../src/core/customer-sports";
 
 test("each 2027 opening round has five individual places in each format and its own prize pool", () => {
   let totalAud = 0,
@@ -50,6 +51,21 @@ test("each 2027 opening round has five individual places in each format and its 
   }
   assert.deepEqual(openingRoundPrizes("nfl", 2027, 1), []);
   assert.deepEqual([totalAud, premium, standard], [13000, 40, 40]);
+});
+test("weekly and season cash placements apply separately to Footy and Rugby for 2027", () => {
+  for (const sport of ["afl", "nrl"] as const) {
+    for (const period of ["weekly", "season"] as const) {
+      const groups = prizesForPeriod(sport, 2027, period);
+      assert.deepEqual(
+        groups.map((g) => [g.format, g.placements.map((p) => [p.first, p.last, p.aud, p.packs])]),
+        period === "weekly"
+          ? [["All Star", [[1, 1, 750, 0], [2, 2, 300, 0]]], ["Traditional", [[1, 1, 250, 0]]]]
+          : [["All Star", [[1, 1, 5000, 0]]], ["Traditional", [[1, 1, 1500, 0]]]],
+      );
+      assert.deepEqual(prizesForPeriod(sport, 2026, period), []);
+      assert.deepEqual(prizesForPeriod("nfl", 2027, period), []);
+    }
+  }
 });
 test("Sydney competition week crosses Monday correctly in standard time and daylight saving", () => {
   assert.equal(sydneyWeekStart(new Date("2026-11-22T12:59:59Z")), "2026-11-16");
@@ -99,13 +115,18 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
     const prizes = renderToStaticMarkup(
       createElement(PublicGameplay, { sport, surface: "prizes" }),
     );
-    assert.ok(prizes.includes(`${sport.toUpperCase()} prizes`));
+    const name = sportDisplayName(sport);
+    assert.ok(prizes.includes(`${name} prizes`));
     if (sport === "nfl") {
-      assert.ok(prizes.includes("No NFL prizes are scheduled."));
+      assert.ok(prizes.includes("No Gridiron prizes are scheduled."));
+      assert.doesNotMatch(prizes, /aria-label="Prize period"/);
       assert.doesNotMatch(prizes, /A\$|9-card/);
     } else {
       const prizeText = prizes.replace(/<[^>]*>/g, "");
-      assert.ok(prizes.includes(`${sport.toUpperCase()} 2027 · Round 1`));
+      assert.ok(prizeText.includes(`${name} 2027 · Round 1`));
+      assert.match(prizes, /aria-pressed="true">Round 1</);
+      assert.match(prizes, /aria-pressed="false">Weekly</);
+      assert.match(prizes, /aria-pressed="false">Season</);
       assert.ok(
         prizes.includes("Entries are closed. Practice results earn no prizes."),
       );

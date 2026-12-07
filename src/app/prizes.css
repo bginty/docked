@@ -16,7 +16,7 @@
   margin: 0;
 }
 
-/* Public opening-round prize board. The regular member shell supplies the sport tabs. */
+/* The member shell supplies the sport tabs above the prize board. */
 .round-prizes {
   width: 100%;
   max-width: 1100px;
@@ -67,9 +67,22 @@
     color: transparent;
   }
 }
+.round-prizes-periods,
 .round-prizes-intro,
 .round-prizes-formats,
 .round-prizes-leaderboard { margin-inline: clamp(8px, 2.2%, 24px); }
+.round-prizes .round-prizes-periods {
+  width: auto;
+  max-width: 32rem;
+  margin-top: 10px;
+}
+.round-prizes .round-prizes-periods button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 6px;
+}
+.round-prizes-periods button:focus-visible { outline: 2px solid #92ddff; outline-offset: -3px; }
 .round-prizes-intro { padding: 12px 4px 15px; }
 .round-prizes-intro h2 {
   margin: 0 0 7px;
@@ -153,6 +166,7 @@
   padding: 2px clamp(9px, 3%, 18px) 10px;
 }
 .round-prizes-card dl, .round-prizes-card dd { margin: 0; }
+.round-prizes-card-body[data-has-packs="false"] { grid-template-columns: minmax(0, 1fr); }
 .round-prizes-placement {
   display: grid;
   grid-template-columns: 4.4em minmax(0, 1fr);

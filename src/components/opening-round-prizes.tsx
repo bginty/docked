@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { FoilPackFace } from "./foil-pack-face";
 import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
@@ -7,17 +10,19 @@ import { AppIcon } from "./app-icon";
 import {
   openingPrizeSeason,
   openingPrizeRound,
-  openingRoundPrizes,
+  prizesForPeriod,
 } from "@/core/opening-round-prizes";
 
 const ranks = ["", "1st", "2nd", "3rd", "4th", "5th"];
+const periods = [
+  { id: "opening", label: `Round ${openingPrizeRound}`, heading: `Round ${openingPrizeRound}` },
+  { id: "weekly", label: "Weekly", heading: "Weekly prizes" },
+  { id: "season", label: "Season", heading: "Season champions" },
+] as const;
 
 export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
-  const groups = openingRoundPrizes(
-    sport,
-    openingPrizeSeason,
-    openingPrizeRound,
-  );
+  const [period, setPeriod] = useState<(typeof periods)[number]>(periods[0]);
+  const groups = prizesForPeriod(sport, openingPrizeSeason, period.id);
   const league = sportDisplayName(sport);
   const leaderboard = `/fantasy/results?sport=${sport}`;
   if (!groups.length)
@@ -35,9 +40,21 @@ export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
           <span>{league}</span> <strong>Prizes</strong>
         </h1>
       </header>
+      <div className="standings-segments round-prizes-periods" role="group" aria-label="Prize period">
+        {periods.map((option) => (
+          <button
+            type="button"
+            key={option.id}
+            aria-pressed={period.id === option.id}
+            onClick={() => setPeriod(option)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
       <div className="round-prizes-intro">
-        <h2>
-          {league} {openingPrizeSeason} · Round {openingPrizeRound}
+        <h2 aria-live="polite" aria-atomic="true">
+          {league} {openingPrizeSeason} · {period.heading}
         </h2>
         <p>
           <span className="round-prizes-info" aria-hidden="true">
@@ -49,7 +66,7 @@ export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
       <div className="round-prizes-formats">
         {groups.map((group) => {
           const premium = group.tier === "Premium";
-          const art = finishedFoilPack({
+          const art = group.placements.some((row) => row.packs > 0) && finishedFoilPack({
             name: group.tier,
             sport,
             premium,
@@ -65,7 +82,7 @@ export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
                 <AppIcon name={premium ? "points" : "trophy"} size={25} />
                 {group.format}
               </h3>
-              <div className="round-prizes-card-body">
+              <div className="round-prizes-card-body" data-has-packs={Boolean(art)}>
                 <dl>
                   {group.placements.map((row) => (
                     <div className="round-prizes-placement" key={row.first}>
