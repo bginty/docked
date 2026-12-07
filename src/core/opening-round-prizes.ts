@@ -36,7 +36,7 @@ const schedule: readonly (Omit<FormatPrizes, "placements"> &
     cardsPerPack: 9,
     opening: [
       { first: 1, last: 1, aud: 2500, packs: 0 },
-      { first: 2, last: 2, aud: 0, packs: 5 },
+      { first: 2, last: 2, aud: 250, packs: 5 },
       { first: 3, last: 5, aud: 0, packs: 5 },
     ],
     weekly: [{ first: 1, last: 1, aud: 250, packs: 0 }],

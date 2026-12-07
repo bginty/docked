@@ -37,7 +37,7 @@ test("each 2027 opening round has five individual places in each format and its 
       assert.equal(g.tier, allStar ? "Premium" : "Standard");
       assert.deepEqual(individual, [
         [1, allStar ? 3500 : 2500, 0],
-        [2, allStar ? 500 : 0, 5],
+        [2, allStar ? 500 : 250, 5],
         [3, 0, 5],
         [4, 0, 5],
         [5, 0, 5],
@@ -50,7 +50,7 @@ test("each 2027 opening round has five individual places in each format and its 
     }
   }
   assert.deepEqual(openingRoundPrizes("nfl", 2027, 1), []);
-  assert.deepEqual([totalAud, premium, standard], [13000, 40, 40]);
+  assert.deepEqual([totalAud, premium, standard], [13500, 40, 40]);
 });
 test("weekly and season cash placements apply separately to Footy and Rugby for 2027", () => {
   for (const sport of ["afl", "nrl"] as const) {
@@ -135,11 +135,12 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
         "$3,500",
         "$500+ 5 ×",
         "$2,500",
+        "$250+ 5 ×",
         "3rd–5th, each5 ×",
       ])
         assert.ok(prizeText.includes(amount), amount);
       for (const tier of ["Premium", "Standard"]) {
-        const label = tier === "Premium" ? "plus 5 Premium 9-card packs" : "5 Standard 9-card packs";
+        const label = `plus 5 ${tier} 9-card packs`;
         assert.ok(prizes.includes(`role="img" aria-label="${label}"`));
         assert.ok(prizes.includes(`role="img" aria-label="5 ${tier} 9-card packs"`));
         assert.ok(!prizeText.includes(`5 ${tier} 9-card packs`));
