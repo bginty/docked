@@ -162,14 +162,9 @@
 }
 .round-prizes-card h3 svg { flex: none; color: var(--metal); }
 .round-prizes-card-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(55px, 22%, 128px);
-  align-items: center;
-  gap: clamp(5px, 2.5%, 16px);
   padding: 2px clamp(9px, 3%, 18px) 10px;
 }
 .round-prizes-card dl, .round-prizes-card dd { margin: 0; }
-.round-prizes-card-body[data-has-packs="false"] { grid-template-columns: minmax(0, 1fr); }
 .round-prizes-placement {
   display: grid;
   grid-template-columns: 5rem minmax(0, 1fr);
@@ -200,8 +195,8 @@
   background: linear-gradient(155deg, #eff7ff, #adbdcb 65%, #dce9f4);
   color: #101e2b;
 }
-.round-prizes-placement dd strong, .round-prizes-placement dd span { display: block; }
 .round-prizes-placement dd strong {
+  display: block;
   font-family: var(--font-brand, system-ui);
   font-size: clamp(1.15rem, 1rem + .8cqi, 1.5rem);
   font-variant-numeric: tabular-nums;
@@ -213,11 +208,31 @@
   font-size: clamp(1.5rem, 1.2rem + 1.5cqi, 2rem);
   letter-spacing: -.025em;
 }
-.round-prizes-packs { position: relative; aspect-ratio: 2 / 3; margin: 5% 7% 5% 0; }
-.round-prizes-packs > .foil-pack-face { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 40% 80%; }
-.round-prizes-packs > .foil-pack-face:first-child { transform: translateX(9%) rotate(13deg) scale(.9); filter: brightness(.65); }
-.round-prizes-packs > .foil-pack-face:nth-child(2) { transform: translateX(3%) rotate(7deg) scale(.95); filter: brightness(.8); }
-.round-prizes-packs > .foil-pack-face:last-child { transform: translateX(-5%) rotate(-4deg); filter: drop-shadow(0 3px 5px #0009); }
+.round-prizes-bundle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .1rem .4rem;
+}
+.round-prizes-pack-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: var(--metal);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.round-prizes-pack-unit > .foil-pack-face {
+  width: clamp(2.25rem, 6cqi, 3rem);
+  flex: none;
+  aspect-ratio: 2 / 3;
+}
+.round-prizes-bundle small {
+  flex-basis: 100%;
+  color: #cad8e8;
+  font-size: .8125rem;
+  line-height: 1.35;
+}
 .round-prizes .round-prizes-leaderboard {
   display: flex;
   align-items: center;
@@ -236,10 +251,6 @@
 .round-prizes-leaderboard:focus-visible { outline: 3px solid #92ddff; outline-offset: 3px; }
 @container prize-board (min-width: 51.25rem) {
   .round-prizes-formats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@container prize-board (max-width: 18rem) {
-  .round-prizes-card-body { grid-template-columns: minmax(0, 1fr); }
-  .round-prizes-packs { width: 3.5rem; justify-self: end; margin: 0 .5rem .25rem 0; }
 }
 @container prize-board (max-width: 14rem) {
   .round-prizes-placement { grid-template-columns: minmax(0, 1fr); gap: .2rem; }

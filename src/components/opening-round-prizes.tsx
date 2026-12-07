@@ -40,7 +40,11 @@ export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
           <span>{league}</span> <strong>Prizes</strong>
         </h1>
       </header>
-      <div className="standings-segments round-prizes-periods" role="group" aria-label="Prize period">
+      <div
+        className="standings-segments round-prizes-periods"
+        role="group"
+        aria-label="Prize period"
+      >
         {periods.map((option) => (
           <button
             type="button"
@@ -66,12 +70,14 @@ export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
       <div className="round-prizes-formats">
         {groups.map((group) => {
           const premium = group.tier === "Premium";
-          const art = group.placements.some((row) => row.packs > 0) && finishedFoilPack({
-            name: group.tier,
-            sport,
-            premium,
-            count: group.cardsPerPack,
-          });
+          const art =
+            group.placements.some((row) => row.packs > 0) &&
+            finishedFoilPack({
+              name: group.tier,
+              sport,
+              premium,
+              count: group.cardsPerPack,
+            });
           return (
             <section
               className="round-prizes-card"
@@ -82,38 +88,69 @@ export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
                 <AppIcon name={premium ? "points" : "trophy"} size={25} />
                 {group.format}
               </h3>
-              <div className="round-prizes-card-body" data-has-packs={Boolean(art)}>
-                <dl>
-                  {group.placements.map((row) => (
+              <dl className="round-prizes-card-body">
+                {group.placements.map((row) => {
+                  const picturedPack =
+                    row.first === 2 && row.last === 2 && row.packs > 0 && art;
+                  const packLabel = `${row.packs} ${group.tier} ${group.cardsPerPack}-card packs`;
+                  return (
                     <div className="round-prizes-placement" key={row.first}>
                       <dt data-place={row.first}>
-                        {row.first === row.last ? ranks[row.first] : (
-                          <><span>{ranks[row.first]}–{ranks[row.last]},</span> each</>
+                        {row.first === row.last ? (
+                          ranks[row.first]
+                        ) : (
+                          <>
+                            <span>
+                              {ranks[row.first]}–{ranks[row.last]},
+                            </span>{" "}
+                            each
+                          </>
                         )}
                       </dt>
-                      <dd>
+                      <dd
+                        className={
+                          picturedPack ? "round-prizes-bundle" : undefined
+                        }
+                      >
                         {row.aud > 0 && (
                           <strong>${row.aud.toLocaleString("en-AU")}</strong>
                         )}
-                        {row.packs > 0 && (
-                          <span>
-                            {row.aud > 0 ? " + " : ""}
-                            {row.packs} {group.tier} {group.cardsPerPack}-card
-                            packs
-                          </span>
+                        {picturedPack ? (
+                          <>
+                            <span
+                              className="round-prizes-pack-unit"
+                              role="img"
+                              aria-label={
+                                row.aud > 0 ? `plus ${packLabel}` : packLabel
+                              }
+                            >
+                              <span aria-hidden="true">
+                                {row.aud > 0 ? "+ " : ""}
+                                {row.packs} ×
+                              </span>
+                              <FoilPackFace
+                                asset={picturedPack}
+                                sizes="48px"
+                                decorative
+                              />
+                            </span>
+                            <small aria-hidden="true">
+                              {group.tier} · {group.cardsPerPack} cards each
+                            </small>
+                          </>
+                        ) : (
+                          row.packs > 0 && (
+                            <span>
+                              {row.aud > 0 ? " + " : ""}
+                              {packLabel}
+                            </span>
+                          )
                         )}
                       </dd>
                     </div>
-                  ))}
-                </dl>
-                {art && (
-                  <div className="round-prizes-packs" aria-hidden="true">
-                    {[0, 1, 2].map((layer) => (
-                      <FoilPackFace key={layer} asset={art} sizes="(max-width: 420px) 76px, 110px" decorative />
-                    ))}
-                  </div>
-                )}
-              </div>
+                  );
+                })}
+              </dl>
             </section>
           );
         })}
