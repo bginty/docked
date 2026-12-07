@@ -17,7 +17,8 @@ export async function GET(req: Request) {
   const query = new URL(req.url).searchParams;
   const mode = gridironMode.safeParse(query.get("mode"));
   const week = gridironWeek.nullable().safeParse(query.get("week"));
-  if (!mode.success || !week.success)
+  const slot = query.get("slot");
+  if (!mode.success || !week.success || (slot !== null && (week.data === null || !/^(QB1|RB[12]|WR[12]|TE1|FLEX1)$/.test(slot))))
     return new Response(null, { status: 400, headers });
   try {
     const who = await requireIdentity();
@@ -25,10 +26,15 @@ export async function GET(req: Request) {
       return new Response(null, { status: 429, headers });
     const data = await db().begin(async (tx) => {
       await tx`select set_config('request.jwt.claim.sub',${who.user.id},true),set_config('request.jwt.claims',${JSON.stringify({ sub: who.user.id, session_id: who.sessionId, aal: who.aal })},true),set_config('docked.public_gameplay','enabled',true)`;
+      if (slot !== null) {
+        const [row] = await tx`select private.gridiron_card_detail(${gridironSeason},${week.data}::int,${mode.data},${slot}) as detail`;
+        return row.detail;
+      }
       const [row] =
         await tx`select public_gameplay.gridiron_board(${gridironSeason},${week.data}::int,${mode.data}) as board`;
       return row.board;
     });
+    if (slot !== null) return data ? Response.json(data, { headers }) : new Response(null, { status: 404, headers });
     const averages = publishedAverages("nfl");
     return Response.json(
       {

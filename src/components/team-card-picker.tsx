@@ -63,6 +63,8 @@ export function TeamCardPicker({
 }: Props) {
   const [sort, setSort] = useState<keyof typeof sorts>("multiplier");
   const [average, setAverage] = useState<AverageFilter>("any");
+  const [search, setSearch] = useState("");
+  const [includeUnavailable, setIncludeUnavailable] = useState(false);
   const [page, setPage] = useState(0);
   const [list, setList] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
@@ -144,12 +146,16 @@ export function TeamCardPicker({
   const chosen = rows.find(
     (row) => row.card.id === highlight && !row.reasons.length,
   );
-  const pages = Math.ceil(rows.length / pageSize);
-  const visible = rows.slice(page * pageSize, (page + 1) * pageSize);
+  const needle = search.trim().toLocaleLowerCase("en-AU");
+  const filtered = rows.filter(({ card, reasons }) =>
+    (!currentId || includeUnavailable || !reasons.length) && card.name.toLocaleLowerCase("en-AU").includes(needle),
+  );
+  const pages = Math.ceil(filtered.length / pageSize);
+  const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
 
   return (
     <FantasySheet
-      title="Select player"
+      title={currentId ? `Replace ${current?.name ?? "player"}` : "Select player"}
       className="team-picker"
       historyEntry
       onClose={onClose}
@@ -205,7 +211,9 @@ export function TeamCardPicker({
         </details>
       )}
       <div className="picker-tools">
-        <strong>My cards ({rows.length})</strong>
+        <strong>My cards ({filtered.length})</strong>
+        <label>Find player <input type="search" value={search} onChange={e => { setSearch(e.target.value); setPage(0); setHighlight(null); }} /></label>
+        {currentId && <label><input type="checkbox" checked={includeUnavailable} onChange={e => { setIncludeUnavailable(e.target.checked); setPage(0); }} /> Show unavailable cards</label>}
         <AverageScoreFilter
           value={average}
           onChange={(value) => {
@@ -233,9 +241,9 @@ export function TeamCardPicker({
           </select>
         </label>
       </div>
-      {rows.length === 0 && (
+      {filtered.length === 0 && (
         <p>
-          {average === "any"
+          {search || currentId ? "No matching replacement cards in your collection." : average === "any"
             ? "You have no cards for this position."
             : "No owned cards for this position match that average."}
         </p>
@@ -247,14 +255,14 @@ export function TeamCardPicker({
             type="button"
             className="picker-card"
             disabled={!!reasons.length}
-            aria-pressed={card.id === highlight}
+            aria-pressed={currentId ? undefined : card.id === highlight}
             aria-label={[
               card.name,
               rule.label,
               "salary " + money.format(cost),
               ...reasons,
             ].join(", ")}
-            onClick={() => setHighlight(card.id)}
+            onClick={() => currentId ? onChange(card.id) : setHighlight(card.id)}
           >
             <CollectibleFace
               variant="compact"
@@ -265,6 +273,7 @@ export function TeamCardPicker({
             />
             <span className="picker-card-info">
               {list && <strong>{card.name}</strong>}
+              {currentId && !reasons.length && <strong>Use this card</strong>}
               <span>Salary {money.format(cost)}</span>
               <span>{averageLabel(card.averageScore)}</span>
               {reasons.map((reason) => (
@@ -310,7 +319,7 @@ export function TeamCardPicker({
           </button>
         )}
       </div>
-      <div className="picker-confirm">
+      {!currentId && <div className="picker-confirm">
         <div aria-live="polite">
           {chosen && (
             <strong>
@@ -331,7 +340,7 @@ export function TeamCardPicker({
         >
           Add to Team
         </button>
-      </div>
+      </div>}
     </FantasySheet>
   );
 }

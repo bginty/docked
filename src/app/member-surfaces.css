@@ -515,7 +515,8 @@
 .picker-current summary { padding-block:.5rem; cursor:pointer; }
 .picker-tools { justify-content:space-between; margin: .75rem 0; }
 .picker-tools > strong { border-radius:999px; padding:.4rem .7rem; background:#12323e; color:#89eff5; }
-.picker-tools select { min-height:44px; max-width:100%; }
+.picker-tools select, .picker-tools input[type="search"] { min-height:44px; max-width:100%; }
+.team-marker .team-replace-label { color: #aedbff; font-weight: 650; }
 .team-picker-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; align-items:start; }
 .team-picker-list { display:grid; gap:5px; }
 .team-picker .picker-card {

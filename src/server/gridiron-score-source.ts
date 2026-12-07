@@ -102,7 +102,7 @@ async function readSchedule(fetcher: typeof fetch) {
   }
   return Buffer.concat(chunks).toString("utf8");
 }
-// Owner-confirmed scope is 2026 Gridiron postgame fantasy points. Persist only derived scores and receipt metadata.
+// Retain only the scoring inputs that contributed to a verified postgame score.
 export async function readRoundScores(
   week: number,
   targets: ScoreTarget[],
@@ -115,6 +115,7 @@ export async function readRoundScores(
   const scope = createHash("sha256")
     .update(
       JSON.stringify([
+        "round-card-breakdown-v1",
         [...finals].sort(),
         targets.map((t) => [t.player, t.provider, t.pos].join("/")).sort(),
       ]),
@@ -128,7 +129,7 @@ export async function readRoundScores(
     etag: null as string | null,
     sourceHash: null as string | null,
   };
-  type Point = { player: string; base: number; game: string };
+  type Point = { player: string; base: number; game: string; parts: NonNullable<ReturnType<typeof gridironUpdates>[number]["parts"]> };
   if (!finals.size || !targets.length)
     return { receipt, points: [] as Point[] };
   const csv = await fetchNflDataset(
@@ -157,8 +158,8 @@ export async function readRoundScores(
     gridironSeason,
   );
   const points = updates.flatMap((row) =>
-    row.base !== null && row.game
-      ? [{ player: row.player, base: row.base, game: row.game }]
+    row.base !== null && row.game && row.parts
+      ? [{ player: row.player, base: row.base, game: row.game, parts: row.parts }]
       : [],
   );
   const scoredNow = new Set(points.map((p) => p.player));

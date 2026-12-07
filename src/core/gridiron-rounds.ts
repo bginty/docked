@@ -35,6 +35,15 @@ export type BoardPlayer = {
   tenths: number;
   points: number | null;
 };
+export type RoundCardDetail = {
+  base: number | null;
+  points: number | null;
+  parts: { statistic: string; quantity: number; centipoints: number }[] | null;
+  serial: number | null;
+  colour: string | null;
+  accentColour: string | null;
+  verifiedJerseyNumber: number | null;
+};
 export type GridironBoard = {
   weeks: BoardWeek[];
   week?: number;

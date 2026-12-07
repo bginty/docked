@@ -70,7 +70,7 @@ async function handle(req: Request, start: boolean) {
       );
       const [done] = await asOwner(
         (tx) =>
-          tx`select private.owner_gridiron_finish(${job.run}::uuid,${tx.json(receipt)},${tx.json(points)}) result`,
+          tx`select private.owner_gridiron_finish_cards(${job.run}::uuid,${tx.json(receipt)},${tx.json(points)}) result`,
       );
       return reply(done.result);
     } catch {

@@ -21,7 +21,7 @@ export function gridironUpdates(
   return targets.map((target) => {
     const matches = byProvider.get(target.wk + ":" + target.provider) ?? [];
     const row = matches.length === 1 ? matches[0] : null;
-    let base: number | null = null;
+    let score: ReturnType<typeof gridironPlayerScore> | null = null;
     if (
       row &&
       completed.has(row.game_id) &&
@@ -32,12 +32,13 @@ export function gridironUpdates(
         undefined,
         nflFutureVersions.sevenRoundWide,
       );
-      if (stats) base = gridironPlayerScore(target.pos, stats, "CORE").base;
+      if (stats) score = gridironPlayerScore(target.pos, stats, "CORE");
     }
     return {
       wk: target.wk,
       player: target.player,
-      base,
+      base: score?.base ?? null,
+      parts: score?.parts ?? null,
       game: row?.game_id ?? null,
     };
   });

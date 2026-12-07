@@ -156,6 +156,27 @@ test("saved round teams lock and preserve historical scores, privacy and indepen
       /permission denied/,
     );
     assert.equal((await board(13)).players?.length, 1);
+    const detail = async () => (await db.query<{ d: { points: number; serial: number; parts: unknown } | null }>(
+      "select private.gridiron_card_detail(2026,13,'SALARY_CAP','QB1') d",
+    )).rows[0].d;
+    assert.equal((await detail())?.parts, null); // Earlier scores still display.
+    await assert.rejects(db.query("select * from private.gridiron_card_lines"), /permission denied/);
+    await db.exec("reset role; update private.gridiron_refreshes set started_at=now()-interval '10 minutes'; set role docked_app");
+    const second = await start();
+    const parts = [{ statistic: "passing_yards", quantity: 100, centipoints: 400 }];
+    const finishCards = (base: number) => db.query("select private.owner_gridiron_finish_cards($1,$2,$3)", [
+      second.run, receipt, JSON.stringify([{ player, base, game, parts }]),
+    ]);
+    await assert.rejects(finishCards(300), /Invalid scoring breakdown/);
+    assert.equal((await detail())?.points, -6); // Atomic with the score write.
+    await finishCards(400);
+    assert.deepEqual((await detail())?.parts, parts);
+    assert.equal((await detail())?.serial, 1);
+    assert.equal((await detail())?.points, 440);
+    await db.query("select set_config('test.member',$1,false)", ["10000000-0000-4000-8000-000000000099"]);
+    assert.equal(await detail(), null);
+    await db.exec("reset role; set role authenticated");
+    await assert.rejects(detail(), /permission denied/);
   } finally {
     await db.close();
   }

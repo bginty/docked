@@ -12,7 +12,7 @@ import type { NflMode } from "@/core/nfl-seven";
 import { rarityStyle } from "@/core/rarity-theme";
 import { rarityRule } from "@/core/card-rarity";
 import { PlayerJersey } from "./player-jersey";
-import { averageLabel } from "@/core/average-score";
+import { GridironPlayerCard } from "./gridiron-player-card";
 import { AdminIcon } from "./admin-icon";
 import { SevenField } from "./seven-field";
 import { TeamEditor } from "./personal-team";
@@ -83,44 +83,28 @@ function Table({ rows, season }: { rows: BoardRow[]; season: boolean }) {
     </table>
   );
 }
-function RoundCard({ player }: { player: BoardPlayer }) {
-  const [back, setBack] = useState(false);
+function RoundCard({ player, inspect }: { player: BoardPlayer; inspect: () => void }) {
   return (
     <button
       type="button"
       className="gr-card"
       style={rarityStyle(player.tier)}
-      aria-label={
-        player.name +
-        " · " +
-        (back ? "Show round score" : "Show season average")
-      }
-      aria-pressed={back}
-      onClick={() => setBack(!back)}
+      aria-label={`View ${player.name} card and round stats`}
+      aria-haspopup="dialog"
+      onClick={inspect}
     >
       <span className="gr-tier">
         {rarityRule(player.tier).label} {player.tenths / 10}×
       </span>
-      {back ? (
-        <>
-          <strong>{player.name}</strong>
-          <b>{averageLabel(player.averageScore)}</b>
-        </>
-      ) : (
-        <>
-          <span className="gr-kit">
-            <span>{player.slot}</span>
-            <PlayerJersey card={{ sport: "nfl", team: player.team ?? "" }} />
-          </span>
-          <strong>{player.name}</strong>
-          <small>{player.team}</small>
-          <b className={player.points === null ? "gr-pending" : undefined}>
-            {player.points === null
-              ? "Pending"
-              : displayedPoints(player.points) + " pts"}
-          </b>
-        </>
-      )}
+      <span className="gr-kit">
+        <span>{player.slot}</span>
+        <PlayerJersey card={{ sport: "nfl", team: player.team ?? "" }} />
+      </span>
+      <strong>{player.name}</strong>
+      <small>{player.team}</small>
+      <b className={player.points === null ? "gr-pending" : undefined}>
+        {player.points === null ? "Pending" : displayedPoints(player.points) + " pts"}
+      </b>
     </button>
   );
 }
@@ -129,6 +113,8 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
   const [week, selectWeek] = useState<number | null>(null);
   const [season, setSeason] = useState(false);
   const [list, setList] = useState(false);
+  const [inspected, inspect] = useState<string | null>(null);
+  const [replacement, setReplacement] = useState<{ week: number; slot: string; mode: NflMode } | null>(null);
   const [attempt, retry] = useState(0);
   const [result, setResult] = useState<{
     key: string;
@@ -176,6 +162,8 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
   const now = Date.parse(board?.serverTime ?? "");
   const locked = !!selected && now >= Date.parse(selected.locks);
   const editable = !!selected && !locked && now >= Date.parse(selected.opens);
+  const player = board?.players?.find(p => p.slot === inspected);
+  const nextOpen = board?.weeks.find(w => selected && w.week > selected.week && Date.parse(w.opens) <= now && now < Date.parse(w.locks));
   const mine = board?.roundRows?.find((row) => row.mine);
   const mineSeason = board?.seasonRows?.find((row) => row.mine);
   const stateLabel =
@@ -335,6 +323,8 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
                     sport="nfl"
                     mode={mode}
                     week={selected.week}
+                    initialSlot={replacement?.week === selected.week && replacement.mode === mode ? replacement.slot : undefined}
+                    onInitialSlotOpened={() => setReplacement(null)}
                   />
                 </>
               ) : !locked ? (
@@ -364,6 +354,7 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
                         <RoundCard
                           key={selected.week + "-" + mode + "-" + player.name}
                           player={player}
+                          inspect={() => inspect(player.slot)}
                         />
                       ) : (
                         <div className="gr-empty">
@@ -376,6 +367,14 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
                 </>
               )}
             </>
+          )}
+          {locked && player && inspected && !leaderboard && (
+            <GridironPlayerCard key={`${mode}-${selected.week}-${inspected}`} player={player} week={selected.week} mode={mode}
+              onClose={() => inspect(null)} replacement={nextOpen ? { week: nextOpen.week, choose: () => {
+                setReplacement({ week: nextOpen.week, slot: player.slot, mode });
+                inspect(null);
+                selectWeek(nextOpen.week);
+              } } : undefined} />
           )}
           {locked && board.postgame && (
             <p className="gr-source-note">

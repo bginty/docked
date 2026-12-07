@@ -45,14 +45,15 @@ export function PersonalTeam({ sport }: { sport: PublicSport }) {
   );
 }
 
-export function TeamEditor({ sport, mode, week }: { sport: PublicSport; mode: NflMode; week?: number }) {
+export function TeamEditor({ sport, mode, week, initialSlot, onInitialSlotOpened }: { sport: PublicSport; mode: NflMode; week?: number; initialSlot?: string; onInitialSlotOpened?: () => void }) {
   const url = "/api/personal-team?" + new URLSearchParams({ sport, mode, ...(week === undefined ? {} : { week: String(week) }) });
   const [team, setTeam] = useState<Draft | null>(null);
   const [picks, setPicks] = useState<SlotSelection[]>([]);
   const [message, setMessage] = useState("");
   const [list, setList] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [activeSlot, setActiveSlot] = useState<string | null>(null);
+  const [activeSlot, setActiveSlot] = useState<string | null>(initialSlot ?? null);
+  useEffect(() => { if (initialSlot) onInitialSlotOpened?.(); }, [initialSlot, onInitialSlotOpened]);
   const [confirmClear, setConfirmClear] = useState(false);
   const [attempt, reload] = useState(0);
   useEffect(() => {
@@ -230,6 +231,7 @@ export function TeamEditor({ sport, mode, week }: { sport: PublicSport; mode: Nf
                   </>
                 )}
                 {sport === "nfl" && <small>{slot.id}</small>}
+                {selected && <small className="team-replace-label">Replace</small>}
               </button>
             );
           }}

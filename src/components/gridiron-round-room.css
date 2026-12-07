@@ -163,6 +163,22 @@
   gap: 0.32rem;
   line-height: 1.2;
 }
+.gr-player-sheet .sheet-inner { max-width: 32rem; margin-inline: auto; }
+.gr-player-heading, .gr-stat-back dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.gr-player-heading { color: #bbcee1; margin-bottom: .6rem; }
+.gr-player-heading strong, .gr-stat-back dd { color: #ffe196; font-variant-numeric: tabular-nums; }
+.gr-full-face, .gr-stat-back { display: block; width: min(100%, 21rem); margin: 0 auto; }
+.gr-player-sheet .gr-full-face { background: transparent; border: 0; padding: 0; }
+.gr-stat-back { box-sizing: border-box; border: 1px solid #447093; border-radius: .8rem; color: #edf6ff; background: #0b1d30; padding: .9rem; }
+.gr-stat-back table { width: 100%; border-collapse: collapse; }
+.gr-stat-back table :is(th,td) { background: transparent; color: inherit; padding: .3rem .15rem; white-space: normal; text-align: right; }
+.gr-stat-back table th:first-child { text-align: left; }
+.gr-stat-back tbody th { font-weight: 500; }
+.gr-stat-back tbody th:first-letter { text-transform: uppercase; }
+.gr-stat-back dd { margin: 0; font-weight: 700; }
+.gr-stat-back dl > div { padding: .2rem 0; }
+.gr-player-sheet :is(.gr-flip,.gr-change) { display: block; width: min(100%,21rem); margin: .6rem auto 0; min-height: 44px; border-radius: .6rem; }
+.gr-player-sheet .gr-flip { background: #0964c5; color: white; }
 .gr-status:before {
   content: "";
   width: 0.42rem;

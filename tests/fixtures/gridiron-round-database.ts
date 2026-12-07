@@ -48,6 +48,7 @@ export async function gridironTestDb() {
   for (const file of [
     "20261205020147_exclude_inactive_rugby_players_from_personal_teams.sql",
     "20261207114000_gridiron_round_scorecards.sql",
+    "20261207131617_gridiron_round_card_details.sql",
   ])
     await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
   return db;

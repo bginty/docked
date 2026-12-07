@@ -11,9 +11,10 @@ export function gridironPlayerScore(
   const required = Object.fromEntries(
     Object.keys(nflPostgameWeights).map((key) => [key, raw[key]]),
   );
-  const base = scorePlayer(rules, position, required).centipoints;
+  const { centipoints: base, parts } = scorePlayer(rules, position, required);
   return {
     base,
+    parts: parts.filter((part) => part.quantity !== 0),
     points: rarityPoints(base, rarityRule(rarity).multiplierTenths),
   };
 }
