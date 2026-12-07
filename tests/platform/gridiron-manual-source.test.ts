@@ -75,7 +75,9 @@ test("manual check skips player downloads before final results; unchanged data a
   schedule = [header, final, pending].join("\n");
   const first = await readRoundScores(13, [target], {}, read);
   assert.equal(first.points[0].base, 400);
-  const prev = { ...first.receipt, etag: first.receipt.etag! };
+  const { etag, sourceHash } = first.receipt;
+  assert.ok(etag && sourceHash);
+  const prev = { ...first.receipt, etag, sourceHash };
   const again = await readRoundScores(13, [target], prev, read);
   assert.equal(again.points.length, 0);
   assert.equal(again.receipt.scored, 1);
