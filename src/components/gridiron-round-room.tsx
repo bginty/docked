@@ -48,7 +48,9 @@ function Table({ rows, season }: { rows: BoardRow[]; season: boolean }) {
         <tr>
           <th scope="col" aria-label="Rank">#</th>
           <th scope="col">Team</th>
-          <th scope="col">{season ? "Rounds scored" : "Players scored"}</th>
+          <th scope="col" aria-label={season ? "Rounds scored" : "Players scored"}>
+            {season ? "Rounds" : "Scored"}
+          </th>
           <th scope="col">Points</th>
         </tr>
       </thead>

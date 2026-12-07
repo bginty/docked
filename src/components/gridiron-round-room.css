@@ -253,30 +253,41 @@
 }
 .gr-table th,
 .gr-table td {
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  white-space: normal;
   text-align: right;
   padding: 0.42rem 0.24rem;
   border-bottom: 1px solid #23384d;
   overflow-wrap: anywhere;
 }
 .gr-table thead th {
+  background: #10263b;
   color: var(--gr-muted);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.025em;
+  overflow-wrap: normal;
 }
 .gr-table :is(th, td):first-child {
   width: 12%;
   text-align: center;
 }
 .gr-table :is(th, td):nth-child(2) {
-  width: 47%;
+  width: 44%;
   text-align: left;
 }
 .gr-table :is(th, td):nth-child(3) {
-  width: 18%;
+  width: 22%;
+  text-align: center;
 }
 .gr-team-cell {
   display: flex;
   align-items: center;
   gap: 0.45rem;
+}
+.gr-team-cell > :last-child {
+  min-width: 0;
 }
 .gr-crest {
   display: grid;
@@ -291,9 +302,7 @@
   clip-path: polygon(0 8%, 50% 0%, 100% 8%, 90% 68%, 50% 100%, 10% 68%);
 }
 .gr-table thead {
-  background: #0d2135;
   text-transform: uppercase;
-  letter-spacing: 0.055em;
 }
 .gr-table tbody td:last-child {
   color: #ffe196;

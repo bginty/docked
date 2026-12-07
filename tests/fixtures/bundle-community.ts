@@ -47,10 +47,15 @@ export async function bundleCommunityFixture(
             if (!file) throw Error(`Unresolved fixture import: ${args.path}`);
             return { path: file, namespace: "fixture-source" };
           });
-          b.onLoad({ filter: /.*/, namespace: "fixture-source" }, (args) => ({
+          // The fixture host serves stylesheets separately from the JavaScript bundle.
+          b.onLoad({ filter: /\.css$/, namespace: "fixture-source" }, (args) => ({
             contents: args.path.endsWith(".module.css")
               ? "export default new Proxy({}, {get:(_,k)=>String(k)})"
-              : (sourceOverrides[args.path] ?? readFileSync(args.path, "utf8")),
+              : "",
+            loader: "js",
+          }));
+          b.onLoad({ filter: /.*/, namespace: "fixture-source" }, (args) => ({
+            contents: sourceOverrides[args.path] ?? readFileSync(args.path, "utf8"),
             loader: args.path.endsWith(".tsx")
               ? "tsx"
               : args.path.endsWith(".ts")

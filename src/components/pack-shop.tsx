@@ -564,8 +564,12 @@ export function PackShop({
         </div>
       )}
       {tab !== "buy" && (
-        <section id="pack-history" className="pack-library">
-          <h2>{tab === "mine" ? "My Packs" : "Pack history"}</h2>
+        <section
+          id="pack-history"
+          className="pack-library"
+          aria-label={tab === "mine" ? "My Packs" : "Pack history"}
+        >
+          {tab === "history" && <h2>Pack history</h2>}
           {!commercial && ["nfl", "afl", "nrl"].includes(sport) && (
             <WeeklyCorePanel
               key={sport}
@@ -584,7 +588,36 @@ export function PackShop({
                 : "Your pack history will appear here."}
             </p>
           )}
-          {(tab === "mine" ? unopened : historyPacks).map((p) => (
+          {tab === "mine" && unopened.length > 0 && (
+            <div className="sealed-pack-grid">
+              {unopened.map((p) => (
+                <article
+                  className="sealed-pack-tile"
+                  key={p.id}
+                  data-pack-id={p.id}
+                >
+                  <PackArtwork
+                    sport={sport}
+                    count={p.cardCount ?? p.receipt?.cards.length}
+                    name={title(p)}
+                    premium={p.type === "PREMIUM"}
+                    core={p.type === "CORE"}
+                    presentation="catalogue"
+                  />
+                  <button
+                    type="button"
+                    className="pack-control primary"
+                    aria-label={`Open ${title(p)} · ${sportDisplayName(sport)}`}
+                    disabled={busy || recovery}
+                    onClick={() => open(p.id, false)}
+                  >
+                    Open
+                  </button>
+                </article>
+              ))}
+            </div>
+          )}
+          {tab === "history" && historyPacks.map((p) => (
             <article
               className="pack-history-row"
               key={p.id}

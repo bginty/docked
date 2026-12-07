@@ -6,7 +6,7 @@ import { foilArtworkVariants } from "../../src/core/foil-pack-artwork";
 import { previewPackReceipt } from "../../src/components/pack-opening-preview";
 import { mountPackFixture, packFixtureMarkup } from "../fixtures/pack-browser";
 
-const out = "docs/qa/foil-pack-rollout-20261107";
+const out = process.env.DOCKED_FOIL_QA_OUTPUT ?? "docs/qa/foil-pack-rollout-20261107";
 let host: Awaited<ReturnType<typeof startFoilStore>>;
 test.beforeAll(async () => {
   await mkdir(out, { recursive: true });
@@ -26,13 +26,23 @@ for (const sport of ["nfl", "afl", "nrl"]) {
       await page.goto(
         `${host.origin}/fantasy/cards?view=packs&sport=${sport}&packs=${tab}`,
       );
-      const rows = page.locator(".pack-history-row");
+      const rows = page.locator(tab === "mine" ? ".sealed-pack-tile" : ".pack-history-row");
       await expect(rows).toHaveCount(tab === "mine" ? 3 : 6);
       for (const row of await rows.all()) {
         await row.scrollIntoViewIfNeeded();
         const art = row.locator(".foil-pack-art");
         await expect(art).toHaveCount(1);
-        expect((await art.boundingBox())!.width).toBeLessThanOrEqual(79);
+        const artwork = (await art.boundingBox())!;
+        if (tab === "mine") {
+          const open = row.getByRole("button", { name: /^Open / });
+          await expect(open).toHaveText("Open");
+          const button = (await open.boundingBox())!;
+          expect(button.y).toBeGreaterThanOrEqual(artwork.y + artwork.height);
+          expect(button.height).toBeGreaterThanOrEqual(44);
+          await expect(row.locator("p, h3")).toHaveCount(0);
+        } else {
+          expect(artwork.width).toBeLessThanOrEqual(79);
+        }
         await expect
           .poll(() =>
             art
