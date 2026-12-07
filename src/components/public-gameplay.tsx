@@ -11,6 +11,9 @@ import type { SandboxState } from "@/core/sport-sandbox";
 import type { StandingRound } from "@/core/standings";
 import { SportSandbox } from "./sport-sandbox";
 import { CompetitionResults } from "./competition-results";
+import { gridironEnabled } from "@/core/gridiron-rounds";
+import dynamic from "next/dynamic";
+const GridironRoundRoom = dynamic(() => import("./gridiron-round-room").then(m => m.GridironRoundRoom));
 
 function CompetitionWorkspace({ sport }: { sport: PublicSport }) {
   const [state, setState] = useState<SandboxState | null>(null);
@@ -121,6 +124,8 @@ export function PublicGameplay(props: {
   sport: PublicSport;
   surface: "play" | "results" | "prizes";
 }) {
+  if (props.sport === "nfl" && props.surface !== "prizes" && gridironEnabled())
+    return <>{props.surface === "play" && <PublicClubhouse sport="nfl" />}<GridironRoundRoom leaderboard={props.surface === "results"} /></>;
   if (props.surface === "results")
     return <PublicRankings key={props.sport} sport={props.sport} />;
   if (props.surface === "prizes")

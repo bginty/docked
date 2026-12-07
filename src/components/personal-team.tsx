@@ -45,8 +45,8 @@ export function PersonalTeam({ sport }: { sport: PublicSport }) {
   );
 }
 
-function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
-  const url = "/api/personal-team?" + new URLSearchParams({ sport, mode });
+export function TeamEditor({ sport, mode, week }: { sport: PublicSport; mode: NflMode; week?: number }) {
+  const url = "/api/personal-team?" + new URLSearchParams({ sport, mode, ...(week === undefined ? {} : { week: String(week) }) });
   const [team, setTeam] = useState<Draft | null>(null);
   const [picks, setPicks] = useState<SlotSelection[]>([]);
   const [message, setMessage] = useState("");
@@ -115,11 +115,13 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
         body: JSON.stringify({ revision: team.revision, selections: picks }),
       });
       if (!res.ok) {
-        const conflict =
-          res.status === 409 &&
-          (await res.json().catch(() => null))?.code === "COPY_IN_OTHER_LINEUP";
+        const code = res.status === 409 ? (await res.json().catch(() => null))?.code : null;
+        if (code === "ROUND_LOCKED") {
+          setMessage("Kickoff has passed. This round is locked.");
+          return;
+        }
         setMessage(
-          conflict
+          code === "COPY_IN_OTHER_LINEUP"
             ? "A selected copy is saved in your other team. Reload to see which copy, or remove it from the other team and save there first."
             : res.status === 409
               ? "This team changed on another device. Reload to see the saved team."
@@ -139,7 +141,7 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
         })),
       });
       setPicks(updated.selections);
-      setMessage("Team saved.");
+      setMessage(week === undefined ? "Team saved." : `Round ${week} team saved.`);
     } catch {
       setMessage("Could not confirm your save. Reload to check your team.");
     } finally {
@@ -150,7 +152,7 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
     <fieldset className="personal-team-editor" disabled={saving}>
       <legend>
         {sportDisplayName(sport)} {mode === "OPEN" ? "All-Star" : "Traditional"}{" "}
-        draft
+        {week === undefined ? "draft" : `· Round ${week}`}
       </legend>
       {!cards.length && (
         <p>
@@ -316,13 +318,13 @@ function TeamEditor({ sport, mode }: { sport: PublicSport; mode: NflMode }) {
         </button>
         <button
           className="team-save"
-          disabled={!!check.errors.length || !!occupiedCopies.length}
+          disabled={!!check.errors.length || !!occupiedCopies.length || (week !== undefined && picks.length > 0 && picks.length !== configuration.slots.length)}
           onClick={() => void save()}
         >
-          Save team
+          {week === undefined ? "Save team" : picks.length ? `Save Round ${week} team` : "Save empty team"}
         </button>
       </div>
-      <p>Your team stays private. You can save it with empty positions.</p>
+      <p>{week === undefined ? "Your team stays private. You can save it with empty positions." : "Fill all seven positions to enter. Your team locks at the first kickoff."}</p>
       <button onClick={refresh}>Reload saved team</button>
       <p role="status">{message}</p>
     </fieldset>

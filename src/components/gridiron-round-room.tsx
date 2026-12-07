@@ -1,0 +1,351 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { boundedFetch } from "@/core/bounded-request";
+import {
+  displayedPoints,
+  type BoardRow,
+  type GridironBoard,
+  type BoardPlayer,
+} from "@/core/gridiron-rounds";
+import type { NflMode } from "@/core/nfl-seven";
+import { rarityStyle } from "@/core/rarity-theme";
+import { rarityRule } from "@/core/card-rarity";
+import { PlayerJersey } from "./player-jersey";
+import { averageLabel } from "@/core/average-score";
+import { SevenField } from "./seven-field";
+import { TeamEditor } from "./personal-team";
+import "./gridiron-round-room.css";
+
+const kickoff = new Intl.DateTimeFormat("en-AU", {
+  timeZone: "Australia/Sydney",
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZoneName: "short",
+});
+function Table({ rows, season }: { rows: BoardRow[]; season: boolean }) {
+  if (!rows.length)
+    return (
+      <p>
+        No scores have been published for this {season ? "season" : "round"}.
+      </p>
+    );
+  return (
+    <table className="gr-table">
+      <thead>
+        <tr>
+          <th scope="col">Rank</th>
+          <th scope="col">Team</th>
+          <th scope="col">{season ? "Rounds scored" : "Players scored"}</th>
+          <th scope="col">Points</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.key} className={row.mine ? "gr-own" : undefined}>
+            <td>
+              <span className="gr-place" data-place={row.rank}>
+                {row.rank ?? "—"}
+              </span>
+            </td>
+            <th scope="row">
+              {row.name}
+              {row.mine && <small>Your team</small>}
+            </th>
+            <td>
+              {row.played} / {row.selected}
+            </td>
+            <td>{displayedPoints(row.points)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+function RoundCard({ player }: { player: BoardPlayer }) {
+  const [back, setBack] = useState(false);
+  return (
+    <button
+      type="button"
+      className="gr-card"
+      style={rarityStyle(player.tier)}
+      aria-label={
+        player.name +
+        " · " +
+        (back ? "Show round score" : "Show season average")
+      }
+      aria-pressed={back}
+      onClick={() => setBack(!back)}
+    >
+      <small>
+        {player.slot} · {rarityRule(player.tier).label} {player.tenths / 10}×
+      </small>
+      {back ? (
+        <>
+          <strong>{player.name}</strong>
+          <b>{averageLabel(player.averageScore)}</b>
+        </>
+      ) : (
+        <>
+          <PlayerJersey card={{ sport: "nfl", team: player.team ?? "" }} />
+          <strong>{player.name}</strong>
+          <small>{player.team}</small>
+          <b>
+            {player.points === null
+              ? "Pending"
+              : displayedPoints(player.points) + " pts"}
+          </b>
+        </>
+      )}
+    </button>
+  );
+}
+export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
+  const [mode, setMode] = useState<NflMode>("SALARY_CAP");
+  const [week, selectWeek] = useState<number | null>(null);
+  const [season, setSeason] = useState(false);
+  const [list, setList] = useState(false);
+  const [attempt, retry] = useState(0);
+  const [result, setResult] = useState<{
+    key: string;
+    data?: GridironBoard;
+    error?: boolean;
+  }>();
+  const key = [mode, week, attempt].join("-");
+  useEffect(() => {
+    const ctl = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const query = new URLSearchParams({ mode });
+    if (week !== null) query.set("week", String(week));
+    void boundedFetch("/api/gridiron-rounds?" + query, {
+      cache: "no-store",
+      signal: ctl.signal,
+    })
+      .then(async (res) => {
+        if (!res.ok) throw Error();
+        const data: GridironBoard = await res.json();
+        if (ctl.signal.aborted) return;
+        setResult({ key, data });
+        const selected = data.weeks.find((w) => w.week === data.week);
+        if (selected && data.serverTime) {
+          const now = Date.parse(data.serverTime);
+          const boundary = [
+            Date.parse(selected.opens),
+            Date.parse(selected.locks),
+          ].find((t) => t > now);
+          if (boundary && boundary - now < 2_147_000_000)
+            timer = setTimeout(() => retry((n) => n + 1), boundary - now + 50);
+        }
+      })
+      .catch(() => {
+        if (!ctl.signal.aborted) setResult({ key, error: true });
+      });
+    return () => {
+      ctl.abort();
+      clearTimeout(timer);
+    };
+  }, [key, mode, week]);
+  const active = result?.key === key ? result : undefined;
+  const board = active?.data;
+  const selected = board?.weeks.find((w) => w.week === board.week);
+  const index = selected && board ? board.weeks.indexOf(selected) : -1;
+  const now = Date.parse(board?.serverTime ?? "");
+  const locked = !!selected && now >= Date.parse(selected.locks);
+  const editable = !!selected && !locked && now >= Date.parse(selected.opens);
+  const mine = board?.roundRows?.find((row) => row.mine);
+  const mineSeason = board?.seasonRows?.find((row) => row.mine);
+  return (
+    <section
+      className="gr-room"
+      aria-label={leaderboard ? "Gridiron leaderboard" : "Gridiron team"}
+    >
+      {leaderboard ? (
+        <header className="gr-banner">
+          <p>Gridiron</p>
+          <h1>Leaderboard</h1>
+        </header>
+      ) : (
+        <h2>My team</h2>
+      )}
+      <div
+        role="group"
+        aria-label="Team format"
+        className="gr-switch gr-format"
+      >
+        {(["OPEN", "SALARY_CAP"] as const).map((m) => (
+          <button
+            type="button"
+            key={m}
+            aria-pressed={mode === m}
+            onClick={() => setMode(m)}
+          >
+            {m === "OPEN" ? "All Star" : "Traditional"}
+          </button>
+        ))}
+      </div>
+      {leaderboard && (
+        <div className="gr-switch" role="group" aria-label="Leaderboard period">
+          <button
+            type="button"
+            aria-pressed={!season}
+            onClick={() => setSeason(false)}
+          >
+            Round
+          </button>
+          <button
+            type="button"
+            aria-pressed={season}
+            onClick={() => setSeason(true)}
+          >
+            Season
+          </button>
+        </div>
+      )}
+      {!active ? (
+        <p role="status">Loading rounds…</p>
+      ) : active.error ? (
+        <p role="alert">
+          Couldn’t load Gridiron scores.{" "}
+          <button onClick={() => retry((n) => n + 1)}>Retry</button>
+        </p>
+      ) : !board || !selected ? (
+        <>
+          <p>No Gridiron rounds are published.</p>
+          {!leaderboard && <TeamEditor key={mode} sport="nfl" mode={mode} />}
+        </>
+      ) : (
+        <>
+          <div className="gr-round">
+            <div className="gr-picker">
+              <button
+                aria-label="Previous round"
+                disabled={index <= 0}
+                onClick={() => selectWeek(board.weeks[index - 1].week)}
+              >
+                ‹
+              </button>
+              <select
+                aria-label={season ? "Season through round" : "Select round"}
+                value={selected.week}
+                onChange={(e) => selectWeek(Number(e.target.value))}
+              >
+                {board.weeks.map((w) => (
+                  <option key={w.week} value={w.week}>
+                    {leaderboard && season ? "Through round" : "Round"} {w.week}
+                  </option>
+                ))}
+              </select>
+              <button
+                aria-label="Next round"
+                disabled={index >= board.weeks.length - 1}
+                onClick={() => selectWeek(board.weeks[index + 1].week)}
+              >
+                ›
+              </button>
+            </div>
+            <span className="gr-status">
+              {leaderboard && season
+                ? board.seasonProvisional
+                  ? "Provisional"
+                  : board.seasonRows?.length
+                    ? "Final"
+                    : "Upcoming"
+                : selected.final
+                  ? "Final"
+                  : locked
+                    ? "Provisional"
+                    : editable
+                      ? "Open"
+                      : "Upcoming"}
+            </span>
+          </div>
+          {leaderboard ? (
+            <>
+              <Table
+                rows={(season ? board.seasonRows : board.roundRows) ?? []}
+                season={season}
+              />
+              <Link href="/fantasy/play?sport=nfl">Back to My Team</Link>
+            </>
+          ) : (
+            <>
+              <div className="gr-summary">
+                <div>
+                  <strong>{displayedPoints(mine?.points)}</strong>
+                  <small>Team points</small>
+                </div>
+                <div>
+                  <strong>{mine?.rank ?? "—"}</strong>
+                  <small>Round rank</small>
+                </div>
+                <div>
+                  <strong>{mineSeason?.rank ?? "—"}</strong>
+                  <small>Season rank</small>
+                </div>
+              </div>
+              {editable ? (
+                <>
+                  <p>Locks {kickoff.format(new Date(selected.locks))}</p>
+                  <TeamEditor
+                    key={mode + "-" + selected.week}
+                    sport="nfl"
+                    mode={mode}
+                    week={selected.week}
+                  />
+                </>
+              ) : !locked ? (
+                <p>
+                  Team selection opens{" "}
+                  {kickoff.format(new Date(selected.opens))}.
+                </p>
+              ) : !board.players?.length ? (
+                <p>You have no saved lineup for Round {selected.week}.</p>
+              ) : (
+                <>
+                  <div className="gr-fieldbar">
+                    <span>
+                      {mine?.played ?? 0} / {board.players.length} players
+                      scored
+                    </span>
+                    <button aria-pressed={list} onClick={() => setList(!list)}>
+                      {list ? "Field view" : "List view"}
+                    </button>
+                  </div>
+                  <SevenField
+                    list={list}
+                    label={`Locked lineup for Round ${selected.week}`}
+                  >
+                    {(slot) => {
+                      const player = board.players?.find(
+                        (p) => p.slot === slot.id,
+                      );
+                      return player ? (
+                        <RoundCard
+                          key={selected.week + "-" + mode + "-" + player.name}
+                          player={player}
+                        />
+                      ) : (
+                        <div className="gr-empty">
+                          <small>{slot.id}</small>
+                          <span>Empty</span>
+                        </div>
+                      );
+                    }}
+                  </SevenField>
+                </>
+              )}
+            </>
+          )}
+          {locked && !selected.final && (
+            <button type="button" onClick={() => retry((n) => n + 1)}>
+              Refresh scores
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

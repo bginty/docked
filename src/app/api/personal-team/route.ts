@@ -5,11 +5,13 @@ import { requireIdentity, sameOrigin } from "@/server/auth";
 import { db, rateLimit } from "@/server/db";
 import { publicCustomersEnabled } from "@/core/public-customer";
 import { boundedCommunityBody } from "@/core/community-social";
+import { gridironEnabled, gridironSeason, gridironWeek } from "@/core/gridiron-rounds";
 
 const query = z
   .object({
     sport: z.enum(["nfl", "afl", "nrl"]),
     mode: z.enum(["SALARY_CAP", "OPEN"]),
+    week: gridironWeek.optional(),
   })
   .strict();
 const draft = z
@@ -30,6 +32,9 @@ async function team(req: Request, save: boolean) {
     Object.fromEntries(new URL(req.url).searchParams),
   );
   if (!params.success) return new Response(null, { status: 400, headers });
+  const { week } = params.data;
+  if (week !== undefined && (params.data.sport !== "nfl" || !gridironEnabled()))
+    return new Response(null, { status: 404, headers });
   try {
     const who = await requireIdentity();
     if (!(await rateLimit("personal-team:" + who.user.id, 40, 60)))
@@ -43,8 +48,9 @@ async function team(req: Request, save: boolean) {
       : null;
     const result = await db().begin(async (tx) => {
       await tx`select set_config('request.jwt.claim.sub',${who.user.id},true),set_config('request.jwt.claims',${JSON.stringify({ sub: who.user.id, session_id: who.sessionId, aal: who.aal })},true),set_config('docked.public_gameplay','enabled',true)`;
-      const [row] =
-        await tx`select public_gameplay.personal_team(${params.data.sport},${params.data.mode},${input?.revision ?? null}::int,${input ? tx.json(input.selections) : null}::jsonb) team`;
+      const [row] = week !== undefined
+        ? await tx`select public_gameplay.gridiron_team(${gridironSeason},${week},${params.data.mode},${input?.revision ?? null}::int,${input ? tx.json(input.selections) : null}::jsonb) team`
+        : await tx`select public_gameplay.personal_team(${params.data.sport},${params.data.mode},${input?.revision ?? null}::int,${input ? tx.json(input.selections) : null}::jsonb) team`;
       return row.team;
     });
     if (
@@ -82,6 +88,8 @@ async function team(req: Request, save: boolean) {
     return Response.json(result, { headers });
   } catch (error) {
     const msg = error instanceof Error ? error.message : "";
+    if (msg === "Round locked")
+      return Response.json({ code: "ROUND_LOCKED" }, { status: 409, headers });
     if (msg === "Copy used in other lineup")
       return Response.json(
         { code: "COPY_IN_OTHER_LINEUP" },
@@ -94,7 +102,7 @@ async function team(req: Request, save: boolean) {
           ? 409
           : msg === "Authentication required"
             ? 401
-            : msg.startsWith("Invalid cards")
+            : msg.startsWith("Invalid cards") || msg === "Seven positions required"
               ? 422
               : /required|unavailable|ineligible|denied/i.test(msg)
                 ? 403

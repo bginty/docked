@@ -1,0 +1,318 @@
+.gr-room {
+  --gr-border: #29445e;
+  --gr-muted: #afc4d8;
+  padding: clamp(0.65rem, 2.5vw, 1.2rem);
+  color: #eef6ff;
+  background: #071525;
+  border: 1px solid var(--gr-border);
+  border-radius: 14px;
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.gr-room h1,
+.gr-room h2,
+.gr-room p {
+  margin: 0;
+}
+.gr-room h2 {
+  font-size: 1.35rem;
+}
+.gr-room a {
+  color: #a7dcff;
+}
+.gr-banner {
+  position: relative;
+  overflow: hidden;
+  padding: 1rem;
+  min-height: 5.25rem;
+  display: grid;
+  align-content: end;
+  border-radius: 9px;
+  background:
+    linear-gradient(92deg, #041225 8%, #061725a3 56%, transparent),
+    url("/images/sports/responsive/nfl-640.webp") center 52% / cover;
+}
+.gr-banner p,
+.gr-banner h1 {
+  font-weight: 850;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: 1.02;
+}
+.gr-banner p {
+  font-size: 1rem;
+}
+.gr-banner h1 {
+  font-size: clamp(1.55rem, 5vw, 2.6rem);
+  color: #ffdb75;
+}
+.gr-switch,
+.gr-picker {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--gr-border);
+  border-radius: 9px;
+  background: #061120;
+  min-width: 0;
+}
+.gr-room button,
+.gr-room select {
+  font: inherit;
+}
+.gr-room button:focus-visible,
+.gr-room select:focus-visible {
+  outline: 2px solid #9ee5ff;
+  outline-offset: -3px;
+}
+.gr-switch button,
+.gr-picker button,
+.gr-picker select {
+  min-height: 44px;
+  background: transparent;
+  color: #bcd1e6;
+  border: 0;
+  border-radius: 0;
+  padding: 0.3rem 0.5rem;
+}
+.gr-switch button {
+  flex: 1;
+  font-weight: 700;
+}
+.gr-switch button[aria-pressed="true"] {
+  color: white;
+  background: linear-gradient(145deg, #167aff, #0054ba);
+}
+.gr-format button:first-child[aria-pressed="true"] {
+  color: #ffe09c;
+  background: #332a19;
+  box-shadow: inset 0 -2px #edbf58;
+}
+.gr-round,
+.gr-fieldbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.gr-picker {
+  flex: 1;
+}
+.gr-picker select {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+  font-weight: 700;
+  color: white;
+}
+.gr-picker option {
+  background: #0a192c;
+}
+.gr-picker button {
+  min-width: 44px;
+  font-size: 1.35rem;
+}
+.gr-picker button:disabled {
+  opacity: 0.35;
+}
+.gr-status {
+  color: #a7d6fd;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #36566c;
+  border-radius: 1rem;
+}
+.gr-summary {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  border: 1px solid var(--gr-border);
+  border-radius: 10px;
+  background: linear-gradient(120deg, #132438, #071220);
+}
+.gr-summary div {
+  display: grid;
+  align-content: center;
+  gap: 0.12rem;
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  min-width: 0;
+}
+.gr-summary strong {
+  font-size: 1.15rem;
+}
+.gr-summary div:first-child strong {
+  font-size: 1.9rem;
+  line-height: 1;
+  color: #ffda74;
+}
+.gr-summary small,
+.gr-fieldbar {
+  color: var(--gr-muted);
+  font-size: 0.8rem;
+}
+.gr-table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+.gr-table th,
+.gr-table td {
+  text-align: right;
+  padding: 0.6rem 0.3rem;
+  border-bottom: 1px solid #23384d;
+  overflow-wrap: anywhere;
+}
+.gr-table thead th {
+  color: var(--gr-muted);
+  font-size: 0.72rem;
+}
+.gr-table :is(th, td):first-child {
+  width: 14%;
+  text-align: center;
+}
+.gr-table :is(th, td):nth-child(2) {
+  width: 41%;
+  text-align: left;
+}
+.gr-table :is(th, td):nth-child(3) {
+  width: 22%;
+}
+.gr-table tbody td:last-child {
+  color: #ffe196;
+  font-weight: 750;
+}
+.gr-table th small {
+  display: block;
+  color: #a3d8ff;
+  font-weight: 500;
+}
+.gr-place {
+  display: inline-block;
+  min-width: 1.7rem;
+  border-radius: 6px;
+}
+.gr-place[data-place="1"] {
+  background: #ffdb73;
+  color: #282011;
+}
+.gr-place[data-place="2"] {
+  background: #cbdae7;
+  color: #142030;
+}
+.gr-place[data-place="3"] {
+  background: #d89b64;
+  color: #241a12;
+}
+.gr-own {
+  background: #0a2c4c;
+  outline: 1px solid #398bcd;
+  outline-offset: -1px;
+}
+.gr-room .seven-slot {
+  min-width: 0;
+}
+.gr-room .seven-field {
+  height: auto;
+  min-height: 22rem;
+}
+.gr-card,
+.gr-empty {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.3rem;
+  text-align: center;
+  border: 2px solid var(--tier, #497198);
+  border-radius: 9px;
+  background: #0c1b2b;
+  color: #f2f7ff;
+  overflow-wrap: anywhere;
+}
+.gr-card {
+  width: 100%;
+  cursor: pointer;
+}
+.gr-card svg {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+.gr-card strong {
+  font-size: 0.8rem;
+  line-height: 1.1;
+}
+.gr-card small,
+.gr-empty small {
+  color: var(--gr-muted);
+  font-size: 0.65rem;
+}
+.gr-card b {
+  display: block;
+  font-size: 0.85rem;
+  color: #a7e6ff;
+}
+.gr-empty {
+  border: 1px dashed #476577;
+  background: #07271e;
+  color: #bed1c6;
+  font-size: 0.75rem;
+}
+.gr-room .seven-list .gr-card {
+  flex-direction: row;
+  justify-content: space-between;
+}
+.gr-room {
+  grid-template-columns: minmax(0, 1fr);
+}
+.gr-room > * {
+  min-width: 0;
+}
+.gr-room .seven-field {
+  width: 100%;
+  gap: 0.45rem;
+  align-items: stretch;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: ". qb ." "rb1 rb2 flex" "wr1 te wr2";
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0.6rem 0.4rem;
+}
+.gr-room .seven-field > [data-slot="QB1"] {
+  grid-area: qb;
+  width: 100%;
+}
+.gr-room .seven-field > [data-slot="RB1"] {
+  grid-area: rb1;
+}
+.gr-room .seven-field > [data-slot="RB2"] {
+  grid-area: rb2;
+}
+.gr-room .seven-field > [data-slot="FLEX1"] {
+  grid-area: flex;
+}
+.gr-room .seven-field > [data-slot="WR1"] {
+  grid-area: wr1;
+}
+.gr-room .seven-field > [data-slot="TE1"] {
+  grid-area: te;
+}
+.gr-room .seven-field > [data-slot="WR2"] {
+  grid-area: wr2;
+}
+@media (max-width: 360px) {
+  .gr-room {
+    padding: 0.45rem;
+  }
+  .gr-table {
+    font-size: 0.82rem;
+  }
+  .gr-picker button {
+    min-width: 36px;
+  }
+}
