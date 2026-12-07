@@ -46,7 +46,7 @@ const schedule: readonly (Omit<FormatPrizes, "placements"> &
     ],
     weekly: [
       { first: 1, last: 1, aud: 250, packs: 5 },
-      { first: 2, last: 2, aud: 0, packs: 5 },
+      { first: 2, last: 2, aud: 100, packs: 5 },
       { first: 3, last: 5, aud: 0, packs: 3 },
     ],
     season: [

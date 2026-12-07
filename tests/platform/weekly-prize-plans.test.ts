@@ -61,7 +61,7 @@ test("weekly packs and cash prizes and the season podium apply per sport in 2027
         period === "weekly"
           ? [
               ["All Star", "Premium", 9, [[1, 1, 750, 5], [2, 2, 300, 2], [3, 5, 0, 1]]],
-              ["Traditional", "Standard", 9, [[1, 1, 250, 5], [2, 2, 0, 5], [3, 5, 0, 3]]],
+              ["Traditional", "Standard", 9, [[1, 1, 250, 5], [2, 2, 100, 5], [3, 5, 0, 3]]],
             ]
           : [
               ["All Star", "Premium", 9, [[1, 1, 5000, 0], [2, 2, 750, 0], [3, 3, 500, 0]]],
