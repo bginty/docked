@@ -49,9 +49,9 @@ export function LockerRoomModeration({
           setNotice("");setGiveaway(false);changed();
           fail(giveaway
             ? `Published in the Main Lounge. Giveaway alerts queued for ${result.devices} ${result.devices === 1 ? "device" : "devices"}.`
-            : `Published in the Main Lounge. Added to ${result.members} member inboxes. Phone or browser alerts queued for ${result.devices} devices.`);
+            : `Published in Company announcements. Added to ${result.members} member inboxes. Phone or browser alerts queued for ${result.devices} devices.`);
         }catch(e){fail(e instanceof Error?e.message:"Unable to publish.")}finally{pending(false)}
-      }}><label>Message to the Main Lounge <textarea required disabled={busy} maxLength={500} value={notice} onChange={e=>{setNotice(e.target.value);changed()}}/></label>
+      }}><label>{giveaway ? "Giveaway in the Main Lounge" : "Company announcement"} <textarea required disabled={busy} maxLength={giveaway ? 500 : undefined} value={notice} onChange={e=>{setNotice(e.target.value);changed()}}/></label>
         <label><input type="checkbox" checked={giveaway} disabled={busy}
           onChange={e=>{setGiveaway(e.target.checked);changed()}} /> Send a giveaway alert to members who opted in</label>
         {!giveaway && <p>Company updates go to eligible members’ inboxes. Devices with announcement alerts enabled also receive a push. Select the giveaway option for promotional offers.</p>}

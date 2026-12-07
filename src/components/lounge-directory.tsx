@@ -128,8 +128,8 @@ export function LoungeDirectory({ data, member }: { data: Directory; member?: st
           </button>)}
       </div>
       <PresenceList presence={presence} />
-      {tab === "Lounge" && data.announcement && <Link prefetch={false} className={styles.notice} href={roomHref("main", data.announcement.id)}>
-        <AppIcon name="bell" /><span><strong>Docked announcement</strong><span>{data.announcement.body}</span></span><b aria-hidden="true">›</b>
+      {tab === "Lounge" && <Link prefetch={false} className={styles.notice} href="/fantasy/social?channel=announcements">
+        <AppIcon name="bell" /><span><strong>Company announcements</strong><span>{data.announcement?.body ?? "Updates from Docked"}</span></span><b aria-hidden="true">›</b>
       </Link>}
       <h2>{tab === "Lounge" ? "Choose a Lounge" : tab === "My chats" ? "Rooms you’ve posted in" : "Your mentions"}</h2>
       {tab === "Mentions" ? data.mentions.length ? data.mentions.map(m =>

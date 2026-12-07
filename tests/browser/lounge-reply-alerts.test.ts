@@ -293,11 +293,12 @@ test("a background browser push shows one private Lounge notification linked to 
     });
     for (const [category,title,body] of [
       ["mention","The Locker Room","You were mentioned in the Lounge."],
-      ["community","Docked company announcement","Open the Main Lounge to read the update."],
+      ["community","Docked company announcement","Read the update in Company announcements."],
     ]) {
       const alertId = crypto.randomUUID();
       await client.send("ServiceWorker.deliverPushMessage",{...push,data:JSON.stringify({kind:"lounge",id:alertId,message,channel:"main",category})});
-      await expect.poll(notifications).toContainEqual({title,body,url:`/fantasy/social?channel=main&focus=${message}#message-${message}`,tag:"lounge-"+alertId});
+      const channel = category === "community" ? "announcements" : "main";
+      await expect.poll(notifications).toContainEqual({title,body,url:`/fantasy/social?channel=${channel}&focus=${message}#message-${message}`,tag:"lounge-"+alertId});
     }
   } finally {
     server.closeAllConnections();

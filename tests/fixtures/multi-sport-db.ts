@@ -23,6 +23,7 @@ export async function multiSportDatabase(
     : "isolated-no-scoring-v1",
   freeCoreRounds = false,
   commercialRounds = false,
+  includeMigration: (name: string) => boolean = () => true,
 ) {
   const nativeUrl = process.env.AUSTRALIAN_SALARY_TEST_DB;
   if (
@@ -92,7 +93,7 @@ export async function multiSportDatabase(
   await pg.exec("alter table auth.users add column raw_app_meta_data jsonb");
   await pg.exec(hostedAuthAndRealtime);
   for (const f of (await readdir("supabase/migrations"))
-    .filter((f) => f.endsWith(".sql"))
+    .filter((f) => f.endsWith(".sql") && includeMigration(f))
     .sort()) {
     const sql = await readFile("supabase/migrations/" + f, "utf8");
     try {

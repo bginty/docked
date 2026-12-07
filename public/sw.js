@@ -84,13 +84,13 @@ self.addEventListener("push", (event) => {
         if (!(await rememberPush("lounge-" + data.id))) return;
         const href =
           "/fantasy/social?" +
-          new URLSearchParams({ channel: data.channel, focus: data.message }) +
+          new URLSearchParams({ channel: data.category === "community" && !data.giveaway ? "announcements" : data.channel, focus: data.message }) +
           "#message-" +
           data.message;
         const giveaway = data.giveaway === true;
         const company = data.category === "community";
         await self.registration.showNotification(giveaway ? "Docked giveaways & offers" : company ? "Docked company announcement" : "The Locker Room", {
-          body: giveaway ? "Open the Main Lounge to see the latest offer." : company ? "Open the Main Lounge to read the update." : data.category === "mention" ? "You were mentioned in the Lounge." : "You have a Lounge update.",
+          body: giveaway ? "Open the Main Lounge to see the latest offer." : company ? "Read the update in Company announcements." : data.category === "mention" ? "You were mentioned in the Lounge." : "You have a Lounge update.",
           tag: "lounge-" + data.id,
           data: { href },
         });

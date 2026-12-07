@@ -18,10 +18,7 @@ export type LoungePresence = {
   members: OnlineMember[];
   counts: Record<LoungeChannel | "lobby", number>;
 };
-export const messageText = z
-  .string()
-  .trim()
-  .max(500)
+const loungeText = z.string().trim()
   .refine(safeSocialText, "Unsupported control characters.")
   .refine(
     (value) =>
@@ -30,6 +27,9 @@ export const messageText = z
       ),
     "Links, embedded media and off-platform transactions are unavailable in the Lounge.",
   );
+export const messageText = loungeText.pipe(z.string().max(500));
+export const companyAnnouncementText = loungeText.pipe(z.string().min(1));
+export type CompanyAnnouncement = Pick<LoungeMessage, "id" | "created" | "body" | "reactions"> & { truncated: boolean };
 export const messageInput = z
   .strictObject({
     channel: channelSchema,

@@ -12,6 +12,7 @@ import {
   emojiInput,
   loungeGuidelines,
   messageInput,
+  type CompanyAnnouncement,
   type LoungeChannel,
   type OnlineMember,
   type LoungePresence,
@@ -64,6 +65,7 @@ async function readUnread(tx: TransactionSql, profile: string) {
     await tx`select ch.channel from unnest(array['main','nfl','afl','nrl']) ch(channel)
      left join private.lounge_reads r on r.profile_id=${profile} and r.channel=ch.channel
      where exists(select 1 from private.lounge_messages m where m.channel=ch.channel and m.author_id<>${profile}
+      and not (m.important and not m.giveaway)
       and (r.profile_id is null or (m.created_at,m.id)>(r.seen_at,r.seen_id)))`;
   return changes.map((x) => String(x.channel));
 }
@@ -83,7 +85,7 @@ export async function loungeDirectory() {
   return withCommunityActor("community_social", false, async (tx, _who, profile) => {
     await admit(tx, profile, false);
     const [announcement] = await tx<{ id: string; body: string }[]>`
-      select id, body from private.lounge_messages where important and channel='main'
+      select id,left(body,160) as body from private.lounge_messages where important and not giveaway and removed_at is null and channel='main'
       order by created_at desc,id desc limit 1`;
     const myRooms = await tx<{ channel: LoungeChannel }[]>`
       select distinct m.channel from private.lounge_messages m where m.author_id=${profile}`;
@@ -94,6 +96,33 @@ export async function loungeDirectory() {
       order by n.created_at desc,n.id desc limit 30`;
     return { viewer: profile, unread: await readUnread(tx, profile), announcement: announcement ?? null,
       myRooms: myRooms.map(r => r.channel), mentions };
+  });
+}
+
+export async function loungeCompanyPosts(focus?: string, before?: string) {
+  checkFlag();
+  return withCommunityActor("community_social", false, async (tx, _who, profile) => {
+    await admit(tx, profile, false);
+    const rows = await tx<CompanyAnnouncement[]>`
+      with page as materialized (
+        select id,body,created_at from private.lounge_messages m
+        where important and not giveaway and removed_at is null
+        ${focus ? tx`and id=${focus}::uuid` : before ? tx`and (created_at,id)<(
+          select created_at,id from private.lounge_messages where id=${before}::uuid and important and not giveaway and removed_at is null)` : tx``}
+        order by created_at desc,id desc limit 11
+      )
+      select m.id,m.created_at as created,
+        ${focus ? tx`coalesce(b.body,m.body)` : tx`m.body`} as body,
+        ${focus ? tx`false` : tx`coalesce(octet_length(b.body)>octet_length(m.body),false)`} as truncated,
+        coalesce((select jsonb_agg(jsonb_build_object('emoji',r.emoji,'total',r.total,'mine',r.mine) order by r.emoji)
+          from (select emoji,count(*) total,bool_or(profile_id=${profile} and not as_docked) mine
+          from private.lounge_reactions where message_id=m.id group by emoji) r),'[]'::jsonb) as reactions
+      from page m left join private.lounge_company_bodies b on b.message_id=m.id
+      order by m.created_at desc,m.id desc`;
+    const [member] = await tx`select exists(select from private.lounge_preferences where profile_id=${profile}
+      and guidelines=${loungeGuidelines}) as consent`;
+    return { posts: rows.slice(0,10).map(row => ({ ...row, created: new Date(row.created).toISOString() })),
+      next: rows.length > 10 ? rows[9].id : null, canReact: member.consent === true };
   });
 }
 
@@ -172,7 +201,8 @@ export async function loungeHistory(
             where message_id=m.id group by emoji) r),'[]'::jsonb) as reactions
       from private.lounge_messages m join private.social_profiles p on p.id=m.author_id
       left join private.lounge_messages parent on parent.id=m.reply_to
-      where m.channel=${channel} ${anchor ? (focus ? tx`and (m.created_at,m.id)<=(${anchor.created}::timestamptz,${anchor.id}::uuid)` : tx`and (m.created_at,m.id)<(${anchor.created}::timestamptz,${anchor.id}::uuid)`) : tx``}
+      where m.channel=${channel} and not (m.important and not m.giveaway)
+        ${anchor ? (focus ? tx`and (m.created_at,m.id)<=(${anchor.created}::timestamptz,${anchor.id}::uuid)` : tx`and (m.created_at,m.id)<(${anchor.created}::timestamptz,${anchor.id}::uuid)`) : tx``}
       order by m.created_at desc,m.id desc limit 41`;
       const [notice] = await tx`select private.lounge_warning() warning, case when private.can_speak_as_docked()
         then (select display_name from private.social_profiles where id=${profile}) end as personal_name`;
@@ -259,7 +289,7 @@ export async function sendLoungeMessage(input: unknown) {
       if (
         p.replyTo &&
         !(
-          await tx`select 1 from private.lounge_messages where channel=${p.channel} and id=${p.replyTo}`
+          await tx`select 1 from private.lounge_messages where channel=${p.channel} and id=${p.replyTo} and not (important and not giveaway)`
         ).length
       )
         throw Error("Message unavailable");

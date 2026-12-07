@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { messageText } from "@/core/locker-room";
+import { companyAnnouncementText, messageText } from "@/core/locker-room";
 import { requireRole, sameOrigin } from "@/server/auth";
 import { db } from "@/server/db";
 import { setCommunityClaims } from "@/server/community-social";
@@ -20,7 +20,9 @@ const moderationInput = z.strictObject({
   reason: z.string().trim().min(12).max(500),
   minutes: z.number().int().min(1).max(43200).nullable(),
 });
-const input=z.union([moderationInput,z.strictObject({action:z.literal("announce"),key:z.uuid(),body:messageText.pipe(z.string().min(1)),giveaway:z.boolean().optional()})]);
+const company = z.strictObject({ action: z.literal("announce"), key: z.uuid(), body: companyAnnouncementText, giveaway: z.literal(false).optional() });
+const giveaway = z.strictObject({ action: z.literal("announce"), key: z.uuid(), body: messageText.pipe(z.string().min(1)), giveaway: z.literal(true) });
+const input = z.union([moderationInput, company, giveaway]);
 async function review(request?: Request) {
   if (process.env.DOCKED_LOCKER_ROOM !== "true")
     return new Response(null, { status: 404, headers });
@@ -31,7 +33,7 @@ async function review(request?: Request) {
     const command = request
       ? input.parse(
           JSON.parse(
-            new TextDecoder().decode(await boundedCommunityBody(request, 4000)),
+            new TextDecoder().decode(await boundedCommunityBody(request, 4 * 1024 * 1024)),
           ),
         )
       : null;
@@ -40,7 +42,8 @@ async function review(request?: Request) {
       if (!command)
         return (await tx`select private.lounge_review() result`)[0].result;
       if (command.action === "announce") {
-        return (await tx`select private.lounge_community_notice(${command.key},${command.body},${command.giveaway ?? false}) result`)[0].result;
+        if (command.giveaway) return (await tx`select private.lounge_community_notice(${command.key},${command.body},true) result`)[0].result;
+        return (await tx`select private.publish_lounge_company(${command.key},${command.body}) result`)[0].result;
       }
       const c = command;
       return (
@@ -48,7 +51,11 @@ async function review(request?: Request) {
       )[0].result;
     });
     return Response.json(result, { headers });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === "Request too large")
+      return Response.json({ error: "This post exceeds the 4 MB request limit." }, { status: 413, headers });
+    if (error instanceof z.ZodError || error instanceof SyntaxError)
+      return Response.json({ error: "Check your text. Links, payment requests and embedded media are unavailable in the Lounge." }, { status: 400, headers });
     return Response.json(
       { error: "Owner review unavailable. Check MFA and the selected report." },
       { status: 403, headers },

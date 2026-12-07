@@ -26,7 +26,9 @@ test("Lounge media and sender are server-owned; channels and announcement defaul
   assert(!eligibleAnnouncement("ICON", "named", "customer", false));
 });
 test("Lounge migration: verified member admission, consent, ownership of messages, duplicate keys, channel replies, blocks, muted and retired sessions", async () => {
-  const d = await multiSportDatabase(undefined, false, undefined, true, true);
+  // Exercise the full Lounge schema without unrelated hosted billing dependencies.
+  const d = await multiSportDatabase(undefined, false, undefined, true, true,
+    name => name < "20261205035005" || name.includes("_lounge_"));
   try {
     await d.q(
       "insert into private.region_policies(country,state,version,effective_from,effective_to,review_at,approved,minimum_age,evidence,features) values('AU','NSW','lounge-qa','2020-01-01','2100-01-01','2100-01-01',true,18,'Isolated Lounge test',array['public_profiles','community_social'])",
@@ -263,6 +265,25 @@ test("Lounge migration: verified member admission, consent, ownership of message
     assert.equal(published.devices, 1);
     assert.deepEqual((await notice(key, true))[0].result, published);
     await assert.rejects(notice(key, false), /Request conflict/);
+    const full = "Round update\n" + "Gridiron and Rugby. ".repeat(360) + "Final paragraph.";
+    const articleKey = randomUUID();
+    const publish = (key: string, body: string) => d.q("select private.publish_lounge_company($1,$2) result", [key,body]);
+    const article = (await publish(articleKey, full))[0].result;
+    assert.deepEqual((await publish(articleKey, full))[0].result, article);
+    await assert.rejects(publish(articleKey, full + "different"), /Request conflict/);
+    await login(d.user);
+    assert.equal((await d.q("select body from private.lounge_company_bodies where message_id=$1",[article.id]))[0].body,full);
+    await assert.rejects(publish(randomUUID(), full), /Owner MFA/);
+    await assert.rejects(d.q("update private.lounge_company_bodies set body='changed' where message_id=$1",[article.id]),/permission denied/);
+    await assert.rejects(send(ids[0],randomUUID(),"main",article.id), /reactions only/);
+    await d.q("insert into private.lounge_reactions(message_id,profile_id,emoji) values($1,$2,'🔥')",[article.id,ids[0]]);
+    await send(ids[0],randomUUID(),"main",published.id);
+    await d.pg.exec("reset role");
+    assert.equal((await inbox(article.id)).length,1);
+    await d.q("update private.lounge_messages set removed_at=now() where id=$1",[article.id]);
+    await login(d.user);
+    assert.equal((await d.q("select body from private.lounge_company_bodies where message_id=$1",[article.id])).length,0);
+    await login(d.other);
     const claimGiveaway = async () => {
       await d.pg.exec("reset role; set role docked_lounge_push");
       assert.equal((await d.q("select * from private.claim_lounge_push() where message=$1", [published.id])).length, 0);

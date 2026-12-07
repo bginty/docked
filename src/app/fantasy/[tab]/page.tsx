@@ -4,10 +4,11 @@ import { StartupReady } from "@/components/startup-loading";
 import Link from "next/link";
 import { LockerRoom } from "@/components/locker-room";
 import { LoungeCardRooms, LoungeDirectory } from "@/components/lounge-directory";
+import { LoungeAnnouncements } from "@/components/lounge-announcements";
 import { channelSchema } from "@/core/locker-room";
 import { isCustomerSport } from "@/core/customer-sports";
 import { loungeCardHref } from "@/core/lounge-card-link";
-import { canEnterLounge, loungeCardDraftStatus, loungeDirectory, loungeHistory } from "@/server/locker-room";
+import { canEnterLounge, loungeCardDraftStatus, loungeCompanyPosts, loungeDirectory, loungeHistory } from "@/server/locker-room";
 import { SocialHome } from "@/components/social-home";
 import { z } from "zod";
 import { boundedRead } from "@/core/bounded-request";
@@ -255,13 +256,17 @@ export default async function FantasyPage({
   if (tab === "social") {
     const query = await searchParams;
     const deviceSettings = query.settings === "alerts";
+    const companyRoom = query.channel === "announcements";
     const requestedChannel = channelSchema.safeParse(query.channel).data;
     const sharedCard = z.uuid().safeParse(query.shareCard).data;
     let cardSport = isCustomerSport(query.sport) ? query.sport : undefined;
     const shareIntent = z.uuid().safeParse(query.shareIntent).data;
+    const focus = z.uuid().safeParse(query.focus).data;
     const next = sharedCard
       ? loungeCardHref(sharedCard, cardSport, requestedChannel, shareIntent)
-      : deviceSettings ? "/fantasy/social?settings=alerts" : "/fantasy/social";
+      : companyRoom ? "/fantasy/social?channel=announcements" + (focus ? "&focus=" + focus : "")
+      : deviceSettings ? "/fantasy/social?settings=alerts"
+      : focus && requestedChannel ? "/fantasy/social?channel=" + requestedChannel + "&focus=" + focus : "/fantasy/social";
     let member: string;
     try {
       member = (await requireIdentity()).user.id;
@@ -284,7 +289,10 @@ export default async function FantasyPage({
         cardSport = verified.sport;
       }
       const channel = requestedChannel ?? "main";
-      const focus = z.uuid().safeParse(query.focus).data;
+      if (!sharedCard && !deviceSettings && (companyRoom || (focus && channel === "main"))) {
+        const data = await loungeCompanyPosts(focus, z.uuid().safeParse(query.cursor).data);
+        if (companyRoom || data.posts.length) return <AppShell authenticated><LoungeAnnouncements data={data} focus={focus} /></AppShell>;
+      }
       if (!requestedChannel && !focus && !deviceSettings) {
         if (sharedCard) return <AppShell authenticated><LoungeCardRooms cardId={sharedCard} sport={cardSport} member={member} requestId={shareIntent} /></AppShell>;
         const data = await loungeDirectory();

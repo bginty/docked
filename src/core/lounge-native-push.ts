@@ -17,12 +17,13 @@ export type NativeRegistration = z.infer<typeof nativeRegistration>;
 const replyTarget = z.object({
   channel: z.enum(["main", "nfl", "afl", "nrl"]),
   message: z.uuid(),
+  kind: z.string().optional(),
 });
 export type ReplyTarget = z.infer<typeof replyTarget>;
 export function loungePushCopy(category: string) {
   switch (category) {
     case "giveaway": return { title: "Docked giveaways & offers", body: "Open the Main Lounge to see the latest offer.", kind: "lounge-giveaway" };
-    case "community": return { title: "Docked company announcement", body: "Open the Main Lounge to read the update.", kind: "lounge-community" };
+    case "community": return { title: "Docked company announcement", body: "Read the update in Company announcements.", kind: "lounge-community" };
     case "mention": return { title: "Docked Locker Room", body: "You were mentioned in the Lounge.", kind: "lounge-mention" };
     default: return { title: "Docked Locker Room", body: "Someone replied to your message.", kind: "lounge-reply" };
   }
@@ -33,7 +34,7 @@ export function nativeReplyHref(data: unknown) {
   const { channel, message } = target.data;
   return (
     "/fantasy/social?" +
-    new URLSearchParams({ channel, focus: message }) +
+    new URLSearchParams({ channel: target.data.kind === "lounge-community" ? "announcements" : channel, focus: message }) +
     "#message-" +
     message
   );

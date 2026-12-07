@@ -763,6 +763,15 @@
 .tileInfo small b { color: #90cfff; margin-inline-start: .2rem; }
 .roomTile > b, .notice > b, .mentionLink b { margin-inline-start: auto; font-size: 1.4rem; }
 .notice { background: #25231d; border-color: #a58248; }
+.companyPost { display: grid; gap: .85rem; padding: clamp(.8rem, 2vw, 1.15rem); background: #101f32; border: 1px solid #344962; border-radius: .85rem; color: #f0f6ff; }
+.companyPost header { display: flex; gap: .5rem 1rem; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.companyPost header strong { color: #ffdc94; }
+.companyPost time { color: #bbcbdc; font-size: .84rem; }
+.companyPost p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; margin: 0; }
+.companyReactions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.companyReactions button { display: inline-flex; gap: .35rem; align-items: center; min-height: 2.75rem; padding: .3rem .65rem; border: 1px solid #405975; border-radius: 1rem; background: #10243b; color: #e2efff; font: inherit; }
+.companyReactions button[aria-pressed="true"] { background: #143f72; border-color: #65baff; }
+.companyReactions button:focus-visible { outline: 2px solid #89ceff; outline-offset: 2px; }
 .notice > svg { flex: none; width: 1.35rem; color: #ffd181; }
 .notice strong { color: #ffdc94; }
 .notice span span, .mentionLink strong {
