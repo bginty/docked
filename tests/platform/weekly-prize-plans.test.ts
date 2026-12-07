@@ -120,9 +120,10 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
     if (sport === "nfl") {
       assert.ok(prizes.includes("No Gridiron prizes are scheduled."));
       assert.doesNotMatch(prizes, /aria-label="Prize period"/);
-      assert.doesNotMatch(prizes, /A\$|9-card/);
+      assert.doesNotMatch(prizes, /\$[\d,]+|9-card/);
     } else {
       const prizeText = prizes.replace(/<[^>]*>/g, "");
+      assert.doesNotMatch(prizeText, /A\$/);
       assert.ok(prizeText.includes(`${name} 2027 · Round 1`));
       assert.match(prizes, /aria-pressed="true">Round 1</);
       assert.match(prizes, /aria-pressed="false">Weekly</);
@@ -131,9 +132,9 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
         prizes.includes("Entries are closed. Practice results earn no prizes."),
       );
       for (const amount of [
-        "A$3,500",
-        "A$500 + 5 Premium 9-card packs",
-        "A$2,500",
+        "$3,500",
+        "$500 + 5 Premium 9-card packs",
+        "$2,500",
         "5 Standard 9-card packs",
         "3rd–5th, each",
       ])

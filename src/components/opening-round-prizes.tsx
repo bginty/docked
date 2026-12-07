@@ -87,13 +87,13 @@ export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
                   {group.placements.map((row) => (
                     <div className="round-prizes-placement" key={row.first}>
                       <dt data-place={row.first}>
-                        {row.first === row.last
-                          ? ranks[row.first]
-                          : `${ranks[row.first]}–${ranks[row.last]}, each`}
+                        {row.first === row.last ? ranks[row.first] : (
+                          <><span>{ranks[row.first]}–{ranks[row.last]},</span> each</>
+                        )}
                       </dt>
                       <dd>
                         {row.aud > 0 && (
-                          <strong>A${row.aud.toLocaleString("en-AU")}</strong>
+                          <strong>${row.aud.toLocaleString("en-AU")}</strong>
                         )}
                         {row.packs > 0 && (
                           <span>
