@@ -229,7 +229,7 @@
   aspect-ratio: 2 / 3;
 }
 /* The wrapper image has a printed league name beneath the sport label. */
-.round-prizes-hero[data-sport="afl"] ~ .round-prizes-formats .foil-sport-name {
+.round-prizes-formats .foil-pack-face[data-tier] .foil-sport-name {
   left: 35%;
   width: 30%;
   font-size: 0;
