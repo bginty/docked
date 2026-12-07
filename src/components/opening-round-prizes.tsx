@@ -90,8 +90,7 @@ export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
               </h3>
               <dl className="round-prizes-card-body">
                 {group.placements.map((row) => {
-                  const picturedPack =
-                    row.first === 2 && row.last === 2 && row.packs > 0 && art;
+                  const picturedPack = row.packs > 0 && art;
                   const packLabel = `${row.packs} ${group.tier} ${group.cardsPerPack}-card packs`;
                   return (
                     <div className="round-prizes-placement" key={row.first}>

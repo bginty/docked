@@ -135,13 +135,14 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
         "$3,500",
         "$500+ 5 ×",
         "$2,500",
-        "5 Standard 9-card packs",
-        "3rd–5th, each",
+        "3rd–5th, each5 ×",
       ])
         assert.ok(prizeText.includes(amount), amount);
       for (const tier of ["Premium", "Standard"]) {
         const label = tier === "Premium" ? "plus 5 Premium 9-card packs" : "5 Standard 9-card packs";
         assert.ok(prizes.includes(`role="img" aria-label="${label}"`));
+        assert.ok(prizes.includes(`role="img" aria-label="5 ${tier} 9-card packs"`));
+        assert.ok(!prizeText.includes(`5 ${tier} 9-card packs`));
         assert.ok(!prizeText.includes(`${tier} · 9 cards each`));
         assert.ok(prizes.includes(`${tier.toLowerCase()}-${sport}-9-240.webp`));
       }
