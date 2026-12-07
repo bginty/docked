@@ -320,7 +320,7 @@ test("mobile Lounge posting, reaction, channel choices and reconnection refresh"
   ).toBe(true);
 });
 
-test("founder chooses Docked or BGFC for a normal post and a reaction", async ({page}) => {
+for (const personalName of ["BGFC", "Barry"]) test(`${personalName} chooses a Lounge identity for posts and reactions`, async ({page}) => {
   const script = await bundleCommunityFixture("tests/fixtures/locker-room.tsx");
   const row: LoungeMessage = {
     id: crypto.randomUUID(), channel: "main", body: "Another member's card",
@@ -338,7 +338,7 @@ test("founder chooses Docked or BGFC for a normal post and a reaction", async ({
         if (cmd.action === "reaction") row.reactions = [{emoji:"👍",total:1,mine:true,mineAsDocked:!!cmd.input.asDocked}];
         return route.fulfill({json:{ok:true}});
       }
-      return route.fulfill({json:{viewer:"fixture",personalNameForOfficial:"BGFC",unread:[],messages:[row],more:false,preferences:{guidelines:"locker-room-v1"}}});
+      return route.fulfill({json:{viewer:"fixture",personalNameForOfficial:personalName,unread:[],messages:[row],more:false,preferences:{guidelines:"locker-room-v1"}}});
     }
     return route.fulfill({contentType:"text/html",body:'<div id="fixture-root"></div>'});
   });
@@ -346,6 +346,7 @@ test("founder chooses Docked or BGFC for a normal post and a reaction", async ({
   await page.addScriptTag({content:script});
   const chooser = page.getByLabel("Post and react as");
   await expect(chooser).toHaveValue("personal");
+  await expect(chooser.locator("option:checked")).toHaveText(personalName);
   await chooser.selectOption("docked");
   await page.getByRole("textbox").fill("From Docked");
   await page.getByRole("button",{name:"Send",exact:true}).click();
@@ -359,9 +360,9 @@ test("founder chooses Docked or BGFC for a normal post and a reaction", async ({
   await expect(thumb).toHaveAttribute("aria-pressed","false");
   await thumb.click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("textbox").fill("From BGFC");
+  await page.getByRole("textbox").fill("From " + personalName);
   await page.getByRole("button",{name:"Send",exact:true}).click();
   await expect.poll(() => commands.map(c => [c.action, !!c.input.asDocked, c.input.selected ?? c.input.body])).toEqual([
-    ["send",true,"From Docked"],["reaction",true,true],["reaction",false,true],["send",false,"From BGFC"],
+    ["send",true,"From Docked"],["reaction",true,true],["reaction",false,true],["send",false,"From " + personalName],
   ]);
 });

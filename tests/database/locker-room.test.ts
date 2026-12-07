@@ -298,8 +298,7 @@ test("Lounge migration: verified member admission, consent, ownership of message
     await login(d.other);
     const next = (await notice(randomUUID(), true))[0].result;
     assert.deepEqual((await claimGiveaway()).map(j => [j.category,j.message,j.endpoint]), [["giveaway",next.id,apns]]);
-    // Both members have the owner role for this check. Only the designated
-    // account with its second factor can use the public Docked identity.
+    // The owner role alone does not confer the company identity.
     await d.pg.exec("reset role");
     await d.q("insert into private.roles(user_id,role) values($1,'owner') on conflict(user_id) do update set role='owner'", [d.user]);
     await d.q("insert into private.lounge_official_member(user_id) values($1)", [d.other]);
@@ -311,8 +310,29 @@ test("Lounge migration: verified member admission, consent, ownership of message
     await assert.rejects(officialPost(ids[0]), /row-level security/);
     await assert.rejects(officialLike(ids[0]), /row-level security/);
     await assert.rejects(d.q("update private.lounge_official_member set user_id=$1", [d.user]), /permission denied/);
+    await assert.rejects(d.q("insert into private.lounge_official_chat_delegates(user_id) values($1)", [d.user]), /permission denied/);
+    await d.pg.exec("reset role");
+    await d.q("insert into private.lounge_official_chat_delegates(user_id) values($1)", [d.user]);
+    await login(d.user);
+    assert.equal(await canSpeak(), true);
+    const delegated = (await officialPost(ids[0]))[0];
+    const personal = (await send(ids[0], randomUUID()))[0];
+    const authored = await d.q("select id, author_id, as_docked from private.lounge_messages where id in ($1,$2)", [delegated.id, personal.id]);
+    assert.equal(authored.length, 2);
+    for (const post of authored) {
+      assert.equal(post.author_id, ids[0]);
+      assert.equal(post.as_docked, post.id === delegated.id);
+    }
+    await d.q("insert into private.lounge_reactions(message_id,profile_id,emoji,as_docked) values($1,$2,'👍',true)", [delegated.id, ids[0]]);
+    await d.q("select set_config('request.jwt.claims',jsonb_build_object('sub',$1::uuid,'session_id',$2::uuid,'aal','aal1')::text,false)", [d.user,d.sessions[d.user]]);
+    assert.equal(await canSpeak(), false);
+    await assert.rejects(officialPost(ids[0]), /row-level security/);
+    await login(d.user);
     await d.pg.exec("reset role");
     await assert.rejects(d.q("insert into beta_fantasy.team_names(user_id,name) values($1,'DOCKED Fantasy')", [d.user]), /Docked team name reserved/);
+    await d.q("delete from private.roles where user_id=$1", [d.user]);
+    await login(d.user);
+    assert.equal(await canSpeak(), false);
     await login(d.other);
     assert.equal(await canSpeak(), true);
     await d.q("select set_config('request.jwt.claims',jsonb_build_object('sub',$1::uuid,'session_id',$2::uuid,'aal','aal1')::text,false)", [d.other,d.sessions[d.other]]);
