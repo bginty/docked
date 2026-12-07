@@ -195,14 +195,15 @@
   background: linear-gradient(155deg, #eff7ff, #adbdcb 65%, #dce9f4);
   color: #101e2b;
 }
-.round-prizes-placement dd strong {
-  display: block;
+.round-prizes-placement dd strong,
+.round-prizes-pack-unit {
   font-family: var(--font-brand, system-ui);
   font-size: clamp(1.15rem, 1rem + .8cqi, 1.5rem);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
   white-space: nowrap;
 }
+.round-prizes-placement dd strong { display: block; }
 .round-prizes-placement:first-child dd strong {
   color: #ffda73;
   font-size: clamp(1.5rem, 1.2rem + 1.5cqi, 2rem);
@@ -210,28 +211,20 @@
 }
 .round-prizes-bundle {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: .1rem .4rem;
+  gap: .35em;
 }
 .round-prizes-pack-unit {
   display: inline-flex;
   align-items: center;
-  gap: .35rem;
+  gap: .3em;
   color: var(--metal);
   font-weight: 700;
-  white-space: nowrap;
 }
 .round-prizes-pack-unit > .foil-pack-face {
-  width: clamp(2.25rem, 6cqi, 3rem);
+  width: clamp(36px, 8cqi, 48px);
   flex: none;
   aspect-ratio: 2 / 3;
-}
-.round-prizes-bundle small {
-  flex-basis: 100%;
-  color: #cad8e8;
-  font-size: .8125rem;
-  line-height: 1.35;
 }
 .round-prizes .round-prizes-leaderboard {
   display: flex;

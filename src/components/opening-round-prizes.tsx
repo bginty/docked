@@ -116,28 +116,21 @@ export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
                           <strong>${row.aud.toLocaleString("en-AU")}</strong>
                         )}
                         {picturedPack ? (
-                          <>
-                            <span
-                              className="round-prizes-pack-unit"
-                              role="img"
-                              aria-label={
-                                row.aud > 0 ? `plus ${packLabel}` : packLabel
-                              }
-                            >
-                              <span aria-hidden="true">
-                                {row.aud > 0 ? "+ " : ""}
-                                {row.packs} ×
-                              </span>
-                              <FoilPackFace
-                                asset={picturedPack}
-                                sizes="48px"
-                                decorative
-                              />
+                          <span
+                            className="round-prizes-pack-unit"
+                            role="img"
+                            aria-label={row.aud > 0 ? `plus ${packLabel}` : packLabel}
+                          >
+                            <span aria-hidden="true">
+                              {row.aud > 0 ? "+ " : ""}
+                              {row.packs} ×
                             </span>
-                            <small aria-hidden="true">
-                              {group.tier} · {group.cardsPerPack} cards each
-                            </small>
-                          </>
+                            <FoilPackFace
+                              asset={picturedPack}
+                              sizes="48px"
+                              decorative
+                            />
+                          </span>
                         ) : (
                           row.packs > 0 && (
                             <span>
