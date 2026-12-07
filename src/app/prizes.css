@@ -121,6 +121,7 @@
 }
 .round-prizes-formats { display: grid; gap: 13px; }
 .round-prizes-card {
+  --pack-face-color: #080808;
   --metal: #ffd36b;
   --light: #ffe9ad;
   --edge: #c79937;
@@ -133,6 +134,7 @@
   box-shadow: inset 0 0 0 1px var(--glow), 0 4px 15px #0004;
 }
 .round-prizes-card[data-tier="Standard"] {
+  --pack-face-color: #011658;
   --metal: #9cd9ff;
   --light: #cceeff;
   --edge: #438fd5;
@@ -225,6 +227,14 @@
   width: clamp(36px, 8cqi, 48px);
   flex: none;
   aspect-ratio: 2 / 3;
+}
+/* The wrapper image has a printed league name beneath the sport label. */
+.round-prizes-hero[data-sport="afl"] ~ .round-prizes-formats .foil-sport-name {
+  left: 35%;
+  width: 30%;
+  font-size: 0;
+  background: var(--pack-face-color);
+  forced-color-adjust: none;
 }
 .round-prizes .round-prizes-leaderboard {
   display: flex;
