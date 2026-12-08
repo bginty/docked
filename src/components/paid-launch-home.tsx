@@ -130,6 +130,7 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
           <ol className="dh-play-steps">
             {guideSteps.map(step => <li key={step.label}>{step.icon}<strong>{step.label}</strong></li>)}
           </ol>
+          <div className="dh-odds"><Link className="dh-button" href="/how-to-play">See how to play <AppIcon name="arrow" size={17} /></Link></div>
           <div className="dh-guide-terms">
             <AppIcon name="shield" />
             <div>

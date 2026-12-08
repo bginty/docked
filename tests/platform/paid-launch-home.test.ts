@@ -50,6 +50,7 @@ test("paid launch landing preserves product/pack prices and clear exclusions", (
   assert(!html.includes("NBA"));
   assert(!html.includes("Marketplace trading and swaps are unavailable"));
   for (const href of [
+    "/how-to-play",
     "/refund-policy#pack-prices",
     "/profile/withdrawals",
     "/refund-policy",

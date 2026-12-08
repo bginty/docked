@@ -20,6 +20,9 @@ export function PublicClubhouse({ sport }: { sport: PublicSport }) {
       >
         Leaderboard
       </Link>
+      <Link className="pack-control secondary" href={`/fantasy/how-to-play?sport=${sport}`}>
+        How to play
+      </Link>
     </nav>
   );
 }
