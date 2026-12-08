@@ -442,6 +442,16 @@ try {
     assert.equal(await picker.getByRole("searchbox").inputValue(), "Emery");
     assert.equal(await order.inputValue(), "rarity");
     assert.equal(await picker.locator(".picker-card").count(), 0);
+    await scoreFilter.selectOption("50");
+    await page.goto(origin + "/?sport=afl");
+    await marker(approvedAustralianLineup("afl").slots[0].id).click();
+    assert.equal(await picker.getByRole("searchbox").inputValue(), "");
+    assert.equal(await scoreFilter.inputValue(), "any");
+    await page.goto(origin + "/?pickerTest=1");
+    await marker("RB1").click();
+    assert.equal(await picker.getByRole("searchbox").inputValue(), "Emery");
+    assert.equal(await scoreFilter.inputValue(), "50");
+    assert.equal(await order.inputValue(), "average");
     await picker.getByRole("button", { name: "Reset filters" }).click();
     assert.equal(await picker.getByRole("searchbox").inputValue(), "");
     assert.equal(await order.inputValue(), "multiplier");
