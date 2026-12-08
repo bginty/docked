@@ -4,7 +4,7 @@ import {
   ownerSportMapping,
   previewOwnerSportFeed,
 } from "../src/core/owner-sport-feed";
-import { sportEventRules } from "../src/core/sport-event-rules";
+import { savedSportEventRules } from "../src/core/sport-event-rules";
 import { nbaRulesForVersion } from "../src/core/nba-weekly";
 
 async function readJson(file: string) {
@@ -25,15 +25,18 @@ async function main() {
       "Usage: tsx scripts/review-owner-sport-feed.ts feed.json mapping.json new-report.json",
     );
   const mapping = ownerSportMapping.parse(await readJson(mappingFile));
-  const report = previewOwnerSportFeed(
-    await readJson(feedFile),
-    mapping,
+  const rules =
     mapping.sport === "basketball" &&
       ["docked-nba-weekly-proposal-v1", "docked-nba-weekly-rarity-v2"].includes(
         mapping.scoringVersion,
       )
       ? nbaRulesForVersion(mapping.scoringVersion)
-      : sportEventRules(mapping.sport),
+      : savedSportEventRules(mapping.sport, mapping.scoringVersion);
+  if (!rules) throw Error("Unknown saved scoring version");
+  const report = previewOwnerSportFeed(
+    await readJson(feedFile),
+    mapping,
+    rules,
     new Date().toISOString(),
   );
   await writeFile(reportFile, JSON.stringify(report, null, 2) + "\n", {

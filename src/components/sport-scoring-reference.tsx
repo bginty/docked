@@ -99,12 +99,12 @@ export function SportScoringHistory({ sport }: { sport: CustomerSport }) {
           you how many base points each stat earns or costs.
         </p>
         <p>
-          {sport === "nfl"
-            ? "In Gridiron All Star and Traditional, multiply each player’s base points by the card multiplier recorded when your lineup locked. Round each player’s contribution to two decimal places, then add them for your team total."
-            : `The ${sportDisplayName(sport)} event rules shown here use base points at 1.0×. Each player’s contribution is rounded to two decimal places, then added to the team total. Saving a private team earns no round score.`}
+          In All Star and Traditional, multiply each player’s base points by the card
+          multiplier recorded at lockout. Round each player’s points to two decimal
+          places, then add them for your team total.
         </p>
         <figure className="scoring-example">
-          <figcaption>Gridiron example · Legendary card</figcaption>
+          <figcaption>{sportDisplayName(sport)} example · Legendary card</figcaption>
           <div className="scoring-equation">
             <span>
               <b>{formatBasePoints(exampleBase)}</b> base points
@@ -160,8 +160,7 @@ export function SportScoringHistory({ sport }: { sport: CustomerSport }) {
       <section className="sport-scoring-panel">
         <h2>Card rarity multipliers</h2>
         <p>
-          Both Gridiron formats use this scale. A Core card contributes its full
-          base score at 1.0×.
+          Both formats use this scale. A Core card earns the player’s base score at 1.0×.
         </p>
         <table className="rules-rarity-table">
           <thead>

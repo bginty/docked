@@ -30,6 +30,15 @@ export const nbaStats = z
 // Versioned separately: never reinterpret historical generic `offloads` or
 // per-metre coefficients as the new published event model.
 export const nrlEventVersion = "docked-nrl-events-v1";
+export const australianRarityVersions = {
+  afl: "docked-afl-22-events-rarity-v2",
+  nrl: "docked-nrl-events-rarity-v2",
+} as const;
+export function usesAustralianRarity(sport: string, version?: string) {
+  return (sport === "afl" || sport === "nrl") && version === australianRarityVersions[sport];
+}
+export const isNrlEventVersion = (version?: string) =>
+  version === nrlEventVersion || version === australianRarityVersions.nrl;
 export const nbaEventVersion = "docked-nba-events-v1";
 /** PROPOSED, isolated only. Never reinterpret an earlier NBA rules snapshot. */
 export const nbaWeeklyVersion = "docked-nba-weekly-proposal-v1";
@@ -79,5 +88,5 @@ export const nrlEventStats = z
   })
   .strict();
 export function nrlStatisticsForVersion(version?: string) {
-  return version === nrlEventVersion ? nrlEventStats : nrlStats;
+  return isNrlEventVersion(version) ? nrlEventStats : nrlStats;
 }

@@ -1,5 +1,6 @@
 import type { SandboxState } from "./sport-sandbox";
 import type { StandingRound } from "./standings";
+import { usesAustralianRarity } from "./additional-sport-statistics";
 import { rarityRule } from "./card-rarity";
 import { australianSalaryLabel } from "./approved-australian-rules";
 /** Adapt authorised snapshots and authoritative scores to the existing Rankings UI.
@@ -9,6 +10,10 @@ export function sportStandingRounds(state: SandboxState): StandingRound[] {
     .filter((c) => c.sport === state.sport)
     .map((c) => {
       const score = state.scores?.[c.id];
+      const rarityScoring =
+        usesAustralianRarity(c.sport, c.rules.scoring_version) ||
+        (c.sport === "basketball" &&
+          c.rules.scoring_version?.includes("rarity"));
       const locked = Date.parse(c.locks_at) <= Date.parse(state.server_time);
       return {
         sport: state.sport,
@@ -80,8 +85,7 @@ export function sportStandingRounds(state: SandboxState): StandingRound[] {
                         multiplier:
                           state.public_play && p.multiplierTenths != null
                             ? p.multiplierTenths / 10
-                            : state.sport === "basketball" &&
-                                c.rules.scoring_version?.includes("rarity")
+                            : rarityScoring
                               ? rarityRule(p.tier).multiplierTenths / 10
                               : 1,
                         locked,

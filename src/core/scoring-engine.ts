@@ -1,4 +1,7 @@
-import { isNbaWeeklyVersion } from "./additional-sport-statistics";
+import {
+  isNbaWeeklyVersion,
+  usesAustralianRarity,
+} from "./additional-sport-statistics";
 import { createHash } from "node:crypto";
 import { nbaWeek, nbaRulesForVersion } from "./nba-weekly";
 import {
@@ -9,7 +12,7 @@ import {
   type LockedCard,
   type ScoringSport,
 } from "./scoring-v1";
-import { rarityPoints } from "./card-rarity";
+import { rarityConfiguration, rarityPoints } from "./card-rarity";
 import { syntheticProvider, type SourceSnapshot } from "./scoring-provider";
 import {
   validateAuthorisedScoring,
@@ -123,6 +126,11 @@ export function validatePeriodDefinition(
     new Set(p.fixtures.map((f) => f.id)).size !== p.fixtures.length
   )
     throw Error("Invalid period or lock");
+  if (
+    usesAustralianRarity(p.sport, p.rules.version) &&
+    p.rules.rarityVersion !== rarityConfiguration.version
+  )
+    throw Error("Round requires the configured card rarity scale");
   if (p.sport === "basketball" && !p.window)
     throw Error("NBA requires an explicit weekly scoring window");
   if (p.window) {

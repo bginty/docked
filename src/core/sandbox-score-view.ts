@@ -2,7 +2,7 @@ import { rarityPoints, rarityRule } from "./card-rarity";
 import { digest, results, type ScoringState } from "./scoring-engine";
 import { nbaRulesForVersion, nbaWeek } from "./nba-weekly";
 import type { SandboxState } from "./sport-sandbox";
-import { sportEventRules } from "./sport-event-rules";
+import { savedSportEventRules } from "./sport-event-rules";
 
 export type SandboxScores = Record<
   string,
@@ -50,7 +50,7 @@ export function sandboxScoreView(
       comp?.sport === "basketball"
         ? nbaRulesForVersion(comp.rules.scoring_version)
         : comp?.sport === "afl" || comp?.sport === "nrl"
-          ? sportEventRules(comp.sport)
+          ? savedSportEventRules(comp.sport, comp.rules.scoring_version)
           : null;
     const visible = state.entries.filter((e) => e.competition_id === comp?.id);
     if (

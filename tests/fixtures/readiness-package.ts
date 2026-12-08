@@ -2,6 +2,7 @@ import {
   activationGates,
   type ReadinessPackage,
 } from "../../src/core/sport-readiness";
+import { australianRarityVersions } from "../../src/core/additional-sport-statistics";
 export const readinessNow = "2099-01-02T00:00:00Z";
 /** Artificial acceptance evidence; never a real source/approval. */
 export function fixturePackage(): ReadinessPackage {
@@ -17,7 +18,7 @@ export function fixturePackage(): ReadinessPackage {
     season: "2099-QA",
     mode: "OPEN",
     formatVersion: "docked-afl-22-v1",
-    scoringVersion: "docked-afl-22-events-v1",
+    scoringVersion: australianRarityVersions.afl,
     ...hashes,
     salaryCap: null,
     provider: "qa-only",

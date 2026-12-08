@@ -1,3 +1,4 @@
+import { usesAustralianRarity } from "@/core/additional-sport-statistics";
 import { sportDisplayName, sportDisplayText } from "@/core/customer-sports";
 import { competitionNames } from "@/core/competition-display";
 import Link from "next/link";
@@ -128,6 +129,9 @@ export default async function RulesPage({
             {cfg.slots.length} players. Each player may appear once; slot
             eligibility, ownership and round lock rules apply.
           </p>
+          {usesAustralianRarity(round.sport, round.rules.scoring_version) && (
+            <p>Each player’s points are multiplied by the rarity of the card in your locked lineup.</p>
+          )}
           <p>Past results use the rules that applied to this competition.</p>
           <Link
             href={`/fantasy/play?sport=${query.sport}&competition=${round.id}`}

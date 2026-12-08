@@ -96,6 +96,10 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
         ? "Open the new round in each format you want to play. If you have a previous lineup, tap Use previous lineup to enter those players together, or pick different players. Each change saves automatically."
         : "My Team keeps your saved picks. When a competition opens, enter your lineup for that round and check for confirmation.",
     ],
+    [
+      "Does card rarity affect my score?",
+      "Yes, in both All Star and Traditional. If a player scores 50 points, their Core card earns 50 for your team. Their Legendary card earns 70 (1.4×).",
+    ],
   ];
   return (
     <article className="play-guide">
@@ -265,14 +269,6 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
             <p>{answer}</p>
           </details>
         ))}
-        <details>
-          <summary>Does card rarity affect my score?</summary>
-          <p>
-            {gridiron
-              ? "Yes, in both All Star and Traditional. If a player scores 50 points, their Core card earns 50 for your team. Their Legendary card earns 70 (1.4×)."
-              : `Under the current ${label} rules, every rarity scores the same. If a player scores 50 points, you get 50 with their Core card or their Legendary card.`}
-          </p>
-        </details>
       </section>
       <div className="guide-actions">
         <Link

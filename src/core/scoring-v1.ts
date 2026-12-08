@@ -1,7 +1,8 @@
 import { z } from "zod";
 import {
   nrlStatisticsForVersion,
-  nrlEventVersion,
+  isNrlEventVersion,
+  usesAustralianRarity,
   nbaStats,
   isNbaWeeklyVersion,
   nbaRarityWeeklyVersion,
@@ -288,13 +289,13 @@ export function scorePlayer(rules: Rules, position: string, raw: unknown) {
       rules.sport === "nrl" ? nrlStatisticsForVersion(rules.version) : nbaStats
     ).parse(raw);
     if (
-      rules.version === nrlEventVersion &&
+      isNrlEventVersion(rules.version) &&
       (rules.statisticGroups?.runMetres !== 10 ||
         rules.statisticGroups?.kickMetres !== 30 ||
         Object.keys(rules.statisticGroups).length !== 2)
     )
       throw Error("NRL event scoring requires frozen 10/30 metre groups");
-    if (rules.statisticGroups && rules.version !== nrlEventVersion)
+    if (rules.statisticGroups && !isNrlEventVersion(rules.version))
       throw Error("Unsupported grouped scoring version");
     if (
       Object.keys(rules.weights).length !== Object.keys(stats).length ||
@@ -416,6 +417,7 @@ export function lockRarity(rules: Rules, card: LockedCard) {
   if (
     rules.rarityVersion !== rarityConfiguration.version ||
     (rules.sport !== "nfl" &&
+      !usesAustralianRarity(rules.sport, rules.version) &&
       !(
         rules.sport === "basketball" && rules.version === nbaRarityWeeklyVersion
       )) ||

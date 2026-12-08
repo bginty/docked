@@ -1,3 +1,4 @@
+import { australianRarityVersions } from "./additional-sport-statistics";
 import { nflSeven } from "./nfl-seven";
 
 /** Stable catalogue IDs: EPL remains football; NBA will use basketball. */
@@ -43,7 +44,7 @@ export const aflConfiguration: SportConfiguration = {
     })),
   ),
   publicEnabled: false,
-  scoringVersion: "docked-afl-22-events-v1",
+  scoringVersion: australianRarityVersions.afl,
   salaryCap: null,
   issuanceApproved: false,
 };
@@ -69,7 +70,7 @@ function proposedSport(
     publicEnabled: false,
     scoringVersion:
       id === "nrl"
-        ? "docked-nrl-events-v1"
+        ? australianRarityVersions.nrl
         : id === "basketball"
           ? "docked-nba-events-v1"
           : "docked-epl-beta-v1",

@@ -1,7 +1,9 @@
 import {
   nrlEventVersion,
+  australianRarityVersions,
   nbaEventVersion,
 } from "./additional-sport-statistics";
+import { rarityConfiguration } from "./card-rarity";
 import { aflTwentyTwoRules } from "./afl-twenty-two";
 import { nrlConfiguration, nbaConfiguration } from "./sport-configuration";
 import { currentRulesets } from "./scoring-release";
@@ -9,9 +11,7 @@ import type { Rules } from "./scoring-v1";
 
 /** Owner requested researched event scoring on 2026-10-22. These are new
  * templates, not a mutation of saved periods or permission to activate a sport. */
-export function sportEventRules(
-  sport: "afl" | "nrl" | "basketball" | "epl",
-): Rules {
+function baseEventRules(sport: "afl" | "nrl" | "basketball" | "epl"): Rules {
   if (sport === "afl") {
     const rules = aflTwentyTwoRules();
     return {
@@ -95,6 +95,37 @@ export function sportEventRules(
       "Raw box-score fields are required. A verified all-zero performance is zero; missing data remains pending. Finalisation retains Docked's correction window and reviewer controls.",
     ],
   };
+}
+
+type EventSport = Parameters<typeof baseEventRules>[0];
+
+export function sportEventRules(sport: EventSport): Rules {
+  const base = baseEventRules(sport);
+  if (sport !== "afl" && sport !== "nrl") return base;
+  return {
+    ...base,
+    version: australianRarityVersions[sport],
+    rarityVersion: rarityConfiguration.version,
+    policy: [
+      ...base.policy,
+      "In All Star and Traditional, multiply each player's round points by the rarity multiplier on their locked card.",
+    ],
+  };
+}
+
+/** Resolve the exact recorded version before projecting a saved round. */
+export function savedSportEventRules(
+  sport: EventSport,
+  version?: string,
+): Rules | null {
+  const base = baseEventRules(sport);
+  if (version === base.version) return base;
+  if (
+    (sport === "afl" || sport === "nrl") &&
+    version === australianRarityVersions[sport]
+  )
+    return sportEventRules(sport);
+  return null;
 }
 
 export const sportScoringReferences = {

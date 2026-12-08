@@ -9,7 +9,7 @@ import {
 } from "../../src/core/scoring-engine";
 import { nbaWeek, nbaRulesForVersion } from "../../src/core/nba-weekly";
 import { sandboxScoreView } from "../../src/core/sandbox-score-view";
-import { sportEventRules } from "../../src/core/sport-event-rules";
+import { savedSportEventRules } from "../../src/core/sport-event-rules";
 import type { SandboxState } from "../../src/core/sport-sandbox";
 import type { multiSportDatabase } from "./multi-sport-db";
 
@@ -24,7 +24,8 @@ export async function seedNbaJournal(
   const scoringRules =
     sport === "basketball"
       ? nbaRulesForVersion(comp.rules.scoring_version)
-      : sportEventRules(sport);
+      : savedSportEventRules(sport, comp.rules.scoring_version);
+  if (!scoringRules) throw Error("Missing fixture scoring rules");
   const entries = base.entries.filter((e: any) => e.competition_id === id);
   const fixtures = (
     await db.q(

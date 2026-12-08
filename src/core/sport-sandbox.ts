@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { eligibleInRound, isFreeCore } from "./free-core";
-import { nbaRarityWeeklyVersion } from "./additional-sport-statistics";
+import {
+  nbaRarityWeeklyVersion,
+  usesAustralianRarity,
+} from "./additional-sport-statistics";
 import { rarityPoints, rarityRule } from "./card-rarity";
 import { autoSelect } from "./lineup-auto-select";
 import { fitsSlot, type SlotSelection, type SevenCard } from "./nfl-seven";
@@ -140,7 +143,8 @@ export function sandboxRecommendation(state: SandboxState, id: string) {
         value:
           base === null
             ? null
-            : c.rules.scoring_version === nbaRarityWeeklyVersion
+            : c.rules.scoring_version === nbaRarityWeeklyVersion ||
+                usesAustralianRarity(c.sport, c.rules.scoring_version)
               ? rarityPoints(base, rarityRule(card.tier).multiplierTenths)
               : base,
       };
