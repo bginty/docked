@@ -15,6 +15,7 @@ export function FoilPackFace({ asset, sizes, decorative, loading }: FaceProps) {
         width={240} height={360} alt={decorative ? "" : asset.label}
         loading={loading} decoding="async" draggable={false} />
       <span className="foil-sport-name" aria-hidden="true">{sportDisplayName(asset.sport)}</span>
+      {asset.tier === "CORE" && <span className="foil-core-count" aria-hidden="true">3 cards</span>}
     </span>
   );
 }

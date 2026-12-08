@@ -55,11 +55,14 @@ function failure(error: unknown) {
     403,
   );
 }
-export async function GET() {
+export async function GET(req: Request) {
   if (disabled()) return respond({ enabled: false });
+  const sport = new URL(req.url).searchParams.get("sport");
+  if (sport !== null && !claim.shape.sport.safeParse(sport).success)
+    return respond({ error: "Unknown sport." }, 400);
   try {
     const member = await memberCommercial();
-    const result = await member.rewardSession(rollingCoreStatus);
+    const result = await member.rewardSession((tx, id) => rollingCoreStatus(tx, id, sport ?? undefined));
     return respond(result);
   } catch (error) {
     return failure(error);
@@ -74,11 +77,14 @@ export async function POST(req: Request) {
         new TextDecoder().decode(await boundedCommunityBody(req, 1024)),
       ),
     );
+    const sport = new URL(req.url).searchParams.get("sport");
+    if (sport !== null && sport !== body.sport)
+      return respond({ error: "Sport changed. Refresh to continue." }, 409);
     const member = await memberCommercial("mutation");
     if (member.member !== body.expectedMember)
       return respond({ error: "Account changed. Refresh to continue." }, 409);
     const result = await member.rewardSession((tx, id) =>
-      claimRollingCore(tx, id, body.sport, body.previous),
+      claimRollingCore(tx, id, body.sport, body.previous, sport !== null),
     );
     return respond(result);
   } catch (error) {

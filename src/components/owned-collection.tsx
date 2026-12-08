@@ -64,9 +64,7 @@ const Tile = memo(function Tile({
       {showAverage && (
         <span className="owned-kind">{averageLabel(card.averageScore)}</span>
       )}
-      <span className="owned-kind">
-        {card.inventory === "beta" ? "Beta inventory" : "Collectible"}
-      </span>
+      {card.inventory === "beta" && <span className="owned-kind">Beta inventory</span>}
     </div>
   );
 });

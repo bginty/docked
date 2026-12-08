@@ -3,6 +3,7 @@ import { EnvironmentProvider } from "../../src/components/environment-context";
 import { SportProvider } from "../../src/components/sport-context";
 import { CommercialMember } from "../../src/components/commercial-member";
 Object.assign(window, { demoPath: location.pathname });
+const querySport = new URLSearchParams(location.search).get("sport");
 createRoot(document.getElementById("fixture-root")!).render(
   <EnvironmentProvider
     value={{
@@ -19,7 +20,7 @@ createRoot(document.getElementById("fixture-root")!).render(
     <SportProvider>
       <CommercialMember
         member={(window as Window & { fixtureMember: string }).fixtureMember}
-        sport="afl"
+        sport={querySport === "nfl" || querySport === "nrl" ? querySport : "afl"}
       />
     </SportProvider>
   </EnvironmentProvider>,

@@ -2,6 +2,7 @@
 import { sportDisplayName } from "@/core/customer-sports";
 import { useState, useEffect, useRef } from "react";
 import { AppIcon } from "./app-icon";
+import { PackArtwork } from "./pack-artwork";
 
 type CoreClaim = {
   enabled: boolean;
@@ -70,7 +71,7 @@ export function RollingCoreReward({
     const generation = claimGeneration.current;
     async function refresh() {
       try {
-        const response = await fetch(endpoint, {
+        const response = await fetch(endpoint + "?sport=" + encodeURIComponent(sport), {
           cache: "no-store",
           signal: controller.signal,
         });
@@ -122,7 +123,7 @@ export function RollingCoreReward({
       document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("docked-app-resume", resume);
     };
-  }, [revision, member]);
+  }, [revision, member, sport]);
   useEffect(() => {
     if (
       !claimState?.enabled ||
@@ -170,7 +171,7 @@ export function RollingCoreReward({
     setError("");
     setClaimFeedback(null);
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch(endpoint + "?sport=" + encodeURIComponent(sport), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -239,7 +240,7 @@ export function RollingCoreReward({
             </div>
           </div>
           <div className="daily-core-wrapper" aria-hidden="true">
-            <span>{packSport}</span>
+            <PackArtwork name="Core pack" sport={sport} count={3} core compact />
           </div>
         </div>
         <div className="daily-core-rule">
@@ -263,7 +264,7 @@ export function RollingCoreReward({
         <div className="daily-core-timing">
           <PackCalendar />
           {paused || claimState.canClaim ? (
-            <span>One free pack every 24 hours.</span>
+            <span>One free pack per sport every 24 hours.</span>
           ) : (
             <div>
               <span>Next pack available</span>

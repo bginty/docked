@@ -238,21 +238,11 @@ a.pack-control {
 }
 .daily-core-heading p { margin: 0; }
 .daily-core-wrapper {
-  display: grid;
-  justify-items: center;
-  align-items: start;
   width: clamp(53px, 18cqw, 87px);
-  aspect-ratio: 303 / 480;
   transform: rotate(11deg);
-  background: url("/brand/docked/packs/daily-core/core-foil.webp") center / contain no-repeat;
   filter: drop-shadow(0 2px 6px #030915) drop-shadow(0 0 5px #d5a33c70);
 }
-.daily-core-wrapper span {
-  margin-top: 99%;
-  font: 700 clamp(.46rem, 1.8cqw, .68rem)/1 system-ui, sans-serif;
-  letter-spacing: .13em;
-  color: #f4d697;
-}
+.daily-core-wrapper > .foil-pack-art { width: 100%; aspect-ratio: 303 / 480; }
 .daily-core-rule {
   display: flex;
   align-items: center;

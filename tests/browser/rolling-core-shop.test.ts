@@ -121,22 +121,24 @@ for (const scenario of [
   });
 }
 
-for (const delayedRetry of [false, true])
+for (const [sport, sportName, delayedRetry] of [
+  ["afl", "Footy", false], ["nrl", "Rugby", false], ["nfl", "Gridiron", false], ["afl", "Footy", true],
+] as const)
   test(
     delayedRetry
       ? "a delayed claim response opens the original pack while displaying the newer cooldown"
-      : "a Core claim opens its three saved cards even if history refresh misses the pack",
+      : `a ${sportName} Core claim opens its three saved cards even if history refresh misses the pack`,
     async ({ page }, testInfo) => {
       const member = "00000000-0000-4000-8000-000000000003";
       const id = "00000000-0000-4000-8000-000000000009";
-      const opened = previewPackReceipt("afl");
+      const opened = previewPackReceipt(sport);
       const cards = opened.cards
         .slice(0, 3)
         .map((c) => ({ ...c, tier: "CORE", name: "Fixture Core " + c.name }));
       const pack = {
         id,
         name: "Daily Core Pack",
-        sport: "afl",
+        sport,
         type: "CORE",
         cardCount: 3,
         status: "SEALED",
@@ -166,10 +168,11 @@ for (const delayedRetry of [false, true])
       await page.route("**/*", async (route) => {
         const u = new URL(route.request().url());
         if (u.pathname === "/api/rewards/core") {
+          expect(u.searchParams.get("sport")).toBe(sport);
           if (route.request().method() === "POST") {
             expect(route.request().postDataJSON()).toEqual({
               expectedMember: member,
-              sport: "afl",
+              sport,
               previous: null,
             });
             expect(claimed).toBe(false);
@@ -188,10 +191,10 @@ for (const delayedRetry of [false, true])
                   ? "00000000-0000-4000-8000-000000000019"
                   : id
                 : null,
-              sport: claimed ? (delayedRetry ? "nrl" : "afl") : null,
+              sport,
               opened: opens > 0,
               ...(route.request().method() === "POST"
-                ? { claimedPack: { id, sport: "afl", opened: false } }
+                ? { claimedPack: { id, sport, opened: false } }
                 : {}),
             },
           });
@@ -243,10 +246,10 @@ for (const delayedRetry of [false, true])
         });
       });
       await page.goto(
-        "https://fixture.invalid/fantasy/cards?tab=packs&sport=afl",
+        "https://fixture.invalid/fantasy/cards?tab=packs&sport=" + sport,
       );
       const reward = page.getByRole("region", { name: "Daily Core pack" });
-      await expect(reward).toContainText("Three free Footy Core cards.");
+      await expect(reward).toContainText(`Three free ${sportName} Core cards.`);
       await expect(reward.locator("time")).toHaveCount(0);
       for (const width of [320, 360, 412, 1024]) {
         await page.setViewportSize({ width, height: 840 });
@@ -265,11 +268,12 @@ for (const delayedRetry of [false, true])
       await reward.getByRole("button", { name: "Claim daily pack" }).click();
       await expect(reward.locator("time")).toHaveAttribute("datetime", nextAt);
       await expect(reward).toContainText(
-        `Your free ${delayedRetry ? "Rugby" : "Footy"} pack is claimed!`,
+        `Your free ${sportName} pack is claimed!`,
       );
-      await expect(reward.locator(".daily-core-wrapper")).toHaveText(
-        delayedRetry ? "Rugby" : "Footy",
-      );
+      const variant = `[data-foil-variant="CORE:${sport}:3"]`;
+      await expect(reward.locator(variant)).toContainText(sportName);
+      const art = await reward.locator(variant + " img").getAttribute("src");
+      expect(art).toBe(artwork + "core-foil.webp");
       if (!delayedRetry)
         await reward.screenshot({
           path: testInfo.outputPath("claimed-412.png"),
@@ -284,6 +288,7 @@ for (const delayedRetry of [false, true])
           name: delayedRetry ? "Open saved Footy pack" : "Open saved pack",
         })
         .click();
+      await expect(page.locator(".branded-seal " + variant + " img")).toHaveAttribute("src", art!);
       await page
         .getByRole("button", { name: "Open pack", exact: true })
         .click();
@@ -298,7 +303,7 @@ for (const delayedRetry of [false, true])
       expect(opens).toBe(1);
       if (!delayedRetry) {
         await page.goto(
-          "https://fixture.invalid/fantasy/cards?tab=packs&sport=afl",
+          "https://fixture.invalid/fantasy/cards?tab=packs&sport=" + sport,
         );
         await expect(
           reward.getByRole("button", { name: "View saved pack" }),

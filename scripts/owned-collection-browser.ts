@@ -282,6 +282,30 @@ async function main() {
   const browser = await chromium.launch({ channel: "msedge" });
   const checks: unknown[] = [];
   try {
+    if (process.argv.includes("--phone-density")) {
+      for (const width of [360, 384, 412]) {
+        const page = await browser.newPage({ viewport: { width, height: 780 }, isMobile: true, hasTouch: true });
+        await page.goto(origin + "/fantasy/cards?sport=afl");
+        const faces = page.locator('.owned-grid .card-face[role="button"]');
+        await expect(faces).toHaveCount(18);
+        // Reserve the visible top and bottom app chrome while browsing past the filters.
+        await page.locator(".owned-grid").evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top - 90));
+        const full = await faces.evaluateAll(items => items.filter(i => {
+          const box = i.getBoundingClientRect();
+          return box.top >= 89 && box.bottom <= innerHeight - 64 && box.left >= 0 && box.right <= innerWidth;
+        }).length);
+        assert(full >= 8, `Only ${full} full cards at ${width}px`);
+        await page.screenshot({path: `${out}/collection-${width}.png`});
+        const thumb = await faces.first().boundingBox();
+        await faces.first().click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        const large = await page.getByRole("dialog").locator(".collectible-face").first().boundingBox();
+        assert(large && thumb && large.width > thumb.width * 1.5, "Full card should enlarge on tap");
+        console.log(`PASS ${width}x780: ${full} full cards; tap opens full player card`);
+        await page.close();
+      }
+      return;
+    }
     if (process.argv.includes("--averages")) {
       for (const width of [360, 412, 1440]) {
         const page = await browser.newPage({
@@ -353,8 +377,8 @@ async function main() {
         );
         if (width === 412) {
           assert.equal(boxes[0].y, boxes[1].y);
-          assert(boxes[2].y > boxes[0].y);
-          assert(boxes[0].width > 140);
+          assert.equal(boxes[2].y, boxes[0].y);
+          assert(boxes[0].width >= 94 && boxes[0].width < 140);
         }
         await page.screenshot({
           path: `${out}/${sport}-${width}.png`,

@@ -20,6 +20,7 @@ export async function weeklyCoreChecks(f: {
   fund: (member: string, credits?: number) => Promise<CommercialReceipt>;
   refund: (member: string, receipt: CommercialReceipt) => Promise<unknown>;
   award: () => ReturnType<CommercialLedger["awardPacks"]>;
+  seedSport: (sport: "afl" | "nrl") => Promise<void>;
 }) {
   const { admin, runtime, recipient, other } = f;
   const session = randomUUID();
@@ -254,6 +255,36 @@ export async function weeklyCoreChecks(f: {
   console.log(
     "PASS rolling cutover, prior receipt, concurrent single allocation, failed supply rollback, cross-sport 24-hour cooldown, three Core players and unchanged finances",
   );
+  // Upgrade with an existing Gridiron receipt still inside its cooldown.
+  await admin.unsafe(readFileSync("supabase/migrations/20261208044041_sport_daily_core_claims.sql", "utf8"));
+  const sportStatus = (sport: string) => member(tx => rollingCoreStatus(tx, recipient, sport));
+  const sportClaim = (sport: string, previous: string | null = null) =>
+    member(tx => claimRollingCore(tx, recipient, sport, previous, true));
+  assert.equal((await sportStatus("nfl")).packId, daily);
+  assert.equal((await sportStatus("nfl")).canClaim, false);
+  await assert.rejects(sportClaim("nfl", daily), /not due/);
+  await assert.rejects(sportClaim("afl", daily), /claim changed/);
+  await assert.rejects(sportClaim("afl"), /Insufficient eligible/);
+  await assert.rejects(sportClaim("nba"), /eligibility/);
+  await f.seedSport("afl");
+  await f.seedSport("nrl");
+  const capCheck = await finite();
+  const sports = ["afl", "nrl", "afl", "nrl"];
+  const prizes = await Promise.all(sports.map(sport => sportClaim(sport)));
+  assert.equal(new Set(prizes.map(p => p.claimedPack.id)).size, 2);
+  for (const [i,sport] of sports.entries()) {
+    const status = await sportStatus(sport);
+    assert.equal(status.packId, prizes[i].claimedPack.id);
+    assert.equal(status.sport, sport);
+    assert.equal(status.canClaim, false);
+    await assert.rejects(sportClaim(sport, status.packId), /not due/);
+    const opened = await f.ledger.openPack(recipient, status.packId!, async () => {});
+    assert.equal(opened.cards.length, 3);
+    assert(opened.cards.every(c => c.sport === sport && c.rarity === "CORE"));
+  }
+  assert.equal(await finite(), capCheck);
+  assert.deepEqual(await f.fingerprint(true), money);
+  console.log("PASS independent sport cooldowns, historical receipt, retry and concurrent claims, three correct Core cards, unchanged wallets and finite supply");
   // Only this fixture buyer receives synthetic funding, before the general window closes.
   const funded = await f.fund(other);
   await setExpiry("2000-01-01T00:00:00Z");

@@ -23,7 +23,12 @@ test(
   "Commercial marketplace: native PostgreSQL races, reviewed terms, session/privacy gates, atomic receipts and emergency closure",
   { skip: !process.env.AUSTRALIAN_SALARY_TEST_DB },
   async (t) => {
-    const d = await multiSportDatabase();
+    // The focused offer test uses the released marketplace schema. The later cash
+    // review migrations require a separately provisioned payout environment.
+    const d = process.env.DOCKED_PRIVATE_MARKET_BROWSER === "true"
+      ? await multiSportDatabase(undefined, false, undefined, false, false,
+          (file) => file < "20261205035005" || file.endsWith("_sport_daily_core_claims.sql"))
+      : await multiSportDatabase();
     let sql: Sql | undefined;
     try {
       assert(d.native);

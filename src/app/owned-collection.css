@@ -316,8 +316,8 @@
 }
 @media (max-width: 700px) {
   .owned-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 94px), 1fr));
+    gap: 9px 6px;
   }
   .owned-heading h1 {
     font-size: 1.4rem;
@@ -326,7 +326,11 @@
     padding-top: 0;
   }
   .owned-tile {
-    contain-intrinsic-size: auto 270px;
+    contain-intrinsic-size: auto 172px;
+  }
+  .owned-tile .fantasy-card {
+    max-width: 108px;
+    margin-inline: auto;
   }
   .owned-tabs {
     margin-bottom: 16px;

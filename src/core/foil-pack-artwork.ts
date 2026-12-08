@@ -26,15 +26,19 @@ export function foilPackIdentity(props: FoilPackProps) {
     (props.core ? 4 : Number(props.name.match(/\b(1|3|9)\b/)?.[1]));
   if (
     !sport ||
-    !(props.core ? count === 4 : [1, 3, 9].includes(count))
+    !(props.core ? count === 3 || count === 4 : [1, 3, 9].includes(count))
   )
     return null;
-  const tier = props.core ? "STARTER" : props.premium ? "PREMIUM" : "STANDARD";
+  const tier = props.core ? (count === 3 ? "CORE" : "STARTER") : props.premium ? "PREMIUM" : "STANDARD";
   return { sport, count, tier, key: `${tier}:${sport}:${count}` };
 }
 export function finishedFoilPack(props: FoilPackProps) {
   const identity = foilPackIdentity(props);
   if (!identity) return null;
+  if (identity.tier === "CORE") {
+    const src = "/brand/docked/packs/daily-core/core-foil.webp";
+    return { ...identity, src, srcSet: src + " 303w", label: `Docked ${sportDisplayName(identity.sport)} · 3 Core cards` };
+  }
   const filename = `${identity.tier.toLowerCase()}-${identity.sport}-${identity.count}`;
   return {
     ...identity,

@@ -359,7 +359,7 @@ async function main() {
     const { weeklyCoreChecks } = await import("./weekly-core-claim-postgres-checks");
     await weeklyCoreChecks({
       admin, runtime, ledger, recipient, other, versions, fingerprint, authorise,
-      fund: funded, award,
+      fund: funded, award, seedSport: definitions,
       refund: (member, receipt) => ledger.accept(
         { ...receipt, state: "REVOKED", refundedCents: receipt.grossCents!,
           providerAt: new Date().toISOString() },

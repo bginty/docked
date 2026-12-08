@@ -180,3 +180,17 @@
 }
 .foil-pack-face[data-tier="PREMIUM"] .foil-sport-name { color: #ffe8ae; background: linear-gradient(90deg, #201606, #34270f, #201606); }
 .foil-pack-face[data-tier="STARTER"] .foil-sport-name { color: #111c2c; background: linear-gradient(90deg, #a4b6c8, #e3eaf0, #a4b6c8); }
+.foil-pack-face[data-tier="CORE"] { aspect-ratio: 303 / 480; }
+.foil-pack-face[data-tier="CORE"] .foil-sport-name,
+.foil-core-count {
+  position: absolute;
+  inset: 60% 8% auto;
+  width: auto;
+  height: auto;
+  background: none;
+  text-align: center;
+  color: #ffe3a6;
+  font: 750 8cqw/1.1 system-ui, sans-serif;
+  text-transform: uppercase;
+}
+.foil-core-count { top: 71%; font-size: 6cqw; color: #eff5ff; }
