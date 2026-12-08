@@ -16,6 +16,8 @@ for (const width of [360,1280]) test("Inspect a frozen player and replace an own
   cards.push({ ...cards[0], id:"reserve", player_id:"reserve", name:"Reserve QB" }, { ...cards[0], id:"listed", player_id:"listed", name:"Listed QB", listed: true });
   let picks = config.slots.map((slot,i) => ({ slot:slot.id, card:cards[i].id }));
   let saves = 0;
+  let interruptResponse = false;
+  let nextConflict = false;
   const player = { slot:"QB1", name:"Sample Quarterback", position:"QB", team:"BUF", tier:"RARE", tenths:11, points:440, averageScore:18.2 };
   await page.route("**/*", route => {
     const url = new URL(route.request().url());
@@ -29,7 +31,13 @@ for (const width of [360,1280]) test("Inspect a frozen player and replace an own
     }
     if (url.pathname === "/api/personal-team") {
       expect(url.searchParams.get("week")).toBe("14");
-      if (route.request().method() === "POST") { saves++; picks=route.request().postDataJSON().selections; }
+      if (route.request().method() === "POST") {
+        if (nextConflict) { nextConflict = false; return route.fulfill({status:409}); }
+        expect(route.request().postDataJSON().revision).toBe(1+saves);
+        saves++;
+        picks=route.request().postDataJSON().selections;
+        if (interruptResponse) { interruptResponse = false; return route.abort(); }
+      }
       return route.fulfill({ json:{ cards,configuration:config,revision:1+saves,selections:picks } });
     }
     if (url.pathname === "/") return route.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><body class="fantasy-mode"><div id="root"></div><script src="/script.js"></script>'});
@@ -49,23 +57,55 @@ for (const width of [360,1280]) test("Inspect a frozen player and replace an own
   await expect(picker.getByRole("button",{name:/Listed QB/})).toHaveCount(0);
   await picker.getByRole("searchbox").fill("reserve");
   await picker.getByRole("button",{name:/Reserve QB,/}).click();
-  expect(saves).toBe(0);
-  await page.getByRole("button",{name:"Save Round 14 team"}).click();
   await expect(page.getByText("Round 14 team saved.")).toBeVisible();
   expect(saves).toBe(1); expect(picks.find(p=>p.slot==="QB1")?.card).toBe("reserve");
   await page.getByRole("button", { name: /^QB1: Reserve QB/ }).click();
   await picker.getByText("Reserve QB · Current player").click();
+  interruptResponse = true;
   await picker.getByRole("button", { name: "Remove from team" }).click();
+  await expect(page.getByText(/Save unconfirmed/)).toBeVisible();
+  await page.getByRole("button", { name: "Retry change" }).click();
+  await expect(page.getByText("Round 14 team saved.")).toBeVisible();
+  expect(saves).toBe(2);
   await expect(page.getByText("6 / 7 positions filled")).toBeVisible();
   await expect(page.getByText(/Empty positions score zero/)).toBeVisible();
-  const posted = page.waitForRequest(req => req.method() === "POST" && new URL(req.url()).searchParams.get("mode") === mode);
-  await page.getByRole("button", { name: "Save Round 14 team" }).click();
-  expect((await posted).postDataJSON().selections).toHaveLength(6);
-  await expect(page.getByText("Round 14 team saved.")).toBeVisible();
   expect(picks.some(pick => pick.slot === "QB1")).toBe(false);
+  nextConflict = true;
+  await page.getByRole("button", { name: "Auto Fill" }).click();
+  await expect(page.getByText(/changed on another device/)).toBeVisible();
+  expect(saves).toBe(2);
   await page.getByRole("button", { name: "Reload saved team" }).click();
   await expect(page.getByRole("button", { name: "QB1: Add player" })).toBeVisible();
   await expect(page.getByText("6 / 7 positions filled")).toBeVisible();
+  await expect(page.getByRole("button", {name: /^Save (team|Round)/i})).toHaveCount(0);
   await page.getByRole("button",{name:"Previous round"}).click();
   await expect(page.getByRole("button",{name:"View Sample Quarterback card and round stats"})).toBeVisible();
+});
+
+test("opening a new round keeps a carried team separate until the member uses it", async ({page}) => {
+  const card = {id:"qb", player_id:"p", name:"Previous QB", tier:"CORE", position:"QB", status:"active", sport:"nfl", serial:1};
+  const prior = [{slot:"QB1",card:card.id}];
+  let writes = 0;
+  await page.route("https://fixture.invalid/**", route => {
+    const req = route.request();
+    const {pathname} = new URL(req.url());
+    if (pathname === "/script.js") return route.fulfill({contentType:"application/javascript",body:script});
+    if (pathname === "/api/gridiron-rounds") return route.fulfill({json:{week:14,serverTime:"2026-12-08",weeks:[{week:14,opens:"2026-12-06",locks:"2026-12-11",final:false}]}});
+    if (pathname === "/api/personal-team") {
+      if (req.method() === "POST") {
+        expect(req.postDataJSON().selections).toEqual(prior);
+        writes++;
+      }
+      return route.fulfill({json:{cards:[card],configuration:config,revision:5+writes,selections:writes ? prior : [],previousSelections:writes ? undefined : prior}});
+    }
+    return route.fulfill({contentType:"text/html",body:'<div id="root"></div><script src="/script.js"></script>'});
+  });
+  await page.goto("https://fixture.invalid/");
+  await expect(page.getByText("0 / 7 positions filled")).toBeVisible();
+  expect(writes).toBe(0);
+  await page.getByRole("button",{name:"Use previous lineup"}).click();
+  await expect(page.getByText("Round 14 team saved.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("1 / 7 positions filled")).toBeVisible();
+  expect(writes).toBe(1);
 });

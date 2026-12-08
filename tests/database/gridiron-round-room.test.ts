@@ -44,7 +44,19 @@ test("saved round teams lock and preserve historical scores, privacy and indepen
     await db.exec(
       "insert into public_gameplay.gridiron_weeks values(2026,13,now()-interval '1 day',now()+interval '1 day',true,false)",
     );
+    const hasEntry = async () => (await db.query<{ entered: boolean }>(
+      "select private.gridiron_has_saved_team(2026,13,'SALARY_CAP') entered",
+    )).rows[0].entered;
+    assert.equal(await hasEntry(), false);
     await save(13, 0);
+    assert.equal(await hasEntry(), true);
+    await db.query("select set_config('test.member',$1,false)", [v]);
+    assert.equal(await hasEntry(), false);
+    await db.query("select set_config('test.member',$1,false)", [u]);
+    const { rows: privileges } = await db.query<{allowed:boolean}>(
+      "select has_function_privilege('authenticated','private.gridiron_has_saved_team(integer,integer,text)','EXECUTE') allowed",
+    );
+    assert.equal(privileges[0].allowed, false);
     await assert.rejects(save(13, 0), /Team changed/);
     assert.equal((await board(13)).players?.length, 1);
     assert.deepEqual((await board(13)).roundRows, []);

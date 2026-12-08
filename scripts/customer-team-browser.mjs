@@ -207,13 +207,12 @@ try {
     await page.getByRole("button", { name: "Auto Fill" }).click();
     assert.match(await marker("RB2").innerText(), /Test Runner/i);
     assert.match(await marker("QB1").innerText(), /Test Quarterback/i);
-    await page.getByRole("button", { name: "Save team" }).click();
     await page.getByText("Team saved.").waitFor();
     await page.reload();
     await marker("QB1").waitFor();
     assert.match(await marker("QB1").innerText(), /Test Quarterback/i);
     await marker("QB1").click();
-    await choose("Reserve Quarterback");
+    await page.getByRole("dialog").getByRole("button", { name: /^Reserve Quarterback,/ }).click();
     assert.match(await marker("QB1").innerText(), /Reserve Quarterback/i);
     await page.getByRole("group", { name: "Lineup format" }).getByRole("button", { name: "All Star" }).click();
     await page
@@ -222,7 +221,6 @@ try {
     await marker("RB2").waitFor();
     assert.match(await marker("RB2").innerText(), /Add player/);
     await page.getByRole("button", { name: "Auto Fill" }).click();
-    await page.getByRole("button", { name: "Save team" }).click();
     await page.getByText("Team saved.").waitFor();
     assert.equal(drafts.size, 2);
     await page.getByRole("button", { name: "Share Test Runner" }).click();
@@ -234,7 +232,8 @@ try {
     );
     assert.equal(link.pathname, "/fantasy/social");
     assert.equal(link.searchParams.get("shareCard"), card.id);
-    assert.equal(link.searchParams.get("channel"), "nfl");
+    assert.equal(link.searchParams.get("sport"), "nfl");
+    assert.equal(link.searchParams.get("rooms"), "1");
     console.log(
       "PASS width " +
         width +
@@ -325,7 +324,6 @@ try {
         .click();
       await dialog.getByRole("button", { name: "Close panel" }).click();
       await page.getByRole("button", { name: "Field view" }).click();
-      await page.getByRole("button", { name: "Save team" }).click();
       await page.getByText("Team saved.").waitFor();
       await page.reload();
       await filled.waitFor();
@@ -335,16 +333,17 @@ try {
       await page.getByRole("button", { name: "Clear team" }).click();
       await dialog.getByRole("button", { name: "Clear draft" }).click();
       assert.equal(await filled.count(), 0);
-      await page.getByRole("button", { name: "Reload saved team" }).click();
-      await filled.waitFor();
+      await page.getByText("Team saved.").waitFor();
+      await page.reload();
+      await field.waitFor();
+      assert.equal(await filled.count(), 0);
       await page.getByRole("group", { name: "Lineup format" }).getByRole("button", { name: "All Star" }).click();
       await field.waitFor();
       assert.equal(await filled.count(), 0);
       await page.getByRole("button", { name: "Auto Fill" }).click();
       await filled.click();
-      await dialog.locator(".picker-card .collectible-face").first().waitFor();
+      await dialog.getByText(/Current player/).waitFor();
       await dialog.getByRole("button", { name: "Close panel" }).click();
-      await page.getByRole("button", { name: "Save team" }).click();
       await page.getByText("Team saved.").waitFor();
       console.log(
         "PASS",
@@ -368,7 +367,7 @@ try {
       await picker.locator(".picker-budget").innerText(),
       /Available for replacement.*\$600,000/s,
     );
-    assert.equal(await add.isDisabled(), true);
+    await picker.getByLabel("Show unavailable cards").check();
     assert.match(
       await tileByName("Avery Stone").innerText(),
       /Over cap by \$200,000/,
@@ -428,18 +427,13 @@ try {
     await picker.getByRole("button", { name: "Next page" }).click();
     assert.equal(await picker.locator(".picker-card").count(), 3);
     await picker.getByRole("button", { name: "Previous page" }).click();
-    await tileByName("Emery Cole").click();
-    assert.match(
-      await picker.locator(".picker-confirm").innerText(),
-      /\$0 cap after selection/,
-    );
     if (width === 412 && process.env.DOCKED_PICKER_PREVIEW_PATH) {
       await picker.screenshot({ path: process.env.DOCKED_PICKER_PREVIEW_PATH });
     }
     await picker.getByRole("button", { name: "Close panel" }).click();
     assert.match(await marker("QB1").innerText(), /Test Quarterback/i);
     await marker("QB1").click();
-    await choose("Emery Cole");
+    await tileByName("Emery Cole").click();
     assert.match(await marker("QB1").innerText(), /Emery Cole/i);
     await marker("RB1").click();
     assert.equal(await tileByName("Test Runner").isDisabled(), true);
@@ -450,8 +444,7 @@ try {
     await picker.getByText(/No salary cap/).waitFor();
     await tileByName("Avery Stone").click();
 
-    await picker.getByRole("button", { name: "Card list" }).click();
-    await add.click();
+    if (await add.isVisible()) await add.click();
     assert.match(await marker("QB1").innerText(), /Avery Stone/i);
     console.log(
       "PASS",

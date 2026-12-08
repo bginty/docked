@@ -320,6 +320,7 @@ export function SportSandbox({
     usesApprovedAustralianSalary(cfg);
   async function command(
     action: "seven_draft" | "seven_enter" | "auto_select",
+    selections = picks,
   ) {
     if (!comp || inFlight.current || (capPending && action !== "seven_draft"))
       return;
@@ -340,12 +341,13 @@ export function SportSandbox({
           action === "seven_draft"
             ? (saved?.revision ?? 0)
             : (entry?.revision ?? 0),
-        selections: picks,
+        selections,
       });
       if (request.current?.payload !== payload)
         request.current = { payload, id: crypto.randomUUID() };
       const r = await boundedFetch(apiPath, {
         method: "POST",
+        keepalive: true,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           sport: state.sport,
@@ -355,7 +357,7 @@ export function SportSandbox({
             action === "seven_draft"
               ? (saved?.revision ?? 0)
               : (entry?.revision ?? 0),
-          selections: picks,
+          selections,
           request_id: request.current.id,
         }),
       });
@@ -376,6 +378,19 @@ export function SportSandbox({
       setBusy(false);
       inFlight.current = false;
     }
+  }
+  function editSelections(next: SlotSelection[]) {
+    if (inFlight.current || readOnly || !cfg) return;
+    if (publicCustomer) {
+      const invalid = sevenIssues(mode, next, eligibleCards, !!entry, cfg);
+      if (invalid.errors.length || (privateBeta && !state.team_name)) {
+        setError(invalid.errors[0] ?? "Choose your permanent team name before picking players.");
+        return;
+      }
+    }
+    setPicks(next);
+    setDirty(true);
+    if (publicCustomer) void command(entry ? "seven_enter" : "seven_draft", next);
   }
   async function refresh() {
     if (
@@ -602,6 +617,8 @@ export function SportSandbox({
             ? entry
               ? "Entered · Locked"
               : "Not entered"
+            : publicCustomer && busy && dirty
+              ? "Saving…"
             : entry
               ? dirty
                 ? "Entered · Unsaved changes"
@@ -825,23 +842,24 @@ export function SportSandbox({
           </div>
           {!readOnly && (
             <div className="sport-save-actions">
-              <button
+              {(!publicCustomer || (dirty && error)) && <button
                 disabled={busy || !dirty}
-                onClick={() => void command("seven_draft")}
+                onClick={() => void command(publicCustomer && entry ? "seven_enter" : "seven_draft")}
               >
-                Save draft
-              </button>
-              <button
+                {publicCustomer ? "Retry change" : "Save draft"}
+              </button>}
+              {(!publicCustomer || !entry || (savedChanges && !dirty)) && <button
                 disabled={
                   busy ||
                   capPending ||
                   !!validate?.errors.length ||
+                  (publicCustomer && dirty) ||
                   (!dirty && !savedChanges && !!entry)
                 }
                 onClick={() => void command("seven_enter")}
               >
                 {entry ? "Update Team" : "Enter Team"}
-              </button>
+              </button>}
             </div>
           )}
           {nbaProposal && (
@@ -960,11 +978,10 @@ export function SportSandbox({
                 aria-label={`Select ${c.name}`}
                 disabled={c.listed || c.status !== "active"}
                 onClick={() => {
-                  setPicks([
+                  editSelections([
                     ...picks.filter((p) => p.slot !== slot),
                     { slot, card: c.id },
                   ]);
-                  setDirty(true);
                   setSlot(null);
                 }}
               >
@@ -1027,8 +1044,7 @@ export function SportSandbox({
           </ul>
           <button
             onClick={() => {
-              setPicks(proposal.picks);
-              setDirty(true);
+              editSelections(proposal.picks);
               setProposal(null);
             }}
           >

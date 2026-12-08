@@ -12,6 +12,7 @@ const query = z
     sport: z.enum(["nfl", "afl", "nrl"]),
     mode: z.enum(["SALARY_CAP", "OPEN"]),
     week: gridironWeek.optional(),
+    view: z.literal("editor").optional(),
   })
   .strict();
 const draft = z
@@ -48,6 +49,13 @@ async function team(req: Request, save: boolean) {
       : null;
     const result = await db().begin(async (tx) => {
       await tx`select set_config('request.jwt.claim.sub',${who.user.id},true),set_config('request.jwt.claims',${JSON.stringify({ sub: who.user.id, session_id: who.sessionId, aal: who.aal })},true),set_config('docked.public_gameplay','enabled',true)`;
+      if (week !== undefined && !input && params.data.view === "editor") {
+        const [row] = await tx`select public_gameplay.gridiron_team(${gridironSeason},${week},${params.data.mode},null,null) team,
+          private.gridiron_has_saved_team(${gridironSeason},${week},${params.data.mode}) entered`;
+        return row.entered
+          ? row.team
+          : { ...row.team, previousSelections: row.team.selections, selections: [] };
+      }
       const [row] = week !== undefined
         ? await tx`select public_gameplay.gridiron_team(${gridironSeason},${week},${params.data.mode},${input?.revision ?? null}::int,${input ? tx.json(input.selections) : null}::jsonb) team`
         : await tx`select public_gameplay.personal_team(${params.data.sport},${params.data.mode},${input?.revision ?? null}::int,${input ? tx.json(input.selections) : null}::jsonb) team`;

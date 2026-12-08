@@ -51,6 +51,7 @@ export async function gridironTestDb() {
     "20261207131617_gridiron_round_card_details.sql",
     "20261207225703_gridiron_partial_round_entries.sql",
     "20261208054814_gridiron_verified_nonparticipants.sql",
+    "20261208092548_gridiron_saved_round_indicator.sql",
   ])
     await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
   return db;

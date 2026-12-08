@@ -1,7 +1,7 @@
 "use client";
 import { sportDisplayName } from "@/core/customer-sports";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FantasySheet } from "./fantasy-sheet";
 import { PlayerJersey } from "./player-jersey";
 import { collectiblePresentation } from "@/core/card-presentation";
@@ -25,7 +25,18 @@ type Draft = {
   configuration: LineupConfiguration;
   revision: number;
   selections: SlotSelection[];
+  previousSelections?: SlotSelection[];
 };
+
+// A quickly reopened editor waits for its outgoing write before reading again.
+// Only keep the completion signal here, never a member's lineup.
+const pendingWrites = new Map<string, Promise<void>>();
+function samePicks(a: SlotSelection[], b: SlotSelection[]) {
+  return (
+    a.length === b.length &&
+    a.every((p) => b.some((q) => p.slot === q.slot && p.card === q.card))
+  );
+}
 
 export function PersonalTeam({ sport }: { sport: PublicSport }) {
   const [mode, setMode] = useState<NflMode>("SALARY_CAP");
@@ -33,10 +44,18 @@ export function PersonalTeam({ sport }: { sport: PublicSport }) {
     <section className="fantasy-panel team-builder" aria-label="Team builder">
       <h2>My team</h2>
       <div className="owned-sports" role="group" aria-label="Lineup format">
-        <button type="button" aria-pressed={mode === "OPEN"} onClick={() => setMode("OPEN")}>
+        <button
+          type="button"
+          aria-pressed={mode === "OPEN"}
+          onClick={() => setMode("OPEN")}
+        >
           All Star
         </button>
-        <button type="button" aria-pressed={mode === "SALARY_CAP"} onClick={() => setMode("SALARY_CAP")}>
+        <button
+          type="button"
+          aria-pressed={mode === "SALARY_CAP"}
+          onClick={() => setMode("SALARY_CAP")}
+        >
           Traditional
         </button>
       </div>
@@ -45,21 +64,48 @@ export function PersonalTeam({ sport }: { sport: PublicSport }) {
   );
 }
 
-export function TeamEditor({ sport, mode, week, initialSlot, onInitialSlotOpened }: { sport: PublicSport; mode: NflMode; week?: number; initialSlot?: string; onInitialSlotOpened?: () => void }) {
-  const url = "/api/personal-team?" + new URLSearchParams({ sport, mode, ...(week === undefined ? {} : { week: String(week) }) });
+export function TeamEditor({
+  sport,
+  mode,
+  week,
+  initialSlot,
+  onInitialSlotOpened,
+}: {
+  sport: PublicSport;
+  mode: NflMode;
+  week?: number;
+  initialSlot?: string;
+  onInitialSlotOpened?: () => void;
+}) {
+  const url =
+    "/api/personal-team?" +
+    new URLSearchParams({
+      sport,
+      mode,
+      ...(week === undefined ? {} : { week: String(week), view: "editor" }),
+    });
   const [team, setTeam] = useState<Draft | null>(null);
   const [picks, setPicks] = useState<SlotSelection[]>([]);
   const [message, setMessage] = useState("");
   const [list, setList] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [activeSlot, setActiveSlot] = useState<string | null>(initialSlot ?? null);
-  useEffect(() => { if (initialSlot) onInitialSlotOpened?.(); }, [initialSlot, onInitialSlotOpened]);
+  const writing = useRef(false);
+  const [retryPicks, setRetryPicks] = useState<SlotSelection[] | null>(null);
+  const [needsReload, setNeedsReload] = useState(false);
+  const [activeSlot, setActiveSlot] = useState<string | null>(
+    initialSlot ?? null,
+  );
+  useEffect(() => {
+    if (initialSlot) onInitialSlotOpened?.();
+  }, [initialSlot, onInitialSlotOpened]);
   const [confirmClear, setConfirmClear] = useState(false);
   const [attempt, reload] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     void (async () => {
       try {
+        await pendingWrites.get(url);
+        if (controller.signal.aborted) return;
         const response = await boundedFetch(url, {
           cache: "no-store",
           signal: controller.signal,
@@ -70,6 +116,8 @@ export function TeamEditor({ sport, mode, week, initialSlot, onInitialSlotOpened
           setTeam(data);
           setPicks(data.selections);
           setMessage("");
+          setRetryPicks(null);
+          setNeedsReload(false);
         }
       } catch {
         if (!controller.signal.aborted) setMessage("Your team could not load.");
@@ -91,6 +139,7 @@ export function TeamEditor({ sport, mode, week, initialSlot, onInitialSlotOpened
       <p role="status">Loading your team…</p>
     );
   const { cards, configuration } = team;
+  const previousSelections = team.previousSelections ?? [];
   const check = sevenIssues(mode, picks, cards, false, configuration);
   const occupiedCopies = cards.filter(
     (card) => card.usedInMode && picks.some((pick) => pick.card === card.id),
@@ -99,41 +148,102 @@ export function TeamEditor({ sport, mode, week, initialSlot, onInitialSlotOpened
   function changePlayer(id?: string) {
     if (!position) return;
     const otherPicks = picks.filter((pick) => pick.slot !== position.id);
-    setPicks(
+    commitChange(
       id ? [...otherPicks, { slot: position.id, card: id }] : otherPicks,
     );
-    setMessage("Draft updated. Save your team to keep this change.");
     setActiveSlot(null);
   }
-  async function save() {
-    if (!team || saving) return;
+  function commitChange(next: SlotSelection[], retry = false) {
+    if (!team || writing.current || needsReload) return;
+    const invalid = sevenIssues(
+      mode,
+      next,
+      team.cards,
+      false,
+      configuration,
+    ).errors;
+    if (
+      invalid.length ||
+      next.some((p) => team.cards.some((c) => c.id === p.card && c.usedInMode))
+    ) {
+      setPicks(next);
+      setMessage(
+        "Changes are not saved yet. Resolve the highlighted selections to save automatically.",
+      );
+      return;
+    }
+    if (!retry && samePicks(next, team.selections)) {
+      setPicks(team.selections);
+      setMessage("Your saved team is shown.");
+      return;
+    }
+    writing.current = true;
     setSaving(true);
-    setMessage("");
+    setPicks(next);
+    setRetryPicks(null);
+    setMessage("Saving…");
+    const write = save(team, next, retry);
+    pendingWrites.set(url, write);
+    void write.finally(() => {
+      if (pendingWrites.get(url) === write) pendingWrites.delete(url);
+      writing.current = false;
+      setSaving(false);
+    });
+  }
+  async function save(original: Draft, next: SlotSelection[], retry: boolean) {
+    const success =
+      week === undefined ? "Team saved." : `Round ${week} team saved.`;
     try {
+      if (retry) {
+        const read = await boundedFetch(url, { cache: "no-store" });
+        if (!read.ok) throw Error();
+        const latest: Draft = await read.json();
+        if (samePicks(latest.selections, next)) {
+          setTeam(latest);
+          setPicks(latest.selections);
+          setMessage(success);
+          return;
+        }
+        if (latest.revision !== original.revision) {
+          setTeam(latest);
+          setPicks(latest.selections);
+          setMessage(
+            "Your team changed on another device. The latest saved team is shown.",
+          );
+          return;
+        }
+      }
       const res = await boundedFetch(url, {
         method: "POST",
+        keepalive: true,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ revision: team.revision, selections: picks }),
+        body: JSON.stringify({ revision: original.revision, selections: next }),
       });
       if (!res.ok) {
-        const code = res.status === 409 ? (await res.json().catch(() => null))?.code : null;
+        if (res.status === 429 || res.status >= 500) throw Error();
+        const code =
+          res.status === 409
+            ? (await res.json().catch(() => null))?.code
+            : null;
+        setPicks(original.selections);
+        setNeedsReload(true);
         if (code === "ROUND_LOCKED") {
-          setMessage("Kickoff has passed. This round is locked.");
+          setMessage("Kickoff has passed. Your change was not saved.");
           return;
         }
         setMessage(
           code === "COPY_IN_OTHER_LINEUP"
-            ? "A selected copy is saved in your other team. Reload to see which copy, or remove it from the other team and save there first."
+            ? "A selected copy is in your other team. Reload and choose a different copy."
             : res.status === 409
               ? "This team changed on another device. Reload to see the saved team."
-              : "Could not confirm your save. Reload to check your team.",
+              : "Your change was not saved. Reload to check eligibility and your team.",
         );
         return;
       }
       const updated: Draft = await res.json();
       // A save returns authoritative eligibility and selections. Keep display artwork
       // already read for these same copies without fetching the collection again.
-      const previous = new Map(team.cards.map((card) => [card.id, card]));
+      const previous = new Map(original.cards.map((card) => [card.id, card]));
       setTeam({
         ...updated,
         cards: updated.cards.map((card) => ({
@@ -142,11 +252,11 @@ export function TeamEditor({ sport, mode, week, initialSlot, onInitialSlotOpened
         })),
       });
       setPicks(updated.selections);
-      setMessage(week === undefined ? "Team saved." : `Round ${week} team saved.`);
+      setMessage(success);
     } catch {
-      setMessage("Could not confirm your save. Reload to check your team.");
-    } finally {
-      setSaving(false);
+      setPicks(original.selections);
+      setRetryPicks(next);
+      setMessage("Save unconfirmed. Showing your last confirmed team.");
     }
   }
   return (
@@ -155,182 +265,212 @@ export function TeamEditor({ sport, mode, week, initialSlot, onInitialSlotOpened
         {sportDisplayName(sport)} {mode === "OPEN" ? "All-Star" : "Traditional"}{" "}
         {week === undefined ? "draft" : `· Round ${week}`}
       </legend>
-      {!cards.length && (
-        <p>
-          Open a pack to add eligible {sportDisplayName(sport)} cards to your team.
-        </p>
+      <p role="status">{message || "Changes save automatically."}</p>
+      {retryPicks && (
+        <button type="button" onClick={() => commitChange(retryPicks, true)}>
+          Retry change
+        </button>
       )}
-      <div className="lineup-pitch personal-pitch">
-        <div className="field-toolbar">
-          {mode === "SALARY_CAP" && (
-            <span>
-              Salary used
-              <strong>
-                ${check.total.toLocaleString("en-AU")} / $
-                {configuration.salaryCap.toLocaleString("en-AU")}
-              </strong>
-            </span>
-          )}
-          <strong>
-            {picks.length} / {configuration.slots.length} positions filled
-          </strong>
+      {(retryPicks || needsReload) && (
+        <button type="button" onClick={refresh}>
+          Reload saved team
+        </button>
+      )}
+      <fieldset
+        disabled={needsReload || retryPicks !== null}
+        className="team-selection-controls"
+      >
+        {!!previousSelections.length && (
           <button
             type="button"
-            aria-pressed={list}
-            onClick={() => setList(!list)}
+            onClick={() => commitChange(previousSelections)}
           >
-            {list ? "Field view" : "List view"}
+            Use previous lineup
           </button>
-        </div>
-        <SevenField
-          sport={sport}
-          slots={configuration.slots}
-          list={list}
-          label={sportDisplayName(sport) + " team formation"}
-        >
-          {(slot) => {
-            const selected = picks.find((pick) => pick.slot === slot.id)?.card;
-            const card = cards.find((item) => item.id === selected);
-            const face = card && collectiblePresentation(card);
-            const rule = card && rarityRule(card.tier);
-            const acceptedPositions = configuration.slots.find((item) => item.id === slot.id)?.positions;
-            const needsReplacement = card && acceptedPositions && !fitsSlot(card, acceptedPositions);
-            return (
-              <button
-                type="button"
-                className="team-marker"
-                aria-haspopup="dialog"
-                aria-label={
-                  slot.id +
-                  ": " +
-                  (card?.name ?? (selected ? "Unavailable card" : "Add player")) +
-                  (needsReplacement ? " · Review changed position" : "")
-                }
-                style={card ? rarityStyle(card.tier) : undefined}
-                onClick={() => setActiveSlot(slot.id)}
-              >
-                {card && face && rule ? (
-                  <>
-                    <span className="marker-rarity">
-                      {rule.label} {(rule.multiplierTenths / 10).toFixed(1)}
-                      &times;
-                    </span>
-                    <span className="marker-player">
-                      <PlayerJersey card={card} />
-                      <span>
-                        <strong>{face.name}</strong>
-                        <small>{face.location}</small>
-                        {needsReplacement && <small>Position changed · Review</small>}
-                      </span>
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <b aria-hidden="true">+</b>
-                    <span>{selected ? "Unavailable card" : "Add player"}</span>
-                  </>
-                )}
-                {sport === "nfl" && <small>{slot.id}</small>}
-                {selected && <small className="team-replace-label">Replace</small>}
-              </button>
-            );
-          }}
-        </SevenField>
-      </div>
-      {position && (
-        <TeamCardPicker
-          key={position.id}
-          cards={cards}
-          picks={picks}
-          position={position}
-          configuration={configuration}
-          mode={mode}
-          onClose={() => setActiveSlot(null)}
-          onChange={changePlayer}
-        />
-      )}
-      {confirmClear && (
-        <FantasySheet
-          title="Clear this team?"
-          onClose={() => setConfirmClear(false)}
-        >
+        )}
+        {!cards.length && (
           <p>
-            Your cards stay in your collection. Save the empty team to replace
-            this saved lineup.
+            Open a pack to add eligible {sportDisplayName(sport)} cards to your
+            team.
           </p>
-          <button type="button" onClick={() => setConfirmClear(false)}>
-            Keep team
-          </button>
+        )}
+        <div className="lineup-pitch personal-pitch">
+          <div className="field-toolbar">
+            {mode === "SALARY_CAP" && (
+              <span>
+                Salary used
+                <strong>
+                  ${check.total.toLocaleString("en-AU")} / $
+                  {configuration.salaryCap.toLocaleString("en-AU")}
+                </strong>
+              </span>
+            )}
+            <strong>
+              {picks.length} / {configuration.slots.length} positions filled
+            </strong>
+            <button
+              type="button"
+              aria-pressed={list}
+              onClick={() => setList(!list)}
+            >
+              {list ? "Field view" : "List view"}
+            </button>
+          </div>
+          <SevenField
+            sport={sport}
+            slots={configuration.slots}
+            list={list}
+            label={sportDisplayName(sport) + " team formation"}
+          >
+            {(slot) => {
+              const selected = picks.find(
+                (pick) => pick.slot === slot.id,
+              )?.card;
+              const card = cards.find((item) => item.id === selected);
+              const face = card && collectiblePresentation(card);
+              const rule = card && rarityRule(card.tier);
+              const acceptedPositions = configuration.slots.find(
+                (item) => item.id === slot.id,
+              )?.positions;
+              const needsReplacement =
+                card && acceptedPositions && !fitsSlot(card, acceptedPositions);
+              return (
+                <button
+                  type="button"
+                  className="team-marker"
+                  aria-haspopup="dialog"
+                  aria-label={
+                    slot.id +
+                    ": " +
+                    (card?.name ??
+                      (selected ? "Unavailable card" : "Add player")) +
+                    (needsReplacement ? " · Review changed position" : "")
+                  }
+                  style={card ? rarityStyle(card.tier) : undefined}
+                  onClick={() => setActiveSlot(slot.id)}
+                >
+                  {card && face && rule ? (
+                    <>
+                      <span className="marker-rarity">
+                        {rule.label} {(rule.multiplierTenths / 10).toFixed(1)}
+                        &times;
+                      </span>
+                      <span className="marker-player">
+                        <PlayerJersey card={card} />
+                        <span>
+                          <strong>{face.name}</strong>
+                          <small>{face.location}</small>
+                          {needsReplacement && (
+                            <small>Position changed · Review</small>
+                          )}
+                        </span>
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <b aria-hidden="true">+</b>
+                      <span>
+                        {selected ? "Unavailable card" : "Add player"}
+                      </span>
+                    </>
+                  )}
+                  {sport === "nfl" && <small>{slot.id}</small>}
+                  {selected && (
+                    <small className="team-replace-label">Replace</small>
+                  )}
+                </button>
+              );
+            }}
+          </SevenField>
+        </div>
+        {position && (
+          <TeamCardPicker
+            key={position.id}
+            cards={cards}
+            picks={picks}
+            position={position}
+            configuration={configuration}
+            mode={mode}
+            onClose={() => setActiveSlot(null)}
+            onChange={changePlayer}
+          />
+        )}
+        {confirmClear && (
+          <FantasySheet
+            title="Clear this team?"
+            onClose={() => setConfirmClear(false)}
+          >
+            <p>
+              This clears every position and saves the empty team. Your cards
+              stay in your collection.
+            </p>
+            <button type="button" onClick={() => setConfirmClear(false)}>
+              Keep team
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                commitChange([]);
+                setConfirmClear(false);
+              }}
+            >
+              Clear draft
+            </button>
+          </FantasySheet>
+        )}
+        {check.errors.map((error) => (
+          <p role="alert" key={error}>
+            {error}
+          </p>
+        ))}
+        {occupiedCopies.length > 0 && (
+          <p role="alert">
+            Both teams contain{" "}
+            {occupiedCopies
+              .map((card) => card.name + " #" + card.serial)
+              .join(", ")}
+            . Remove each shared copy from one team.
+          </p>
+        )}
+        {week !== undefined && (
+          <p>
+            Empty positions score zero. You can edit your team until the first
+            kickoff.
+          </p>
+        )}
+        <div className="team-actions">
           <button
-            type="button"
+            disabled={
+              !cards.length || !!check.errors.length || !!occupiedCopies.length
+            }
             onClick={() => {
-              setPicks([]);
-              setConfirmClear(false);
-              setMessage("Draft cleared. Save your team to keep this change.");
+              const result = autoSelect(
+                cards
+                  .filter((c) => !c.usedInMode)
+                  .map((c) => ({ ...c, value: null })),
+                mode,
+                picks,
+                configuration,
+              );
+              if (samePicks(result.picks, picks))
+                setMessage("No additional eligible positions to fill.");
+              else commitChange(result.picks);
             }}
           >
-            Clear draft
+            Auto Fill
           </button>
-        </FantasySheet>
+          <button
+            type="button"
+            disabled={!picks.length}
+            onClick={() => setConfirmClear(true)}
+          >
+            Clear team
+          </button>
+        </div>
+      </fieldset>
+      {week === undefined && (
+        <p>Your team stays private. Empty positions are allowed.</p>
       )}
-      {check.errors.map((error) => (
-        <p role="alert" key={error}>
-          {error}
-        </p>
-      ))}
-      {occupiedCopies.length > 0 && (
-        <p role="alert">
-          Both teams contain{" "}
-          {occupiedCopies
-            .map((card) => card.name + " #" + card.serial)
-            .join(", ")}
-          . Remove each shared copy from one team and save.
-        </p>
-      )}
-      {week !== undefined && <p>Empty positions score zero. You can edit your team until the first kickoff.</p>}
-      <div className="team-actions">
-        <button
-          disabled={
-            !cards.length || !!check.errors.length || !!occupiedCopies.length
-          }
-          onClick={() => {
-            const result = autoSelect(
-              cards
-                .filter((c) => !c.usedInMode)
-                .map((c) => ({ ...c, value: null })),
-              mode,
-              picks,
-              configuration,
-            );
-            setPicks(result.picks);
-            setMessage(
-              result.picks.length === picks.length
-                ? "No additional eligible positions to fill."
-                : "Review your selections and save your team.",
-            );
-          }}
-        >
-          Auto Fill
-        </button>
-        <button
-          type="button"
-          disabled={!picks.length}
-          onClick={() => setConfirmClear(true)}
-        >
-          Clear team
-        </button>
-        <button
-          type="button"
-          className="team-save"
-          disabled={!!check.errors.length || !!occupiedCopies.length}
-          onClick={() => void save()}
-        >
-          {saving ? "Saving…" : week === undefined ? "Save team" : picks.length ? `Save Round ${week} team` : "Save empty team"}
-        </button>
-      </div>
-      <p role="status">{message}</p>
-      {week === undefined && <p>Your team stays private. You can save it with empty positions.</p>}
-      <button onClick={refresh}>Reload saved team</button>
     </fieldset>
   );
 }

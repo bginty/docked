@@ -446,6 +446,7 @@
 .personal-pitch .field-toolbar { position: static; display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
 .team-builder { padding: clamp(6px, 1.5vw, 14px); }
 .personal-team-editor { border: 0; padding: 0; }
+.team-selection-controls { border: 0; padding: 0; margin: 0; min-width: 0; }
 .personal-team-editor legend { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 /* Keep the formation readable at phone width. The original collectible opens in the player sheet. */
 .personal-team-editor .personal-pitch { width: 100%; padding: 0; }
@@ -496,9 +497,8 @@
 .personal-pitch .seven-list .team-marker, .personal-pitch .sport-slot-list .team-marker { max-width: none; }
 .team-detail-card { width: min(57vw, 225px, 31dvh); margin: 0 auto 1rem; }
 .team-detail-card .collectible-face { width: 100%; }
-.team-actions { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 5px; margin: 10px 0; }
+.team-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px; margin: 10px 0; }
 .team-actions button { min-height: 44px; padding: 5px; }
-.team-actions .team-save { background: #56dcf1; color: #051a25; font-weight: 750; }
 
 .fantasy-mode .team-picker {
   width: min(100%, 680px);

@@ -87,13 +87,13 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
     [
       "What if my team is incomplete?",
       gridiron
-        ? "From Round 14, save the players you have in either format. They earn their points, and each empty position scores zero."
+        ? "From Round 14, each player you select earns points in either format, and each empty position scores zero."
         : `You can save a private team with empty positions. To use Enter Team in an open round, fill all ${lineup.slots.length} positions first.`,
     ],
     [
       "Do I need to pick my team again every round?",
       gridiron
-        ? "Your saved players can appear when you open the next round. Check them and tap Save for that round in each format you want to enter, even if you keep every player."
+        ? "Open the new round in each format you want to play. If you have a previous lineup, tap Use previous lineup to enter those players together, or pick different players. Each change saves automatically."
         : "My Team keeps your saved picks. When a competition opens, enter your lineup for that round and check for confirmation.",
     ],
   ];
@@ -186,24 +186,21 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
           </div>
           <div className="guide-instruction">
             <h2>
-              <span aria-hidden="true">05</span> Save before lockout
+              <span aria-hidden="true">05</span> Set your team before lockout
             </h2>
             {gridiron ? (
               <p>
-                Save in the open round and check the confirmation. For example,{" "}
-                <strong>Save Round 14 team</strong> shows{" "}
-                <strong>Round 14 team saved.</strong> Everyone locks at the
+                Pick or replace a player in the open round. Changes save automatically.
+                Look for confirmation such as <strong>Round 14 team saved.</strong> Everyone locks at the
                 first kickoff. You can still view that lineup and edit a later
                 open round.
               </p>
             ) : (
               <p>
-                Tap <strong>Save team</strong> and look for{" "}
-                <strong>Team saved.</strong> This keeps your private lineup. In
-                an open competition, tap <strong>Enter Team</strong> and look
-                for <strong>Team entry confirmed</strong>. The whole entry locks
-                at the displayed deadline. Later draft edits apply only to your
-                draft.
+                My Team saves each pick automatically. Look for <strong>Team saved.</strong>
+                {" "}To join an open competition, complete its lineup and tap <strong>Enter Team</strong>
+                {" "}once. Look for <strong>Team entry confirmed</strong>. Later changes in that
+                competition update your entry until its deadline.
               </p>
             )}
           </div>

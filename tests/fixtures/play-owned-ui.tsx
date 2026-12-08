@@ -36,6 +36,7 @@ void fetch("/api/play-owned")
             <SportSandbox
               initial={state}
               privateBeta
+              publicCustomer={state.public_play}
               apiPath="/api/play-owned"
               navigationPath="/fantasy/play"
             />
