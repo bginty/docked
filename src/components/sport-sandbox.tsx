@@ -22,6 +22,7 @@ import { boundedFetch } from "@/core/bounded-request";
 import type { autoSelect } from "@/core/lineup-auto-select";
 import { useSportDraftGuard } from "./sport-context";
 import { CompetitionSwitch } from "./competition-switch";
+import { usePlayerPickerPreferences } from "./player-picker-preferences";
 import {
   competitionName,
   competitionRoundWord,
@@ -76,8 +77,7 @@ export function SportSandbox({
     }),
     [list, setList] = useState(false),
     [slot, setSlot] = useState<string | null>(null);
-  const [pickerQuery, setPickerQuery] = useState("");
-  const [pickerRarity, setPickerRarity] = useState("");
+  const [{ search: pickerQuery, rarity: pickerRarity }, updatePicker] = usePlayerPickerPreferences(state.sport);
   const [pickerLimit, setPickerLimit] = useState(30);
   const [picks, setPicks] = useState<SlotSelection[]>([]),
     [dirty, setDirty] = useState(false);
@@ -942,7 +942,7 @@ export function SportSandbox({
               type="search"
               value={pickerQuery}
               onChange={(e) => {
-                setPickerQuery(e.target.value);
+                updatePicker({ search: e.target.value });
                 setPickerLimit(30);
               }}
               placeholder="Player or team"
@@ -953,7 +953,7 @@ export function SportSandbox({
             <select
               value={pickerRarity}
               onChange={(e) => {
-                setPickerRarity(e.target.value);
+                updatePicker({ rarity: e.target.value });
                 setPickerLimit(30);
               }}
             >
@@ -965,6 +965,10 @@ export function SportSandbox({
               ))}
             </select>
           </label>
+          {(pickerQuery || pickerRarity) && <button type="button" onClick={() => {
+            updatePicker({ search: "", rarity: "" });
+            setPickerLimit(30);
+          }}>Reset filters</button>}
           {mode === "SALARY_CAP" && cfg && (
             <p>
               Available: {validate?.remaining}{" "}

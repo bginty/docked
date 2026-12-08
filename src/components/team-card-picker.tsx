@@ -2,11 +2,11 @@
 import { sportDisplayName } from "@/core/customer-sports";
 
 import { AverageScoreFilter } from "./average-score-filter";
+import { defaultPickerPreferences, pickerSorts, usePlayerPickerPreferences } from "./player-picker-preferences";
 import {
   compareHighestAverage,
   matchesAverage,
   averageLabel,
-  type AverageFilter,
 } from "@/core/average-score";
 import { useMemo, useState } from "react";
 import { rarities, rarityRule, type Rarity } from "@/core/card-rarity";
@@ -44,13 +44,6 @@ const money = new Intl.NumberFormat("en-AU", {
   maximumFractionDigits: 0,
 });
 const pageSize = 8;
-const sorts = {
-  multiplier: "Highest multiplier",
-  average: "Highest average score",
-  salary: "Lowest salary",
-  name: "Player name (A–Z)",
-  rarity: "Rarest first",
-};
 
 export function TeamCardPicker({
   cards,
@@ -61,13 +54,14 @@ export function TeamCardPicker({
   onChange,
   onClose,
 }: Props) {
-  const [sort, setSort] = useState<keyof typeof sorts>("multiplier");
-  const [average, setAverage] = useState<AverageFilter>("any");
-  const [search, setSearch] = useState("");
-  const [includeUnavailable, setIncludeUnavailable] = useState(false);
+  const [{ sort, average, search, includeUnavailable, list }, update] = usePlayerPickerPreferences(configuration.sport);
   const [page, setPage] = useState(0);
-  const [list, setList] = useState(false);
   const [highlight, setHighlight] = useState<string | null>(null);
+  function changeFilter(changes: Parameters<typeof update>[0]) {
+    update(changes);
+    setPage(0);
+    setHighlight(null);
+  }
   const { rows, current, currentId, budget } = useMemo(() => {
     const byId = new Map(cards.map((card) => [card.id, card]));
     const currentId = picks.find((p) => p.slot === position.id)?.card;
@@ -212,15 +206,12 @@ export function TeamCardPicker({
       )}
       <div className="picker-tools">
         <strong>My cards ({filtered.length})</strong>
-        <label>Find player <input type="search" value={search} onChange={e => { setSearch(e.target.value); setPage(0); setHighlight(null); }} /></label>
-        {currentId && <label><input type="checkbox" checked={includeUnavailable} onChange={e => { setIncludeUnavailable(e.target.checked); setPage(0); }} /> Show unavailable cards</label>}
+        <label>Find player <input type="search" value={search} onChange={e => changeFilter({ search: e.target.value })} /></label>
+        {currentId && <label><input type="checkbox" checked={includeUnavailable} onChange={e => changeFilter({ includeUnavailable: e.target.checked })} /> Show unavailable cards</label>}
         <AverageScoreFilter
           value={average}
           onChange={(value) => {
-            setAverage(value);
-            if (value !== "any") setSort("average");
-            setPage(0);
-            setHighlight(null);
+            changeFilter({ average: value, ...(value !== "any" ? { sort: "average" } : {}) });
           }}
         />
         <label>
@@ -228,12 +219,10 @@ export function TeamCardPicker({
           <select
             value={sort}
             onChange={(e) => {
-              setSort(e.target.value as keyof typeof sorts);
-              setPage(0);
-              setHighlight(null);
+              changeFilter({ sort: e.target.value as keyof typeof pickerSorts });
             }}
           >
-            {Object.entries(sorts).map(([value, label]) => (
+            {Object.entries(pickerSorts).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
@@ -241,6 +230,9 @@ export function TeamCardPicker({
           </select>
         </label>
       </div>
+      {(search || average !== "any" || sort !== "multiplier" || includeUnavailable) && (
+        <button type="button" onClick={() => changeFilter({ ...defaultPickerPreferences, list })}>Reset filters</button>
+      )}
       {filtered.length === 0 && (
         <p>
           {search || currentId ? "No matching replacement cards in your collection." : average === "any"
@@ -314,7 +306,7 @@ export function TeamCardPicker({
           </nav>
         )}
         {!!rows.length && (
-          <button type="button" onClick={() => setList(!list)}>
+          <button type="button" onClick={() => update({ list: !list })}>
             {list ? "Card grid" : "Card list"}
           </button>
         )}

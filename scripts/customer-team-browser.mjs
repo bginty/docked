@@ -433,9 +433,18 @@ try {
     await picker.getByRole("button", { name: "Close panel" }).click();
     assert.match(await marker("QB1").innerText(), /Test Quarterback/i);
     await marker("QB1").click();
+    assert.equal(await order.inputValue(), "rarity");
+    assert.equal(await picker.getByLabel("Show unavailable cards").isChecked(), true);
+    await picker.getByRole("searchbox").fill("Emery");
     await tileByName("Emery Cole").click();
     assert.match(await marker("QB1").innerText(), /Emery Cole/i);
     await marker("RB1").click();
+    assert.equal(await picker.getByRole("searchbox").inputValue(), "Emery");
+    assert.equal(await order.inputValue(), "rarity");
+    assert.equal(await picker.locator(".picker-card").count(), 0);
+    await picker.getByRole("button", { name: "Reset filters" }).click();
+    assert.equal(await picker.getByRole("searchbox").inputValue(), "");
+    assert.equal(await order.inputValue(), "multiplier");
     assert.equal(await tileByName("Test Runner").isDisabled(), true);
     assert.match(await tileByName("Test Runner").innerText(), /In lineup.*RB2/);
     await picker.getByRole("button", { name: "Close panel" }).click();
