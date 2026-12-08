@@ -115,11 +115,11 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
         listeners.track(PushNotifications.addListener("pushNotificationActionPerformed", action => {
           if (!alive) return;
           if (["market-offer", "market-chat"].includes(action.notification.data?.kind)) {
-            const room = action.notification.data.room;
             const href = nativeReplyHref(action.notification.data);
-            if (href.startsWith("/fantasy/market?")) {
-              router.push(href);
-              window.dispatchEvent(new CustomEvent("docked-market-offer", { detail: room }));
+            if (href.startsWith("/app/open-trade?")) {
+              // A notification can arrive while Next is mounting the market,
+              // or while another conversation is open. Navigate with both IDs.
+              window.location.assign(href);
             }
           } else if (["lounge-reply", "lounge-giveaway", "lounge-mention", "lounge-community"].includes(action.notification.data?.kind)) router.push(nativeReplyHref(action.notification.data));
         }))

@@ -27,6 +27,7 @@ async function serve(req: Request, write: boolean) {
       .uuid()
       .optional()
       .parse(query.get("before") ?? undefined);
+    const focus = z.uuid().optional().parse(query.get("focus") ?? undefined);
     const input = write
       ? conversationInput.parse(
           JSON.parse(
@@ -37,7 +38,7 @@ async function serve(req: Request, write: boolean) {
     const member = await memberCommercial(write ? "mutation" : "read");
     return reply({
       member: member.member,
-      result: await member.conversation(input, room, before),
+      result: await member.conversation(input, room, before, focus),
     });
   } catch (e) {
     if (e instanceof z.ZodError || e instanceof SyntaxError)

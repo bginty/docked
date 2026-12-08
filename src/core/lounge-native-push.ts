@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { tradeAlertLink } from "./trade-alert-link";
 
 export const nativeRegistration = z.discriminatedUnion("provider", [
   z.strictObject({
@@ -32,8 +33,10 @@ export function loungePushCopy(category: string) {
   }
 }
 export function nativeReplyHref(data: unknown) {
-  const offer = z.object({ kind: z.enum(["market-offer", "market-chat"]), room: z.uuid() }).safeParse(data);
-  if (offer.success) return "/fantasy/market?offerRoom=" + offer.data.room;
+  const offer = z.object({ kind: z.enum(["market-offer", "market-chat"]), room: z.uuid(), message: z.uuid().optional() }).safeParse(data);
+  if (offer.success) {
+    return tradeAlertLink(offer.data.room, offer.data.message)!;
+  }
   const target = replyTarget.safeParse(data);
   if (!target.success) return "/fantasy/social";
   const { channel, message } = target.data;

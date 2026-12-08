@@ -1,5 +1,6 @@
 import { eligibleMarketLot, eligibleMarketPack, unreservedCredits } from "./market-funding";
 import type { Sql } from "postgres";
+import { publishedAverages } from "./published-player-averages";
 import { z } from "zod";
 import { createHash } from "node:crypto";
 import { commercialCard, commercialCardSnapshot } from "../core/commercial-presentation";
@@ -81,6 +82,10 @@ export class CommercialMarketView {
             rarity: r.rarity, sport: r.sport, serial: integer(r.serial), max_supply: r.lifetime_cap ?? 0 };
         };
         const choicePageSize = 12;
+        const [incoming] = hasSwaps
+          ? await sql`select count(*)::int total from commercial_billing.card_swaps
+              where taker=${this.member} and state='OPEN' and expires>now()`
+          : [];
         const choices =
           trading &&
           modes?.swaps && period.is_open &&
@@ -122,6 +127,7 @@ export class CommercialMarketView {
     and (${q.q}='' or strpos(lower(snapshot->>'name'),lower(${q.q}))>0)
     and (${q.team}='' or snapshot->>'team'=${q.team}) and (${q.position}='' or snapshot->>'position'=${q.position})
     and (${q.rarity}='' or rarity=${q.rarity}) and price between ${q.min} and ${q.max}
+    and (${q.listingType}='all' or (${q.listingType}='sale' and price>0) or (${q.listingType}='swap' and price=0))
     and (${q.tab}<>'browse' or ${q.own}='include' or (${q.own}='only' and seller=${this.member}) or (${q.own}='exclude' and seller<>${this.member}))
     and ${q.round === ""} and (${q.playable}='' or false)
     and (${q.available}='' or (snapshot->>'status'='active' and coalesce((snapshot->>'observedAt')::numeric,0) between extract(epoch from clock_timestamp()-interval '72 hours')*1000 and extract(epoch from clock_timestamp())*1000))
@@ -137,12 +143,17 @@ export class CommercialMarketView {
                 newest: "created_at desc,id",
                 "price-asc": "price,id",
                 "price-desc": "price desc,id",
+                "best-value": "average_score / nullif(price,0) desc nulls last,id",
                 rarity:
                   "case rarity when 'ICON' then 6 when 'LEGENDARY' then 5 when 'ULTRA_RARE' then 4 when 'ELITE' then 3 else 2 end desc,id",
               }[q.sort];
+        const averages = publishedAverages(q.sport);
+        const ranked = q.sort === "best-value"
+          ? sql`select filtered.*, (${sql.json(averages)}::jsonb ->> player_id::text)::float8 average_score from (${filtered}) filtered`
+          : filtered;
         const records =
           await sql`select f.*, commercial_billing.market_listing_seller_handle(f.id) as seller_handle
-            from (${filtered}) f order by ${sql.unsafe(order)} limit ${q.limit + 1} offset ${page.offset}`;
+            from (${ranked}) f order by ${sql.unsafe(order)} limit ${q.limit + 1} offset ${page.offset}`;
         const [facets] =
           await sql`select coalesce(jsonb_agg(distinct snapshot->>'team'),'[]') teams,coalesce(jsonb_agg(distinct snapshot->>'position'),'[]') positions from (${base}) f`;
         const [balance] =
@@ -176,6 +187,7 @@ export class CommercialMarketView {
           .map((r) => ({
             id: r.id,
             card: decorate(r),
+            averageScore: averages[r.player_id] ?? null,
             revision: r.revision,
             own: r.seller === this.member,
             seller: r.seller_handle ? `@${r.seller_handle}` : "Docked member",
@@ -260,6 +272,7 @@ export class CommercialMarketView {
           seasonalSwaps: period.revision > 0,
           freePeriodEnd: period.revision && period.is_open ? period.last_day : null,
           swapInboxAvailable: hasSwaps,
+          pendingIncomingSwaps: incoming?.total ?? 0,
           conversationsEnabled: this.tradingGate && process.env.DOCKED_MARKET_CONVERSATIONS === "true",
           marketUpdate: notice
             ? {

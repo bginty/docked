@@ -456,7 +456,7 @@ export async function communityNotifications(): Promise<CommunityNotifications> 
       if (process.env.DOCKED_BETA_STAGING === "true")
         await c.tx`select private.deliver_my_sales()`;
       const rows =
-        await c.tx`select n.id,n.type,n.title,n.href,n.created_at,n.read_at,n.group_key from private.social_notifications n where (n.type in ('comment','reply','reaction','follower','followed_post') or (n.type='system' and n.lounge_message_id is not null and n.group_key='Company announcements') or (n.type='account' and n.group_key in ('redemption','card-offers','market-sales'))) and n.recipient_id=${c.profileId} and n.expires_at>now() and (n.type<>'leaderboard' or private.community_feature_allowed(${c.who.user.id},'leaderboards')) and (n.actor_id is null or private.social_profile_visible(${c.profileId},n.actor_id,false)) and (n.post_id is null or private.social_post_visible(${c.profileId},n.post_id)) order by created_at desc,id desc limit 50`;
+        await c.tx`select n.id,n.type,n.title,n.href,n.created_at,n.read_at,n.group_key,n.dedupe_key from private.social_notifications n where (n.type in ('comment','reply','reaction','follower','followed_post') or (n.type='system' and n.lounge_message_id is not null and n.group_key='Company announcements') or (n.type='account' and n.group_key in ('redemption','card-offers','market-sales'))) and n.recipient_id=${c.profileId} and n.expires_at>now() and (n.type<>'leaderboard' or private.community_feature_allowed(${c.who.user.id},'leaderboards')) and (n.actor_id is null or private.social_profile_visible(${c.profileId},n.actor_id,false)) and (n.post_id is null or private.social_post_visible(${c.profileId},n.post_id)) order by created_at desc,id desc limit 50`;
       const unread =
         await c.tx`select count(*)::int as count from private.social_notifications n where (n.type in ('comment','reply','reaction','follower','followed_post') or (n.type='system' and n.lounge_message_id is not null and n.group_key='Company announcements') or (n.type='account' and n.group_key in ('redemption','card-offers','market-sales'))) and n.recipient_id=${c.profileId} and n.read_at is null and n.expires_at>now() and (n.type<>'leaderboard' or private.community_feature_allowed(${c.who.user.id},'leaderboards')) and (n.actor_id is null or private.social_profile_visible(${c.profileId},n.actor_id,false)) and (n.post_id is null or private.social_post_visible(${c.profileId},n.post_id))`;
       const pref =
@@ -474,7 +474,9 @@ export async function communityNotifications(): Promise<CommunityNotifications> 
           id: String(r.id),
           type: String(r.type),
           title: String(r.title),
-          href: String(r.href),
+          href: r.group_key === "Trade messages" && /^market-chat:[0-9a-f-]{36}$/i.test(r.dedupe_key) && /^\/notifications\?trade=[0-9a-f-]{36}$/i.test(r.href)
+            ? r.href + "&focus=" + r.dedupe_key.slice("market-chat:".length)
+            : String(r.href),
           createdAt: iso(r.created_at),
           readAt: r.read_at ? iso(r.read_at) : null,
           groupKey: String(r.group_key),

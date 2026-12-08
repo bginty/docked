@@ -8,7 +8,6 @@ import type {
 import { commercialSaleFeePolicy, sellerQuote } from "@/core/credits-policy";
 import { FantasySheet } from "./fantasy-sheet";
 import { priceSuggestionText } from "@/core/market-conversation";
-import { DealAlertSettings } from "./offer-alert-switch";
 import { AppIcon } from "./app-icon";
 
 export type MarketChatTarget = { listing: string; name: string; asking: number; suggestPrice?: boolean };
@@ -16,12 +15,16 @@ type Props = {
   member: string;
   target?: MarketChatTarget;
   initialRoom?: string;
+  initialFocus?: string;
   openFromInbox?: (room: string) => void;
   paused?: boolean;
   close: () => void;
   review: (listing: string, offer: string) => void;
 };
-export function MarketConversations({ member, target, initialRoom, close, review, openFromInbox, paused = false }: Props) {
+export function MarketConversations({ member, target, initialRoom, initialFocus, close, review, openFromInbox, paused = false }: Props) {
+  const [focus, setFocus] = useState(initialFocus);
+  const highlighted = useRef<HTMLElement>(null);
+  const scrolled = useRef(false);
   const [room, setRoom] = useState<string | undefined>(initialRoom),
     [view, setView] = useState<ConversationView>(),
     [body, setBody] = useState(""),
@@ -63,6 +66,7 @@ export function MarketConversations({ member, target, initialRoom, close, review
       const query = new URLSearchParams();
       if (room) query.set("room", room);
       if (before) query.set("before", before);
+      else if (focus) query.set("focus", focus);
       const result: ConversationView = await fetchResult("?" + query);
       if (current !== generation.current) return;
       if (!room && target) {
@@ -83,7 +87,13 @@ export function MarketConversations({ member, target, initialRoom, close, review
         setError(e instanceof Error ? e.message : "Could not load messages.");
       }
     }
-  }, [room, before, target, fetchResult]);
+  }, [room, before, focus, target, fetchResult]);
+  useEffect(() => {
+    if (focus && !before && !scrolled.current && highlighted.current) {
+      highlighted.current.scrollIntoView({ block: "center" });
+      scrolled.current = true;
+    }
+  }, [view, focus, before]);
   useEffect(() => {
     if (paused) return;
     void refresh();
@@ -138,8 +148,9 @@ export function MarketConversations({ member, target, initialRoom, close, review
       setBody("");
       setPrice("");
       setBefore(undefined);
+      setFocus(undefined);
       if (result.room && result.room !== room) changeRoom(result.room);
-      else await refresh();
+      else if (!focus && !before) await refresh();
       if (sentPriceSuggestion) {
         setSuggestion("");
         setShowSuggestion(false);
@@ -183,7 +194,6 @@ export function MarketConversations({ member, target, initialRoom, close, review
       {!view && !error && <p role="status">Loading conversations…</p>}
       {!room && !target && view && (
         <>
-          <DealAlertSettings />
           {!view.rooms.length && (
             <p>No trade chats yet.</p>
           )}
@@ -226,14 +236,17 @@ export function MarketConversations({ member, target, initialRoom, close, review
                   Older messages
                 </button>
               )}
-              {before && (
-                <button className="button" onClick={() => setBefore(undefined)}>
+              {focus && !before && view && !view.messages.length && <p role="status">This message is unavailable.</p>}
+              {(before || view?.focusedHistory) && (
+                <button className="button" onClick={() => { setBefore(undefined); setFocus(undefined); }}>
                   Latest messages
                 </button>
               )}
               {view?.messages.map((m) => (
                 <article
                   key={m.id}
+                  ref={m.id === focus ? highlighted : undefined}
+                  data-highlighted={m.id === focus || undefined}
                   className="market-chat-note"
                   data-mine={m.mine}
                 >
@@ -246,7 +259,7 @@ export function MarketConversations({ member, target, initialRoom, close, review
                   {m.kind === "message" ? (
                     <>
                       <p>{m.body}</p>
-                      {!before && !m.mine && conversation.open && conversation.selling && m.suggestedPrice != null &&
+                      {!before && !view?.focusedHistory && !m.mine && conversation.open && conversation.selling && m.suggestedPrice != null &&
                         m.suggestedPrice < asking && m.id === view?.messages.at(-1)?.id && (
                         <div className="market-deal-actions">
                           <button type="button" className="button" disabled={busy} onClick={() => {

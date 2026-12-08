@@ -1009,6 +1009,22 @@ test(
                 body: "Would you swap for my midfielder, or take 800 credits?",
               };
               const room = (await send(buyer, msg)).room!;
+              // Keep the long history isolated from the subsequent alert-count and rate-limit assertions.
+              const historyChecked = Error("fixture rollback");
+              await assert.rejects(native.begin(async raw => {
+                const tx = raw as unknown as Sql;
+                const [original] = await tx`select id from commercial_billing.market_messages where room=${room} limit 1`;
+                await tx`insert into commercial_billing.market_messages(room,author,request_id,kind,body,created_at)
+                  select ${room},${buyer},gen_random_uuid(),'message','Synthetic chat history',now()+n*interval '1 second' from generate_series(1,45) n`;
+                await access(seller).actor(tx);
+                const latest = await readConversations(tx,seller,{terms:version,privacy:version},room);
+                assert.equal(latest.messages.length,40);
+                assert(!latest.messages.some(m=>m.id===original.id));
+                const focused = await readConversations(tx,seller,{terms:version,privacy:version},room,undefined,original.id);
+                assert(focused.focusedHistory);
+                assert.equal(focused.messages.at(-1)?.id,original.id);
+                throw historyChecked;
+              }), error => error === historyChecked);
               const chatNotices = (u: string) => native`select n.title,n.href from private.social_notifications n
                 join private.social_profiles p on p.id=n.recipient_id where p.user_id=${u} and n.href=${"/notifications?trade="+room}
                 and n.group_key='Trade messages'`;

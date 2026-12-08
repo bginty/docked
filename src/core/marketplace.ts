@@ -24,6 +24,7 @@ export const marketQuery = z
     swapPage: z.coerce.number().int().min(0).max(100000).optional(),
     tab: z.enum(["browse", "listings", "activity", "swaps"]).default("browse"),
     q: z.string().max(100).default(""),
+    listingType: z.enum(["all", "sale", "swap"]).default("all"),
     team: z.string().max(100).default(""),
     position: z.string().max(24).default(""),
     rarity: z
@@ -38,7 +39,7 @@ export const marketQuery = z
     status: z.enum(["OPEN", "SOLD", "CANCELLED"]).default("OPEN"),
     round: z.string().max(80).default(""),
     sort: z
-      .enum(["newest", "price-asc", "price-desc", "rarity"])
+      .enum(["newest", "price-asc", "price-desc", "rarity", "best-value"])
       .default("newest"),
     cursor: z.string().max(2048).default(""),
     inventoryPage: z.coerce.number().int().min(0).max(100000).default(0),
@@ -59,6 +60,7 @@ export const marketQuery = z
   }));
 export type MarketQuery = z.infer<typeof marketQuery>;
 export type MarketContext = {
+  averages?: Record<string, number>;
   reserved: string[];
   hiddenCards?: string[];
   tradingEnabled?: boolean;
@@ -218,6 +220,7 @@ export function marketplaceView(
             : l.status === "OPEN",
     )
     .map(([id, l]) => {
+      const listingCard = card(l.card);
       const createdAt =
         l.createdAt ??
         s.events.find((e) => e.kind === "list" && e.id === `${l.member}:${id}`)
@@ -257,16 +260,17 @@ export function marketplaceView(
           : null);
       return {
         id,
+        averageScore: context.averages?.[listingCard.player_id] ?? null,
         card:
           l.status === "SOLD" && (l.receipt?.cardSnapshot || l.snapshot)
             ? {
-                ...card(l.card),
+                ...listingCard,
                 ...(l.receipt?.cardSnapshot || l.snapshot),
                 preserveArtwork:
                   (l.receipt?.cardSnapshot || l.snapshot)?.artworkVersion !==
                   "afl-owner-2026-10-24-v1",
               }
-            : card(l.card),
+            : listingCard,
         revision: l.revision ?? 0,
         own: l.member === member,
         seller: labels.find((p) => p.id === l.member)?.label ?? "Docked member",
@@ -299,6 +303,7 @@ export function marketplaceView(
             (!query.team || l.card.team === query.team) &&
             (!query.position || l.card.position === query.position) &&
             (!query.rarity || l.card.tier === query.rarity) &&
+            (query.listingType === "all" || (query.listingType === "swap") === (l.price === 0)) &&
             l.price >= query.min &&
             l.price <= query.max &&
             (!query.playable || sevenPositions.includes(l.card.position)) &&
@@ -318,7 +323,9 @@ export function marketplaceView(
   );
   rows.splice(0, rows.length, ...visibleRows);
   const value = (l: (typeof rows)[number]) =>
-    query.sort === "price-asc"
+    query.sort === "best-value"
+      ? (l.averageScore === null || !l.price ? Number.MAX_VALUE : -l.averageScore / l.price)
+      : query.sort === "price-asc"
       ? l.price
       : query.sort === "price-desc"
         ? -l.price
@@ -503,6 +510,7 @@ export type MemberSwap = {
   fee: number;
 };
 export type MarketplaceView = ReturnType<typeof marketplaceView> & {
+  pendingIncomingSwaps?: number;
   outgoingSwap?: boolean;
   swapCards?: SwapChoice[];
   moreSwapCards?: boolean;

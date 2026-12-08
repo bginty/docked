@@ -181,7 +181,8 @@ async function handleRequest(request: NextRequest, forward: () => NextResponse) 
       const login = new URL("/app/login", request.url);
       login.searchParams.set("reason", "session-expired");
       const next = memberReturnPath(
-        path === "/app/login" ? request.nextUrl.searchParams.get("next") : path,
+        path === "/app/login" ? request.nextUrl.searchParams.get("next")
+          : path === "/app/open-trade" ? path + request.nextUrl.search : path,
       );
       if (next) login.searchParams.set("next", next);
       response = NextResponse.redirect(login);

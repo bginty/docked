@@ -1,3 +1,4 @@
+import { tradeAlertLink } from "./trade-alert-link";
 /** Presentation/routing only. Identity and MFA must still pass server checks. */
 export function memberReturnPath(value?: string | null): string | null {
   if (!value || value.length > 1500 || /[\\\x00-\x20]/.test(value)) return null;
@@ -20,6 +21,8 @@ export function memberReturnPath(value?: string | null): string | null {
         ? url.pathname + "?case=" + ticket
         : url.pathname;
     }
+    if (url.pathname === "/app/open-trade")
+      return tradeAlertLink(url.searchParams.get("offerRoom"), url.searchParams.get("focus"));
     if (
       url.pathname === "/profile/identity-verification" ||
       url.pathname === "/profile/withdrawals"

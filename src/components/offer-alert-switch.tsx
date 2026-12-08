@@ -1,5 +1,6 @@
 "use client";
 import { Capacitor } from "@capacitor/core";
+import { AppIcon } from "./app-icon";
 import { useEffect, useState } from "react";
 import { NativeLoungeAlerts } from "./native-lounge-alerts";
 import { WebPushSettings } from "./web-push-settings";
@@ -22,11 +23,10 @@ function DeviceSwitches() {
 }
 
 export function DealAlertSettings() {
-  const [open, setOpen] = useState(false);
   return (
-    <details className="deal-alerts" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>Deal notifications</summary>
-      {open && <DeviceSwitches />}
-    </details>
+    <section className="market-device-alerts" aria-label="Deal notifications">
+      <span className="market-alert-label"><AppIcon name="bell" size={18} /><span>Notifications</span></span>
+      <DeviceSwitches />
+    </section>
   );
 }

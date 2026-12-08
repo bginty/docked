@@ -195,6 +195,25 @@ test("active swap reserves both cards; exact expiry releases effective claim, ac
   assert.equal(h.s.swaps.S.status, "EXPIRED");
   h.run(1, { kind: "list", card: b, price: 100 }, "available", now + 86400000);
 });
+test("best value considers every eligible listing before pagination and ranks missing averages last", () => {
+  const h = harness();
+  for (const [i, card] of h.own(0).slice(0, 4).entries())
+    h.run(0, {kind:"list", card, price:[400,600,80,50][i]}, "value-" + i);
+  const q = marketQuery.parse({sort:"best-value"});
+  const buyer = marketActors[1].id;
+  const source = marketplaceView(h.s,buyer,marketLabels,q,undefined,now).rows;
+  assert.equal(source.length,4);
+  const averages = Object.fromEntries(source.slice(0,3).map(row => [row.card.player_id, 50]));
+  const expected = source.slice().sort((a,b) => {
+    const ratio = (r:typeof a) => averages[r.card.player_id] === undefined ? -Infinity : averages[r.card.player_id] / r.price;
+    return ratio(b)-ratio(a) || a.id.localeCompare(b.id);
+  });
+  const context = {reserved:[], rounds:[], averages};
+  const first = marketplaceView(h.s,buyer,marketLabels,{...q,limit:2},context,now);
+  const second = marketplaceView(h.s,buyer,marketLabels,{...q,limit:2,cursor:first.next!},context,now);
+  assert.deepEqual([...first.rows,...second.rows].map(r=>r.id),expected.map(r=>r.id));
+  assert.equal(second.rows.at(-1)?.averageScore,null);
+});
 test("stable cursor pages, filters, own listings and private projections", () => {
   const h = harness();
   for (const [i, card] of h.own(0).entries())

@@ -79,7 +79,7 @@ self.addEventListener("push", (event) => {
         if (!(await rememberPush(tag))) return;
         await self.registration.showNotification(data.kind === "market-chat" ? "New Docked trade message" : "New Docked card offer", {
           body: data.kind === "market-chat" ? "Open Deals to read your message." : "Open Deals to review the offer.", tag, renotify: false,
-          data: { href: "/fantasy/market?offerRoom=" + data.room },
+          data: { href: "/app/open-trade?offerRoom=" + data.room + "&focus=" + data.id },
         });
         return;
       }

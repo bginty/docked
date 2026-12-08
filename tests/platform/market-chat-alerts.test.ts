@@ -3,9 +3,22 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { loungePushCopy, nativeReplyHref } from "../../src/core/lounge-native-push";
+import { tradeAlertLink } from "../../src/core/trade-alert-link";
+import { memberReturnPath } from "../../src/core/member-access-recovery";
+import { postBetaOwnerDestination } from "../../src/core/post-beta-owner";
 
 const room = "aa0866cb-6e89-4ed6-a4b1-13206f9f52ec";
 const message = "03d839c4-a044-494c-9ff6-e49eda527904";
+
+test("the exact message survives login and owner MFA, with only internal trade destinations accepted", () => {
+  const entry = tradeAlertLink(room, message)!;
+  assert.equal(memberReturnPath(entry), entry);
+  const owner = {postBetaOwner:true, customerView:false, aal:"aal1"};
+  assert.equal(postBetaOwnerDestination(owner, entry), "/mfa?next=" + encodeURIComponent(entry));
+  assert.equal(postBetaOwnerDestination({...owner, aal:"aal2"}, entry), entry);
+  assert.equal(tradeAlertLink(room, message, "market"), "/fantasy/market?offerRoom=" + room + "&focus=" + message);
+  assert.equal(memberReturnPath("/app/open-trade?offerRoom=https://example.com"),null);
+});
 
 test("web and native trade alerts use generic copy and open the private conversation", async () => {
   const notifications: { title: string; body: string; data: { href: string } }[] = [];
@@ -34,8 +47,8 @@ test("web and native trade alerts use generic copy and open the private conversa
   assert.equal(notifications[0].title,loungePushCopy(payload.kind).title);
   assert.equal(notifications[0].body,loungePushCopy(payload.kind).body);
   assert.ok(!JSON.stringify(notifications).includes(payload.body));
-  assert.equal(notifications[0].data.href,"/fantasy/market?offerRoom="+room);
-  assert.equal(nativeReplyHref(payload),notifications[0].data.href);
-  assert.equal(nativeReplyHref({kind:"market-offer",room}),notifications[0].data.href);
+  assert.equal(notifications[0].data.href,"/app/open-trade?offerRoom="+room+"&focus="+message);
+  assert.equal(nativeReplyHref({...payload, message}),notifications[0].data.href);
+  assert.equal(nativeReplyHref({kind:"market-offer",room}),"/app/open-trade?offerRoom="+room);
   assert.ok(!nativeReplyHref({...payload,room:"invalid"}).includes("offerRoom"));
 });

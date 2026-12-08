@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/app-shell";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { tradeAlertLink } from "@/core/trade-alert-link";
 import { AccessGate } from "@/components/community-basics";
 import "./inbox.css";
 import { NotificationCentre } from "@/components/notification-centre";
@@ -13,10 +14,12 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 export default async function Notifications({ searchParams }: {
-  searchParams: Promise<{ trade?: string | string[] }>;
+  searchParams: Promise<{ trade?: string | string[]; focus?: string | string[] }>;
 }) {
-  const room = z.uuid().safeParse((await searchParams).trade);
-  if (room.success) redirect("/fantasy/market?offerRoom=" + room.data);
+  const params = await searchParams;
+  const room = z.uuid().safeParse(params.trade);
+  const focus = z.uuid().safeParse(params.focus);
+  if (room.success) redirect(tradeAlertLink(room.data, focus.data)!);
   const [{ who, configured }, data] = await Promise.all([
     appViewer(),
     communityNotifications(),

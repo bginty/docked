@@ -1,4 +1,5 @@
 import "server-only";
+import { publishedAverages } from "./published-player-averages";
 import { commercialSurfaceEnabled } from "../core/commercial-presentation";
 import { memberCommercial } from "./member-commercial";
 import { memberTestSource } from "./member-test-wallet";
@@ -35,6 +36,7 @@ export async function memberMarketplace(
     labels: { id: string; label: string }[];
   };
   context.hiddenCards = hidden;
+  context.averages = publishedAverages(query.sport);
   const fixtureEnabled =
     process.env.DOCKED_TEST_MARKET_READ_ONLY !== "true" &&
     isFixtureSport(query.sport) &&

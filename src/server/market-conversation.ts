@@ -20,6 +20,7 @@ export async function readConversations(
   versions: Versions,
   room?: string,
   before?: string,
+  focus?: string,
 ): Promise<ConversationView> {
   const rooms = await tx<
     MarketConversation[]
@@ -43,7 +44,7 @@ export async function readConversations(
     };
   if (!rooms.length)
     throw new ConversationUnavailable("Conversation unavailable.");
-  const messages = await tx<
+  const readPage = (anchor?: string) => tx<
     MarketMessage[]
   >`select m.id,m.author=${member} mine,m.kind,m.body,m.price,m.suggested_price as "suggestedPrice",m.created_at sent,
     m.kind='price' and l.state='OPEN' and m.revision=l.revision and m.asking=l.price
@@ -53,9 +54,14 @@ export async function readConversations(
     from commercial_billing.market_messages m join commercial_billing.market_conversations c on c.id=m.room
     join commercial_billing.listings l on l.id=c.listing where m.room=${room}
     and (${before ?? null}::uuid is null or (m.created_at,m.id)<(select b.created_at,b.id from commercial_billing.market_messages b where b.room=m.room and b.id=${before ?? null}::uuid))
+    and (${anchor ?? null}::uuid is null or (m.created_at,m.id)<=(select b.created_at,b.id from commercial_billing.market_messages b where b.room=m.room and b.id=${anchor ?? null}::uuid))
     order by m.created_at desc,m.id desc limit 41`;
+  let messages = await readPage();
+  const focusedHistory = !!focus && !before && !messages.slice(0, 40).some(message => message.id === focus);
+  if (focusedHistory) messages = await readPage(focus);
   return {
     rooms,
+    focusedHistory,
     messages: messages.slice(0, 40).reverse(),
     more: messages.length > 40,
   };

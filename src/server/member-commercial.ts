@@ -131,6 +131,7 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
       input?: ConversationInput,
       room?: string,
       before?: string,
+      focus?: string,
     ) => {
       if (!marketEnabled || process.env.DOCKED_MARKET_CONVERSATIONS !== "true")
         throw Error("Conversations disabled");
@@ -147,7 +148,7 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
             input,
             marketParty,
           );
-        return readConversations(tx, who.user.id, versions, room, before);
+        return readConversations(tx, who.user.id, versions, room, before, focus);
       });
     },
     rewardSession: async <T>(work: (tx: Sql, member: string, rewards: CommercialLedger) => Promise<T>) => {

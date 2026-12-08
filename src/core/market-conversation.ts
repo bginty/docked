@@ -61,6 +61,7 @@ export interface MarketMessage {
   sent: string;
 }
 export interface ConversationView {
+  focusedHistory?: boolean;
   rooms: MarketConversation[];
   messages: MarketMessage[];
   more: boolean;

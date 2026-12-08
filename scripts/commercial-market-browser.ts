@@ -12,6 +12,7 @@ import type { Sql } from "postgres";
 import { readConversations, writeConversation } from "../src/server/market-conversation";
 import { conversationInput } from "../src/core/market-conversation";
 import { loungePushCopy, nativeReplyHref } from "../src/core/lounge-native-push";
+import { tradeAlertLink } from "../src/core/trade-alert-link";
 /** Only disposable native PostgreSQL and loopback HTTP. No hosted auth bypass. */
 export async function commercialMarketBrowser(
   ledger: CommercialMarketLedger,
@@ -54,8 +55,14 @@ export async function commercialMarketBrowser(
     try {
       const member = req.headers["x-isolated-member"];
       assert(member === seller || member === buyer);
+      if (u.pathname === "/app/open-trade") {
+        const dest = tradeAlertLink(u.searchParams.get("offerRoom"), u.searchParams.get("focus"), "market");
+        assert(dest);
+        res.writeHead(303, {Location:dest});
+        return res.end();
+      }
       if (u.pathname === "/local-identity") return json({ member });
-      if (u.pathname === "/api/locker-room/push" && u.searchParams.get("topic") === "market-offer")
+      if (u.pathname === "/api/locker-room/push" && ["market-offer","market-chat"].includes(u.searchParams.get("topic") ?? ""))
         return json({ available: false, publicKey: null });
       if (u.pathname === "/api/sports-beta")
         return json({ allowed: ["afl", "nrl"] });
@@ -115,6 +122,8 @@ export async function commercialMarketBrowser(
               member,
               { terms: version, privacy: version },
               u.searchParams.get("room") ?? undefined,
+              u.searchParams.get("before") ?? undefined,
+              u.searchParams.get("focus") ?? undefined,
             );
           assert.equal(req.method, "POST");
           assert.equal(req.headers.origin, origin);
@@ -199,6 +208,33 @@ export async function commercialMarketBrowser(
       );
     }
     if (privateOnly) {
+      await buyerPage.goto(origin + "/fantasy/market?sport=nfl");
+      const listings = buyerPage.locator(".market-results");
+      await expect(listings).toHaveAttribute("data-layout","list");
+      const favourite = listings.getByRole("button", {name:/^Favourite /}).first();
+      await favourite.click();
+      await buyerPage.reload();
+      await expect(favourite).toHaveAttribute("aria-pressed","true");
+      await buyerPage.getByRole("combobox",{name:"Sort",exact:true}).selectOption("best-value");
+      await expect(buyerPage.getByText(/Highest season average per 100/)).toBeVisible();
+      await expect(listings.locator("article").first()).toBeVisible();
+      await buyerPage.getByRole("button", {name:"Clear filters"}).click();
+      await expect(listings.locator("article").first()).toBeVisible();
+      for (const width of [320, 360, 390, 1440]) {
+        await buyerPage.setViewportSize({width,height:844});
+        await buyerPage.evaluate(() => scrollTo(0,0));
+        assert(await buyerPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        if (width >= 390) await buyerPage.screenshot({path:output + "/market-list-" + width + ".png"});
+      }
+      await buyerPage.setViewportSize({width:390,height:844});
+      await buyerPage.getByRole("button",{name:"Grid view",exact:true}).click();
+      await buyerPage.reload();
+      await expect(listings).toHaveAttribute("data-layout","grid");
+      await listings.scrollIntoViewIfNeeded();
+      await buyerPage.screenshot({path:output + "/market-grid-mobile.png"});
+      await buyerPage.getByRole("button",{name:"List view",exact:true}).click();
+      await listings.getByRole("button",{name:/^Message seller about /}).first().click();
+      await expect(buyerPage.getByRole("dialog")).toBeVisible();
       const starting = (await ledger.wallet(buyer)).balance;
       await buyerPage.goto(
         origin + "/fantasy/market?sport=nfl&listing=" + listing,
@@ -241,8 +277,9 @@ export async function commercialMarketBrowser(
       ).simulateOfferDelivery(source,payload),{source:readFileSync("public/sw.js","utf8"),payload:wire});
       assert.equal(notice.length,1);
       assert.equal(notice[0].title,loungePushCopy(wire.kind).title);
-      assert.equal(notice[0].data.href,nativeReplyHref(wire));
+      assert.equal(notice[0].data.href,nativeReplyHref({...wire,message:wire.id}));
       await sellerPage.goto(origin + notice[0].data.href);
+      await expect(sellerPage.locator('.market-chat-note[data-highlighted="true"]')).toContainText("800");
       await expect(sellerPage.getByText("Would you accept 800 Docked Credits for this card?", { exact: true })).toBeVisible();
       await sellerPage.getByRole("button", {name:"Decline proposed price"}).click();
       await expect(sellerPage.getByText("I decline the 800-credit offer.",{exact:true})).toBeVisible();
