@@ -25,9 +25,9 @@ test(
   async (t) => {
     // The focused offer test uses the released marketplace schema. The later cash
     // review migrations require a separately provisioned payout environment.
-    const d = process.env.DOCKED_PRIVATE_MARKET_BROWSER === "true"
+    const d = process.env.DOCKED_PRIVATE_MARKET_BROWSER === "true" || process.env.DOCKED_MARKET_CHAT_TEST === "true"
       ? await multiSportDatabase(undefined, false, undefined, false, false,
-          (file) => file < "20261205035005" || file.endsWith("_sport_daily_core_claims.sql") || file.endsWith("_market_offer_phone_alerts.sql") || file.endsWith("_swap_participant_chat.sql"))
+          (file) => file < "20261205035005" || file.endsWith("_sport_daily_core_claims.sql") || file.endsWith("_market_offer_phone_alerts.sql") || file.endsWith("_swap_participant_chat.sql") || file.endsWith("_market_chat_alerts.sql"))
       : await multiSportDatabase();
     let sql: Sql | undefined;
     try {
@@ -1009,6 +1009,11 @@ test(
                 body: "Would you swap for my midfielder, or take 800 credits?",
               };
               const room = (await send(buyer, msg)).room!;
+              const chatNotices = (u: string) => native`select n.title,n.href from private.social_notifications n
+                join private.social_profiles p on p.id=n.recipient_id where p.user_id=${u} and n.href=${"/notifications?trade="+room}
+                and n.group_key='Trade messages'`;
+              assert.equal((await chatNotices(seller)).length,1);
+              assert.equal((await chatNotices(buyer)).length,0);
               const endpoint = (u: string) => "native:fcm:isolated-" + u;
               const device = async (u: string, action: string) => native.begin(async (raw) => {
                 await raw`select set_config('request.jwt.claim.sub',${u},true),set_config('request.jwt.claims',${JSON.stringify({sub:u,session_id:sessions[u]})},true)`;
@@ -1034,6 +1039,37 @@ test(
               await send(buyer,{...suggestion,request:randomUUID()});
               assert.equal((await native`select * from private.claim_market_offer_push()`).length,0);
               assert.equal((await native`select count(*)::int n from private.market_offer_deliveries`)[0].n,1);
+              assert.equal((await chatNotices(seller)).length,1);
+              assert.equal(await device(seller,"chat-status"),false);
+              for (const u of [buyer,seller,other]) assert.equal(await device(u,"chat-enable"),true);
+              assert.equal(await device(seller,"status"),false);
+              const sellerReply = { ...msg, room, request:randomUUID(), body:"Yes, still available." };
+              await send(seller,sellerReply);
+              await send(seller,sellerReply);
+              assert.equal((await native`select * from private.claim_market_offer_push()`).length,0);
+              const [replyJob,...extra] = await native`select * from private.claim_market_alerts(true)`;
+              assert.equal(extra.length,0);
+              assert.equal(replyJob.chat,true);
+              assert.equal(replyJob.endpoint,endpoint(buyer));
+              assert.equal(replyJob.room,room);
+              assert.equal((await chatNotices(buyer)).length,1);
+              await native`select private.finish_market_offer_push(${replyJob.id},${replyJob.lease},'sent')`;
+              await send(buyer,{...msg,room,request:randomUUID()});
+              const [sellerJob,...unexpected] = await native`select * from private.claim_market_alerts(true)`;
+              assert.equal(unexpected.length,0);
+              assert.equal(sellerJob.endpoint,endpoint(seller));
+              await native`select private.finish_market_offer_push(${sellerJob.id},${sellerJob.lease},'sent')`;
+              await send(buyer,{...msg,room,request:randomUUID()});
+              assert.equal(await device(seller,"chat-disable"),false);
+              assert.equal(await device(seller,"chat-enable"),true);
+              assert.equal((await native`select * from private.claim_market_alerts(true)`).length,0);
+              assert.equal((await chatNotices(other)).length,0);
+              const noticesBeforeMute = (await chatNotices(seller)).length;
+              await native`insert into private.social_mutes(actor_id,target_id) values(${profiles[seller]},${profiles[buyer]})`;
+              await send(buyer,{...msg,room,request:randomUUID()});
+              assert.equal((await chatNotices(seller)).length,noticesBeforeMute);
+              assert.equal((await native`select * from private.claim_market_alerts(true)`).length,0);
+              await native`delete from private.social_mutes where actor_id=${profiles[seller]} and target_id=${profiles[buyer]}`;
               await assert.rejects(read(other, room));
               assert.equal(
                 (

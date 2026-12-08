@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { runInNewContext } from "node:vm";
+import { loungePushCopy, nativeReplyHref } from "../../src/core/lounge-native-push";
+
+const room = "aa0866cb-6e89-4ed6-a4b1-13206f9f52ec";
+const message = "03d839c4-a044-494c-9ff6-e49eda527904";
+
+test("web and native trade alerts use generic copy and open the private conversation", async () => {
+  const notifications: { title: string; body: string; data: { href: string } }[] = [];
+  type Event = { data: { json(): unknown }; waitUntil(task: Promise<void>): void };
+  const listeners = new Map<string, (event: Event) => void>();
+  const context = {
+    self: {
+      addEventListener: (name: string, handler: (event: Event) => void) => listeners.set(name, handler),
+      registration: { showNotification: (title: string, options: { body: string; data: { href: string } }) =>
+        notifications.push({title, body: options.body, data: options.data}) },
+    },
+  };
+  runInNewContext(readFileSync("public/sw.js", "utf8"), context);
+  // The browser supplies IndexedDB. Keep its dedupe boundary deterministic here.
+  runInNewContext("const seen = new Set(); rememberPush = async id => !seen.has(id) && !!seen.add(id)", context);
+  async function push(data: unknown) {
+    let pending: Promise<void> | undefined;
+    listeners.get("push")!({data:{json:() => data},waitUntil: task => { pending = task; }});
+    await pending;
+  }
+  const payload = {kind:"market-chat",room,id:message,body:"PRIVATE TEST MESSAGE"};
+  await push(payload);
+  await push(payload);
+  await push({...payload, room:"invalid"});
+  assert.equal(notifications.length,1);
+  assert.equal(notifications[0].title,loungePushCopy(payload.kind).title);
+  assert.equal(notifications[0].body,loungePushCopy(payload.kind).body);
+  assert.ok(!JSON.stringify(notifications).includes(payload.body));
+  assert.equal(notifications[0].data.href,"/fantasy/market?offerRoom="+room);
+  assert.equal(nativeReplyHref(payload),notifications[0].data.href);
+  assert.equal(nativeReplyHref({kind:"market-offer",room}),notifications[0].data.href);
+  assert.ok(!nativeReplyHref({...payload,room:"invalid"}).includes("offerRoom"));
+});

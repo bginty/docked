@@ -23,6 +23,7 @@ const replyTarget = z.object({
 export type ReplyTarget = z.infer<typeof replyTarget>;
 export function loungePushCopy(category: string) {
   switch (category) {
+    case "market-chat": return { title: "New Docked trade message", body: "Open Deals to read your message.", kind: "market-chat" };
     case "market-offer": return { title: "New Docked card offer", body: "Open Deals to review the offer.", kind: "market-offer" };
     case "giveaway": return { title: "Docked giveaways & offers", body: "Open the Main Lounge to see the latest offer.", kind: "lounge-giveaway" };
     case "community": return { title: "Docked company announcement", body: "Read the update in Company announcements.", kind: "lounge-community" };
@@ -31,7 +32,7 @@ export function loungePushCopy(category: string) {
   }
 }
 export function nativeReplyHref(data: unknown) {
-  const offer = z.object({ kind: z.literal("market-offer"), room: z.uuid() }).safeParse(data);
+  const offer = z.object({ kind: z.enum(["market-offer", "market-chat"]), room: z.uuid() }).safeParse(data);
   if (offer.success) return "/fantasy/market?offerRoom=" + offer.data.room;
   const target = replyTarget.safeParse(data);
   if (!target.success) return "/fantasy/social";

@@ -128,7 +128,7 @@ function sendApple(device: string, target: ReplyTarget, category: string): Promi
         aps: {
           alert: { title, body },
           sound: "default",
-          "thread-id": category === "market-offer" ? "marketplace" : "locker-room",
+          "thread-id": (category === "market-offer" || category === "market-chat") ? "marketplace" : "locker-room",
         },
         kind,
         ...target,

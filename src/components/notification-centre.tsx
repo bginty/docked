@@ -13,7 +13,7 @@ import { WebPushSettings } from "./web-push-settings";
 import { saleNotice } from "@/core/sale-notice";
 const preferences: [keyof NotificationPreferences, string][] = [
   ["followedMembers", "Followed member posts"],
-  ["social", "Comments, replies, reactions and followers"],
+  ["social", "Comments, replies, trade messages, reactions and followers"],
   ["inApp", "Receive optional in-app notifications"],
 ];
 export function NotificationCentre({ data }: { data: CommunityNotifications }) {

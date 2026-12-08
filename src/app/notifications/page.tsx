@@ -1,4 +1,6 @@
 import { AppShell } from "@/components/app-shell";
+import { redirect } from "next/navigation";
+import { z } from "zod";
 import { AccessGate } from "@/components/community-basics";
 import "./inbox.css";
 import { NotificationCentre } from "@/components/notification-centre";
@@ -10,7 +12,11 @@ export const metadata = {
   title: "Notifications",
   robots: { index: false, follow: false },
 };
-export default async function Notifications() {
+export default async function Notifications({ searchParams }: {
+  searchParams: Promise<{ trade?: string | string[] }>;
+}) {
+  const room = z.uuid().safeParse((await searchParams).trade);
+  if (room.success) redirect("/fantasy/market?offerRoom=" + room.data);
   const [{ who, configured }, data] = await Promise.all([
     appViewer(),
     communityNotifications(),

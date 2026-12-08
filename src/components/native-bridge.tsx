@@ -114,7 +114,7 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
       void import("@capacitor/push-notifications").then(({PushNotifications}) =>
         listeners.track(PushNotifications.addListener("pushNotificationActionPerformed", action => {
           if (!alive) return;
-          if (action.notification.data?.kind === "market-offer") {
+          if (["market-offer", "market-chat"].includes(action.notification.data?.kind)) {
             const room = action.notification.data.room;
             const href = nativeReplyHref(action.notification.data);
             if (href.startsWith("/fantasy/market?")) {
@@ -125,7 +125,7 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
         }))
       ).catch(() => {});
       const registerDevice = () => { void import("./native-lounge-alerts").then(m =>
-        Promise.allSettled([m.refreshNativeLoungeDevice(), m.refreshNativeLoungeDevice("market-offer")])).catch(() => {}); };
+        Promise.allSettled([m.refreshNativeLoungeDevice(), m.refreshNativeLoungeDevice("market-offer"), m.refreshNativeLoungeDevice("market-chat")])).catch(() => {}); };
       registerDevice();
       window.addEventListener("docked-app-resume", registerDevice);
       cleanup.push(() => window.removeEventListener("docked-app-resume", registerDevice));

@@ -8,7 +8,7 @@ import type {
 import { commercialSaleFeePolicy, sellerQuote } from "@/core/credits-policy";
 import { FantasySheet } from "./fantasy-sheet";
 import { priceSuggestionText } from "@/core/market-conversation";
-import { OfferAlertSwitch } from "./offer-alert-switch";
+import { DealAlertSettings } from "./offer-alert-switch";
 import { AppIcon } from "./app-icon";
 
 export type MarketChatTarget = { listing: string; name: string; asking: number; suggestPrice?: boolean };
@@ -183,6 +183,7 @@ export function MarketConversations({ member, target, initialRoom, close, review
       {!view && !error && <p role="status">Loading conversations…</p>}
       {!room && !target && view && (
         <>
+          <DealAlertSettings />
           {!view.rooms.length && (
             <p>No trade chats yet.</p>
           )}
@@ -206,7 +207,6 @@ export function MarketConversations({ member, target, initialRoom, close, review
           {view.more && (
             <p>Showing your 100 most recently active conversations.</p>
           )}
-          <details className="deal-alerts"><summary>Offer notifications</summary><OfferAlertSwitch /></details>
         </>
       )}
       {(conversation || (target && !room && view)) && (

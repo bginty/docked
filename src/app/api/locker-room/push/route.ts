@@ -22,7 +22,7 @@ function configured() {
   );
 }
 function offerTopic(request: Request) {
-  return new URL(request.url).searchParams.get("topic") === "market-offer";
+  return ["market-offer", "market-chat"].includes(new URL(request.url).searchParams.get("topic") ?? "");
 }
 export async function GET(request: Request) {
   if ((offerTopic(request) ? process.env.DOCKED_MARKET_CONVERSATIONS : process.env.DOCKED_LOCKER_ROOM) !== "true")
@@ -66,6 +66,7 @@ export async function POST(request: Request) {
       );
     const subscription = q.subscription;
     const native = "provider" in subscription;
+    const action = new URL(request.url).searchParams.get("topic") === "market-chat" ? `chat-${q.action}` : q.action;
     if (q.action === "enable" && !(native ? nativeAvailable(subscription.provider) : configured()))
       return new Response(null, { status: 503, headers });
     return await withCommunityActor(
@@ -73,7 +74,7 @@ export async function POST(request: Request) {
       false,
       async (tx) => {
         const [r] = offers
-          ? await tx`select private.market_offer_device(${native ? nativeEndpoint(subscription) : subscription.endpoint},${tx.json(native ? {} : subscription.keys)},${q.action}) enabled`
+          ? await tx`select private.market_offer_device(${native ? nativeEndpoint(subscription) : subscription.endpoint},${tx.json(native ? {} : subscription.keys)},${action}) enabled`
           : native
           ? await tx`select private.lounge_native_reply_device(${nativeEndpoint(subscription)},${q.action}) enabled`
           : await tx`select private.lounge_device(${subscription.endpoint},${tx.json(subscription.keys)},${q.action}) enabled`;
