@@ -10,8 +10,7 @@ export function NflScoringReference({
     <section>
       <h2>Player game-log points · Full PPR</h2>
       <p>
-        These are base player points. Competition card multipliers are applied
-        separately.
+        Each reception earns 1 base point. Receiving yards and touchdowns can add more.
       </p>
       <table className="rules-rarity-table">
         <thead>

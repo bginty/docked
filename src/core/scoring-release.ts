@@ -15,8 +15,21 @@ export const currentRulesets = {
     ],
   },
 };
-const label = (key: string) =>
-  key.replaceAll("_", " ").replace(/([a-z])([A-Z])/g, "$1 $2");
+const statNames: Record<string, string> = {
+  fortyTwenties: "40/20 kicks",
+  twentyForties: "20/40 kicks",
+  runMetres: "Running metres",
+  kickMetres: "Kicking metres",
+  freesFor: "Free kicks for",
+  freesAgainst: "Free kicks against",
+};
+export function scoringStatLabel(key: string) {
+  const words = key
+    .replaceAll("_", " ")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .toLowerCase();
+  return statNames[key] ?? words.charAt(0).toUpperCase() + words.slice(1);
+}
 export function scoringRows(
   rules: Rules,
 ): { action: string; points: string }[] {
@@ -24,12 +37,12 @@ export function scoringRows(
     return [
       ...Object.entries(rules.weights).map(([key, rate]) => ({
         action: rules.statisticGroups?.[key]
-          ? `${label(key)} · each complete ${rules.statisticGroups[key]} metres per game`
-          : `${label(key)} · per ${key.includes("yards") ? "yard" : "event"}`,
+          ? `${scoringStatLabel(key)} · each complete ${rules.statisticGroups[key]} metres per game`
+          : `${scoringStatLabel(key)} · per ${key.includes("yards") ? "yard" : "event"}`,
         points: points(rate),
       })),
       ...Object.entries(rules.bonuses ?? {}).map(([key, rate]) => ({
-        action: `${label(key)} · per game${key === "tripleDouble" ? " (additional)" : ""}`,
+        action: `${scoringStatLabel(key)} · per game${key === "tripleDouble" ? " (additional)" : ""}`,
         points: points(rate),
       })),
     ];

@@ -128,10 +128,7 @@ export default async function RulesPage({
             {cfg.slots.length} players. Each player may appear once; slot
             eligibility, ownership and round lock rules apply.
           </p>
-          <p>
-            Scoring and historical results use the selected competition’s saved
-            rules. Private beta statistics and prize restrictions still apply.
-          </p>
+          <p>Past results use the rules that applied to this competition.</p>
           <Link
             href={`/fantasy/play?sport=${query.sport}&competition=${round.id}`}
           >
@@ -183,11 +180,13 @@ export default async function RulesPage({
     <AppShell authenticated>
       <section className="scoring-review">
         <h1>Gridiron scoring rules</h1>
-        <p>{sportDisplayText(selected?.name ?? "Gridiron scoring reference")}</p>
+        <p>
+          {sportDisplayText(selected?.name ?? "Gridiron scoring reference")}
+        </p>
         <p>
           {rules.rarityVersion
-            ? "Rarity scoring: the locked card multiplier applies."
-            : "Legacy equal-scoring competition: all card tiers use 1.0×. Historical rules are unchanged."}
+            ? "Each player earns base points from match statistics. Apply the card multiplier recorded when your lineup locked, round the contribution to two decimal places, then add up your team’s points."
+            : "This competition scores every card at 1.0×. Add your players’ base points to get your team total."}
         </p>
         <p>
           <Link href="/fantasy/scoring/how-it-works?sport=nfl">
@@ -195,20 +194,7 @@ export default async function RulesPage({
           </Link>
         </p>
         <NflScoringReference savedWeights={rules.weights} />
-        {selected && (
-          <details>
-            <summary>Complete saved competition rules</summary>
-            <ScoringRulesTable
-              rules={{
-                ...rules,
-                policy: rules.policy.filter(
-                  (p) => !p.includes("live catalogue is not enabled"),
-                ),
-              }}
-            />
-          </details>
-        )}
-        <h2>Rarity and calculation order</h2>
+        <h2>Card rarity multipliers</h2>
         <table className="rules-rarity-table">
           <thead>
             <tr>
@@ -234,14 +220,27 @@ export default async function RulesPage({
             ))}
           </tbody>
         </table>
-        <p>
-          Base statistical points are calculated in integer hundredths. Sum each
-          player's complete round base points, then apply the saved card
-          multiplier once. Round each adjusted player total to 0.01 points,
-          halves away from zero, then sum the team. Negative totals are
-          multiplied too: −1.25 × 1.3 = −1.63. Corrections reuse the locked
-          version.
-        </p>
+        <details>
+          <summary>Rules version and rounding</summary>
+          <p>
+            Past results use the rules that applied to this competition. Its
+            scoring version is <code>{rules.version}</code>.
+          </p>
+          <p>
+            Each player’s round contribution is rounded to the nearest
+            hundredth. Halfway values round away from zero.
+          </p>
+          {selected && (
+            <ScoringRulesTable
+              rules={{
+                ...rules,
+                policy: rules.policy.filter(
+                  (p) => !p.includes("live catalogue is not enabled"),
+                ),
+              }}
+            />
+          )}
+        </details>
         <h2>Team and eligibility</h2>
         <p>
           {rules.slots

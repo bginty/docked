@@ -23,7 +23,7 @@ test("AFL new version uses owner weights and never mutates old competitions", ()
   assert.equal(scorePlayer(rulesets.afl, "MID", stats).centipoints, 1100);
   assert.notEqual(currentRulesets.afl.version, rulesets.afl.version);
   assert.equal(
-    scoringRows(currentRulesets.afl).find((r) => r.action.startsWith("kicks"))
+    scoringRows(currentRulesets.afl).find((r) => r.action.startsWith("Kicks"))
       ?.points,
     "2",
   );
@@ -34,7 +34,7 @@ test("AFL new version uses owner weights and never mutates old competitions", ()
   );
   assert.equal(
     scoringRows(currentRulesets.nfl).find((r) =>
-      r.action.startsWith("passing yards"),
+      r.action.startsWith("Passing yards"),
     )?.points,
     "0.04",
   );

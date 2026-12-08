@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useSport } from "./sport-context";
 import { boundedFetch } from "@/core/bounded-request";
 import { isCustomerSport, type CustomerSport } from "@/core/customer-sports";
-import { scoringRows } from "@/core/scoring-release";
-import { rarities, rarityRule } from "@/core/card-rarity";
+import { scoringRows, scoringStatLabel } from "@/core/scoring-release";
+import { rarities, rarityPoints, rarityRule } from "@/core/card-rarity";
 import { formatBasePoints } from "@/core/card-score-display";
 import { points } from "@/core/scoring-v1";
 import {
@@ -76,6 +76,8 @@ export function SportScoringHistory({ sport }: { sport: CustomerSport }) {
   const reset = (next: Partial<typeof filters>) =>
     setFilters((old) => ({ ...old, ...next, page: 0 }));
   const rules = data?.rules ?? sportReferenceRules(sport);
+  const exampleBase = 2090;
+  const legendary = rarityRule("LEGENDARY");
   return (
     <>
       <header className="sport-scoring-header">
@@ -90,72 +92,116 @@ export function SportScoringHistory({ sport }: { sport: CustomerSport }) {
           Back to Play
         </Link>
       </header>
-      <p className="form-help">
-        Player statistics are base points. Your card’s rarity multiplier is
-        applied once in the competition.
-      </p>
-      {
-        <section className="sport-scoring-panel">
-          <h2>Scoring breakdown</h2>
-          <table className="rules-rarity-table">
-            <thead>
-              <tr>
-                <th scope="col">Statistic</th>
-                <th scope="col">Base points</th>
+      <section className="sport-scoring-panel scoring-explainer">
+        <h2>How your score works</h2>
+        <p>
+          Start with the player’s real match statistics. The table below tells
+          you how many base points each stat earns or costs.
+        </p>
+        <p>
+          {sport === "nfl"
+            ? "In Gridiron All Star and Traditional, multiply each player’s base points by the card multiplier recorded when your lineup locked. Round each player’s contribution to two decimal places, then add them for your team total."
+            : `The ${sportDisplayName(sport)} event rules shown here use base points at 1.0×. Each player’s contribution is rounded to two decimal places, then added to the team total. Saving a private team earns no round score.`}
+        </p>
+        <figure className="scoring-example">
+          <figcaption>Gridiron example · Legendary card</figcaption>
+          <div className="scoring-equation">
+            <span>
+              <b>{formatBasePoints(exampleBase)}</b> base points
+            </span>
+            <i>×</i>
+            <span>
+              <b>{(legendary.multiplierTenths / 10).toFixed(1)}</b> multiplier
+            </span>
+            <i>=</i>
+            <span>
+              <b>
+                {formatBasePoints(
+                  rarityPoints(exampleBase, legendary.multiplierTenths),
+                )}
+              </b>{" "}
+              team points
+            </span>
+          </div>
+        </figure>
+      </section>
+      <section className="sport-scoring-panel">
+        <h2>Scoring breakdown</h2>
+        {sport === "nfl" && (
+          <p>
+            Full PPR means a point per reception. Each reception earns 1 base
+            point, in addition to any points for receiving yards or a touchdown.
+          </p>
+        )}
+        {sport === "nrl" && (
+          <p>
+            Only complete distance intervals count in each match. Running 95
+            metres earns 9 points (9 complete lots of 10). Kicking 299 metres
+            also earns 9 points (9 complete lots of 30).
+          </p>
+        )}
+        <table className="rules-rarity-table">
+          <thead>
+            <tr>
+              <th scope="col">Statistic</th>
+              <th scope="col">Base points</th>
+            </tr>
+          </thead>
+          <tbody>
+            {scoringRows(rules).map((row) => (
+              <tr key={row.action}>
+                <td>{row.action}</td>
+                <td>{row.points}</td>
               </tr>
-            </thead>
-            <tbody>
-              {scoringRows(rules).map((row) => (
-                <tr key={row.action}>
-                  <td>{row.action}</td>
-                  <td>{row.points}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <details>
-            <summary>Rarity and historical rules</summary>
-            <table className="rules-rarity-table">
-              <thead>
-                <tr>
-                  <th scope="col">Rarity</th>
-                  <th scope="col">Multiplier</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rarities.map((rarity) => (
-                  <tr key={rarity}>
-                    <td>{rarityRule(rarity).label}</td>
-                    <td>
-                      {(rarityRule(rarity).multiplierTenths / 10).toFixed(1)}×
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p>
-              Calculate base player points, apply the locked card multiplier
-              once, then round each contribution to two decimal places. A
-              Legendary card with 20.90 base points contributes 29.26 points.
-            </p>
-            <p>
-              Historical competitions retain their saved scoring version and
-              multipliers. Open Rules from the relevant lineup to inspect that
-              competition’s original rules.
-            </p>
-            <small>Reference version: {rules.version}</small>
-          </details>
-        </section>
-      }
+            ))}
+          </tbody>
+        </table>
+      </section>
+      <section className="sport-scoring-panel">
+        <h2>Card rarity multipliers</h2>
+        <p>
+          Both Gridiron formats use this scale. A Core card contributes its full
+          base score at 1.0×.
+        </p>
+        <table className="rules-rarity-table">
+          <thead>
+            <tr>
+              <th scope="col">Rarity</th>
+              <th scope="col">Multiplier</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rarities.map((rarity) => (
+              <tr key={rarity}>
+                <td>{rarityRule(rarity).label}</td>
+                <td>
+                  {(rarityRule(rarity).multiplierTenths / 10).toFixed(1)}×
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <details>
+          <summary>Rules version</summary>
+          <p>
+            Past competition results use the rules that applied to that
+            competition. Open Rules from its lineup to see them.
+          </p>
+          <p>
+            Match statistics on this page use <code>{rules.version}</code>.
+          </p>
+        </details>
+      </section>
       <section className="sport-scoring-panel" aria-busy={loading}>
         <h2>Player statistics by round</h2>
         <p className="form-help">
-          Imported player game logs are independent of Docked competition entry
-          and publication.
+          You can view a player’s published match statistics even when no Docked
+          competition is running.
         </p>
         <p className="form-help">
-          Base points use the displayed sport reference version. Historical
-          fantasy-entry scores keep their saved competition rules.
+          {sport === "nfl"
+            ? "Gridiron updates after games finish. The round leaderboard stays provisional until every game is final and all selected players have a score or a confirmed zero. A pending score means we’re still waiting for stats."
+            : "Match results show the game’s outcome. Player fantasy scores need verified player statistics. A round stays provisional until its results are finalised under that competition’s rules."}
         </p>
         {error && (
           <p role="alert">
@@ -271,7 +317,7 @@ export function SportScoringHistory({ sport }: { sport: CustomerSport }) {
                           .map((part) => (
                             <div key={part.statistic}>
                               <dt>
-                                {part.statistic.replaceAll("_", " ")} ×{" "}
+                                {scoringStatLabel(part.statistic)} ×{" "}
                                 {part.quantity}
                               </dt>
                               <dd>{points(part.centipoints)}</dd>
@@ -282,12 +328,16 @@ export function SportScoringHistory({ sport }: { sport: CustomerSport }) {
                       <p>
                         {row.game.base === 0
                           ? "Confirmed zero contribution."
-                          : "Statistics awaiting reconciliation; missing data is not zero."}
+                          : "We’re still waiting for a confirmed score."}
                       </p>
                     )}
-                    <small>
-                      Revision {row.game.revision} · {row.scoringVersion}
-                    </small>
+                    <small>Revision {row.game.revision}</small>
+                    {row.scoringVersion !== rules.version && (
+                      <details>
+                        <summary>Rules version for this game</summary>
+                        <code>{row.scoringVersion}</code>
+                      </details>
+                    )}
                     {row.game.updatedAt && (
                       <p className="form-help">
                         Updated{" "}
@@ -328,9 +378,7 @@ export function SportScoringHistory({ sport }: { sport: CustomerSport }) {
             {data.lastSuccess && (
               <p className="form-help">
                 Last published{" "}
-                {new Date(data.lastSuccess).toLocaleString("en-AU")}. Historical
-                statistics remain available between updates; this does not
-                finalise a fantasy round.
+                {new Date(data.lastSuccess).toLocaleString("en-AU")}.
               </p>
             )}
           </>

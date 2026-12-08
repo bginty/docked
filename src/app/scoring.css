@@ -52,6 +52,26 @@
   margin-top: 0;
   font-size: 1.35rem;
 }
+.scoring-explainer p { max-width: 72ch; line-height: 1.55; }
+.scoring-example {
+  margin: 16px 0 0;
+  padding: clamp(10px, 2vw, 18px);
+  border: 1px solid #4d6279;
+  border-radius: 12px;
+  background: #081525;
+}
+.scoring-example figcaption { margin-bottom: 10px; color: #ffda84; font-weight: 650; }
+.scoring-equation {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: clamp(3px, 1.5vw, 14px);
+  max-width: 34rem;
+}
+.scoring-equation span { text-align: center; font-size: .82rem; color: #c4d6e6; }
+.scoring-equation b { display: block; font-size: clamp(1rem, 4vw, 1.65rem); color: #fff; font-variant-numeric: tabular-nums; }
+.scoring-equation i { color: #91b6dc; font-style: normal; }
+.scoring-equation span:last-child b { color: #ffda84; }
 .sport-scoring-panel :is(th, td) {
   text-align: left;
   vertical-align: top;

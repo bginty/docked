@@ -32,8 +32,7 @@ function response(url: URL): SportScoringHistory {
   if (sport !== "nfl")
     return {
       ...base,
-      unavailable:
-        "Verified player statistics are not available yet. Match results are available separately; they are not player fantasy scores.",
+      unavailable: "Verified player statistics are not available yet.",
     };
   return {
     ...base,
@@ -137,6 +136,14 @@ for (const width of [320, 412, 1366])
     await expect(
       page.getByRole("combobox", { name: "Competition" }),
     ).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "How your score works" })).toBeVisible();
+    await expect(page.locator(".scoring-equation")).toContainText("29.26");
+    await expect(page.getByText(/Each reception earns 1 base point/)).toBeVisible();
+    const version = page.getByText(sportReferenceRules("nfl").version, { exact: true });
+    await expect(version).toBeHidden();
+    await page.getByText("Rules version", { exact: true }).click();
+    await expect(version).toBeVisible();
+    await page.getByText("Rules version", { exact: true }).click();
     const rounds = page.getByRole("combobox", { name: "Round", exact: true });
     await expect(rounds.locator("option")).toHaveCount(9);
     await expect(rounds).toHaveValue("9");
@@ -183,6 +190,12 @@ for (const width of [320, 412, 1366])
       ).toBeVisible();
       await expect(rounds).toHaveCount(0);
       await expect(page.locator(".sport-scoring-player")).toHaveCount(0);
+      if (sport === "Rugby") {
+        await expect(page.getByText(/299 metres also earns 9 points/)).toBeVisible();
+        for (const label of ["40/20 kicks", "20/40 kicks", "Offloads to hand"]) {
+          await expect(page.getByRole("cell", { name: `${label} · per event`, exact: true })).toBeVisible();
+        }
+      }
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

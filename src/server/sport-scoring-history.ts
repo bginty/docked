@@ -59,6 +59,6 @@ export async function readSportScoringHistory(
     unavailable:
       query.sport === "nfl"
         ? "Player statistics are not available right now."
-        : "Verified player statistics are not available yet. Match results are available separately; they are not player fantasy scores.",
+        : "Verified player statistics are not available yet.",
   };
 }

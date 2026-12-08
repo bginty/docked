@@ -128,24 +128,11 @@
 .guide-formation > span:first-child { grid-column: span 2; }
 .guide-formation svg.player-jersey { position: static; width: 27px; height: 26px; transform: none; }
 .guide-formation b { color: #e7f8ff; font: 700 10px/1.2 system-ui; }
-.guide-score {
-  justify-items: center;
-  gap: 4px;
-  background: radial-gradient(ellipse at center, #392947, #151526 80%);
-  font-variant-numeric: tabular-nums;
-}
-.guide-score > span { color: #e9c8ff; font-size: .75rem; font-weight: 650; }
-.guide-score b { color: #eef5ff; font-size: 1.1rem; line-height: 1.2; }
-.guide-score i { color: #c8a3e0; font-style: normal; }
-.guide-score strong {
-  padding: 3px 12px;
-  border: 1px solid #af8d48;
-  border-radius: 7px;
-  color: #ffdb80;
-  background: #211f26;
-  font: italic 800 1.65rem/1.2 var(--font-brand, system-ui);
-}
-.guide-score small { font: 650 .75rem/1 system-ui; }
+.guide-sport-photo { background-size: cover; background-position: 75% center; }
+.guide-symbol { color: #9bd5ff; }
+.guide-symbol svg { box-sizing: content-box; padding: 10px; border: 1px solid #537495; border-radius: 15px; background: #0d243b; }
+.guide-results-art { color: #ffda84; background: radial-gradient(ellipse, #51432a, #111d2a 84%); }
+.guide-results-art svg { border-color: #92723a; background: #292722; }
 .guide-instruction { padding: clamp(13px, 2vw, 20px); }
 .play-guide .guide-instruction h2 {
   display: flex;
@@ -164,6 +151,12 @@
   line-height: 1.48;
 }
 .guide-instruction strong { color: #eff7ff; }
+.play-guide .guide-instruction p + p { margin-top: .55em; }
+.guide-faq { padding: 0 clamp(14px, 3vw, 30px) 20px; }
+.guide-faq h2 { margin: 8px 0; font-size: 1.25rem; }
+.guide-faq details { border-bottom: 1px solid #30455d; }
+.guide-faq summary { padding: 13px 0; color: #e0efff; font-weight: 650; cursor: pointer; }
+.guide-faq details p { margin: 0 0 14px; max-width: 72ch; color: #c4d3e4; line-height: 1.5; }
 .guide-instruction a { color: #9bd5ff; text-decoration: underline; text-underline-offset: .16em; }
 .guide-actions {
   display: flex;
@@ -187,5 +180,4 @@
   .guide-instruction { padding: 10px; }
   .guide-formation { gap: 2px; grid-template-columns: repeat(2, 31px); }
   .guide-formation > span { width: 31px; }
-  .guide-score strong { padding-inline: 6px; }
 }
