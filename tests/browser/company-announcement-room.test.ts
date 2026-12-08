@@ -38,6 +38,8 @@ for (const width of [360,1280]) test("Owner publishes a long announcement; membe
   await expect(page.getByRole("navigation",{name:"Lounge channels"}).getByRole("link")).toHaveCount(4);
   await entrance.click(); await expect(page.getByText("No announcements here yet.")).toBeVisible();
   await page.goto("https://fixture.invalid/admin/operations");
+  await expect(page.getByLabel("Announcement text")).toBeHidden();
+  await page.getByText("Company announcement", {exact:true}).click();
   const body = [
     "Round 14 update",
     "Gridiron team selection is open. Head to Play, choose Round 14 and check the seven players saved in your lineup. Your picks lock together at the first kickoff.",

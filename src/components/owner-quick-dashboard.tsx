@@ -2,6 +2,7 @@ import { OwnerViewSwitch, LogoutControls } from "./account-navigation";
 import { StartupReady } from "./startup-loading";
 import { OwnerGridironScores } from "./owner-gridiron-scores";
 import { OwnerAnnouncementComposer } from "./owner-announcement-composer";
+import { AdminIcon } from "./admin-icon";
 import type { requireRole } from "@/server/auth";
 import { db } from "@/server/db";
 import { operationFilters } from "@/core/owner-operations";
@@ -15,6 +16,12 @@ import {
 const aud = new Intl.NumberFormat("en-AU", {
   style: "currency",
   currency: "AUD",
+});
+const reportingDate = new Intl.DateTimeFormat("en-AU", {
+  timeZone: "Australia/Sydney",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
 });
 export async function OwnerQuickDashboard({
   period,
@@ -56,95 +63,136 @@ export async function OwnerQuickDashboard({
   const staffEnabled =
     process.env.DOCKED_HOSTED_PRODUCTION === "true" &&
     process.env.SITE_URL === "https://docked.com.au";
+  const metrics = [
+    {
+      label: "Total spent",
+      value: totals && aud.format(totals.sales / 100),
+      icon: "credits",
+      note: "AUD credit purchases",
+    },
+    {
+      label: "App opens",
+      value: opens?.toLocaleString("en-AU"),
+      icon: "chart",
+      note: trackingStart ? "iOS & Android" : "Tracking is off",
+    },
+    {
+      label: "New registrations",
+      value: totals?.customers.toLocaleString("en-AU"),
+      icon: "users",
+    },
+    {
+      label: "Net refunds",
+      value: totals && aud.format(totals.refunds / 100),
+      icon: "wallet",
+      note: "AUD",
+    },
+  ];
   return (
     <main className="owner-quick">
       <StartupReady />
-      <header>
-        <h1>Owner dashboard</h1>
+      <header className="owner-quick-hero">
+        <img src="/brand/docked/admin/three-sport-banner.webp" alt="" />
+        <div>
+          <p>Owner dashboard</p>
+          <h1>Commercial operations</h1>
+        </div>
       </header>
-      <nav className="actions" aria-label="Reporting period">
-        {[
-          ["today", "Today"],
-          ["7", "7 days"],
-          ["30", "30 days"],
-        ].map(([key, label]) => (
-          <a
-            className="admin-control"
-            key={key}
-            aria-current={
-              key === (today ? "today" : selected.period) ? "page" : undefined
-            }
-            href={"/admin/operations?period=" + key}
-          >
-            {label}
-          </a>
-        ))}
-      </nav>
-      <p>
-        {filters.start} – {filters.end} · Sydney
-      </p>
-      <dl className="owner-quick-metrics">
-        {totals && (
-          <>
-            <div>
-              <dt>New registrations</dt>
-              <dd>{totals.customers.toLocaleString("en-AU")}</dd>
-            </div>
-            <div>
-              <dt>Gross credit purchases · AUD</dt>
-              <dd>{aud.format(totals.sales / 100)}</dd>
-            </div>
-            <div>
-              <dt>Net refunds · AUD</dt>
-              <dd>{aud.format(totals.refunds / 100)}</dd>
-            </div>
-          </>
-        )}
-        {trackingStart && (
-          <div>
-            <dt>App opens</dt>
-            <dd>
-              {opens === null ? "Unavailable" : opens.toLocaleString("en-AU")}
+      <div className="owner-quick-period">
+        <nav aria-label="Reporting period">
+          {[
+            ["today", "Today"],
+            ["7", "7 days"],
+            ["30", "30 days"],
+          ].map(([key, label]) => (
+            <a
+              className="admin-control"
+              key={key}
+              aria-current={
+                key === (today ? "today" : selected.period) ? "page" : undefined
+              }
+              href={"/admin/operations?period=" + key}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+        <span>
+          {reportingDate.formatRange(
+            new Date(filters.start),
+            new Date(filters.end),
+          )}{" "}
+          · Sydney
+        </span>
+      </div>
+      <dl
+        className="owner-quick-metrics"
+        aria-label="Commercial figures for the selected period"
+      >
+        {metrics.map(({ label, value, icon, note }) => (
+          <div key={label} className={"owner-quick-metric metric-" + icon}>
+            <dt>
+              <AdminIcon name={icon} />
+              {label}
+            </dt>
+            <dd className={value == null ? "is-unavailable" : undefined}>
+              {value ?? "Unavailable"}
             </dd>
+            {note && <dd className="metric-note">{note}</dd>}
           </div>
-        )}
+        ))}
       </dl>
-      {trackingStart && (
-        <p>
-          Counts opted-in members opening the iPhone or Android app, including
-          returns after 30 seconds away. Tracking began{" "}
-          {trackingStart.toLocaleDateString("en-AU", {
-            timeZone: "Australia/Sydney",
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          })}
-          .
-        </p>
-      )}
       {!totals && (
         <p role="status">
           Registration and purchase figures are temporarily unavailable. Reload
           to try again.
         </p>
       )}
-      {process.env.DOCKED_GRIDIRON_MANUAL_REFRESH === "true" && <OwnerGridironScores owner={who.user.id} />}
-      {process.env.DOCKED_LOCKER_ROOM === "true" && <OwnerAnnouncementComposer />}
-      <nav className="actions" aria-label="Owner actions">
-        <a className="pack-control primary" href="/admin/pack-awards">
-          Issue award packs
-        </a>
+      <section className="owner-quick-tools" aria-label="Owner actions">
+        {process.env.DOCKED_LOCKER_ROOM === "true" && (
+          <OwnerAnnouncementComposer />
+        )}
+        <div className="owner-quick-shortcuts">
+          <a className="pack-control primary" href="/admin/pack-awards">
+            Issue award packs
+          </a>
+          <OwnerViewSwitch />
+        </div>
+      </section>
+      <details className="owner-quick-definitions">
+        <summary>About these figures</summary>
+        <p>
+          Total spent counts customer credit purchases in AUD before refunds.
+        </p>
+        {trackingStart && (
+          <p>
+            App opens count opted-in iPhone and Android members opening the app
+            or returning after 30 seconds away. Tracking began{" "}
+            {reportingDate.format(trackingStart)}.
+          </p>
+        )}
+      </details>
+      {process.env.DOCKED_GRIDIRON_MANUAL_REFRESH === "true" && (
+        <details className="owner-quick-scores">
+          <summary>
+            <AdminIcon name="trophy" />
+            Gridiron postgame scores
+            <AdminIcon name="arrow" />
+          </summary>
+          <OwnerGridironScores owner={who.user.id} />
+        </details>
+      )}
+      <footer className="owner-quick-footer">
+        <LogoutControls />
         {staffEnabled && (
           <a
-            className="admin-control"
+            className="pack-control primary"
             href="https://staff.docked.com.au/admin/operations"
           >
-            Full staff dashboard
+            Switch to staff dashboard <AdminIcon name="arrow" />
           </a>
         )}
-        <OwnerViewSwitch />
-        <LogoutControls />
-      </nav>
+      </footer>
     </main>
   );
 }

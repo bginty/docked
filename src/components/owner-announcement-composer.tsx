@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { AdminIcon } from "./admin-icon";
 
 export function OwnerAnnouncementComposer() {
   const [body, setBody] = useState("");
@@ -9,8 +10,8 @@ export function OwnerAnnouncementComposer() {
   const [published, setPublished] = useState<string>();
   const key = useRef<string | undefined>(undefined);
   const submitting = useRef(false);
-  return <section className="owner-company-announcement" aria-labelledby="owner-announcement-heading">
-    <h2 id="owner-announcement-heading">Company announcement</h2>
+  return <details className="owner-company-announcement">
+    <summary className="pack-control primary"><AdminIcon name="message" />Company announcement<AdminIcon name="arrow" /></summary>
     <form onSubmit={async event => {
       event.preventDefault();
       if (submitting.current || !body.trim()) return;
@@ -37,5 +38,5 @@ export function OwnerAnnouncementComposer() {
       {error && <p role="alert">{error}</p>}
       {published && <p role="status">Published. <Link href={"/fantasy/social?channel=announcements&focus=" + published}>View announcement</Link></p>}
     </form>
-  </section>;
+  </details>;
 }

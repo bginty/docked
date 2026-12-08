@@ -442,7 +442,7 @@ test("quick owner dashboard totals registrations, AUD charges and refunds and re
   const {renderToStaticMarkup} = nativeRequire("react-dom/server");
   const render = async()=>renderToStaticMarkup(await page.OwnerQuickDashboard({period:"7",who:{user:{id:owner},sessionId:session,aal:"aal2"}}));
   let html = await render();
-  assert.ok(html.includes("<dt>New registrations</dt><dd>5</dd>"));
+  assert.ok(html.includes("New registrations</dt><dd>5</dd>"));
   assert.ok(html.includes("$26.00")); assert.ok(html.includes("$1.50"));
   days = [{day:"2026-12-07",customers:0,sales:0,refunds:0}];
   assert.ok((await render()).includes("$0.00"));
@@ -472,15 +472,15 @@ test("owner period shows total app opens, including zero, independently of purch
   const render = async(period:string)=>renderToStaticMarkup(await page.OwnerQuickDashboard({
     period,who:{user:{id:owner},sessionId:session,aal:"aal2"},
   }));
-  assert.match(await render("today"), /<dt>App opens<\/dt><dd>12<\/dd>/);
+  assert.match(await render("today"), /App opens<\/dt><dd>12<\/dd>/);
   assert.equal(range[0],range[1]);
   opens=0;
   for (const days of [7,30]) {
-    assert.match(await render(String(days)),/<dt>App opens<\/dt><dd>0<\/dd>/);
+    assert.match(await render(String(days)),/App opens<\/dt><dd>0<\/dd>/);
     assert.equal((Date.parse(range[1])-Date.parse(range[0]))/86_400_000+1,days);
   }
   opens=null;
-  assert.match(await render("today"),/<dt>App opens<\/dt><dd>Unavailable<\/dd>/);
+  assert.match(await render("today"),/App opens<\/dt><dd class="is-unavailable">Unavailable<\/dd>/);
 });
 
 test("native app open endpoint checks mobile client, privacy, sign-in, origin, payload and throttling", async () => {
