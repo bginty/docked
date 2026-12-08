@@ -269,8 +269,8 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
           <summary>Does card rarity affect my score?</summary>
           <p>
             {gridiron
-              ? "Yes. In Gridiron round entries, both All Star and Traditional apply the card’s rarity multiplier to the player’s base points."
-              : `Private ${label} teams earn no points in either format. Under the ${label} event rules shown in Scoring, a player earns base points at 1.0×. For a past competition, check its saved Rules.`}
+              ? "Yes, in both All Star and Traditional. If a player scores 50 points, their Core card earns 50 for your team. Their Legendary card earns 70 (1.4×)."
+              : `Under the current ${label} rules, every rarity scores the same. If a player scores 50 points, you get 50 with their Core card or their Legendary card.`}
           </p>
         </details>
       </section>
