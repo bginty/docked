@@ -7,16 +7,19 @@ import type {
 } from "@/core/market-conversation";
 import { commercialSaleFeePolicy, sellerQuote } from "@/core/credits-policy";
 import { FantasySheet } from "./fantasy-sheet";
+import { priceSuggestionText } from "@/core/market-conversation";
+import { OfferAlertSwitch } from "./offer-alert-switch";
 
 export type MarketChatTarget = { listing: string; name: string; asking: number; suggestPrice?: boolean };
 type Props = {
   member: string;
   target?: MarketChatTarget;
+  initialRoom?: string;
   close: () => void;
   review: (listing: string, offer: string) => void;
 };
-export function MarketConversations({ member, target, close, review }: Props) {
-  const [room, setRoom] = useState<string>(),
+export function MarketConversations({ member, target, initialRoom, close, review }: Props) {
+  const [room, setRoom] = useState<string | undefined>(initialRoom),
     [view, setView] = useState<ConversationView>(),
     [body, setBody] = useState(""),
     [price, setPrice] = useState(""),
@@ -178,6 +181,7 @@ export function MarketConversations({ member, target, close, review }: Props) {
       {!view && !error && <p role="status">Loading conversations…</p>}
       {!room && !target && view && (
         <>
+          <OfferAlertSwitch />
           {!view.rooms.length && (
             <p>
               Your conversations will appear here when someone messages about a
@@ -312,7 +316,7 @@ export function MarketConversations({ member, target, close, review }: Props) {
                     event.preventDefault();
                     if (validSuggestion) void write({
                       kind: "message", listing, ...(room ? { room } : {}),
-                      body: `Would you accept ${proposedPrice.toLocaleString("en-AU")} Docked Credits for this card?`,
+                      suggestedPrice: proposedPrice, body: priceSuggestionText(proposedPrice),
                     }, true);
                   }}>
                     <label>

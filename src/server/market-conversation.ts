@@ -4,6 +4,7 @@ import {
   type BillingEnvironment,
 } from "../core/commercial-billing";
 import {
+  priceSuggestionText,
   type ConversationInput,
   type ConversationView,
   type MarketConversation,
@@ -72,14 +73,15 @@ export async function writeConversation(
     throw new ConversationUnavailable("Unknown action.");
   await tx`select pg_advisory_xact_lock(hashtextextended(${member}, 94213))`;
   const [prior] =
-    await tx`select m.room,m.body,m.price,m.kind,c.listing,m.revision from commercial_billing.market_messages m
+    await tx`select m.room,m.body,m.price,m.kind,m.suggested_price,c.listing,m.revision from commercial_billing.market_messages m
     join commercial_billing.market_conversations c on c.id=m.room where m.author=${member} and m.request_id=${input.request}`;
   if (prior) {
     if (
       prior.kind !== input.kind ||
       (input.room && prior.room !== input.room) ||
       (input.kind === "message" &&
-        (prior.body !== input.body || prior.listing !== input.listing)) ||
+        (prior.body !== input.body || prior.listing !== input.listing ||
+          prior.suggested_price !== (input.suggestedPrice ?? null))) ||
       (input.kind === "price" &&
         (prior.price !== input.price || prior.revision !== input.revision))
     )
@@ -117,6 +119,12 @@ export async function writeConversation(
   if ((input.room && !thread) || (!thread && listing.seller === member))
     throw new ConversationUnavailable("Conversation unavailable.");
   const buyer = thread?.buyer ?? member;
+  const suggestion = input.kind === "message" ? input.suggestedPrice : undefined;
+  if (suggestion !== undefined && (member !== buyer || listing.rarity === "CORE" ||
+      !listing.purchases || suggestion >= Number(listing.price) ||
+      input.kind !== "message" || input.body !== priceSuggestionText(suggestion))) {
+    throw new ConversationUnavailable("Enter a lower whole-credit offer for this listing.");
+  }
   await party(tx, listing.seller === member ? buyer : listing.seller);
   const [allowed] =
     await tx`select commercial_billing.market_member_can_trade(${buyer}) and commercial_billing.market_member_can_trade(${listing.seller})
@@ -156,9 +164,9 @@ export async function writeConversation(
   }
   if (input.kind !== "message")
     await tx`select pg_advisory_xact_lock(hashtextextended(${room}::text,94214))`;
-  await tx`insert into commercial_billing.market_messages(room,author,request_id,kind,body,price,asking,revision)
+  await tx`insert into commercial_billing.market_messages(room,author,request_id,kind,body,price,asking,revision,suggested_price)
     values(${room},${member},${input.request},${input.kind},${input.kind === "message" ? input.body : null},
-      ${input.kind === "price" ? input.price : null},${input.kind === "price" ? listing.price : null},${input.kind === "price" ? listing.revision : null})`;
+      ${input.kind === "price" ? input.price : null},${input.kind === "price" ? listing.price : null},${input.kind === "price" ? listing.revision : null},${suggestion ?? null})`;
   return { room: room as string };
 }
 

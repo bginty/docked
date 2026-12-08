@@ -8,6 +8,7 @@ export const conversationInput = z.discriminatedUnion("kind", [
     room: z.uuid().optional(),
     request: z.uuid(),
     body: messageText.refine((text) => text.length > 0),
+    suggestedPrice: z.number().int().positive().max(1_000_000_000).optional(),
   }),
   z.strictObject({
     kind: z.literal("price"),
@@ -28,6 +29,9 @@ export const conversationInput = z.discriminatedUnion("kind", [
   }),
 ]);
 export type ConversationInput = z.infer<typeof conversationInput>;
+export function priceSuggestionText(amount: number) {
+  return `Would you accept ${amount.toLocaleString("en-AU")} Docked Credits for this card?`;
+}
 export interface MarketConversation {
   id: string;
   listing: string;

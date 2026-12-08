@@ -113,10 +113,19 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
     if (Capacitor.isPluginAvailable("PushNotifications")) {
       void import("@capacitor/push-notifications").then(({PushNotifications}) =>
         listeners.track(PushNotifications.addListener("pushNotificationActionPerformed", action => {
-          if (alive && ["lounge-reply", "lounge-giveaway", "lounge-mention", "lounge-community"].includes(action.notification.data?.kind)) router.push(nativeReplyHref(action.notification.data));
+          if (!alive) return;
+          if (action.notification.data?.kind === "market-offer") {
+            const room = action.notification.data.room;
+            const href = nativeReplyHref(action.notification.data);
+            if (href.startsWith("/fantasy/market?")) {
+              router.push(href);
+              window.dispatchEvent(new CustomEvent("docked-market-offer", { detail: room }));
+            }
+          } else if (["lounge-reply", "lounge-giveaway", "lounge-mention", "lounge-community"].includes(action.notification.data?.kind)) router.push(nativeReplyHref(action.notification.data));
         }))
       ).catch(() => {});
-      const registerDevice = () => { void import("./native-lounge-alerts").then(m => m.refreshNativeLoungeDevice()).catch(() => {}); };
+      const registerDevice = () => { void import("./native-lounge-alerts").then(m =>
+        Promise.allSettled([m.refreshNativeLoungeDevice(), m.refreshNativeLoungeDevice("market-offer")])).catch(() => {}); };
       registerDevice();
       window.addEventListener("docked-app-resume", registerDevice);
       cleanup.push(() => window.removeEventListener("docked-app-resume", registerDevice));

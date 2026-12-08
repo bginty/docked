@@ -72,6 +72,17 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     (async () => {
       const data = event.data?.json();
+      if (data?.kind === "market-offer") {
+        const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+        if (!uuid.test(data.id) || !uuid.test(data.room)) return;
+        const tag = "docked-offer-" + data.id;
+        if (!(await rememberPush(tag))) return;
+        await self.registration.showNotification("New Docked card offer", {
+          body: "Open Marketplace messages to review the offer.", tag, renotify: false,
+          data: { href: "/fantasy/market?offerRoom=" + data.room },
+        });
+        return;
+      }
       if (data?.kind === "lounge") {
         const uuid =
           /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;

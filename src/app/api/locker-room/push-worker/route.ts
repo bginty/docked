@@ -5,6 +5,7 @@ import { safePushEndpoint } from "@/core/web-push";
 import { readNativeEndpoint } from "@/core/lounge-native-push";
 import { sendNativeLoungeAlert } from "@/server/lounge-native-push";
 import { databaseConnectionOptions } from "@/server/database-tls";
+import { dispatchMarketOffers } from "@/server/market-offer-push";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 export async function GET(req: Request) {
@@ -73,8 +74,9 @@ export async function GET(req: Request) {
         await sql`select private.finish_lounge_push(${j.id},${j.lease},${outcome})`;
       }),
     );
+    const offers = process.env.DOCKED_MARKET_CONVERSATIONS === "true" ? await dispatchMarketOffers(sql) : 0;
     return Response.json(
-      { processed: jobs.length },
+      { processed: jobs.length, offers },
       { headers: { "Cache-Control": "no-store" } },
     );
   } finally {

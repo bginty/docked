@@ -27,7 +27,7 @@ test(
     // review migrations require a separately provisioned payout environment.
     const d = process.env.DOCKED_PRIVATE_MARKET_BROWSER === "true"
       ? await multiSportDatabase(undefined, false, undefined, false, false,
-          (file) => file < "20261205035005" || file.endsWith("_sport_daily_core_claims.sql"))
+          (file) => file < "20261205035005" || file.endsWith("_sport_daily_core_claims.sql") || file.endsWith("_market_offer_phone_alerts.sql"))
       : await multiSportDatabase();
     let sql: Sql | undefined;
     try {
@@ -987,8 +987,31 @@ test(
                 body: "Would you swap for my midfielder, or take 800 credits?",
               };
               const room = (await send(buyer, msg)).room!;
+              const endpoint = (u: string) => "native:fcm:isolated-" + u;
+              const device = async (u: string, action: string) => native.begin(async (raw) => {
+                await raw`select set_config('request.jwt.claim.sub',${u},true),set_config('request.jwt.claims',${JSON.stringify({sub:u,session_id:sessions[u]})},true)`;
+                await raw`set local role docked_app`;
+                return (await raw`select private.market_offer_device(${endpoint(u)},'{}',${action}) ok`)[0].ok;
+              });
+              assert.equal(await device(seller,"status"),false);
+              for (const u of [seller,buyer,other]) assert.equal(await device(u,"enable"),true);
               assert.equal((await send(buyer, msg)).room, room);
               assert.equal((await read(seller, room)).messages.length, 1);
+              assert.equal((await native`select * from private.claim_market_offer_push()`).length,0);
+              const suggestion = { ...msg, room, suggestedPrice: 800, request: randomUUID(), body: "Would you accept 800 Docked Credits for this card?" };
+              await assert.rejects(send(seller,suggestion));
+              await send(buyer,suggestion);
+              await send(buyer,suggestion);
+              const [alert,...duplicates] = await native`select * from private.claim_market_offer_push()`;
+              assert.equal(duplicates.length,0);
+              assert.equal(alert.endpoint,endpoint(seller));
+              assert.equal(alert.room,room);
+              assert.equal((await native`select * from private.claim_market_offer_push()`).length,0);
+              await native`select private.finish_market_offer_push(${alert.id},${alert.lease},'sent')`;
+              assert.equal(await device(seller,"disable"),false);
+              await send(buyer,{...suggestion,request:randomUUID()});
+              assert.equal((await native`select * from private.claim_market_offer_push()`).length,0);
+              assert.equal((await native`select count(*)::int n from private.market_offer_deliveries`)[0].n,1);
               await assert.rejects(read(other, room));
               assert.equal(
                 (
@@ -1012,6 +1035,11 @@ test(
               };
               await assert.rejects(send(buyer, propose));
               await send(seller, propose);
+              const [counter,...otherJobs] = await native`select * from private.claim_market_offer_push()`;
+              assert.equal(counter.endpoint,endpoint(buyer));
+              assert.equal(counter.room,room);
+              assert.equal(otherJobs.length,0);
+              await native`select private.finish_market_offer_push(${counter.id},${counter.lease},'sent')`;
               const offer = (await read(buyer, room)).messages.find(
                 (m) => m.active,
               )!.id;

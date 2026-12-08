@@ -45,7 +45,7 @@ export function Marketplace({ member }: { member: string }) {
 }
 function MemberMarketplace({ member }: { member: string }) {
   const { commercialSurface } = useEnvironmentPresentation();
-  const [chat, setChat] = useState<{ target?: MarketChatTarget } | null>(null);
+  const [chat, setChat] = useState<{ target?: MarketChatTarget; initialRoom?: string } | null>(null);
   const [acquisition, setAcquisition] = useState<CompletedAcquisition | null>(
     null,
   );
@@ -77,7 +77,17 @@ function MemberMarketplace({ member }: { member: string }) {
   )
     ? params.get("tab")!
     : "browse";
+  function closeConversation() {
+    setChat(null);
+    const url = new URL(location.href);
+    if (url.searchParams.has("offerRoom")) {
+      url.searchParams.delete("offerRoom");
+      history.replaceState(history.state, "", url);
+      setParams(new URLSearchParams(url.search));
+    }
+  }
   const query = new URLSearchParams(params);
+  query.delete("offerRoom");
   query.set("tab", tab);
   query.set("sport", sport);
   if (
@@ -195,10 +205,23 @@ function MemberMarketplace({ member }: { member: string }) {
     [queryString, member],
   );
   useEffect(() => {
-    const back = () => setParams(new URLSearchParams(location.search));
+    const openOffer = (id: unknown) => {
+      if (typeof id === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id))
+        setChat({ initialRoom: id });
+    };
+    const back = () => {
+      const search = new URLSearchParams(location.search);
+      setParams(search);
+      openOffer(search.get("offerRoom"));
+    };
+    const onOffer = (event: Event) => openOffer((event as CustomEvent).detail);
     back();
     window.addEventListener("popstate", back);
-    return () => window.removeEventListener("popstate", back);
+    window.addEventListener("docked-market-offer", onOffer);
+    return () => {
+      window.removeEventListener("popstate", back);
+      window.removeEventListener("docked-market-offer", onOffer);
+    };
   }, []);
   useEffect(() => {
     void refresh();
@@ -872,13 +895,15 @@ function MemberMarketplace({ member }: { member: string }) {
           )}
         </FantasySheet>
       )}
-      {chat && (
+      {chat && data?.conversationsEnabled && (
         <MarketConversations
+          key={chat.initialRoom ?? "browse"}
           member={member}
+          initialRoom={chat.initialRoom}
           target={chat.target}
-          close={() => setChat(null)}
+          close={closeConversation}
           review={(listing, privateOffer) => {
-            setChat(null);
+            closeConversation();
             close();
             void send({ kind: "review-buy", listing, privateOffer });
           }}

@@ -5,10 +5,11 @@ import { Capacitor } from "@capacitor/core";
 import { LoungeNotificationSwitch } from "./lounge-notification-switch";
 export function WebPushSettings({
   lounge = false,
+  offers = false,
   allowEnable = true,
   ensureCategories,
-}: { lounge?: boolean; allowEnable?: boolean; ensureCategories?: () => Promise<void> } = {}) {
-  const endpoint = lounge ? "/api/locker-room/push" : "/api/notifications/push";
+}: { lounge?: boolean; offers?: boolean; allowEnable?: boolean; ensureCategories?: () => Promise<void> } = {}) {
+  const endpoint = offers ? "/api/locker-room/push?topic=market-offer" : lounge ? "/api/locker-room/push" : "/api/notifications/push";
   const [config, setConfig] = useState<{
       available: boolean;
       publicKey: string | null;
@@ -57,7 +58,7 @@ export function WebPushSettings({
           lounge
             ? c.available
               ? ""
-              : "Lounge push delivery is unavailable on this deployment."
+              : offers ? "Offer alerts are currently unavailable." : "Lounge push delivery is unavailable on this deployment."
             : c.available
               ? "Enable card-sale alerts on this device. Permission is requested only when you choose Enable."
               : "Push delivery is awaiting server configuration. In-app sale notifications are available.",
@@ -98,7 +99,7 @@ export function WebPushSettings({
       active = false;
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [endpoint, lounge]);
+  }, [endpoint, lounge, offers]);
   async function update() {
     if (changing.current) return;
     changing.current = true;
@@ -183,7 +184,7 @@ export function WebPushSettings({
     }
   }
   if (lounge && !androidHandoff) {
-    return <LoungeNotificationSwitch enabled={enabled && allowEnable} busy={checking || busy}
+    return <LoungeNotificationSwitch label={offers ? "Offer alerts on this phone" : undefined} enabled={enabled && allowEnable} busy={checking || busy}
       unavailable={!supported || (!config?.available && !enabled)}
       message={checking ? "" : message} onToggle={() => void update()} />;
   }

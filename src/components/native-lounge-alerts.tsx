@@ -6,11 +6,12 @@ import { boundedFetch } from "@/core/bounded-request";
 import { nativeListenerScope } from "@/core/native-listener-scope";
 import { LoungeNotificationSwitch } from "./lounge-notification-switch";
 
-const api = "/api/locker-room/push";
-const saved = "docked-lounge-device";
+type Topic = "lounge" | "market-offer";
+const apiFor = (topic: Topic) => "/api/locker-room/push" + (topic === "market-offer" ? "?topic=market-offer" : "");
+const savedFor = (topic: Topic) => "docked-" + topic + "-device";
 const provider = () => (Capacitor.getPlatform() === "ios" ? "apns" : "fcm");
-async function device(action: "enable" | "status" | "disable", token: string) {
-  const res = await boundedFetch(api, {
+async function device(action: "enable" | "status" | "disable", token: string, topic: Topic) {
+  const res = await boundedFetch(apiFor(topic), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -56,10 +57,11 @@ function register() {
   });
   return registering;
 }
-export async function enableNativeLoungeAlerts(ensureCategories?: () => Promise<void>) {
+export async function enableNativeLoungeAlerts(ensureCategories?: () => Promise<void>, topic: Topic = "lounge") {
+  const saved = savedFor(topic);
   if (!Capacitor.isPluginAvailable("PushNotifications"))
     throw Error("Update Docked to enable phone alerts.");
-  const response = await boundedFetch(api);
+  const response = await boundedFetch(apiFor(topic));
   if (!response.ok || (await response.json())[provider()] !== true)
     throw Error("Phone alerts are currently unavailable.");
   let { receive } = await PushNotifications.checkPermissions();
@@ -69,35 +71,38 @@ export async function enableNativeLoungeAlerts(ensureCategories?: () => Promise<
     throw Error("Notifications are off on this phone. You can allow Docked notifications in your phone settings.");
   const token = await register();
   await ensureCategories?.();
-  if (!(await device("enable", token)))
+  if (!(await device("enable", token, topic)))
     throw Error("Notifications could not be enabled on this phone.");
   const previous = localStorage.getItem(saved);
   localStorage.setItem(saved, token);
-  if (previous && previous !== token) await device("disable", previous);
+  if (previous && previous !== token) await device("disable", previous, topic);
 }
-export async function refreshNativeLoungeDevice() {
+export async function refreshNativeLoungeDevice(topic: Topic = "lounge") {
+  const saved = savedFor(topic);
   const previous = localStorage.getItem(saved);
   if (
     !previous ||
     !Capacitor.isPluginAvailable("PushNotifications") ||
-    !(await device("status", previous))
+    !(await device("status", previous, topic))
   )
     return;
   if ((await PushNotifications.checkPermissions()).receive !== "granted") {
-    await device("disable", previous);
+    await device("disable", previous, topic);
     localStorage.removeItem(saved);
     return;
   }
   const updated = await register();
-  if (previous === updated || !(await device("enable", updated))) return;
+  if (previous === updated || !(await device("enable", updated, topic))) return;
   localStorage.setItem(saved, updated);
-  await device("disable", previous);
+  await device("disable", previous, topic);
 }
-export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision }: {
+export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision, topic = "lounge" }: {
   hasCategories: boolean;
-  ensureCategories: () => Promise<void>;
+  ensureCategories?: () => Promise<void>;
+  topic?: Topic;
   revision: number;
 }) {
+  const saved = savedFor(topic);
   const [enabled, setEnabled] = useState(false),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(true);
@@ -111,12 +116,12 @@ export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision }
       const checkId = ++sequence.current;
       if (!Capacitor.isPluginAvailable("PushNotifications"))
         throw Error("Update Docked to enable phone alerts.");
-      const res = await boundedFetch(api);
+      const res = await boundedFetch(apiFor(topic));
       if (!res.ok) throw Error("Phone alerts could not be checked.");
       const config = await res.json();
       const cached = localStorage.getItem(saved);
       const permitted = (await PushNotifications.checkPermissions()).receive === "granted";
-      const active = cached && permitted ? await device("status", cached) : false;
+      const active = cached && permitted ? await device("status", cached, topic) : false;
       if (current && checkId === sequence.current) {
         setReady(config[provider()] === true);
         setEnabled(active);
@@ -141,7 +146,7 @@ export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision }
       current = false;
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [revision]);
+  }, [revision, topic, saved]);
   async function toggle() {
     if (changing.current) return;
     changing.current = true;
@@ -150,13 +155,13 @@ export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision }
     try {
       if (enabled && hasCategories) {
         const token = localStorage.getItem(saved);
-        if (!token || (await device("disable", token)))
+        if (!token || (await device("disable", token, topic)))
           throw Error("Please retry disabling alerts.");
         localStorage.removeItem(saved);
         setEnabled(false);
         setMessage("");
       } else {
-        await enableNativeLoungeAlerts(ensureCategories);
+        await enableNativeLoungeAlerts(ensureCategories, topic);
         setEnabled(true);
         setMessage("");
       }
@@ -168,7 +173,7 @@ export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision }
     }
   }
   return (
-    <LoungeNotificationSwitch enabled={enabled && hasCategories} busy={busy} unavailable={!ready && !enabled}
+    <LoungeNotificationSwitch label={topic === "market-offer" ? "Offer alerts on this phone" : undefined} enabled={enabled && hasCategories} busy={busy} unavailable={!ready && !enabled}
       message={message} onToggle={() => void toggle()} />
   );
 }

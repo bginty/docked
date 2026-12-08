@@ -21,13 +21,17 @@ function configured() {
     )
   );
 }
-export async function GET() {
-  if (process.env.DOCKED_LOCKER_ROOM !== "true")
+function offerTopic(request: Request) {
+  return new URL(request.url).searchParams.get("topic") === "market-offer";
+}
+export async function GET(request: Request) {
+  if ((offerTopic(request) ? process.env.DOCKED_MARKET_CONVERSATIONS : process.env.DOCKED_LOCKER_ROOM) !== "true")
     return new Response(null, { status: 404, headers });
   try {
     return await withCommunityActor("community_social", false, async (tx) => {
-      const [a] =
-        await tx`select private.lounge_actor(false) is not null allowed`;
+      const [a] = offerTopic(request)
+        ? await tx`select private.active_member_session() allowed`
+        : await tx`select private.lounge_actor(false) is not null allowed`;
       if (!a.allowed) return new Response(null, { status: 403, headers });
       return Response.json(
         {
@@ -46,7 +50,8 @@ export async function GET() {
   }
 }
 export async function POST(request: Request) {
-  if (process.env.DOCKED_LOCKER_ROOM !== "true" || !sameOrigin(request))
+  const offers = offerTopic(request);
+  if ((offers ? process.env.DOCKED_MARKET_CONVERSATIONS : process.env.DOCKED_LOCKER_ROOM) !== "true" || !sameOrigin(request))
     return new Response(null, { status: 403, headers });
   try {
     const q = z
@@ -67,7 +72,9 @@ export async function POST(request: Request) {
       "community_social",
       false,
       async (tx) => {
-        const [r] = native
+        const [r] = offers
+          ? await tx`select private.market_offer_device(${native ? nativeEndpoint(subscription) : subscription.endpoint},${tx.json(native ? {} : subscription.keys)},${q.action}) enabled`
+          : native
           ? await tx`select private.lounge_native_reply_device(${nativeEndpoint(subscription)},${q.action}) enabled`
           : await tx`select private.lounge_device(${subscription.endpoint},${tx.json(subscription.keys)},${q.action}) enabled`;
         return Response.json({ enabled: r.enabled }, { headers });

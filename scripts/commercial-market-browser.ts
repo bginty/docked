@@ -11,6 +11,7 @@ import { sellerQuote, commercialSaleFeePolicy } from "../src/core/credits-policy
 import type { Sql } from "postgres";
 import { readConversations, writeConversation } from "../src/server/market-conversation";
 import { conversationInput } from "../src/core/market-conversation";
+import { loungePushCopy, nativeReplyHref } from "../src/core/lounge-native-push";
 /** Only disposable native PostgreSQL and loopback HTTP. No hosted auth bypass. */
 export async function commercialMarketBrowser(
   ledger: CommercialMarketLedger,
@@ -54,6 +55,8 @@ export async function commercialMarketBrowser(
       const member = req.headers["x-isolated-member"];
       assert(member === seller || member === buyer);
       if (u.pathname === "/local-identity") return json({ member });
+      if (privateOnly && u.pathname === "/api/locker-room/push" && u.searchParams.get("topic") === "market-offer")
+        return json({ available: false, publicKey: null });
       if (u.pathname === "/api/sports-beta")
         return json({ allowed: ["afl", "nrl"] });
       if (u.pathname === "/api/fantasy/collection") {
@@ -227,6 +230,29 @@ export async function commercialMarketBrowser(
       await expect(
         sellerPage.getByText("Would you accept 800 Docked Credits for this card?", { exact: true }),
       ).toBeVisible();
+      const [thread] = await ledger.sql`select id from commercial_billing.market_conversations where listing=${listing} and buyer=${buyer}`;
+      const [offerMessage] = await ledger.sql`select id from commercial_billing.market_messages where room=${thread.id} and suggested_price=800`;
+      const wire = {kind:"market-offer",id:offerMessage.id as string,room:thread.id as string};
+      const notice = await sellerPage.evaluate(async ({ source, payload }) => {
+        const notices: {title: string; data: {href: string}}[] = [];
+        const handlers = new Map<string, (event: unknown) => void>();
+        const worker = {
+          addEventListener: (key: string, fn: (event: unknown) => void) => handlers.set(key, fn),
+          registration: {showNotification: (title: string, options: {data:{href:string}}) => notices.push({title,data:options.data})},
+        };
+        new Function("self", source)(worker);
+        const push = () => new Promise<void>((resolve,reject) => handlers.get("push")!({
+          data: {json: () => payload}, waitUntil: (promise: Promise<void>) => promise.then(resolve,reject),
+        }));
+        await push();
+        await push();
+        return notices;
+      }, {source:readFileSync("public/sw.js","utf8"),payload:wire});
+      assert.equal(notice.length,1);
+      assert.equal(notice[0].title,loungePushCopy(wire.kind).title);
+      assert.equal(notice[0].data.href,nativeReplyHref(wire));
+      await sellerPage.goto(origin + notice[0].data.href);
+      await expect(sellerPage.getByText("Would you accept 800 Docked Credits for this card?", { exact: true })).toBeVisible();
       await sellerPage
         .getByText("Offer this buyer a private price", { exact: true })
         .click();
