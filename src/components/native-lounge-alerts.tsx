@@ -119,10 +119,14 @@ export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision, 
       const res = await boundedFetch(apiFor(topic));
       if (!res.ok) throw Error("Phone alerts could not be checked.");
       const config = await res.json();
-      const cached = localStorage.getItem(saved);
       const permitted = (await PushNotifications.checkPermissions()).receive === "granted";
-      const active = cached && permitted ? await device("status", cached, topic) : false;
+      const cached = localStorage.getItem(saved);
+      // A chat opt-in can already exist for this phone. Reading its status
+      // must never enable alerts or prompt for notification permission.
+      const token = cached ?? (topic === "market-chat" && permitted ? await register() : null);
+      const active = !!(token && permitted && await device("status", token, topic));
       if (current && checkId === sequence.current) {
+        if (active && token && !cached) localStorage.setItem(saved, token);
         setReady(config[provider()] === true);
         setEnabled(active);
         setMessage(
