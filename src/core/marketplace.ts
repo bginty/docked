@@ -495,6 +495,7 @@ export type SwapChoice = {
 export type MemberSwap = {
   id: string;
   incoming: boolean;
+  counter?: boolean;
   given: SwapChoice;
   received: SwapChoice;
   status: string;

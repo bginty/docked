@@ -620,11 +620,61 @@
     max-width: 200px;
   }
 }
-.market-thread-link { display:grid; width:100%; text-align:left; gap:.25rem; margin-block:.4rem; }
+.marketplace button.market-thread-link {
+  display:grid; grid-template-columns:2rem minmax(0,1fr) auto; align-items:center;
+  gap:.65rem; width:100%; margin-block:.4rem; padding:.6rem .7rem;
+  text-align:left; white-space:normal; border:1px solid #324b65;
+  border-radius:12px; background:#112338; color:#f0f6ff;
+}
+.deal-avatar {
+  display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%;
+  background:linear-gradient(145deg,#317bcc,#26385e); border:1px solid #6388b7;
+  color:#fff; font-size:.74rem; font-weight:700;
+}
+.deal-thread-copy { min-width:0; display:grid; gap:.12rem; }
+.deal-thread-copy > * { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.deal-thread-copy strong { color:#f0f6ff; font-size:.94rem; }
+.deal-chevron { font-size:1.25rem; color:#aad9ff; }
+.deal-alerts { margin-top:.65rem; }
+.marketplace .deal-alerts > summary, .deal-swap > details > summary { cursor:pointer; color:#add8fa; font-size:.85rem; }
 .market-thread-link span,.market-chat-note small { color:var(--muted,#b9cadd); font-size:.8rem; }
+.market-thread-link small { color:var(--muted,#b9cadd); font-weight:normal; overflow-wrap:anywhere; }
+.market-deal-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:.5rem; }
+.marketplace [aria-label="Deals inbox"] { margin-top:.75rem; }
+.marketplace .deal-inbox-chats { margin-bottom:1.2rem; }
+.marketplace [aria-label="Deals inbox"] h2 { font-size:1.06rem; margin:.5rem 0; }
+.marketplace .deal-swap { margin-block:.45rem; overflow-wrap:anywhere; }
+.marketplace .deal-swap p { margin-block:.4rem; }
+.marketplace .deal-swap .swap-review-pair { grid-template-columns:repeat(2,minmax(0,7rem)); gap:1rem; }
+@media(min-width:850px) {
+  .marketplace .deal-directory:has(.deal-inbox-chats) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:1.5rem; align-items:start; }
+}
+.marketplace [aria-label="Deals inbox"] h3 { margin-block:.5rem; }
 .market-conversation-log { display:grid; gap:.55rem; max-height:45dvh; overflow:auto; }
 .market-chat-note { justify-self:start; min-width:0; max-width:88%; padding:.65rem .85rem; border-radius:12px; background:#152940; overflow-wrap:anywhere; }
 .market-chat-note[data-mine=true] { justify-self:end; background:#153d62; }
 .market-chat-note p { margin:.2rem 0; white-space:pre-wrap; }
 .market-chat-note strong,.market-chat-note small { display:block; }
 .market-chat-note summary { font-size:.8rem; cursor:pointer; }
+.deal-chat-sheet .sheet-inner > header h2 { overflow-wrap:anywhere; }
+.deal-chat-sheet .deal-chat-member { margin:.25rem 0 .45rem; font-size:.85rem; color:#b9cadd; }
+.deal-chat-sheet .market-conversation-log { padding:.5rem 0; gap:.4rem; overscroll-behavior:contain; }
+.deal-chat-sheet .market-chat-note { max-width:min(88%,34rem); padding:.42rem .65rem; border:1px solid #36506b; border-radius:12px 12px 12px 4px; }
+.deal-chat-sheet .market-chat-note[data-mine=true] { border-color:#315f88; border-radius:12px 12px 4px 12px; }
+.deal-chat-sheet .market-chat-note p { margin:.15rem 0; }
+.deal-chat-sheet .market-chat-note small { color:#c1d5e9; }
+.deal-chat-sheet .sheet-inner > a.button { margin-inline-end:.35rem; }
+.deal-message-options { text-align:right; }
+.deal-message-options > summary { display:inline-flex; align-items:center; justify-content:center; min-width:32px; min-height:26px; color:#b9cadd; }
+.deal-chat-sheet .deal-composer {
+  display:flex; align-items:center; gap:.4rem; margin:.65rem 0; padding:.3rem;
+  border:1px solid #395877; border-radius:1.6rem; background:#102238;
+}
+.deal-composer textarea {
+  display:block; flex:1; box-sizing:border-box; min-width:0; min-height:44px; height:auto; max-height:6rem; field-sizing:content; resize:none; margin:0;
+  padding:.6rem .8rem; border:1px solid #405e7c; border-radius:1.25rem;
+  background:#152f50; color:#f1f7ff; font:inherit; font-size:1rem;
+}
+.deal-chat-sheet .deal-composer textarea::placeholder { color:#b8cce0; opacity:1; }
+.deal-chat-sheet .deal-composer button { display:grid; place-items:center; width:44px; height:44px; flex:none; padding:0; margin:0; border-radius:50%; }
+.deal-composer button svg { width:1.2rem; height:1.2rem; }

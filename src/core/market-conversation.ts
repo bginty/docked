@@ -2,6 +2,7 @@ import { z } from "zod";
 import { messageText } from "./locker-room";
 
 export const conversationInput = z.discriminatedUnion("kind", [
+  z.strictObject({kind: z.literal("swap-chat"), offer: z.uuid()}),
   z.strictObject({
     kind: z.literal("message"),
     listing: z.uuid(),
@@ -44,6 +45,10 @@ export interface MarketConversation {
   revision: number;
   open: boolean;
   updated: string;
+  lastKind: MarketMessage["kind"] | null;
+  lastMine: boolean | null;
+  lastPrice: number | null;
+  preview: string | null;
 }
 export interface MarketMessage {
   id: string;
@@ -51,6 +56,7 @@ export interface MarketMessage {
   kind: "message" | "price" | "withdraw";
   body: string | null;
   price: number | null;
+  suggestedPrice: number | null;
   active: boolean;
   sent: string;
 }

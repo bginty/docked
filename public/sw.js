@@ -78,7 +78,7 @@ self.addEventListener("push", (event) => {
         const tag = "docked-offer-" + data.id;
         if (!(await rememberPush(tag))) return;
         await self.registration.showNotification("New Docked card offer", {
-          body: "Open Marketplace messages to review the offer.", tag, renotify: false,
+          body: "Open Deals to review the offer.", tag, renotify: false,
           data: { href: "/fantasy/market?offerRoom=" + data.room },
         });
         return;

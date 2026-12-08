@@ -9,16 +9,19 @@ import { commercialSaleFeePolicy, sellerQuote } from "@/core/credits-policy";
 import { FantasySheet } from "./fantasy-sheet";
 import { priceSuggestionText } from "@/core/market-conversation";
 import { OfferAlertSwitch } from "./offer-alert-switch";
+import { AppIcon } from "./app-icon";
 
 export type MarketChatTarget = { listing: string; name: string; asking: number; suggestPrice?: boolean };
 type Props = {
   member: string;
   target?: MarketChatTarget;
   initialRoom?: string;
+  openFromInbox?: (room: string) => void;
+  paused?: boolean;
   close: () => void;
   review: (listing: string, offer: string) => void;
 };
-export function MarketConversations({ member, target, initialRoom, close, review }: Props) {
+export function MarketConversations({ member, target, initialRoom, close, review, openFromInbox, paused = false }: Props) {
   const [room, setRoom] = useState<string | undefined>(initialRoom),
     [view, setView] = useState<ConversationView>(),
     [body, setBody] = useState(""),
@@ -32,6 +35,8 @@ export function MarketConversations({ member, target, initialRoom, close, review
   const lock = useRef(false),
     pending = useRef<{ key: string; request: string } | null>(null);
   const generation = useRef(0);
+  const priceForm = useRef<HTMLDetailsElement>(null);
+  const priceInput = useRef<HTMLInputElement>(null);
   const fetchResult = useCallback(
     async (path: string, payload?: Record<string, unknown>) => {
       const resp = await boundedFetch(
@@ -80,6 +85,7 @@ export function MarketConversations({ member, target, initialRoom, close, review
     }
   }, [room, before, target, fetchResult]);
   useEffect(() => {
+    if (paused) return;
     void refresh();
     const tick = () => {
       if (!document.hidden && !lock.current) void refresh();
@@ -91,7 +97,7 @@ export function MarketConversations({ member, target, initialRoom, close, review
       clearInterval(timer);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [refresh]);
+  }, [refresh, paused]);
   const conversation = room
     ? view?.rooms.find((c) => c.id === room)
     : undefined;
@@ -137,7 +143,7 @@ export function MarketConversations({ member, target, initialRoom, close, review
       if (sentPriceSuggestion) {
         setSuggestion("");
         setShowSuggestion(false);
-        setNotice("Offer sent to the seller. If they confirm a private price, you can review and accept it here.");
+        setNotice("Offer sent. Awaiting seller reply.");
       }
     } catch (e) {
       setError(
@@ -159,12 +165,8 @@ export function MarketConversations({ member, target, initialRoom, close, review
       offerPrice < conversation.asking
         ? sellerQuote(offerPrice, commercialSaleFeePolicy)
         : null;
-  return (
-    <FantasySheet
-      title={conversation?.name ?? target?.name ?? "Marketplace messages"}
-      onClose={close}
-      className="market-purchase-sheet"
-    >
+  const content = (
+    <>
       {error && (
         <p role="alert">
           {error}{" "}
@@ -181,36 +183,38 @@ export function MarketConversations({ member, target, initialRoom, close, review
       {!view && !error && <p role="status">Loading conversations…</p>}
       {!room && !target && view && (
         <>
-          <OfferAlertSwitch />
           {!view.rooms.length && (
-            <p>
-              Your conversations will appear here when someone messages about a
-              listing.
-            </p>
+            <p>No trade chats yet.</p>
           )}
           {view.rooms.map((c: MarketConversation) => (
             <button
               key={c.id}
               className="button market-thread-link"
-              onClick={() => changeRoom(c.id)}
+              onClick={() => openFromInbox ? openFromInbox(c.id) : changeRoom(c.id)}
             >
-              {c.name} · #{c.serial}{" "}
-              <span>
-                {c.otherName} · {c.open ? "Open listing" : "Closed listing"}
-              </span>
+              <b className="deal-avatar" aria-hidden="true">{c.otherName.replace(/^@/, "").slice(0,2).toUpperCase()}</b>
+              <span className="deal-thread-copy"><strong>{c.name} · #{c.serial}</strong>
+              <span className="deal-thread-member">{c.otherName}{!c.open && " · Closed"}</span>
+              {c.lastKind && <small className="deal-thread-preview">
+                {c.lastKind === "withdraw" ? "Private price withdrawn"
+                  : c.lastPrice != null ? `${c.lastKind === "price" ? "Seller’s private price" : c.lastMine ? "You offered" : "Offered"} · ${c.lastPrice.toLocaleString("en-AU")} credits`
+                  : `${c.lastMine ? "You: " : ""}${c.preview ?? "Message"}`}
+              </small>}</span>
+              <span className="deal-chevron" aria-hidden="true">›</span>
             </button>
           ))}
           {view.more && (
             <p>Showing your 100 most recently active conversations.</p>
           )}
+          <details className="deal-alerts"><summary>Offer notifications</summary><OfferAlertSwitch /></details>
         </>
       )}
       {(conversation || (target && !room && view)) && (
         <>
-          <p>
+          <p className="deal-chat-member">
             {conversation
-              ? `Copy #${conversation.serial} · ${conversation.otherName}`
-              : "Private message to the seller"}
+              ? `${conversation.otherName} · Copy #${conversation.serial}`
+              : "Private chat with seller"}
           </p>
           {conversation && (
             <div className="market-conversation-log">
@@ -235,10 +239,27 @@ export function MarketConversations({ member, target, initialRoom, close, review
                 >
                   <small>
                     {m.mine ? "You" : conversation.otherName} ·{" "}
-                    {new Date(m.sent).toLocaleString("en-AU")}
+                    <time dateTime={m.sent} title={new Date(m.sent).toLocaleString("en-AU")}>
+                      {new Date(m.sent).toLocaleString("en-AU", { ...(new Date(m.sent).toDateString() === new Date().toDateString() ? {} : { day:"numeric", month:"short" }), hour:"numeric", minute:"2-digit" })}
+                    </time>
                   </small>
                   {m.kind === "message" ? (
-                    <p>{m.body}</p>
+                    <>
+                      <p>{m.body}</p>
+                      {!before && !m.mine && conversation.open && conversation.selling && m.suggestedPrice != null &&
+                        m.suggestedPrice < asking && m.id === view?.messages.at(-1)?.id && (
+                        <div className="market-deal-actions">
+                          <button type="button" className="button" disabled={busy} onClick={() => {
+                            setPrice(String(m.suggestedPrice));
+                            if (priceForm.current) priceForm.current.open = true;
+                            priceInput.current?.focus();
+                          }}>Review or counter offer</button>
+                          <button type="button" className="button" disabled={busy} onClick={() =>
+                            void write({ kind: "message", room, listing, body: `I decline the ${m.suggestedPrice!.toLocaleString("en-AU")}-credit offer.` })
+                          }>Decline proposed price</button>
+                        </div>
+                      )}
+                    </>
                   ) : m.kind === "withdraw" ? (
                     <p>Private price withdrawn.</p>
                   ) : (
@@ -266,8 +287,8 @@ export function MarketConversations({ member, target, initialRoom, close, review
                     </>
                   )}
                   {!m.mine && (
-                    <details>
-                      <summary>Report or block</summary>
+                    <details className="deal-message-options">
+                      <summary aria-label="Report or block" title="Message options">•••</summary>
                       <button
                         className="button"
                         disabled={busy}
@@ -307,7 +328,7 @@ export function MarketConversations({ member, target, initialRoom, close, review
                   className="button"
                   href={`/fantasy/market?sport=${conversation.sport}&listing=${conversation.listing}`}
                 >
-                  View card and trade options
+                  View card
                 </a>
               )}
               {!conversation?.selling && asking > 1 && (
@@ -324,14 +345,14 @@ export function MarketConversations({ member, target, initialRoom, close, review
                       <input type="number" inputMode="numeric" min={1} max={asking - 1} step={1}
                         value={suggestion} onChange={(event) => setSuggestion(event.target.value)} />
                     </label>
-                    <p>Asking price {asking.toLocaleString("en-AU")} credits. Only the seller sees your offer. You pay after you both confirm.</p>
+                    <p>Asking {asking.toLocaleString("en-AU")} credits. You pay when you confirm a purchase.</p>
                     <button className="button primary" disabled={busy || !validSuggestion}>Send price offer</button>
                   </form>
                 ) : (
                   <button className="button" onClick={() => setShowSuggestion(true)}>Suggest a lower price</button>
                 )
               )}
-              <form
+              <form className="deal-composer"
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (body.trim())
@@ -343,25 +364,22 @@ export function MarketConversations({ member, target, initialRoom, close, review
                     });
                 }}
               >
-                <label>
-                  Message
-                  <textarea
+                  <textarea aria-label="Message" rows={1}
                     value={body}
                     onChange={(e) => setBody(e.target.value)}
                     maxLength={500}
-                    placeholder="Ask about a price or suggest a player"
+                    placeholder="Message…"
                   />
-                </label>
                 <button
-                  className="button primary"
+                  className="button primary" aria-label="Send message"
                   disabled={busy || !body.trim()}
                 >
-                  Send message
+                  <AppIcon name="arrow" />
                 </button>
               </form>
               {conversation?.selling && conversation.asking > 0 && (
-                <details>
-                  <summary>Offer this buyer a private price</summary>
+                <details ref={priceForm}>
+                  <summary>Offer a private price</summary>
                   <p>
                     Public asking price: {conversation.asking.toLocaleString()}{" "}
                     credits
@@ -373,6 +391,7 @@ export function MarketConversations({ member, target, initialRoom, close, review
                       inputMode="numeric"
                       min={1}
                       max={conversation.asking - 1}
+                      ref={priceInput}
                       value={price}
                       onChange={(e) => setPrice(e.target.value)}
                     />
@@ -384,8 +403,7 @@ export function MarketConversations({ member, target, initialRoom, close, review
                     </p>
                   )}
                   <p>
-                    Valid for 24 hours while this listing is available. The
-                    buyer must confirm the purchase.
+                    Expires in 24 hours or when the listing changes. The buyer confirms before paying.
                   </p>
                   <button
                     className="button primary"
@@ -408,6 +426,8 @@ export function MarketConversations({ member, target, initialRoom, close, review
           {conversation && !conversation.open && <p>This listing is closed.</p>}
         </>
       )}
-    </FantasySheet>
+    </>
   );
+  if (openFromInbox) return <section className="deal-inbox-chats" aria-label="Price offers and trade chat"><h2>Trade chats</h2>{content}</section>;
+  return <FantasySheet title={conversation?.name ?? target?.name ?? "Trade chat"} onClose={close} className="market-purchase-sheet deal-chat-sheet">{content}</FantasySheet>;
 }

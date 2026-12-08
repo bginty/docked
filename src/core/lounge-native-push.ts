@@ -23,7 +23,7 @@ const replyTarget = z.object({
 export type ReplyTarget = z.infer<typeof replyTarget>;
 export function loungePushCopy(category: string) {
   switch (category) {
-    case "market-offer": return { title: "New Docked card offer", body: "Open Marketplace messages to review the offer.", kind: "market-offer" };
+    case "market-offer": return { title: "New Docked card offer", body: "Open Deals to review the offer.", kind: "market-offer" };
     case "giveaway": return { title: "Docked giveaways & offers", body: "Open the Main Lounge to see the latest offer.", kind: "lounge-giveaway" };
     case "community": return { title: "Docked company announcement", body: "Read the update in Company announcements.", kind: "lounge-community" };
     case "mention": return { title: "Docked Locker Room", body: "You were mentioned in the Lounge.", kind: "lounge-mention" };

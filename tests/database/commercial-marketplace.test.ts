@@ -27,7 +27,7 @@ test(
     // review migrations require a separately provisioned payout environment.
     const d = process.env.DOCKED_PRIVATE_MARKET_BROWSER === "true"
       ? await multiSportDatabase(undefined, false, undefined, false, false,
-          (file) => file < "20261205035005" || file.endsWith("_sport_daily_core_claims.sql") || file.endsWith("_market_offer_phone_alerts.sql"))
+          (file) => file < "20261205035005" || file.endsWith("_sport_daily_core_claims.sql") || file.endsWith("_market_offer_phone_alerts.sql") || file.endsWith("_swap_participant_chat.sql"))
       : await multiSportDatabase();
     let sql: Sql | undefined;
     try {
@@ -440,6 +440,23 @@ test(
         fee: 50,
       };
       const first = await command(buyer, proposal);
+      const swapRoom = (user: string, offer: string) => ledger.sql.begin(async (raw) => {
+        const tx = raw as unknown as Sql;
+        await access(user).actor(tx);
+        return (await writeConversation(tx, user, "acceptance", {kind:"swap-chat", offer}, access(user).party)).room;
+      });
+      let originalRoom: string | undefined;
+      if (process.env.DOCKED_MARKET_CONVERSATIONS === "true") {
+        originalRoom = await swapRoom(d.user, first.offer);
+        assert.ok(originalRoom);
+        assert.equal(await swapRoom(buyer, first.offer), originalRoom);
+        await assert.rejects(swapRoom(outsider, first.offer), /unavailable/i);
+        await assert.rejects(ledger.sql.begin(async (raw) => {
+          const tx = raw as unknown as Sql;
+          await access(outsider).actor(tx);
+          await readConversations(tx, outsider, {terms:version,privacy:version}, originalRoom);
+        }), /unavailable/i);
+      }
       await assert.rejects(command(buyer, { kind: "accept-swap", offer: first.offer, fee: 50 }), /only the recipient/i);
       await assert.rejects(command(outsider, { kind: "accept-swap", offer: first.offer, fee: 50 }));
       await assert.rejects(
@@ -463,6 +480,11 @@ test(
         fee: 50,
       });
       await assert.rejects(command(d.user, { kind: "accept-swap", offer: counter.offer, fee: 50 }), /only the recipient/i);
+      if (originalRoom) {
+        assert.equal(await swapRoom(d.user, counter.offer), originalRoom);
+        assert.equal(await swapRoom(buyer, counter.offer), originalRoom);
+        await assert.rejects(swapRoom(outsider, counter.offer), /unavailable/i);
+      }
       await assert.rejects(
         command(d.user, { kind: "accept-swap", offer: seed.offer, fee: 50 }),
         /no longer open/,

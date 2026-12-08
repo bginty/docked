@@ -97,7 +97,7 @@ export class CommercialMarketView {
             : [];
         const swaps =
           q.tab === "swaps" && hasSwaps
-            ? await sql`select s.id,s.taker=${this.member} incoming,s.fee,s.expires,
+            ? await sql`select s.id,s.taker=${this.member} incoming,s.parent is not null as counter,s.fee,s.expires,
           case when s.state='OPEN' and s.expires<=clock_timestamp() then 'EXPIRED' else s.state end status,
           jsonb_build_object('id',a.id,'sport',da.sport,'snapshot',da.snapshot,'rarity',da.rarity,'lifetime_cap',da.lifetime_cap,'serial',a.serial) a,
           jsonb_build_object('id',b.id,'sport',db.sport,'snapshot',db.snapshot,'rarity',db.rarity,'lifetime_cap',db.lifetime_cap,'serial',b.serial) b
@@ -273,6 +273,7 @@ export class CommercialMarketView {
           swaps: swaps.map((s) => ({
             id: s.id,
             incoming: s.incoming,
+            counter: s.counter,
             status: s.status,
             fee: s.fee,
             expires: new Date(s.expires).toISOString(),

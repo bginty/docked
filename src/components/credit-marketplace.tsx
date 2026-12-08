@@ -36,7 +36,7 @@ const tabs = [
   ["browse", "Browse"],
   ["listings", "My Listings"],
   ["activity", "Activity"],
-  ["swaps", "Trade inbox"],
+  ["swaps", "Deals"],
 ] as const;
 export function Marketplace({ member }: { member: string }) {
   // An account change must clear every private result and nested view before
@@ -46,6 +46,9 @@ export function Marketplace({ member }: { member: string }) {
 function MemberMarketplace({ member }: { member: string }) {
   const { commercialSurface } = useEnvironmentPresentation();
   const [chat, setChat] = useState<{ target?: MarketChatTarget; initialRoom?: string } | null>(null);
+  const [openingSwapChat, setOpeningSwapChat] = useState<string | null>(null);
+  const [swapChatError, setSwapChatError] = useState("");
+  const swapChatRequest = useRef(0);
   const [acquisition, setAcquisition] = useState<CompletedAcquisition | null>(
     null,
   );
@@ -205,16 +208,29 @@ function MemberMarketplace({ member }: { member: string }) {
     [queryString, member],
   );
   useEffect(() => {
-    const openOffer = (id: unknown) => {
-      if (typeof id === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id))
-        setChat({ initialRoom: id });
-    };
     const back = () => {
-      const search = new URLSearchParams(location.search);
-      setParams(search);
-      openOffer(search.get("offerRoom"));
+      const url = new URL(location.href);
+      const id = url.searchParams.get("offerRoom");
+      if (id && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
+        url.searchParams.set("tab", "swaps");
+        url.searchParams.delete("listing");
+        if (url.href !== location.href) history.replaceState(history.state, "", url);
+        setChat({ initialRoom: id });
+      } else {
+        // Opening chat from a listing releases the listing sheet's history entry.
+        // That popstate must keep the new composer open.
+        setChat(current => current?.initialRoom ? null : current);
+      }
+      setParams(url.searchParams);
     };
-    const onOffer = (event: Event) => openOffer((event as CustomEvent).detail);
+    const onOffer = (event: Event) => {
+      const id = (event as CustomEvent).detail;
+      if (typeof id !== "string" || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return;
+      const url = new URL(location.href);
+      url.searchParams.set("offerRoom", id);
+      history.replaceState(history.state, "", url);
+      back();
+    };
     back();
     window.addEventListener("popstate", back);
     window.addEventListener("docked-market-offer", onOffer);
@@ -271,20 +287,49 @@ function MemberMarketplace({ member }: { member: string }) {
     setReview(null);
     if (params.has("listing")) navigate({ listing: "" });
   };
+  function reviewPrivate(listing: string, privateOffer: string) {
+    closeConversation();
+    close();
+    void send({ kind: "review-buy", listing, privateOffer });
+  }
+  function openDealRoom(id: string) {
+    navigate({ tab: "swaps", offerRoom: id, listing: "" });
+    setChat({ initialRoom: id });
+  }
+  async function openSwapChat(offer: string) {
+    const request = ++swapChatRequest.current;
+    setOpeningSwapChat(offer);
+    setSwapChatError("");
+    try {
+      const response = await boundedFetch("/api/marketplace/conversations", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({kind:"swap-chat", offer}),
+      });
+      const reply = await response.json();
+      if (!response.ok || reply.member !== member || typeof reply.result?.room !== "string")
+        throw Error(reply.error || "Conversation unavailable.");
+      if (request === swapChatRequest.current && new URLSearchParams(location.search).get("tab") === "swaps")
+        openDealRoom(reply.result.room);
+    } catch (e) {
+      if (request === swapChatRequest.current) setSwapChatError(e instanceof Error ? e.message : "Could not open trade chat.");
+    } finally {
+      if (request === swapChatRequest.current) setOpeningSwapChat(null);
+    }
+  }
   return (
     <main className="marketplace fixed-market" data-market-ready={!!data}>
       <header className="market-heading">
-        <h1>Marketplace</h1>
-        <p>
+        <h1>{tab === "swaps" ? "Deals" : "Marketplace"}</h1>
+        {tab !== "swaps" && <p>
           {commercialSurface
             ? data?.offersEnabled
               ? "Buy, sell and swap cards using Docked Credits."
               : "Buy and sell cards using Docked Credits."
             : "Docked Credits · Test credits have no cash value."}
-        </p>
+        </p>}
       </header>
-      {data?.seasonalSwaps && <p role="status">{data.freePeriodEnd ? `Free trade through ${data.freePeriodEnd} (Sydney). Eligible members can trade without a prior purchase.` : "Card swaps are closed until the next trade period."}</p>}
-      {commercialSurface && <p>Core cards can only be swapped during open trade periods.</p>}
+      {data?.seasonalSwaps && (tab !== "swaps" || !data.freePeriodEnd) && <p role="status">{data.freePeriodEnd ? `Free trade through ${data.freePeriodEnd} (Sydney). Eligible members can trade without a prior purchase.` : "Card swaps are closed until the next trade period."}</p>}
+      {commercialSurface && tab !== "swaps" && <p>Core cards can only be swapped during open trade periods.</p>}
       {data?.purchaseRequired && <p role="status">To sell or trade cards, first buy Docked Credits in the app. Both members need a verified purchase.</p>}
       <nav
         className="period-tabs market-tabs"
@@ -294,7 +339,7 @@ function MemberMarketplace({ member }: { member: string }) {
           .filter(
             ([id]) =>
               id !== "swaps" ||
-              (commercialSurface &&
+              data?.conversationsEnabled || (commercialSurface &&
                 (data?.swapInboxAvailable ||
                   data?.offersEnabled ||
                   tab === "swaps" ||
@@ -322,21 +367,16 @@ function MemberMarketplace({ member }: { member: string }) {
             </button>
           ))}
       </nav>
-      {data?.conversationsEnabled && (
-        <button className="button" onClick={() => setChat({})}>
-          Marketplace messages
-        </button>
-      )}
       {!selected && commandError && !pending && (
         <p role="alert">{commandError}</p>
       )}
-      {data?.marketUpdate && (
+      {data?.marketUpdate && tab !== "swaps" && (
         <p role="status" className="market-private-update">
           {data.marketUpdate.kind === "sale"
             ? "Your sale or purchase receipt is available in Activity."
             : data.marketUpdate.kind === "swap"
-              ? "Your completed exchange is available in the Trade inbox."
-              : "You have an offer update in the Trade inbox."}{" "}
+              ? "Your completed exchange is in Deals."
+              : "You have an offer update in Deals."}{" "}
           <time dateTime={data.marketUpdate.at}>
             {new Date(data.marketUpdate.at).toLocaleString("en-AU")}
           </time>
@@ -493,27 +533,39 @@ function MemberMarketplace({ member }: { member: string }) {
         </p>
       )}
       {tab === "swaps" && data && (
-        <section aria-label="Trade inbox">
-          <h2>Trade inbox</h2>
-          {data.swaps?.length === 0 && <p>No incoming or outgoing offers.</p>}
+        <section className="deal-directory" aria-label="Deals inbox">
+          {data.conversationsEnabled && (
+            <MarketConversations member={member} close={closeConversation} review={reviewPrivate} paused={!!chat}
+              openFromInbox={openDealRoom} />
+          )}
+          <div className="deal-inbox-swaps">
+          {data.swapInboxAvailable && <h2>Card swaps</h2>}
+          {swapChatError && <p role="alert">{swapChatError}</p>}
+          {data.swaps?.length === 0 && <p>No incoming or outgoing card swaps.</p>}
           {data.swaps?.map((s) => (
-            <article key={s.id} className="market-tile">
+            <article key={s.id} className="market-tile deal-swap">
               <h3>
                 {s.incoming ? "Incoming" : "Outgoing"} · {s.status}
               </h3>
+              {s.counter && <p>Counteroffer</p>}
               {s.status === "OPEN" ? <div className="swap-review-pair">
                 <div><strong>You give</strong><SwapCardFace card={s.given} /></div>
                 <div><strong>You receive</strong><SwapCardFace card={s.received} /></div>
               </div> : <p>
-                You give {s.given.name} #{s.given.serial}. You receive{" "}
-                {s.received.name} #{s.received.serial}.
+                {s.given.name} #{s.given.serial} <span aria-label="for">⇄</span>{" "}
+                {s.received.name} #{s.received.serial}
               </p>}
-              <p>
+              {s.status === "OPEN" && <p>
                 {s.fee === 0 ? "No swap fee." : `${s.incoming ? "The other member pays" : "You pay"} ${s.fee} credits on completion.`}
-              </p>
+              </p>}
               {s.status === "OPEN" && (
                 <>
-                  <p>{s.incoming ? "Waiting for your decision." : "Waiting for the other member to accept."} Expires {new Date(s.expires).toLocaleString()}</p>
+                  <p>{s.incoming ? "Your turn" : "Awaiting reply"} · Expires {new Date(s.expires).toLocaleString("en-AU", { day:"numeric",month:"short",hour:"numeric",minute:"2-digit" })}</p>
+                  {data.conversationsEnabled && data.offersEnabled && (
+                    <button className="button" disabled={busy || !!openingSwapChat} onClick={() => void openSwapChat(s.id)}>
+                      {openingSwapChat === s.id ? "Opening chat…" : "Trade chat"}
+                    </button>
+                  )}
                   {s.incoming && data.offersEnabled && (
                     <>
                       <button
@@ -557,9 +609,13 @@ function MemberMarketplace({ member }: { member: string }) {
                   </button>
                 </>
               )}
-              {s.status === "COMPLETED" && <p>Receipt · swap:{s.id}</p>}
+              {s.status === "COMPLETED" && <details><summary>Receipt</summary>
+                <p>{s.fee === 0 ? "No swap fee." : `${s.incoming ? "The other member" : "You"} paid the ${s.fee}-credit swap fee.`}</p>
+                <small>Receipt · swap:{s.id}</small>
+              </details>}
             </article>
           ))}
+          </div>
         </section>
       )}
       {tab !== "activity" && tab !== "swaps" && data && (
@@ -902,11 +958,7 @@ function MemberMarketplace({ member }: { member: string }) {
           initialRoom={chat.initialRoom}
           target={chat.target}
           close={closeConversation}
-          review={(listing, privateOffer) => {
-            closeConversation();
-            close();
-            void send({ kind: "review-buy", listing, privateOffer });
-          }}
+          review={reviewPrivate}
         />
       )}
       {review?.privateOffer && (

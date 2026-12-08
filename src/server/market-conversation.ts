@@ -25,11 +25,14 @@ export async function readConversations(
     MarketConversation[]
   >`select c.id,c.listing,d.snapshot->>'name' name,k.serial::int serial,
     d.sport,c.seller=${member} selling,commercial_billing.market_correspondent(c.id) as "otherName",
-    l.price::int asking,l.revision,l.state='OPEN' as open,coalesce(last.created_at,c.created_at) updated
+    l.price::int asking,l.revision,l.state='OPEN' as open,coalesce(last.created_at,c.created_at) updated,
+    last.kind as "lastKind",last.author=${member} as "lastMine",coalesce(last.price,last.suggested_price)::int as "lastPrice",
+    case when last.kind='message' and last.suggested_price is null then left(last.body,90) end as preview
     from commercial_billing.market_conversations c join commercial_billing.listings l on l.id=c.listing
     join commercial_billing.cards k on k.id=l.card join commercial_billing.definitions d on d.id=k.definition
-    left join lateral (select created_at from commercial_billing.market_messages where room=c.id order by created_at desc,id desc limit 1) last on true
+    left join lateral (select created_at,kind,author,price,suggested_price,body from commercial_billing.market_messages where room=c.id order by created_at desc,id desc limit 1) last on true
     where (${room ?? null}::uuid is null or c.id=${room ?? null}::uuid)
+    and (c.buyer=${member} or c.seller=${member})
     and commercial_billing.market_party_allowed(${member}::uuid,case when c.seller=${member} then c.buyer else c.seller end,${versions.terms},${versions.privacy})
     order by updated desc,c.id limit 101`;
   if (!room)
@@ -42,7 +45,7 @@ export async function readConversations(
     throw new ConversationUnavailable("Conversation unavailable.");
   const messages = await tx<
     MarketMessage[]
-  >`select m.id,m.author=${member} mine,m.kind,m.body,m.price,m.created_at sent,
+  >`select m.id,m.author=${member} mine,m.kind,m.body,m.price,m.suggested_price as "suggestedPrice",m.created_at sent,
     m.kind='price' and l.state='OPEN' and m.revision=l.revision and m.asking=l.price
     and m.created_at>now()-interval '24 hours'
     and not exists(select 1 from commercial_billing.market_messages n where n.room=m.room and n.kind in('price','withdraw')
@@ -68,6 +71,40 @@ export async function writeConversation(
   if (input.kind === "report" || input.kind === "block") {
     const [result]=await tx`select commercial_billing.market_message_safety(${input.message},${input.kind},${input.reason}) recorded`;
     return {recorded: result.recorded as boolean};
+  }
+  if (input.kind === "swap-chat") {
+    const [deal] = await tx`with recursive chain as (
+      select id,parent from commercial_billing.card_swaps where id=${input.offer}
+        and (maker=${member} or taker=${member}) and state='OPEN' and expires>clock_timestamp()
+      union
+      select s.id,s.parent from commercial_billing.card_swaps s join chain child on child.parent=s.id
+      where s.maker=${member} or s.taker=${member}
+    )
+    select l.id listing,root.maker buyer,root.taker seller
+    from chain join commercial_billing.card_swaps root on root.id=chain.id and root.parent is null
+    join commercial_billing.listings l on l.card=root.requested and l.seller=root.taker
+      and l.state='OPEN'
+    join commercial_billing.audit a on a.actor=l.seller::text and a.action='market-request'
+      and a.details->>'kind' in ('list','list-core-swap','list-for-swaps')
+      and a.details->'result'->>'listing'=l.id::text and a.created_at<=root.created_at
+    where commercial_billing.chat_pair(root.maker,root.taker,true)
+      and commercial_billing.market_member_can_trade(root.maker)
+      and commercial_billing.market_member_can_trade(root.taker)`;
+    if (!deal) throw new ConversationUnavailable("Private chat is unavailable for this swap.");
+    await party(tx, deal.buyer === member ? deal.seller : deal.buyer);
+    const [control] = await tx`select * from commercial_billing.control where id`;
+    if (control?.environment !== environment || !control.transfers_enabled)
+      throw new ConversationUnavailable("Marketplace is paused.");
+    assertCommercialApproval(control as Parameters<typeof assertCommercialApproval>[0], environment, "marketplaceTrading");
+    const [available] = await tx`select m.swaps and p.is_open ok from commercial_billing.market_modes m
+      cross join commercial_billing.market_period('swaps') p where m.singleton`;
+    if (!available?.ok) throw new ConversationUnavailable("The swap period is closed.");
+    await tx`insert into commercial_billing.market_conversations(listing,buyer,seller)
+      values(${deal.listing},${deal.buyer},${deal.seller}) on conflict (listing,buyer) do nothing`;
+    const [thread] = await tx`select id from commercial_billing.market_conversations
+      where listing=${deal.listing} and buyer=${deal.buyer} and seller=${deal.seller}`;
+    if (!thread) throw new ConversationUnavailable("Conversation unavailable.");
+    return { room: thread.id as string };
   }
   if (!("request" in input))
     throw new ConversationUnavailable("Unknown action.");

@@ -55,7 +55,7 @@ export async function commercialMarketBrowser(
       const member = req.headers["x-isolated-member"];
       assert(member === seller || member === buyer);
       if (u.pathname === "/local-identity") return json({ member });
-      if (privateOnly && u.pathname === "/api/locker-room/push" && u.searchParams.get("topic") === "market-offer")
+      if (u.pathname === "/api/locker-room/push" && u.searchParams.get("topic") === "market-offer")
         return json({ available: false, publicKey: null });
       if (u.pathname === "/api/sports-beta")
         return json({ allowed: ["afl", "nrl"] });
@@ -105,7 +105,7 @@ export async function commercialMarketBrowser(
         timings.push(Math.round(performance.now() - start));
         return json({ state, result });
       }
-      if (privateOnly && u.pathname === "/api/marketplace/conversations") {
+      if (process.env.DOCKED_MARKET_CONVERSATIONS === "true" && u.pathname === "/api/marketplace/conversations") {
         const result = await ledger.sql.begin(async (raw) => {
           const tx = raw as unknown as Sql;
           await access(member).actor(tx);
@@ -220,11 +220,13 @@ export async function commercialMarketBrowser(
       assert.equal((await ledger.wallet(buyer)).balance, starting);
       await sellerPage.goto(origin + "/fantasy/market?sport=nfl");
       await sellerPage
-        .getByRole("button", { name: "Marketplace messages", exact: true })
+        .getByRole("button", { name: "Deals", exact: true })
         .click();
+      await expect(sellerPage.getByRole("heading", {name:"Trade chats"})).toBeVisible();
+      await expect(sellerPage.locator(".market-thread-link").filter({hasText:"Offered · 800 credits"})).toHaveCount(1);
       await sellerPage
         .locator(".market-thread-link")
-        .filter({ hasText: "Open listing" })
+        .filter({ hasText: "Offered · 800 credits" })
         .first()
         .click();
       await expect(
@@ -242,9 +244,20 @@ export async function commercialMarketBrowser(
       assert.equal(notice[0].data.href,nativeReplyHref(wire));
       await sellerPage.goto(origin + notice[0].data.href);
       await expect(sellerPage.getByText("Would you accept 800 Docked Credits for this card?", { exact: true })).toBeVisible();
+      await sellerPage.getByRole("button", {name:"Decline proposed price"}).click();
+      await expect(sellerPage.getByText("I decline the 800-credit offer.",{exact:true})).toBeVisible();
+      await buyerPage.goto(origin + notice[0].data.href);
+      await expect(buyerPage.getByText("I decline the 800-credit offer.",{exact:true})).toBeVisible();
+      assert.equal((await ledger.wallet(buyer)).balance, starting);
+      await buyerPage.getByRole("button", {name:"Suggest a lower price"}).click();
+      await priceField.fill("850");
+      await sendPrice.click();
+      await expect(buyerPage.getByText("Would you accept 850 Docked Credits for this card?",{exact:true})).toBeVisible();
+      await sellerPage.reload();
       await sellerPage
-        .getByText("Offer this buyer a private price", { exact: true })
+        .getByRole("button", {name:"Review or counter offer"})
         .click();
+      await expect(sellerPage.getByLabel("Private price in credits")).toHaveValue("850");
       await sellerPage.getByLabel("Private price in credits").fill("800");
       await sellerPage
         .getByRole("button", { name: "Confirm private price" })
@@ -353,6 +366,7 @@ export async function commercialMarketBrowser(
       const incoming=sellerPage.getByRole("article").filter({hasText:"Incoming · OPEN"});
       await expect(incoming.locator(".swap-review-pair [data-card-design]")).toHaveCount(2);
       await incoming.getByRole("button",{name:"Accept this exchange"}).click();
+      await sellerPage.locator("details").filter({hasText:"swap:" + pending.id}).getByText("Receipt",{exact:true}).click();
       await expect(sellerPage.getByText("Receipt · swap:" + pending.id, { exact: true })).toBeVisible();
       const settled = await owners();
       assert.equal(settled.find(c => c.id === listing)?.owner_id,seller);
@@ -490,6 +504,32 @@ export async function commercialMarketBrowser(
     await expect(incoming).toContainText(
       "The other member pays 50 credits on completion",
     );
+    if (process.env.DOCKED_MARKET_CONVERSATIONS === "true") {
+      await incoming.getByRole("button", {name:"Trade chat"}).click();
+      await sellerPage.getByRole("dialog").getByRole("textbox", {name:"Message",exact:true}).fill("Can we trade these two copies?");
+      await sellerPage.getByRole("button", {name:"Send message",exact:true}).click();
+      await expect(sellerPage.getByText("Can we trade these two copies?",{exact:true})).toBeVisible();
+      await buyerPage.goto(origin + "/fantasy/market?tab=swaps&sport=nfl");
+      await expect(buyerPage.locator(".market-thread-link").filter({hasText:"Can we trade these two copies?"})).toBeVisible();
+      await buyerPage.screenshot({path:output + "/deals-inbox-mobile.png"});
+      await buyerPage.getByRole("article").filter({hasText:"Outgoing · OPEN"}).getByRole("button",{name:"Trade chat"}).click();
+      await expect(buyerPage.getByRole("dialog").getByText("Can we trade these two copies?",{exact:true})).toBeVisible();
+      assert.equal(new URL(buyerPage.url()).searchParams.get("offerRoom"),new URL(sellerPage.url()).searchParams.get("offerRoom"));
+      for (const [page, device] of [[buyerPage,"mobile"], [sellerPage,"desktop"]] as const) {
+        const dialog = page.getByRole("dialog");
+        const layout = await dialog.evaluate(el => {
+          const message = el.querySelector("textarea")!.getBoundingClientRect();
+          const send = el.querySelector('[aria-label="Send message"]')!.getBoundingClientRect();
+          return {overflow:el.scrollWidth-el.clientWidth, overlap:message.right-send.left, sendWidth:send.width};
+        });
+        assert(layout.overflow<=1 && layout.overlap<=0 && layout.sendWidth>=44, JSON.stringify(layout));
+        await page.screenshot({path:output + "/deal-chat-" + device + ".png"});
+      }
+      assert.equal((await ledger.wallet(buyer)).balance, makerBalance);
+      await sellerPage.getByRole("button",{name:"Close panel"}).click();
+      await expect(sellerPage.locator(".market-thread-link").filter({hasText:"Can we trade these two copies?"})).toBeVisible();
+      await sellerPage.screenshot({path:output + "/deals-inbox-desktop.png"});
+    }
     await incoming
       .getByRole("button", { name: "Accept this exchange" })
       .click();
