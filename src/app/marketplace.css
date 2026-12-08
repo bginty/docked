@@ -637,8 +637,8 @@
 .deal-chevron { font-size:1.25rem; color:#aad9ff; }
 .deal-alerts { margin-top:.65rem; }
 .marketplace .deal-alerts > summary, .deal-swap > details > summary { cursor:pointer; color:#add8fa; font-size:.85rem; }
-.market-thread-link span,.market-chat-note small { color:var(--muted,#b9cadd); font-size:.8rem; }
-.market-thread-link small { color:var(--muted,#b9cadd); font-weight:normal; overflow-wrap:anywhere; }
+.market-thread-link span,.market-chat-note small { color:#c1d5e9; font-size:.8rem; }
+.market-thread-link small { color:#b9cadd; font-weight:normal; overflow-wrap:anywhere; }
 .market-deal-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:.5rem; }
 .marketplace [aria-label="Deals inbox"] { margin-top:.75rem; }
 .marketplace .deal-inbox-chats { margin-bottom:1.2rem; }
