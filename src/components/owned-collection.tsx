@@ -72,7 +72,9 @@ const Tile = memo(function Tile({
 export function OwnedCollection({ member }: { member: string }) {
   const { sport } = useSport();
   const searchParams = useSearchParams().toString();
-  const [tab, setTab] = useState<"cards" | "packs">("cards");
+  const [tab, setTab] = useState<"cards" | "packs">(() =>
+    new URLSearchParams(searchParams).get("tab") === "packs" ? "packs" : "cards",
+  );
   useEffect(() => {
     const read = () =>
       setTab(

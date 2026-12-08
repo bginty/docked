@@ -1,3 +1,4 @@
+import "../owner-command.css";
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { publicCustomersEnabled } from "@/core/public-customer";

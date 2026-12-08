@@ -85,7 +85,7 @@
   inset: 9% 12% 31%;
   opacity: 0.075;
   pointer-events: none;
-  background: url("/brand/docked/icons/docked-icon-512.png") center / contain
+  background: url("/brand/docked/icons/card-watermark.webp") center / contain
     no-repeat;
   mix-blend-mode: screen;
   filter: grayscale(1);

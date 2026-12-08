@@ -7,13 +7,14 @@ import {
 import { ConversationUnavailable } from "@/server/market-conversation";
 import { conversationInput } from "@/core/market-conversation";
 import { boundedCommunityBody } from "@/core/community-social";
+import { withMemberReadTiming, type MeasureRead } from "@/server/member-read-timing";
 
 const reply = (value: unknown, status = 200) =>
   Response.json(value, {
     status,
     headers: { "Cache-Control": "private, no-store" },
   });
-async function serve(req: Request, write: boolean) {
+async function serve(req: Request, write: boolean, measure: MeasureRead = (_stage, work) => work()) {
   if (process.env.DOCKED_MARKET_CONVERSATIONS !== "true")
     return reply({ error: "Conversations unavailable." }, 404);
   if (write && !sameOrigin(req)) return reply({ error: "Origin denied." }, 403);
@@ -35,10 +36,10 @@ async function serve(req: Request, write: boolean) {
           ),
         )
       : undefined;
-    const member = await memberCommercial(write ? "mutation" : "read");
+    const member = await measure("admission", () => memberCommercial(write ? "mutation" : "read"));
     return reply({
       member: member.member,
-      result: await member.conversation(input, room, before, focus),
+      result: await measure("conversation", () => member.conversation(input, room, before, focus)),
     });
   } catch (e) {
     if (e instanceof z.ZodError || e instanceof SyntaxError)
@@ -58,5 +59,5 @@ async function serve(req: Request, write: boolean) {
     );
   }
 }
-export const GET = (req: Request) => serve(req, false);
+export const GET = (req: Request) => withMemberReadTiming(measure => serve(req, false, measure));
 export const POST = (req: Request) => serve(req, true);

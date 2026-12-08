@@ -1,4 +1,6 @@
 "use client";
+import "../app/pack-cinematic.css";
+import "../app/pack-cinema-v2.css";
 import { sportDisplayText } from "@/core/customer-sports";
 import { rarityStyle } from "@/core/rarity-theme";
 import { brand } from "@/brand/brand";

@@ -57,7 +57,7 @@ function MemberMarketplace({ member }: { member: string }) {
     null,
   );
   const { sport } = useSport();
-  const [params, setParams] = useState(new URLSearchParams()),
+  const [routeParams, setParams] = useState<URLSearchParams | null>(null),
     [response, setResponse] = useState<{
       key: string;
       state: MarketplaceView;
@@ -71,6 +71,9 @@ function MemberMarketplace({ member }: { member: string }) {
     [detail, setDetail] = useState<Row | null>(null),
     [review, setReview] = useState<Review | null>(null),
     [receipt, setReceipt] = useState<Record<string, unknown> | null>(null);
+  const params = routeParams ?? new URLSearchParams();
+  const routeReady = routeParams !== null;
+  const previousChatOpen = useRef(false);
   const generation = useRef(0),
     busyRef = useRef(false);
   const activeRead = useRef<AbortController | null>(null);
@@ -108,6 +111,7 @@ function MemberMarketplace({ member }: { member: string }) {
   }
   const queryString = query.toString();
   const data = response?.key === queryString ? response.state : null;
+  const chatOpen = chat !== null && data?.conversationsEnabled === true;
   const error = failure?.key === queryString ? failure.message : "";
   const {
     busy,
@@ -237,6 +241,7 @@ function MemberMarketplace({ member }: { member: string }) {
     };
   }, []);
   useEffect(() => {
+    if (!routeReady) return;
     void refresh();
     const update = () => {
       if (!document.hidden) void refresh(true);
@@ -247,20 +252,28 @@ function MemberMarketplace({ member }: { member: string }) {
       invalidateRead();
       update();
     };
-    const timer = setInterval(update, 10000);
     for (const event of ["focus", "online", "docked-app-resume"])
       window.addEventListener(event, update);
     window.addEventListener("docked-market-changed", changed);
     document.addEventListener("visibilitychange", update);
     return () => {
       invalidateRead();
-      clearInterval(timer);
       for (const event of ["focus", "online", "docked-app-resume"])
         window.removeEventListener(event, update);
       window.removeEventListener("docked-market-changed", changed);
       document.removeEventListener("visibilitychange", update);
     };
-  }, [refresh, invalidateRead]);
+  }, [refresh, invalidateRead, routeReady]);
+  useEffect(() => {
+    const returningToListings = previousChatOpen.current && !chatOpen;
+    previousChatOpen.current = chatOpen;
+    if (!routeReady || chatOpen) return;
+    if (returningToListings && !document.hidden) void refresh(true);
+    const timer = setInterval(() => {
+      if (!document.hidden) void refresh(true);
+    }, 10_000);
+    return () => clearInterval(timer);
+  }, [refresh, routeReady, chatOpen]);
   const navigate = (changes: Record<string, string>, cursor = false) => {
     if (busy) return;
     const p = new URLSearchParams(params);

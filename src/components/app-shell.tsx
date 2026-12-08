@@ -32,12 +32,14 @@ const ShellContext = createContext(false);
 export function PersistentAppShell({
   children,
   customerView = false,
+  member,
 }: {
   children: ReactNode;
   customerView?: boolean;
+  member?: string;
 }) {
   return (
-    <AppShell authenticated customerView={customerView}>
+    <AppShell authenticated customerView={customerView} member={member}>
       <ShellContext.Provider value={true}>{children}</ShellContext.Provider>
     </AppShell>
   );
@@ -129,12 +131,14 @@ export function AppShell({
   loading = false,
   customerView = false,
   browseOnly = false,
+  member,
 }: {
   children: ReactNode;
   authenticated?: boolean;
   loading?: boolean;
   customerView?: boolean;
   browseOnly?: boolean;
+  member?: string;
 }) {
   const path = usePathname();
   const { sport, nba, beta } = useSport();
@@ -178,7 +182,7 @@ export function AppShell({
       </div>
     );
   return (
-    <WorkspaceWalletProvider enabled={!browseOnly}>
+    <WorkspaceWalletProvider key={member} member={member} enabled={!browseOnly}>
       {!loading && <StartupReady />}
       <div
         ref={shell}

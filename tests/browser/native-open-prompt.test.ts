@@ -63,6 +63,32 @@ test.beforeAll(async () => {
   script = result.outputFiles[0].text;
 });
 
+test("native foreground and navigation revalidate the session, refreshing purchase data alone does not", async ({ page }) => {
+  let sessions = 0;
+  await page.route("**/*", route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/app-session") {
+      sessions++;
+      return route.fulfill({ json: { authenticated: true } });
+    }
+    if (path.startsWith("/api/")) return route.fulfill({ json: { enabled: false } });
+    return route.fulfill({ contentType: "text/html", body: '<main id="root"></main>' });
+  });
+  await page.goto("https://docked.test/fantasy/play");
+  await page.addScriptTag({ content: script });
+  await expect.poll(() => sessions).toBe(1);
+  await page.evaluate(() => window.dispatchEvent(new Event("docked-app-resume")));
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  expect(sessions).toBe(1);
+  await page.evaluate(() => (window as unknown as { changeActive: (value: { isActive: boolean }) => void }).changeActive({ isActive: true }));
+  await expect.poll(() => sessions).toBe(2);
+  await page.evaluate(() => {
+    history.pushState({}, "", "/fantasy/cards");
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect.poll(() => sessions).toBe(3);
+});
+
 for (const allow of [false, true]) {
   test(`${allow ? "Allow" : "No thanks"} persists across app opens and keeps account settings authoritative`, async ({
     page,

@@ -23,6 +23,7 @@ import { CommercialMarketView } from "./commercial-market-view";
 import { CommercialMarketRejected } from "./commercial-market-ledger";
 import { readConversations, writeConversation } from "./market-conversation";
 import type { ConversationInput } from "../core/market-conversation";
+import type { CollectionRecord } from "../core/profile-overview";
 /** Ordinary authenticated member; body never contains a customer, balance, price
  * or credited amount. TEST admission and synthetic identities are not reused. */
 export class CommercialRateLimit extends Error {}
@@ -127,6 +128,14 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
   };
   return {
     member: who.user.id,
+    collectionRecord: async (sport: "nfl" | "afl" | "nrl") => {
+      const { setCommunityClaims } = await import("./community-social");
+      return sql.begin(async tx => {
+        await setCommunityClaims(tx, who);
+        const [row] = await tx`select commercial_billing.member_record(${sport}) result`;
+        return row.result as CollectionRecord;
+      });
+    },
     conversation: async (
       input?: ConversationInput,
       room?: string,

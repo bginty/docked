@@ -12,5 +12,5 @@ export const fantasyAssets = {
   icon512: `${base}/icons/docked-icon-512.png`,
   maskable: `${base}/icons/docked-icon-maskable-512.png`,
   apple: `${base}/icons/apple-touch-icon-180.png`,
-  favicon: `${base}/icons/favicon.ico`,
+  favicon: `${base}/icons/favicon-browser.ico`,
 } as const;

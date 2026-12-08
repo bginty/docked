@@ -15,6 +15,7 @@ async function load(
     entryPoints: [entry],
     bundle: true,
     write: false,
+    loader: { ".css": "empty" },
     platform: "node",
     format: "cjs",
     packages: "external",

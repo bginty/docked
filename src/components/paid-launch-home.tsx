@@ -2,6 +2,7 @@ import { FoilPackFace } from "./foil-pack-face";
 import { finishedFoilPack } from "../core/foil-pack-artwork";
 import { customerSportNames } from "../core/customer-sports";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { fantasyAssets } from "../brand/fantasy-assets";
 import { commercialProducts } from "../core/commercial-billing";
 import { commercialPackOffers } from "../core/paid-pack-catalogue";
@@ -48,6 +49,7 @@ const guideSteps = [
 ];
 
 export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
+  preload("/brand/docked/packs/daily-core/stadium.webp", { as: "image", fetchPriority: "high" });
   return (
     <div className="docked-home">
       <header className="dh-header">

@@ -30,6 +30,10 @@ export function isDockedNative() {
     ).Capacitor?.isNativePlatform?.()
   );
 }
+function notifyNativeResume() {
+  window.dispatchEvent(new Event("docked-native-resume"));
+  window.dispatchEvent(new Event("docked-app-resume"));
+}
 export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -127,8 +131,8 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
       const registerDevice = () => { void import("./native-lounge-alerts").then(m =>
         Promise.allSettled([m.refreshNativeLoungeDevice(), m.refreshNativeLoungeDevice("market-offer"), m.refreshNativeLoungeDevice("market-chat")])).catch(() => {}); };
       registerDevice();
-      window.addEventListener("docked-app-resume", registerDevice);
-      cleanup.push(() => window.removeEventListener("docked-app-resume", registerDevice));
+      window.addEventListener("docked-native-resume", registerDevice);
+      cleanup.push(() => window.removeEventListener("docked-native-resume", registerDevice));
     }
     cleanup.push(() => document.removeEventListener("click", external));
     void Promise.all([
@@ -196,7 +200,7 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
               if (alive && isActive) {
                 if (nativeRefreshAllowed(currentPath.current, "resume"))
                   router.refresh();
-                window.dispatchEvent(new Event("docked-app-resume"));
+                notifyNativeResume();
               }
             }),
           ),
@@ -215,7 +219,7 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
                   )
                 ) {
                   router.refresh();
-                  window.dispatchEvent(new Event("docked-app-resume"));
+                  notifyNativeResume();
                 }
               }
             }),
@@ -285,10 +289,10 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
     const resume = () => {
       void checkSession();
     };
-    window.addEventListener("docked-app-resume", resume);
+    window.addEventListener("docked-native-resume", resume);
     return () => {
       controller.abort();
-      window.removeEventListener("docked-app-resume", resume);
+      window.removeEventListener("docked-native-resume", resume);
     };
   }, [pathname, router]);
   if (!native) return null;

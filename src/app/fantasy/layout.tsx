@@ -51,7 +51,7 @@ export default async function FantasyLayout({
     const who = await boundedRead(requireIdentity());
     // Presentation only: each destination/API still performs its own auth/MFA checks.
     return (
-      <PersistentAppShell key={who.user.id} customerView={who.customerView}>
+      <PersistentAppShell key={who.user.id} member={who.user.id} customerView={who.customerView}>
         {children}
       </PersistentAppShell>
     );

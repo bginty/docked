@@ -5,6 +5,7 @@ import {
   createElement,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -28,11 +29,13 @@ const WalletContext = createContext<{
 export function WorkspaceWalletProvider({
   children,
   enabled = true,
+  member = "",
 }: {
   children: ReactNode;
   enabled?: boolean;
+  member?: string;
 }) {
-  const wallet = useWorkspaceWallet("", enabled);
+  const wallet = useWorkspaceWallet(member, enabled);
   return createElement(WalletContext.Provider, { value: wallet }, children);
 }
 /** Existing authenticated wallet projection only. Never substitute gameplay points. */
@@ -43,10 +46,12 @@ export function useWorkspaceWallet(member: string, enabled: boolean) {
   const hasShared = shared !== null;
   const [value, setValue] = useState<WalletProjection | null>(null);
   const [status, setStatus] = useState("Loading balance…");
+  const onNavigation = useRef<(() => void) | null>(null);
   useEffect(() => {
     if (!enabled || hasShared) return;
     let current: AbortController | undefined;
     let disposed = false;
+    let lastSuccess = -Infinity;
     const read = async (isCurrent: () => boolean) => {
       const controller = new AbortController();
       current = controller;
@@ -70,15 +75,19 @@ export function useWorkspaceWallet(member: string, enabled: boolean) {
           throw Error();
         }
         const { state } = await response.json();
+        if (member && state.member !== member) {
+          if (isCurrent()) setValue(null);
+          throw Error("Account changed");
+        }
         if (
           typeof state.member !== "string" ||
           !state.member ||
-          (member && state.member !== member) ||
           !Number.isSafeInteger(state.wallet?.spendable) ||
           !Array.isArray(state.packs)
         )
           throw Error();
         if (isCurrent() && !disposed && !controller.signal.aborted) {
+          lastSuccess = performance.now();
           setValue({
             member: state.member,
             commercial: state.environment === "commercial",
@@ -108,20 +117,25 @@ export function useWorkspaceWallet(member: string, enabled: boolean) {
         }
       } catch {
         if (isCurrent() && !disposed && !controller.signal.aborted) {
+          lastSuccess = -Infinity;
           setStatus("Balance refresh unavailable");
         }
       }
     };
     const refresh = createRefreshQueue(read);
+    onNavigation.current = () => {
+      if (!member || performance.now() - lastSuccess >= 15_000) refresh.ensure();
+    };
     const resume = () => refresh.request();
     const visible = () => {
       if (document.visibilityState === "visible") resume();
     };
-    resume();
+    refresh.ensure();
     window.addEventListener("online", resume);
     window.addEventListener("docked-app-resume", resume);
     document.addEventListener("visibilitychange", visible);
     return () => {
+      onNavigation.current = null;
       disposed = true;
       refresh.dispose();
       current?.abort();
@@ -129,10 +143,13 @@ export function useWorkspaceWallet(member: string, enabled: boolean) {
       window.removeEventListener("docked-app-resume", resume);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [member, enabled, hasShared, pathname, commercialSurface]);
+  }, [member, enabled, hasShared, commercialSurface]);
+  useEffect(() => {
+    onNavigation.current?.();
+  }, [pathname]);
   const result = shared ?? { value, status };
   return {
     ...result,
-    value: !member || result.value?.member === member ? result.value : null,
+    value: enabled && (!member || result.value?.member === member) ? result.value : null,
   };
 }

@@ -39,7 +39,7 @@ test("native owner consent renewal remains on MFA through resume and verifies ex
   await page.addScriptTag({ content: bundle });
   await expect(page.getByLabel("Authenticator code")).toBeVisible();
   await page.evaluate(() =>
-    window.dispatchEvent(new Event("docked-app-resume")),
+    window.dispatchEvent(new Event("docked-native-resume")),
   );
   await page.waitForTimeout(300);
   expect(sessionRequests).toBe(0);

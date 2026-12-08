@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
+import { readPushCapabilities, type PushCapabilities } from "@/core/push-capabilities";
 import { Capacitor } from "@capacitor/core";
 import { LoungeNotificationSwitch } from "./lounge-notification-switch";
 export function WebPushSettings({
@@ -9,7 +10,8 @@ export function WebPushSettings({
   chat = false,
   allowEnable = true,
   ensureCategories,
-}: { lounge?: boolean; offers?: boolean; chat?: boolean; allowEnable?: boolean; ensureCategories?: () => Promise<void> } = {}) {
+  readCapabilities,
+}: { lounge?: boolean; offers?: boolean; chat?: boolean; allowEnable?: boolean; ensureCategories?: () => Promise<void>; readCapabilities?: () => Promise<PushCapabilities> } = {}) {
   const endpoint = chat ? "/api/locker-room/push?topic=market-chat" : offers ? "/api/locker-room/push?topic=market-offer" : lounge ? "/api/locker-room/push" : "/api/notifications/push";
   const [config, setConfig] = useState<{
       available: boolean;
@@ -49,10 +51,8 @@ export function WebPushSettings({
       if (changing.current) return;
       const id = ++sequence.current;
       const current = () => active && id === sequence.current;
-      void boundedFetch(endpoint)
-      .then(async (r) => {
-        if (!r.ok) throw Error();
-        const c = await r.json();
+      void (readCapabilities ? readCapabilities() : readPushCapabilities(endpoint))
+      .then(async (c) => {
         if (!current()) return;
         setConfig(c);
         setMessage(
@@ -100,7 +100,7 @@ export function WebPushSettings({
       active = false;
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [endpoint, lounge, offers, chat]);
+  }, [endpoint, lounge, offers, chat, readCapabilities]);
   async function update() {
     if (changing.current) return;
     changing.current = true;

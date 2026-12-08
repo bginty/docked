@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { boundedFetch } from "@/core/bounded-request";
+import { readPushCapabilities, type PushCapabilities } from "@/core/push-capabilities";
 import { nativeListenerScope } from "@/core/native-listener-scope";
 import { LoungeNotificationSwitch } from "./lounge-notification-switch";
 
@@ -96,11 +97,12 @@ export async function refreshNativeLoungeDevice(topic: Topic = "lounge") {
   localStorage.setItem(saved, updated);
   await device("disable", previous, topic);
 }
-export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision, topic = "lounge" }: {
+export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision, topic = "lounge", readCapabilities }: {
   hasCategories: boolean;
   ensureCategories?: () => Promise<void>;
   topic?: Topic;
   revision: number;
+  readCapabilities?: () => Promise<PushCapabilities>;
 }) {
   const saved = savedFor(topic);
   const [enabled, setEnabled] = useState(false),
@@ -116,9 +118,7 @@ export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision, 
       const checkId = ++sequence.current;
       if (!Capacitor.isPluginAvailable("PushNotifications"))
         throw Error("Update Docked to enable phone alerts.");
-      const res = await boundedFetch(apiFor(topic));
-      if (!res.ok) throw Error("Phone alerts could not be checked.");
-      const config = await res.json();
+      const config = await (readCapabilities ? readCapabilities() : readPushCapabilities(apiFor(topic)));
       const permitted = (await PushNotifications.checkPermissions()).receive === "granted";
       const cached = localStorage.getItem(saved);
       // A chat opt-in can already exist for this phone. Reading its status
@@ -150,7 +150,7 @@ export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision, 
       current = false;
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [revision, topic, saved]);
+  }, [revision, topic, saved, readCapabilities]);
   async function toggle() {
     if (changing.current) return;
     changing.current = true;

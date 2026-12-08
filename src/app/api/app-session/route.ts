@@ -3,10 +3,14 @@ import { appViewer } from "@/server/app-view";
 import { appOnboardingState } from "@/server/app-onboarding";
 import { publicCustomersEnabled } from "@/core/public-customer";
 import { verifiedPhone } from "@/core/public-phone";
+import { withMemberReadTiming, type MeasureRead } from "@/server/member-read-timing";
 const headers = { "Cache-Control": "private, no-store" };
 export async function GET() {
+  return withMemberReadTiming(checkSession);
+}
+async function checkSession(measure: MeasureRead) {
   try {
-    const { who, configured } = await appViewer();
+    const { who, configured } = await measure("session", appViewer);
     if (!configured)
       return NextResponse.json(
         { error: "Account service unavailable" },
@@ -22,7 +26,7 @@ export async function GET() {
         },
         { headers },
       );
-    const state = await appOnboardingState(who.user.id);
+    const state = await measure("onboarding", () => appOnboardingState(who.user.id));
     return NextResponse.json(
       {
         authenticated: true,

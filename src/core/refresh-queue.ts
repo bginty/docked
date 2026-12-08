@@ -24,6 +24,8 @@ export function createRefreshQueue(
     });
   };
   return {
+    // Ordinary reads can join an existing one. Invalidations still supersede it.
+    ensure: schedule,
     request() {
       generation++;
       schedule();
