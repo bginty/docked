@@ -233,21 +233,10 @@ export async function commercialMarketBrowser(
       const [thread] = await ledger.sql`select id from commercial_billing.market_conversations where listing=${listing} and buyer=${buyer}`;
       const [offerMessage] = await ledger.sql`select id from commercial_billing.market_messages where room=${thread.id} and suggested_price=800`;
       const wire = {kind:"market-offer",id:offerMessage.id as string,room:thread.id as string};
-      const notice = await sellerPage.evaluate(async ({ source, payload }) => {
-        const notices: {title: string; data: {href: string}}[] = [];
-        const handlers = new Map<string, (event: unknown) => void>();
-        const worker = {
-          addEventListener: (key: string, fn: (event: unknown) => void) => handlers.set(key, fn),
-          registration: {showNotification: (title: string, options: {data:{href:string}}) => notices.push({title,data:options.data})},
-        };
-        new Function("self", source)(worker);
-        const push = () => new Promise<void>((resolve,reject) => handlers.get("push")!({
-          data: {json: () => payload}, waitUntil: (promise: Promise<void>) => promise.then(resolve,reject),
-        }));
-        await push();
-        await push();
-        return notices;
-      }, {source:readFileSync("public/sw.js","utf8"),payload:wire});
+      await sellerPage.addScriptTag({path:"tests/fixtures/market-offer-worker-browser.js"});
+      const notice = await sellerPage.evaluate(({source,payload}) => (
+        window as unknown as {simulateOfferDelivery:(source:string,payload:typeof wire)=>Promise<{title:string;data:{href:string}}[]>}
+      ).simulateOfferDelivery(source,payload),{source:readFileSync("public/sw.js","utf8"),payload:wire});
       assert.equal(notice.length,1);
       assert.equal(notice[0].title,loungePushCopy(wire.kind).title);
       assert.equal(notice[0].data.href,nativeReplyHref(wire));
