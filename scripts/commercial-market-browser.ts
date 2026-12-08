@@ -378,9 +378,7 @@ export async function commercialMarketBrowser(
     }
     await sellerPage.goto(origin + "/fantasy/market?tab=listings&sport=nfl");
     await expect(
-      sellerPage.getByText(
-        /Credits can be used within Docked and cannot currently be withdrawn\./i,
-      ),
+      sellerPage.getByRole("heading", { name: "My Listings", exact: true }),
     ).toBeVisible();
     await sellerPage
       .getByRole("button", { name: "Manage listing" })
