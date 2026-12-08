@@ -161,7 +161,7 @@ test("large-text shared card, channel drafts, viewer change and live subscriptio
     content: "html{font-size:100%}.card .collectible-serial{font-size:8px}",
   });
   await expectClearLabels();
-  await nativeText.evaluate((tag) => tag.remove());
+  await nativeText.evaluate((tag) => tag.parentNode?.removeChild(tag));
   const snapshot = process.env.DOCKED_VISUAL_EVIDENCE;
   if (snapshot) {
     await mkdir(snapshot, { recursive: true });

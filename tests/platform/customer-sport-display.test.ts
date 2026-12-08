@@ -13,7 +13,8 @@ test("display names preserve bookmarks and legacy pack artwork identities", () =
     const old = finishedFoilPack({ name, ...options });
     const renamed = finishedFoilPack({ name: sportDisplayText(name), ...options });
     assert.deepEqual(renamed, old);
-    assert.ok(old?.label.includes(label));
+    assert.ok(old);
+    assert.ok(old.label.includes(label));
     assert.ok(old.src.includes(`-${sport}-`));
     assert.equal(packTitle({ name }), `${label} ${tier} Pack`);
     assert.equal(new URL(packShopHref(sport), "https://docked.com.au").searchParams.get("sport"), sport);
