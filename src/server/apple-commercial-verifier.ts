@@ -4,7 +4,7 @@ import {
   type JWSTransactionDecodedPayload,
 } from "@apple/app-store-server-library";
 import {
-  commercialAppleProducts,
+  appleProductsWithHighValue,
   type CommercialReceipt,
 } from "../core/commercial-billing";
 import config from "../../config/mobile-store-release.json";
@@ -41,7 +41,7 @@ export function applePreviewReceipt(t: JWSTransactionDecodedPayload, account: st
 }
 
 function appleReceiptForEnvironment(t: JWSTransactionDecodedPayload, account: string, environment: CommercialReceipt["environment"]): CommercialReceipt {
-  const product = commercialAppleProducts.find((p) => p.id === t.productId);
+  const product = appleProductsWithHighValue.find((p) => p.id === t.productId);
   if (
     !product ||
     t.bundleId !== config.appleBundleId ||

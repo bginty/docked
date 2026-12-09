@@ -42,7 +42,7 @@ export async function GET() {
   try {
     const a = await access("read");
     const products = await a.ledger.checkout(a.member, a.authorize, "apple");
-    if (products.length !== commercialAppleProducts.length)
+    if (!commercialAppleProducts.every(p => products.some(offer => offer.id === p.id)))
       throw Error("Incomplete Apple catalogue");
     return Response.json(
       {

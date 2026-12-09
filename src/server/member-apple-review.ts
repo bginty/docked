@@ -64,7 +64,7 @@ export async function appleReviewReleaseMarker(origin: string) {
     assertApplePreviewInventory,
     "apple",
   );
-  if (offers.length !== commercialAppleProducts.length)
+  if (!commercialAppleProducts.every(p => offers.some(offer => offer.id === p.id)))
     throw Error("Release unavailable");
   const [{ issuance_enabled }] =
     await ledger.sql`select issuance_enabled from commercial_billing.control where id`;

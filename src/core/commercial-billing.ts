@@ -63,6 +63,23 @@ export const commercialAppleProducts: CommercialProduct[] = apple.products.map(
   }),
 );
 export const standingAppleCreditSales = "until-revoked:" + digest(commercialAppleProducts);
+// The original catalogue retains its standing approval on older deployments.
+export const appleProductsWithHighValue: CommercialProduct[] = [
+  ...commercialAppleProducts,
+  ...[25000, 50000].map((credits) => ({
+    id: "au.com.docked.credits" + credits + ".v1",
+    credits,
+    audCents: credits,
+    version: "au-apple-credits-2026-12-10-v1",
+  })),
+];
+export const appleHighValueApproval = "until-revoked:" + digest(appleProductsWithHighValue);
+export function approvedAppleProducts(approvals: Record<string, unknown>) {
+  return approvals.appleCreditSales === standingAppleCreditSales &&
+    approvals.appleAdditionalCreditSales === appleHighValueApproval
+    ? appleProductsWithHighValue
+    : commercialAppleProducts;
+}
 export const commercialSports = ["nfl", "afl", "nrl"] as const;
 export type CommercialSport = (typeof commercialSports)[number];
 export type CommercialReceipt = {

@@ -32,7 +32,7 @@ const txn: JWSTransactionDecodedPayload = {
   signedDate: issued + 300,
 };
 test("Apple production receipt binds exact credit product, AUD milliunits, member and provider", () => {
-  for (const units of [700, 1900, 4900, 9900]) {
+  for (const units of [700, 1900, 4900, 9900, 25000, 50000]) {
     const r = appleCommercialReceipt(
       {
         ...txn,

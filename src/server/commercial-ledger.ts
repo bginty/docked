@@ -11,7 +11,8 @@ import { z } from "zod";
 import {
   assertCommercialApproval,
   commercialPack,
-  commercialAppleProducts,
+  appleProductsWithHighValue,
+  approvedAppleProducts,
   approvedGoogleProducts,
   googleProductsWith500,
   commercialSports,
@@ -174,7 +175,7 @@ export class CommercialLedger {
     return this.sql.begin(async (transaction) => {
       const tx = transaction as unknown as Sql;
       const control = await this.control(tx, "sales_enabled", provider);
-      const allowed = provider === "apple" ? commercialAppleProducts : approvedGoogleProducts(control.approvals.googlePlayCreditSales);
+      const allowed = provider === "apple" ? approvedAppleProducts(control.approvals) : approvedGoogleProducts(control.approvals.googlePlayCreditSales);
       await authorize(tx, member);
       await this.noHold(tx, member);
       const products =
@@ -222,7 +223,7 @@ export class CommercialLedger {
     )
       throw Error("Receipt environment or reference mismatch");
     // A previously bound receipt must remain reconcilable after product retirement.
-    const products = apple ? commercialAppleProducts : googleProductsWith500;
+    const products = apple ? appleProductsWithHighValue : googleProductsWith500;
     const product = products.find((p) => p.id === r.product.id);
     if (!product || digest(product) !== digest(r.product))
       throw Error("Unapproved credit allocation");
@@ -258,7 +259,8 @@ export class CommercialLedger {
         if (!newCheckout)
           throw Error("Unbound notification cannot credit an account");
         const control = await this.control(tx, "sales_enabled", provider);
-        if (!apple && !approvedGoogleProducts(control.approvals.googlePlayCreditSales).some((p) => p.id === product.id))
+        const allowed = apple ? approvedAppleProducts(control.approvals) : approvedGoogleProducts(control.approvals.googlePlayCreditSales);
+        if (!allowed.some((p) => p.id === product.id))
           throw Error("Product activation pending");
         await this.noHold(tx, member);
         const [p] =

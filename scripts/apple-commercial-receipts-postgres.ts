@@ -4,6 +4,9 @@ import { readFileSync } from "node:fs";
 import postgres from "postgres";
 import {
   commercialAppleProducts,
+  appleProductsWithHighValue,
+  appleHighValueApproval,
+  standingAppleCreditSales,
   commercialPolicyVersion,
   commercialProducts,
   type CommercialReceipt,
@@ -108,6 +111,7 @@ async function main() {
         assert(products.every((p) => !p.approved));
       },
     );
+    await db.begin(tx => tx.unsafe(read("20261210000000_apple_high_value_credit_products.sql")));
     const approvals = {
       ...Object.fromEntries(
         [
@@ -390,6 +394,23 @@ async function main() {
         );
       },
     );
+    await check("high-value offers require approval, credit once, and reconcile after withdrawal", async () => {
+      const who = randomUUID();
+      const tiers = appleProductsWithHighValue.slice(commercialAppleProducts.length);
+      await assert.rejects(accept(purchase("70000000001", tiers[0]), who), /activation pending/);
+      await db`update commercial_billing.control set approvals=approvals||${db.json({appleCreditSales: standingAppleCreditSales, appleAdditionalCreditSales: appleHighValueApproval})}::jsonb where id`;
+      assert.equal((await ledger.checkout(who, allow, "apple")).length, 6);
+      const receipts = tiers.map((tier, index) => purchase(String(70000000001 + index), tier));
+      for (const receipt of receipts) {
+        const results = await Promise.all([accept(receipt, who), accept(receipt, who)]);
+        assert.equal(results.filter(result => result.duplicateObservation).length, 1);
+      }
+      assert.equal((await ledger.wallet(who)).spendable, 75000);
+      await db`update commercial_billing.control set approvals=approvals-'appleAdditionalCreditSales' where id`;
+      assert.equal((await ledger.checkout(who, allow, "apple")).length, 4);
+      for (const r of receipts) await accept({...r, state:"REVOKED", refundedCents:r.product.audCents, providerAt:at(3)}, who, false);
+      assert.equal((await ledger.wallet(who)).spendable, 0);
+    });
     await db.unsafe(read("20261124150100_apple_notification_jobs.sql"));
     await check(
       "private Apple queue handles duplicate, stale, missing or delayed push, outage, retry and terminal lease without cross-store access",
