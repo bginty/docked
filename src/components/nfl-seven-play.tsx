@@ -579,7 +579,7 @@ export function NflSevenPlay({
       />
       {!hasFutureCompetition(rounds, now) && (
         <p className="play-round-availability" role="status">
-          No upcoming Gridiron competition has been published. Practice and existing
+          No upcoming American Football competition has been published. Practice and existing
           results remain available. For player scores across all available
           rounds,{" "}
           <Link href="/fantasy/scoring/how-it-works?sport=nfl">
@@ -1124,7 +1124,7 @@ export function NflSevenPlay({
             </p>
 
             <p>
-              Base Gridiron points × locked rarity multiplier, including negative
+              Base American Football points × locked rarity multiplier, including negative
               scores, rounded once to two decimals (half away from zero).
               Corrections use the saved rules. Missing data stays pending. Other
               members cannot inspect your selections.

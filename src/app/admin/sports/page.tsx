@@ -72,7 +72,7 @@ export default async function SportsPage({
         <section className="admin-workspace">
           <h1>Multi-sport readiness</h1>
           <p>
-            Footy 22-player testing comes first. New sports remain unavailable for
+            Aussie Rules 22-player testing comes first. New sports remain unavailable for
             live play until their data, rules and issuance approvals are
             complete.
           </p>

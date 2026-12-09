@@ -23,7 +23,7 @@ export function EconomyCatalogue({
         Disclosed player pool and lifetime supply ({pool.length})
       </summary>
       <p>
-        Gridiron test inventory only. Active players with fresh status are eligible.
+        American Football test inventory only. Active players with fresh status are eligible.
         An unavailable or stale player is excluded without changing cards
         already owned. No player photos or club logos are licensed or sold here.
       </p>

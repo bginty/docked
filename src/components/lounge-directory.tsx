@@ -11,7 +11,7 @@ import styles from "./locker-room.module.css";
 const rooms: { id: LoungeChannel; description: string; icon: AppIconName }[] = [
   { id: "main", description: "Card pulls and trades", icon: "community" },
   { id: "nfl", description: "Touchdowns, lineups and trades", icon: "trophy" },
-  { id: "afl", description: "Footy talk and player cards", icon: "points" },
+  { id: "afl", description: "Aussie Rules talk and player cards", icon: "points" },
   { id: "nrl", description: "Match chat and team picks", icon: "shield" },
 ];
 type Directory = {

@@ -126,6 +126,7 @@
   padding: 8px;
   font-weight: 700;
 }
+.owned-sports button { white-space:normal; text-wrap:balance; line-height:1.12; padding-inline:4px; }
 .owned-sports button[aria-pressed="true"],
 .owned-tabs button[aria-pressed="true"] {
   background: linear-gradient(135deg, #0669e8, #0c3f8a);

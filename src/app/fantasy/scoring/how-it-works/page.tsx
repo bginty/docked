@@ -183,9 +183,9 @@ export default async function RulesPage({
   return (
     <AppShell authenticated>
       <section className="scoring-review">
-        <h1>Gridiron scoring rules</h1>
+        <h1>American Football scoring rules</h1>
         <p>
-          {sportDisplayText(selected?.name ?? "Gridiron scoring reference")}
+          {sportDisplayText(selected?.name ?? "American Football scoring reference")}
         </p>
         <p>
           {rules.rarityVersion
@@ -194,7 +194,7 @@ export default async function RulesPage({
         </p>
         <p>
           <Link href="/fantasy/scoring/how-it-works?sport=nfl">
-            Gridiron scoring and player statistics by round
+            American Football scoring and player statistics by round
           </Link>
         </p>
         <NflScoringReference savedWeights={rules.weights} />
@@ -278,7 +278,7 @@ export default async function RulesPage({
         </p>
         <h2>Missing results and corrections</h2>
         <p>
-          Gridiron scores are post-game, not live. Missing, stale or conflicting
+          American Football scores are post-game, not live. Missing, stale or conflicting
           statistics remain pending, not zero or DNP. Incomplete totals are
           provisional. Byes or non-participation require source evidence.
           Postponements and changed schedules require review; locked slots do

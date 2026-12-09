@@ -16,7 +16,7 @@ const PackOpening = lazy(() => import("./pack-opening"));
 const positions = ["QB", "QB", "RB", "RB", "RB", "WR", "WR", "WR", "TE", "TE"];
 export const previewReceipt: PackReceipt = {
   id: "design-preview-starter-v1",
-  name: "Gridiron starter pack",
+  name: "American Football starter pack",
   opened_at: "2026-10-11T00:00:00Z",
   cards: positions.map((position, i) => ({
     id: "design-card-" + i,

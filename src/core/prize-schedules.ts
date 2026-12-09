@@ -63,7 +63,7 @@ export function prizeRewardLabel(item: PrizeItem) {
   const product =
     item.type === "pack" &&
     paidPackOffers.find((p) => p.id === item.productVersion);
-  return product ? `${item.amount} × ${product.name} Gridiron` : sportDisplayText(item.description);
+  return product ? `${item.amount} × ${product.name} American Football` : sportDisplayText(item.description);
 }
 export function finishingPosition(position: number) {
   const ending = position % 100;

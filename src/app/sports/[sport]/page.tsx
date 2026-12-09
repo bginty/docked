@@ -16,12 +16,12 @@ export default async function Sport({
       <h1>{item.title}</h1>
       <p>
         {sport === "nfl"
-          ? `The invited Gridiron beta offers seven-player ${competitionNames.SALARY_CAP} and ${competitionNames.OPEN} competitions with post-game scoring.`
+          ? `The invited American Football beta offers seven-player ${competitionNames.SALARY_CAP} and ${competitionNames.OPEN} competitions with post-game scoring.`
           : "Fantasy gameplay for this sport is not available yet."}
       </p>
       {sport === "nfl" && (
         <p>
-          <Link href="/fantasy/play">Gridiron cards & competitions</Link>
+          <Link href="/fantasy/play">American Football cards & competitions</Link>
         </p>
       )}
       <p>

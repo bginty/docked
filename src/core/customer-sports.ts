@@ -18,25 +18,39 @@ export function assertCustomerSport(
 }
 
 export const customerSportNames = {
+  nfl: "American Football",
+  afl: "Aussie Rules",
+  nrl: "Rugby League",
+} as const satisfies Record<CustomerSport, string>;
+
+const previousNames: Record<CustomerSport, string> = {
   nfl: "Gridiron",
   afl: "Footy",
   nrl: "Rugby",
-} as const;
-
-export function sportDisplayName(value: string): string {
-  const id = value.toLowerCase();
-  if (isCustomerSport(id)) return customerSportNames[id];
-  return Object.values(customerSportNames).find(name => name.toLowerCase() === id) ?? value.toUpperCase();
+};
+const sportIds = new Map<string, CustomerSport>();
+for (const sport of customerSports) {
+  for (const label of [sport, previousNames[sport], customerSportNames[sport]]) {
+    sportIds.set(label.toLowerCase(), sport);
+  }
 }
 
-/** Format Docked catalogue and competition labels saved before the sport rename. */
+// Match the complete current name before its former one-word prefix.
+const labelPattern = [...sportIds.keys()].sort((a, b) => b.length - a.length).join("|");
+const sportWord = new RegExp("\\b(?:" + labelPattern + ")\\b", "i");
+const sportWords = new RegExp(sportWord.source, "gi");
+
+export function sportDisplayName(value: string): string {
+  const id = sportIds.get(value.trim().toLowerCase());
+  return id ? customerSportNames[id] : value.toUpperCase();
+}
+
+/** Read current and historical catalogue labels without changing stored data. */
 export function sportDisplayText(value: string): string {
-  return value.replace(/\b(?:AFL|NFL|NRL)\b/g, sportDisplayName);
+  return value.replace(sportWords, sportDisplayName);
 }
 
 export function packSportId(name: string): CustomerSport | undefined {
-  const words: string[] = name.toLowerCase().match(/[a-z]+/g) ?? [];
-  return customerSports.find(id =>
-    words.includes(id) || words.includes(customerSportNames[id].toLowerCase()),
-  );
+  const match = name.replaceAll("_", " ").match(sportWord);
+  return match ? sportIds.get(match[0].toLowerCase()) : undefined;
 }

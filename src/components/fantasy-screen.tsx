@@ -291,7 +291,7 @@ export function FantasyScreen({
         packExperience && data.nfl_beta
           ? () =>
               setPack({
-                name: "Gridiron starter pack",
+                name: "American Football starter pack",
                 receipt: data.starter_receipt,
               })
           : undefined
@@ -300,7 +300,7 @@ export function FantasyScreen({
         packExperience && data.starter_receipt
           ? () =>
               setPack({
-                name: "Gridiron starter pack",
+                name: "American Football starter pack",
                 receipt: data.starter_receipt,
               })
           : undefined

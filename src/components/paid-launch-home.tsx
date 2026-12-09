@@ -28,9 +28,9 @@ const showcase: readonly [string, string, Rarity][] = [
 ];
 
 const sports = [
-  ["Footy", "/brand/docked/prizes/afl-stadium.webp"],
-  ["Rugby", "/brand/docked/prizes/nrl-stadium.webp"],
-  ["Gridiron", "/brand/docked/admin/sidebar-football.webp"],
+  [customerSportNames.afl, "/brand/docked/prizes/afl-stadium.webp"],
+  [customerSportNames.nrl, "/brand/docked/prizes/nrl-stadium.webp"],
+  [customerSportNames.nfl, "/brand/docked/admin/sidebar-football.webp"],
 ];
 
 const packTiers = (["STANDARD", "PREMIUM"] as const).map(tier => ({

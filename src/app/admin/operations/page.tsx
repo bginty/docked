@@ -100,7 +100,7 @@ export default async function OperationsPage({
         <details className="owner-reference-detail">
           <summary>Advanced reporting filters & export</summary>
           <a className="button secondary" href="/admin/nfl-testing">
-            Gridiron postgame test feed
+            American Football postgame test feed
           </a>
           <form className="scoring-controls">
             <label>
@@ -126,7 +126,7 @@ export default async function OperationsPage({
               <select name="sport" defaultValue={filters.sport}>
                 <option value="all">All sports</option>
                 <option value="football">EPL</option>
-                <option value="nfl">Gridiron</option>
+                <option value="nfl">American Football</option>
               </select>
             </label>
             <label>

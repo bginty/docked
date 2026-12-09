@@ -100,7 +100,7 @@ for (const scenario of [
       await expect(reward).toContainText("Try again shortly.");
       await expect(claim).toBeEnabled();
     } else if (scenario === "lost response") {
-      await expect(reward).toContainText("Your free Footy pack is claimed!");
+      await expect(reward).toContainText("Your free Aussie Rules pack is claimed!");
       await expect(
         reward.getByRole("button", { name: "Open saved pack" }),
       ).toBeVisible();
@@ -122,7 +122,7 @@ for (const scenario of [
 }
 
 for (const [sport, sportName, delayedRetry] of [
-  ["afl", "Footy", false], ["nrl", "Rugby", false], ["nfl", "Gridiron", false], ["afl", "Footy", true],
+  ["afl", "Aussie Rules", false], ["nrl", "Rugby League", false], ["nfl", "American Football", false], ["afl", "Aussie Rules", true],
 ] as const)
   test(
     delayedRetry
@@ -285,7 +285,7 @@ for (const [sport, sportName, delayedRetry] of [
       }
       await page
         .getByRole("button", {
-          name: delayedRetry ? "Open saved Footy pack" : "Open saved pack",
+          name: delayedRetry ? "Open saved Aussie Rules pack" : "Open saved pack",
         })
         .click();
       await expect(page.locator(".branded-seal " + variant + " img")).toHaveAttribute("src", art!);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { sportDisplayText } from "@/core/customer-sports";
 import policies from "../../config/launch-policy-content.json";
 import { ApplePurchaseNotice } from "./apple-purchase-notice";
 
@@ -79,7 +80,7 @@ export function ReleasePolicyPage({
                 : section.title}
             </h2>
             {section.text.split("\n\n").map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+              <p key={paragraph}>{sportDisplayText(paragraph)}</p>
             ))}
           </section>
         ))}

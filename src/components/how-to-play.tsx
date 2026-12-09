@@ -126,7 +126,7 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
               <span aria-hidden="true">01</span> Choose your sport
             </h2>
             <p>
-              Use the sport tabs to switch between Footy, Rugby and Gridiron.
+              Use the sport tabs to switch between Aussie Rules, Rugby League and American Football.
               Each has its own collection, teams and competitions.
             </p>
           </div>
@@ -243,7 +243,7 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
                     Leaderboard
                   </Link>{" "}
                   shows published {label} rounds. Season standings are currently
-                  available for Gridiron. Practice earns no prizes.
+                  available for American Football. Practice earns no prizes.
                 </>
               )}
             </p>

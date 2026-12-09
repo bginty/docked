@@ -88,7 +88,7 @@ test("historical Premium nine keeps its receipt and links to the current 4,900-c
   await page.getByRole("button", { name: "My Packs", exact: true }).click();
   const pack = page.locator(".sealed-pack-tile");
   await expect(pack).not.toContainText("5,000");
-  await pack.getByRole("button", { name: "Open Premium 9 Pack · Footy" }).click();
+  await pack.getByRole("button", { name: "Open Premium 9 Pack · Aussie Rules" }).click();
   await page.getByRole("button", { name: "Open pack", exact: true }).click();
   await page.getByRole("button", { name: "Reveal All", exact: true }).click();
   await expect(page.locator(".pack-review-card")).toHaveCount(9);

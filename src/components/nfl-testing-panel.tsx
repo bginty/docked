@@ -29,7 +29,7 @@ export function NflTestingPanel({
           OWNER OPERATIONS ·{" "}
           {liveHistory ? "PLAYER HISTORY" : "ISOLATED TESTING"}
         </p>
-        <h1>Gridiron postgame feed</h1>
+        <h1>American Football postgame feed</h1>
         <p>{report.health}</p>
         <p>
           Player performance only. Historical statistics do not award member
@@ -303,7 +303,7 @@ export function NflTestingPanel({
             .filter((g) => g.status === "incomplete")
             .map((g) => (
               <li key={g.id}>
-                {g.season} · Gridiron week {g.week} · {g.id} · {g.records} known
+                {g.season} · American Football week {g.week} · {g.id} · {g.records} known
                 records
               </li>
             ))}

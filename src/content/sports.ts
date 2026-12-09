@@ -14,7 +14,7 @@ export const sports = [
   },
   {
     slug: "nfl",
-    title: "Gridiron",
+    title: "American Football",
   },
   {
     slug: "horse-racing",
@@ -38,7 +38,7 @@ export const sports = [
   },
   {
     slug: "afl",
-    title: "Footy",
+    title: "Aussie Rules",
   },
 ] as const;
 export type SportSlug = (typeof sports)[number]["slug"];

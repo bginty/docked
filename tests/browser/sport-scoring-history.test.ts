@@ -131,7 +131,7 @@ for (const width of [320, 412, 1366])
     });
     await render();
     await expect(
-      page.getByRole("heading", { name: "Gridiron Scoring", exact: true }),
+      page.getByRole("heading", { name: "American Football Scoring", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("combobox", { name: "Competition" }),
@@ -178,7 +178,7 @@ for (const width of [320, 412, 1366])
         targets: v.nodes.map((n) => n.target),
       })),
     ).toEqual([]);
-    for (const sport of ["Footy", "Rugby"]) {
+    for (const sport of ["Aussie Rules", "Rugby League"]) {
       await page.getByRole("button", { name: sport, exact: true }).click();
       await expect(
         page.getByRole("heading", { name: `${sport} Scoring`, exact: true }),
@@ -190,7 +190,7 @@ for (const width of [320, 412, 1366])
       ).toBeVisible();
       await expect(rounds).toHaveCount(0);
       await expect(page.locator(".sport-scoring-player")).toHaveCount(0);
-      if (sport === "Rugby") {
+      if (sport === "Rugby League") {
         await expect(page.getByText(/299 metres also earns 9 points/)).toBeVisible();
         for (const label of ["40/20 kicks", "20/40 kicks", "Offloads to hand"]) {
           await expect(page.getByRole("cell", { name: `${label} · per event`, exact: true })).toBeVisible();
@@ -206,7 +206,7 @@ for (const width of [320, 412, 1366])
         fullPage: true,
       });
     }
-    await page.getByRole("button", { name: "Gridiron", exact: true }).click();
+    await page.getByRole("button", { name: "American Football", exact: true }).click();
     await expect(rounds).toHaveValue("9");
     await expect(
       page.getByRole("button", { name: "NBA", exact: true }),

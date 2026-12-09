@@ -34,7 +34,7 @@ export function ScoringReview({ data }: { data: ScoringDemo }) {
       <p>
         Explore two fictional teams and their saved scoring history. These are
         synthetic fixtures, not real match results or your cards. No live feed
-        is connected for EPL, Gridiron or Footy.
+        is connected for EPL, American Football or Aussie Rules.
       </p>
       <p>
         <a href="/fantasy/scoring/how-it-works">How scoring works →</a> ·{" "}

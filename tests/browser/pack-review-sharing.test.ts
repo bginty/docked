@@ -263,7 +263,7 @@ test("unsupported sharing offers the exact-card download without a selection ste
   await expect(preview.locator("select")).toHaveCount(0);
   await expect(preview.getByRole("img")).toHaveAttribute(
     "alt",
-    /Alexandria Montgomery-Wetherington, Ultra Rare Footy pull/,
+    /Alexandria Montgomery-Wetherington, Ultra Rare Aussie Rules pull/,
   );
   const download = page.waitForEvent("download");
   await preview.getByRole("button", { name: "Save Image" }).click();

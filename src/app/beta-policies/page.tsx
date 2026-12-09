@@ -14,7 +14,7 @@ export default function BetaPolicies() {
       <h1>Restricted beta policies</h1>
       {friends ? (
         <p>
-          Version {policies.version}. Free Gridiron friends beta: invitation-only for
+          Version {policies.version}. Free American Football friends beta: invitation-only for
           up to ten Australian adults. Scores are post-game; EPL is unavailable.
           The marketplace supports fixed-price sales for test Docked Credits.
           Cash payments and withdrawals are disabled.

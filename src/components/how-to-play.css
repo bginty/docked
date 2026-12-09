@@ -19,6 +19,11 @@
 }
 .guide-sports a {
   flex: 1;
+  min-width: 0;
+  padding-inline: 4px;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.12;
   display: grid;
   place-items: center;
   min-height: 44px;

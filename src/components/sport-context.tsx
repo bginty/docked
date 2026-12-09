@@ -367,7 +367,7 @@ export function SportScope({ children }: { children: ReactNode }) {
     <section className="fantasy-panel">
       <h1>{sports[sport]} · Coming soon</h1>
       <p>
-        This sport is unavailable. Choose Gridiron to view your cards and
+        This sport is unavailable. Choose American Football to view your cards and
         competitions.
       </p>
     </section>

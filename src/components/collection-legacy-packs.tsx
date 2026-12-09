@@ -57,7 +57,7 @@ export function CollectionLegacyPacks({ member }: { member: string }) {
         id,
         name: id
           ? state.packs.find((p) => p.id === id)!.name
-          : "Gridiron starter pack",
+          : "American Football starter pack",
         receipt: receipt(state, id),
       });
       setError("");

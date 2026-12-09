@@ -48,7 +48,7 @@ export function IngestionOperationsView({
         competition activation.
       </p>
       <p>
-        <a href="/admin/nfl-history">Gridiron operations</a> ·{" "}
+        <a href="/admin/nfl-history">American Football operations</a> ·{" "}
         <a href="/admin/sports">Sport activation evidence</a>
       </p>
       {notice && <p role="status">{notice}</p>}

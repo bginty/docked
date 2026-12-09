@@ -31,7 +31,7 @@ export function FantasyRewards({
   if (rewards.daily_available === false)
     return (
       <section id="starter-pack" className="fantasy-panel">
-        <h2>Your free Gridiron starter pack</h2>
+        <h2>Your free American Football starter pack</h2>
         <p>
           Ten free CORE cards: 2 QB, 3 RB, 3 WR and 2 TE. Start seven, including
           one FLEX. Free test cards have no cash value. Core scores at 1.0×.

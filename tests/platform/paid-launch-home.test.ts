@@ -25,9 +25,9 @@ test("paid launch landing preserves product/pack prices and clear exclusions", (
   );
   assert.match(html, /href="\/app\/signup"/);
   for (const text of [
-    "Footy",
-    "Rugby",
-    "Gridiron",
+    "Aussie Rules",
+    "Rugby League",
+    "American Football",
     "top-ups are for in-app spending only",
     "eligible completed card sales and funded cash prizes",
     "18 or older",

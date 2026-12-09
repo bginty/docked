@@ -329,7 +329,7 @@ export function OwnerOperationsDetail({ data }: { data: Operations | null }) {
           <h2>Feed operations</h2>
           <dl className="command-facts">
             <div>
-              <dt>Latest Gridiron roster observation</dt>
+              <dt>Latest American Football roster observation</dt>
               <dd>{time(c?.lastRosterSync ?? null)}</dd>
             </div>
             <div>

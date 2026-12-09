@@ -561,7 +561,7 @@ export function CommunityDirectory() {
               Sport
               <select name="sport">
                 <option value="">All sports</option>
-                <option value="nfl">Gridiron</option>
+                <option value="nfl">American Football</option>
                 <option value="football">Football</option>
               </select>
             </label>

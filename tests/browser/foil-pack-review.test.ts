@@ -219,7 +219,7 @@ test("before image uses the unchanged store artwork", async ({ page }) => {
     `${host.origin}/fantasy/cards?view=packs&sport=nrl&classic=1`,
   );
   await expect(
-    page.getByRole("heading", { name: "Rugby Packs", exact: true }),
+    page.getByRole("heading", { name: "Rugby League Packs", exact: true }),
   ).toBeVisible();
   await page.locator('[data-family="PREMIUM"]').evaluate((el) =>
     window.scrollTo({

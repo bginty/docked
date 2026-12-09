@@ -48,7 +48,7 @@ function History({ sport }: { sport: string }) {
     return (
       <section>
         <h1>Match history</h1>
-        <p>Select Footy or Rugby for the imported 2026 match archive.</p>
+        <p>Select Aussie Rules or Rugby League for the imported 2026 match archive.</p>
         <Link href={`/fantasy/play?sport=${sport}`}>Back to Play</Link>
       </section>
     );

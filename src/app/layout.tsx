@@ -54,7 +54,7 @@ export const metadata: Metadata = {
   ),
   title: { default: "Docked — " + fantasyTagline, template: "%s | Docked" },
   description:
-    "Permanent Gridiron, Footy and Rugby collectible cards. Standard and Premium packs, lifetime rarity limits and secure saved collections. Australian customers aged 18 or older.",
+    "Permanent American Football, Aussie Rules and Rugby League collectible cards. Standard and Premium packs, lifetime rarity limits and secure saved collections. Australian customers aged 18 or older.",
   manifest: "/manifest.webmanifest",
   robots: { index: false, follow: false },
   appleWebApp: {

@@ -93,7 +93,7 @@ for (const mode of ["manual open", "manual closed", "automatic"] as const) {
     await spin.click();
     if (entriesOpen) {
       await expect(
-        page.getByText(automatic ? "You won a 3-card Gridiron Standard pack." : "You won a 3-card Footy Standard pack."),
+        page.getByText(automatic ? "You won a 3-card American Football Standard pack." : "You won a 3-card Aussie Rules Standard pack."),
       ).toBeVisible();
       await expect(spin).toBeDisabled();
     } else {

@@ -111,9 +111,9 @@ export function OwnerGridironScores({ owner }: { owner: string }) {
   return (
     <section
       className="owner-reference-panel"
-      aria-label="Gridiron postgame scores"
+      aria-label="American Football postgame scores"
     >
-      <h2>Gridiron postgame scores</h2>
+      <h2>American Football postgame scores</h2>
       {weeks.length > 0 && (
         <label>
           Round{" "}

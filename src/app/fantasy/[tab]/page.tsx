@@ -454,8 +454,8 @@ export default async function FantasyPage({
                 }
               >
                 {data.state.nfl_beta
-                  ? "Gridiron points, breakdowns and rankings"
-                  : "Scoring lab: EPL, Gridiron and Footy · simulated examples and beta rules"}
+                  ? "American Football points, breakdowns and rankings"
+                  : "Scoring lab: EPL, American Football and Aussie Rules · simulated examples and beta rules"}
               </Link>
             </p>
           )}
@@ -477,7 +477,7 @@ export default async function FantasyPage({
           process.env.DOCKED_FRIENDS_BETA !== "true" && (
             <p className="notice" role="note">
               {data.state.nfl_beta
-                ? "Protected Gridiron beta · real roster cards and post-game scoring. External admission remains closed; EPL unavailable. No payments or prizes."
+                ? "Protected American Football beta · real roster cards and post-game scoring. External admission remains closed; EPL unavailable. No payments or prizes."
                 : process.env.DOCKED_TWO_PERSON_BETA === "true"
                   ? "Private beta · fictional cards and simulated scoring. No real money or live sports results."
                   : "Owner-only QA · fictional football cards and simulated scoring. No real money, live sports results or external members."}

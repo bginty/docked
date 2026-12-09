@@ -47,7 +47,7 @@ test("the optional editor loads saved choices and only saves on its last step", 
 }) => {
   const { posts, respond } = await openSetup(page, "edit");
   await expect(
-    page.getByRole("checkbox", { name: "Footy", exact: true }),
+    page.getByRole("checkbox", { name: "Aussie Rules", exact: true }),
   ).toBeChecked();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(

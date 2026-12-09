@@ -16,8 +16,8 @@ function Fixture() {
       <p className="form-help">LOCAL DESIGN REVIEW · isolated statistics</p>
       {before ? (
         <section className="scoring-review">
-          <h1>Gridiron scoring rules</h1>
-          <p>Gridiron scoring reference</p>
+          <h1>American Football scoring rules</h1>
+          <p>American Football scoring reference</p>
           <form>
             <label>
               Competition

@@ -176,7 +176,7 @@ export async function OwnerQuickDashboard({
         <details className="owner-quick-scores">
           <summary>
             <AdminIcon name="trophy" />
-            Gridiron postgame scores
+            American Football postgame scores
             <AdminIcon name="arrow" />
           </summary>
           <OwnerGridironScores owner={who.user.id} />

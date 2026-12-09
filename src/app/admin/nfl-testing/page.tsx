@@ -5,7 +5,7 @@ import { nflTestingReport } from "@/server/nfl-testing-report";
 import { NflTestingPanel } from "@/components/nfl-testing-panel";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Gridiron postgame testing",
+  title: "American Football postgame testing",
   robots: { index: false, follow: false },
 };
 export default async function NflTestingPage() {
@@ -20,7 +20,7 @@ export default async function NflTestingPage() {
   )
     return (
       <section className="fantasy-panel">
-        <h1>Gridiron postgame testing</h1>
+        <h1>American Football postgame testing</h1>
         <p>
           Local integration only. An isolated testing database and reviewed
           hosted feed connection are not configured here.

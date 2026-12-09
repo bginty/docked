@@ -125,7 +125,7 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
     const name = sportDisplayName(sport);
     assert.ok(prizes.includes(`${name} prizes`));
     if (sport === "nfl") {
-      assert.ok(prizes.includes("No Gridiron prizes are scheduled."));
+      assert.ok(prizes.includes("No American Football prizes are scheduled."));
       assert.doesNotMatch(prizes, /aria-label="Prize period"/);
       assert.doesNotMatch(prizes, /\$[\d,]+|9-card/);
     } else {

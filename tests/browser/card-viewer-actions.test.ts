@@ -106,10 +106,10 @@ for (const [device, width, height] of [
     }
     await actions[1].click();
     const picker = page.getByRole("dialog", { name: "Choose a card to receive" });
-    await expect(picker.getByText(/No Gridiron cards are available/)).toBeVisible();
+    await expect(picker.getByText(/No American Football cards are available/)).toBeVisible();
     await expect(picker.getByRole("button", { name: "Send swap offer" })).toBeDisabled();
     await picker.getByLabel("Sport", { exact: true }).selectOption("afl");
-    await expect(picker.getByText(/No Footy cards are available/)).toBeVisible();
+    await expect(picker.getByText(/No Aussie Rules cards are available/)).toBeVisible();
     await picker.getByRole("button", { name: "Close panel" }).click();
     await expect(picker).toHaveCount(0);
     await actions[0].focus();

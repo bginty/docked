@@ -70,7 +70,7 @@ export default async function Page({
         account eligibility and the current release configuration.
       </p>
       <p>
-        Gridiron, Footy and Rugby share one Docked account. Free Core players support
+        American Football, Aussie Rules and Rugby League share one Docked account. Free Core players support
         eligible free competitions. Optional Standard and Premium packs and
         credit sales are available only where enabled. Scoring follows each
         competition’s saved rules. Clearly labelled practice fixtures and test

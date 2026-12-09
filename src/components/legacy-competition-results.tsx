@@ -46,7 +46,7 @@ export function LegacyCompetitionResults({
       : scoredRows;
   return (
     <section className="scoring-review">
-      <h1>Gridiron Rankings</h1>
+      <h1>American Football Rankings</h1>
       <p>Post-game scoring · free test competitions · no cash prizes</p>
       <label>
         Competition mode
@@ -63,7 +63,7 @@ export function LegacyCompetitionResults({
         </select>
       </label>
       <label>
-        Gridiron season / week
+        American Football season / week
         <select value={r?.id ?? ""} onChange={(e) => setChosen(e.target.value)}>
           {!options.length && <option value="">No rounds available</option>}
           {options.map((x) => (

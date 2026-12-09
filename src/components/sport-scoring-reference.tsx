@@ -199,7 +199,7 @@ export function SportScoringHistory({ sport }: { sport: CustomerSport }) {
         </p>
         <p className="form-help">
           {sport === "nfl"
-            ? "Gridiron updates after games finish. The round leaderboard stays provisional until every game is final and all selected players have a score or a confirmed zero. A pending score means we’re still waiting for stats."
+            ? "American Football updates after games finish. The round leaderboard stays provisional until every game is final and all selected players have a score or a confirmed zero. A pending score means we’re still waiting for stats."
             : "Match results show the game’s outcome. Player fantasy scores need verified player statistics. A round stays provisional until its results are finalised under that competition’s rules."}
         </p>
         {error && (

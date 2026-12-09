@@ -183,11 +183,11 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
   return (
     <section
       className="gr-room"
-      aria-label={leaderboard ? "Gridiron leaderboard" : "Gridiron team"}
+      aria-label={leaderboard ? "American Football leaderboard" : "American Football team"}
     >
       {leaderboard ? (
         <header className="gr-banner">
-          <p>Gridiron</p>
+          <p>American Football</p>
           <h1>Leaderboard</h1>
         </header>
       ) : (
@@ -234,12 +234,12 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
         <p role="status">Loading rounds…</p>
       ) : active.error ? (
         <p role="alert">
-          Couldn’t load Gridiron scores.{" "}
+          Couldn’t load American Football scores.{" "}
           <button onClick={() => retry((n) => n + 1)}>Retry</button>
         </p>
       ) : !board || !selected ? (
         <>
-          <p>No Gridiron rounds are published.</p>
+          <p>No American Football rounds are published.</p>
           {!leaderboard && <TeamEditor key={mode} sport="nfl" mode={mode} />}
         </>
       ) : (

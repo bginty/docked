@@ -209,7 +209,7 @@ test("large-text shared card, channel drafts, viewer change and live subscriptio
       },
       [channel, viewer],
     );
-    const names: Record<string,string> = { main:"Main Lounge", afl:"Footy", nfl:"Gridiron", nrl:"Rugby" };
+    const names: Record<string,string> = { main:"Main Lounge", afl:"Aussie Rules", nfl:"American Football", nrl:"Rugby League" };
     await expect(page.getByRole("heading", {name:names[channel],exact:true})).toBeVisible();
   }
   for (const channel of ["afl", "nfl", "nrl", "afl", "nfl", "nrl"]) {
