@@ -179,6 +179,19 @@
   letter-spacing: .015em;
   text-transform: uppercase;
 }
+/* Size the long wordmark with the wrapper even when a phone enforces larger text. */
+.foil-sport-name:has(> .foil-printed-name) {
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+.foil-printed-name {
+  width: max-content;
+  font-size: 4em;
+  line-height: .25;
+  transform: scale(.25);
+}
 .foil-pack-face[data-tier="PREMIUM"] .foil-sport-name { color: #ffe8ae; background: linear-gradient(90deg, #201606, #34270f, #201606); }
 .foil-pack-face[data-tier="STARTER"] .foil-sport-name { color: #111c2c; background: linear-gradient(90deg, #a4b6c8, #e3eaf0, #a4b6c8); }
 .foil-pack-face[data-tier="CORE"] { aspect-ratio: 303 / 480; }
