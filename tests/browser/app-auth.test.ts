@@ -54,7 +54,7 @@ for (const width of [320, 412, 1366])
     expect(errors).toEqual([]);
     await page.goto("/app/signup");
     await expect(
-      page.getByRole("checkbox", { name: /Optional: send me/ }),
+      page.getByRole("checkbox", { name: /Docked marketing updates/ }),
     ).not.toBeChecked();
     await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute(
       "autocomplete",
@@ -95,10 +95,10 @@ test("app signup checks confirmation locally and transmits separate opt-in conse
     .fill("docked-preview-ui@example.invalid");
   await page
     .getByLabel("Password", { exact: true })
-    .fill("Fictional-form-input-only");
-  await page.getByLabel("Confirm password").fill("Fictional-mismatch-input");
-  await page.getByLabel("Country code").fill("AU");
-  await page.getByLabel("State / region").fill("VIC");
+    .fill("Fictional-form-input-123");
+  await page.getByLabel("Confirm password").fill("Fictional-mismatch-456");
+  await page.getByLabel("Country").fill("AU");
+  await page.getByLabel("State").fill("VIC");
   await page.getByRole("checkbox", { name: /I am 18/ }).check();
   await page.getByRole("checkbox", { name: /I accept the Terms/ }).check();
   await page.getByRole("checkbox", { name: /I accept the Privacy/ }).check();
@@ -107,7 +107,7 @@ test("app signup checks confirmation locally and transmits separate opt-in conse
     .click();
   await expect(page.getByRole("status")).toHaveText("Passwords do not match.");
   expect(requests).toHaveLength(0);
-  await page.getByLabel("Confirm password").fill("Fictional-form-input-only");
+  await page.getByLabel("Confirm password").fill("Fictional-form-input-123");
   await page
     .getByRole("button", { name: "Create account", exact: true })
     .click();
@@ -137,7 +137,7 @@ test("app login and recovery handle service interruption without claiming succes
     .fill("docked-preview-ui@example.invalid");
   await page
     .getByLabel("Password", { exact: true })
-    .fill("Fictional-form-input-only");
+    .fill("Fictional-form-input-123");
   await page.getByRole("button", { name: "Log in", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("cannot connect");
   await expect(page).toHaveURL(/\/app\/login$/);

@@ -92,8 +92,8 @@ test("invited setup requires explicit consents and submits no email, password or
   await page.goto("http://localhost:3000/invitation-setup-fixture");
   await page.addScriptTag({ content: bundle });
   await page.getByLabel("Username", { exact: true }).fill("InvitedFriend");
-  await page.getByLabel("Country code", { exact: true }).fill("AU");
-  await page.getByLabel("State / region", { exact: true }).fill("VIC");
+  await page.getByLabel("Country", { exact: true }).fill("AU");
+  await page.getByLabel("State", { exact: true }).fill("VIC");
   const submit = page.getByRole("button", { name: "Complete account setup" });
   await submit.click();
   expect(submitted).toHaveLength(0);

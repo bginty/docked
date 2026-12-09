@@ -106,15 +106,17 @@ export function PublicPhoneVerification() {
     >
       <h1>Verify your phone</h1>
       <p>
-        Verify an Australian mobile number to use Docked's public account
-        features. One verified number can be linked to one account. Supabase
-        stores your number and Twilio sends the verification text, including
-        through overseas processing. Your number is private on Docked and is not
-        used by Docked for marketing. Message records may remain after the code
-        expires. Read our Privacy policy for provider retention and deletion
-        details. If you cannot use your number, contact support.
-        Account-deletion controls remain available without phone verification.
+        We’ll text a code to your Australian mobile. Each verified number can be linked to one account.
+        Supabase stores your number and Twilio sends the text, including through overseas processing.
       </p>
+      <details className="signup-privacy">
+        <summary>How we use your mobile number</summary>
+        <p>
+          Your number is private on Docked. Docked does not use it for marketing.
+          Message records may remain after the code expires. Read our <a href="/privacy">Privacy policy</a> for provider retention and deletion details.
+        </p>
+        <p>If you cannot use your number, contact support. Account-deletion controls remain available without phone verification.</p>
+      </details>
       <label className="app-auth-field">
         Australian mobile number (04 or +614)
         <input

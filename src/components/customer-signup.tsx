@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { SignupFeedback } from "./signup-feedback";
+import { AppIcon } from "./app-icon";
 import { AppAuthField } from "./app-auth-forms";
 import { passwordHint, passwordMinimum, passwordPattern } from "@/core/member-password";
 export function CustomerSignup() {
@@ -109,19 +110,14 @@ export function CustomerSignup() {
           className="button app-auth-submit"
           disabled={busy || !linkReady}
         >
-          {busy ? "Creating your account…" : "Create account"}
+          {busy ? "Creating your account…" : "Create account"} <AppIcon name="arrow" size={19} />
         </button>
-        <p role="status" aria-live="polite">
-          {error}
-        </p>
+        <SignupFeedback message={error} error />
       </form>
       <p className="app-auth-hint">
         Invite-only · Australian adults 18+ · Free test cards, no cash value.
         American Football, Aussie Rules and Rugby League. Scores are post-game where available and may remain
         pending.
-      </p>
-      <p className="app-auth-switch">
-        Already joined? <Link href="/app/login">Sign in</Link>
       </p>
     </>
   );

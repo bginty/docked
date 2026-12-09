@@ -32,14 +32,14 @@ for (const width of [390, 1440])
         content: await readFile(`src/app/${name}.css`, "utf8"),
       });
     await page.addScriptTag({ content: bundle });
-    await expect(page.getByLabel("Country code", { exact: true })).toHaveValue(
+    await expect(page.getByLabel("Country", { exact: true })).toHaveValue(
       "US",
     );
     await expect(
-      page.getByLabel("Country code", { exact: true }),
+      page.getByLabel("Country", { exact: true }),
     ).toHaveAttribute("readonly", "");
     await expect(
-      page.getByLabel("State / region", { exact: true }),
+      page.getByLabel("State", { exact: true }),
     ).toHaveValue("CA");
     await expect(
       page.getByRole("heading", { name: "Your private testing invitation" }),

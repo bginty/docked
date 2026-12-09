@@ -1,3 +1,4 @@
+import { signupLinkBrand, signupLinkDesign } from "./signup-link-design";
 import { boundedCommunityBody } from "./community-social";
 type Result = "confirmed" | "invalid" | "unavailable";
 export async function customerVerification(
@@ -17,7 +18,7 @@ export async function customerVerification(
   };
   const page = (message: string, status: number, token?: string) =>
     new Response(
-      `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verify Docked email</title><style>body{background:#0b1020;color:white;font:18px system-ui;padding:24px}main{max-width:480px;margin:10vh auto}button{font:inherit;padding:16px;border-radius:12px}</style><main><h1>Welcome to Docked</h1><p>${message}</p>${token ? `<form method="post" action="/auth/verify"><input type="hidden" name="token_hash" value="${token}"><input type="hidden" name="type" value="signup"><button>Verify my email</button></form>` : ""}<p><a style="color:inherit" href="/app/login">Return to sign in</a></p></main></html>`,
+      `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verify Docked email</title><style>${signupLinkDesign}</style>${signupLinkBrand}<main><h1>Welcome to Docked</h1><p>${message}</p>${token ? `<form method="post" action="/auth/verify"><input type="hidden" name="token_hash" value="${token}"><input type="hidden" name="type" value="signup"><button>Verify my email</button></form>` : ""}<p><a href="/app/login">Return to sign in</a></p></main></html>`,
       {
         status,
         headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },

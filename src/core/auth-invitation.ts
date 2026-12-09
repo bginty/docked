@@ -1,3 +1,4 @@
+import { signupLinkBrand, signupLinkDesign } from "./signup-link-design";
 import { boundedCommunityBody } from "./community-social";
 import { assertHostedBeta } from "./hosted-beta.mjs";
 
@@ -20,7 +21,7 @@ type Dependencies = {
 };
 const html = (message: string, status: number, token?: string) =>
   new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Docked invitation</title><style>body{font:18px system-ui;background:#0b1020;color:#f5f7fb;margin:0;padding:24px}main{max-width:580px;margin:10vh auto}button{font:inherit;padding:14px 20px;cursor:pointer}p{line-height:1.6}</style></head><body><main><h1>Docked invitation</h1><p>${message}</p>${token ? `<form method="post" action="/auth/invite"><input type="hidden" name="type" value="invite"><input type="hidden" name="token_hash" value="${token}"><button type="submit">Confirm my invitation</button></form>` : ""}<p>Support: support@docked.com.au</p></main></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Docked invitation</title><style>${signupLinkDesign}</style></head><body>${signupLinkBrand}<main><h1>Docked invitation</h1><p>${message}</p>${token ? `<form method="post" action="/auth/invite"><input type="hidden" name="type" value="invite"><input type="hidden" name="token_hash" value="${token}"><button type="submit">Confirm my invitation</button></form>` : ""}<p>Support: support@docked.com.au</p></main></body></html>`,
     {
       status,
       headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },

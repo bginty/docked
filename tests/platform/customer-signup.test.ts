@@ -4,7 +4,7 @@ import { customerSignup } from "../../supabase/functions/customer-signup/handler
 import { customerVerification } from "../../src/core/customer-verification";
 const input = {
   email: "friend@example.invalid",
-  password: "Chosen test password only",
+  password: "Chosen test password 21",
   invitation: "a".repeat(64),
 };
 test("invitation signup proves eligibility first; creates unverified identity only; retries do not reset password", async () => {
@@ -32,7 +32,7 @@ test("invitation signup proves eligibility first; creates unverified identity on
     "/app/check-email?type=verification",
   );
   await customerSignup(
-    { ...input, password: "Different retry password" },
+    { ...input, password: "Different retry password 34" },
     deps,
   );
   assert.equal(created, 1);

@@ -38,7 +38,7 @@ test("existing-member public form uses explicit current legal links and preserve
   ).toHaveAttribute("href", "/privacy");
   for (const box of await page.getByRole("checkbox").all())
     await expect(box).not.toBeChecked();
-  await expect(page.getByRole("textbox", { name: "Country code" })).toHaveValue(
+  await expect(page.getByRole("textbox", { name: "Country" })).toHaveValue(
     "",
   );
   await page.screenshot({
@@ -53,8 +53,8 @@ test("existing-member public form uses explicit current legal links and preserve
   await page
     .getByRole("textbox", { name: "Public username" })
     .fill("review_fixture");
-  await page.getByRole("textbox", { name: "Country code" }).fill("AU");
-  await page.getByRole("textbox", { name: "State / region" }).fill("NSW");
+  await page.getByRole("textbox", { name: "Country" }).fill("AU");
+  await page.getByRole("textbox", { name: "State" }).fill("NSW");
   for (const box of await page.getByRole("checkbox").all()) await box.check();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(
@@ -84,7 +84,7 @@ test("existing-member public form uses explicit current legal links and preserve
   await expect(
     page.getByRole("textbox", { name: "Public username" }),
   ).toHaveValue("review_fixture");
-  await expect(page.getByRole("textbox", { name: "Country code" })).toHaveValue(
+  await expect(page.getByRole("textbox", { name: "Country" })).toHaveValue(
     "AU",
   );
   expect(await page.evaluate(() => localStorage.length)).toBe(0);

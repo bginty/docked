@@ -9,6 +9,9 @@ import {
 import { useRouter } from "next/navigation";
 import { appSports } from "@/core/app-auth";
 import { passwordHint, passwordMinimum, passwordPattern } from "@/core/member-password";
+import { AdminIcon } from "./admin-icon";
+import { AppIcon } from "./app-icon";
+import { SignupFeedback } from "./signup-feedback";
 import { MemberPasswordField } from "./member-password-field";
 import { australianRegions } from "@/core/australian-region";
 import { referralPeriod, type ReferralCampaign } from "@/core/referral-rewards";
@@ -32,6 +35,7 @@ export function AppAuthField({
   );
 }
 
+const consentIcons: Record<string, string> = { age: "shield", terms: "file", privacy: "shield", marketing: "send" };
 function Consent({
   name,
   children,
@@ -44,6 +48,7 @@ function Consent({
   return (
     <label className="app-auth-check">
       <input type="checkbox" name={name} required={required} />
+      {consentIcons[name] && <AdminIcon name={consentIcons[name]} />}
       <span>{children}</span>
     </label>
   );
@@ -77,6 +82,7 @@ export function AppAuthForm({
   const [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
+  const [messageIsError, setMessageIsError] = useState(false);
   const [invited, setInvited] = useState(false);
   useEffect(() => setReady(true), []);
   const password = ["login", "signup", "reset"].includes(mode);
@@ -91,6 +97,7 @@ export function AppAuthForm({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!ready || busy || unavailable) return;
+    setMessageIsError(false);
     const form = event.currentTarget;
     const data = new FormData(form);
     const body: Record<string, unknown> = {
@@ -107,6 +114,7 @@ export function AppAuthForm({
       (mode === "signup" || mode === "reset") &&
       body.password !== body.confirmPassword
     ) {
+      setMessageIsError(true);
       setMessage("Passwords do not match.");
       form.querySelector<HTMLInputElement>("[name=confirmPassword]")?.focus();
       return;
@@ -128,6 +136,7 @@ export function AppAuthForm({
       );
       const result = await response.json();
       if (!response.ok || result.error) {
+        setMessageIsError(true);
         setMessage(
           result.error ??
             "We could not complete that request. Please try again.",
@@ -143,6 +152,7 @@ export function AppAuthForm({
         );
       else setMessage(result.message ?? "Saved.");
     } catch {
+      setMessageIsError(true);
       setMessage("Docked cannot connect right now. Reconnect and try again.");
     } finally {
       setBusy(false);
@@ -268,7 +278,7 @@ export function AppAuthForm({
           )}
           <div className="app-auth-region">
             <AppAuthField
-              label="Country code"
+              label="Country"
               name="country"
               placeholder="AU"
               defaultValue={
@@ -285,7 +295,7 @@ export function AppAuthForm({
             />
             {namedTester ? (
               <AppAuthField
-                label="State / region"
+                label="State"
                 name="state"
                 value="CA"
                 readOnly
@@ -293,7 +303,7 @@ export function AppAuthForm({
               />
             ) : environment.liveBeta || environment.publicCustomer ? (
               <label className="app-auth-field">
-                <span>State / region</span>
+                <span>State</span>
                 <select
                   name="state"
                   autoComplete="address-level1"
@@ -301,18 +311,18 @@ export function AppAuthForm({
                   required
                 >
                   <option value="" disabled>
-                    Select your state or territory
+                    Select
                   </option>
-                  {australianRegions.map(([code, name]) => (
+                  {australianRegions.map(([code]) => (
                     <option key={code} value={code}>
-                      {name} ({code})
+                      {code}
                     </option>
                   ))}
                 </select>
               </label>
             ) : (
               <AppAuthField
-                label="State / region"
+                label="State"
                 name="state"
                 placeholder="VIC"
                 autoComplete="address-level1"
@@ -364,7 +374,7 @@ export function AppAuthForm({
           </Consent>
           {!customerSetup && (
             <Consent name="marketing">
-              Optional: send me Docked marketing updates. I can unsubscribe.
+              Send me Docked marketing updates (optional). I can unsubscribe at any time.
             </Consent>
           )}
           {!environment.production && environment.invitationAllowed && (
@@ -415,12 +425,12 @@ export function AppAuthForm({
         className="button app-auth-submit"
         disabled={!ready || busy || unavailable}
       >
-        {busy ? "Please wait…" : label}
+        {busy ? "Please wait…" : label}{setup && <AppIcon name="arrow" size={19} />}
       </button>
-      <p className="app-auth-message" role="status" aria-live="polite">
-        {message}
-      </p>
-      {message && setup && (
+      {setup ? <SignupFeedback message={message} error={messageIsError} /> : (
+        <p className="app-auth-message" role="status" aria-live="polite">{message}</p>
+      )}
+      {message && mode === "complete" && (
         <a href="mailto:support@docked.com.au">Contact Docked support</a>
       )}
       <noscript>
@@ -584,25 +594,27 @@ export function AppOnboardingForm({
                   ? "Your account does not grant access to features restricted in your region."
                   : "Preview access is for invited adults. It is not public regional approval."}
               </p>
-              <AppAuthField
-                label="Country code"
-                value={legal.country}
-                onChange={(e) =>
-                  setLegal({ ...legal, country: e.target.value.toUpperCase() })
-                }
-                pattern="[A-Z]{2}"
-                maxLength={2}
-                autoComplete="country"
-                required
-              />
-              <AppAuthField
-                label="State / region"
-                value={legal.state}
-                onChange={(e) => setLegal({ ...legal, state: e.target.value })}
-                maxLength={50}
-                autoComplete="address-level1"
-                required
-              />
+              <div className="app-auth-region">
+                <AppAuthField
+                  label="Country"
+                  value={legal.country}
+                  onChange={(e) =>
+                    setLegal({ ...legal, country: e.target.value.toUpperCase() })
+                  }
+                  pattern="[A-Z]{2}"
+                  maxLength={2}
+                  autoComplete="country"
+                  required
+                />
+                <AppAuthField
+                  label="State"
+                  value={legal.state}
+                  onChange={(e) => setLegal({ ...legal, state: e.target.value })}
+                  maxLength={50}
+                  autoComplete="address-level1"
+                  required
+                />
+              </div>
               {(
                 [
                   [
@@ -640,6 +652,7 @@ export function AppOnboardingForm({
                       setLegal({ ...legal, [key]: e.target.checked })
                     }
                   />
+                  <AdminIcon name={consentIcons[key]} />
                   <span>{label}</span>
                 </label>
               ))}

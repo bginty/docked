@@ -1,0 +1,144 @@
+.app-auth-surface:has(.signup-journey) {
+  --signup-aqua: #74edff;
+  --signup-muted: #bacbe0;
+  --signup-edge: #42658a;
+  isolation: isolate;
+  position: relative;
+  color-scheme: dark;
+  color: #f3f8ff;
+  padding: calc(clamp(24px, 4vw, 48px) + var(--app-safe-top, 0px)) clamp(12px, 4vw, 32px)
+    calc(40px + var(--app-safe-bottom, 0px));
+  background: #030c1f;
+}
+.app-auth-surface:has(.signup-journey)::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: min(70vw, 900px);
+  background: linear-gradient(to bottom, transparent 69%, #030c1f),
+    url("/brand/docked/heroes/signup-stadium.webp") center top / min(100%, 1650px) auto no-repeat;
+}
+.app-auth-surface:has(.signup-journey) .app-auth-brand {
+  position: relative;
+  justify-content: center;
+  max-width: 620px;
+  margin: 0 auto;
+}
+.app-auth-surface:has(.signup-journey) .fantasy-logo {
+  width: clamp(154px, 23vw, 222px);
+}
+.app-auth-surface:has(.signup-journey) .fantasy-logo img { display: block; }
+.app-auth-surface:has(.signup-journey) .app-auth-preview { position: absolute; right: 0; top: 0; }
+.app-auth-surface:has(.signup-journey) .app-auth-content { max-width: 620px; }
+.app-auth-surface:has(.signup-journey) .app-auth-content > .app-auth-hint { margin: 14px 0; }
+.signup-tagline {
+  text-align: center; margin: 9px 0 26px; color: #c1d9f3;
+  font-size: clamp(.61rem, 1.7vw, .75rem); line-height: 1.4; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .2em;
+}
+.signup-intro { text-align: center; padding: 0; }
+.signup-intro h1, .signup-panel h1 {
+  color: #f5f9ff; font-size: clamp(1.75rem, 4vw, 2.65rem);
+  line-height: 1.07; letter-spacing: -.045em; text-wrap: balance; margin: 0 0 16px;
+}
+.signup-intro h1 em { color: var(--signup-aqua); font-style: normal; }
+.signup-intro ul {
+  list-style: none; display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+  width: min(100%, 436px); margin: 0 auto 23px; padding: 0;
+}
+.signup-intro li {
+  display: grid; place-items: center; align-content: start; gap: 4px;
+  color: #ebf5ff; font-size: clamp(.75rem, 2vw, .94rem); line-height: 1.2; font-weight: 600;
+}
+.signup-intro li + li { border-left: 1px solid #44618a; }
+.signup-intro li svg { width: 25px; height: 25px; color: #9ae9ff; }
+.signup-panel {
+  position: relative; min-width: 0; padding: clamp(19px, 4.2vw, 38px);
+  border: 1px solid transparent; border-radius: clamp(19px, 4vw, 28px);
+  background: linear-gradient(145deg,#102747,#071731 45%,#07162e) padding-box,
+    linear-gradient(138deg,#6fd9ff,#2e7bfd 23%,#234775 53%,#1857a2 85%,#50cfff) border-box;
+  box-shadow: inset 0 1px 0 #b2efff30, 0 16px 38px #0005;
+  overflow-wrap: break-word;
+}
+.signup-panel .app-auth-form { gap: 14px; }
+.signup-panel .app-auth-form :is(.app-auth-field,.app-auth-check,.app-choice) { color: #e7f0ff; }
+.signup-panel .app-auth-field { gap: 6px; font-size: .9rem; font-weight: 600; }
+.signup-panel .app-auth-field :is(input,select) {
+  min-height: 46px; width: 100%; min-width: 0; padding: 10px 12px;
+  border: 1px solid var(--signup-edge); border-radius: 9px;
+  background: #081932; color: #f7faff; font-size: 1rem;
+}
+.signup-panel .app-auth-field input:read-only { color: #d4e4f9; background: #101f37; }
+.signup-panel .app-auth-region { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; }
+.signup-panel .app-auth-region :is(input,select) { box-sizing: border-box; height: 3rem; margin: 0; }
+.signup-panel :is(.app-auth-hint, small, .app-auth-state p) { color: var(--signup-muted); }
+.signup-panel > .app-auth-hint { margin: 0 0 18px; }
+.signup-panel .app-auth-form > .app-auth-hint { margin: -4px 0 0; }
+.signup-panel .app-auth-form .app-auth-check {
+  display: flex; flex-flow: row nowrap; align-items: center; gap: 11px;
+  min-height: 44px; margin: 0; line-height: 1.45; font-size: .94rem; font-weight: 450; cursor: pointer;
+}
+.signup-panel .app-auth-check + .app-auth-check { margin-top: -7px; }
+.signup-panel .app-auth-check > input, .signup-panel .app-choice > input {
+  appearance: auto; accent-color: #0879f7; width: 21px; height: 21px; min-height: 21px;
+  flex: 0 0 21px; margin: 0; padding: 0;
+}
+.signup-panel .app-auth-check > svg { flex: 0 0 21px; width: 21px; height: 21px; color: #b1cee9; }
+.signup-panel .app-auth-check > span { min-width: 0; }
+.signup-panel .app-auth-check a { display: inline; padding: 0; }
+.signup-panel a:not(.button) { color: var(--signup-aqua); text-decoration: underline; text-underline-offset: .18em; }
+.signup-panel .app-choice {
+  flex-direction: row; align-items: center; min-height: 50px; background: #0c203c; color: #edf6ff;
+}
+.signup-panel .app-choice[data-selected="true"] { border-color: #56c7ff; }
+.signup-panel .member-password-input {
+  gap: 0; border-radius: 9px; background: #081932; border: 1px solid var(--signup-edge);
+}
+.signup-panel .member-password-input input { background: transparent; border: 0; }
+.signup-panel .member-password-input button { margin: 0 3px; border: 0; background: transparent; color: var(--signup-aqua); }
+.signup-panel .member-password-label button { border: 0; background: transparent; padding: 0; min-height: 32px; color: var(--signup-aqua); }
+.signup-panel .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-align: center;
+  min-height: 48px; padding: 9px 16px; border: 1px solid #4db8ff;
+  color: white; background: linear-gradient(165deg,#087bdc,#0751e5); border-radius: 12px;
+  box-shadow: inset 0 1px 0 #a3eaff44; font-weight: 700; text-decoration: none;
+}
+.signup-panel .button:not(:disabled):hover { filter: brightness(1.12); }
+.signup-panel .button.ghost { background: #10233d; border-color: var(--signup-edge); }
+.signup-panel .button:disabled { opacity: .62; }
+.signup-panel :focus-visible { outline: 3px solid #89f3ff; outline-offset: 2px; }
+.signup-feedback:not(:empty), .signup-panel [role="alert"]:not(:empty) {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px;
+  border: 1px solid #477fa4; color: #e3f5ff; background: #112b42;
+  font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere;
+}
+.signup-feedback[data-warning="true"]:not(:empty), .signup-panel [role="alert"]:not(:empty) {
+  color: #fff1d4; border-color: #bd934d; background: #30291f;
+}
+.signup-feedback svg { flex-shrink: 0; color: #ffd16f; }
+.signup-feedback strong { display: block; color: #ffdb8c; }
+.signup-panel .signup-privacy { padding: 4px 12px; border: 1px solid #344f70; border-radius: 9px; }
+.signup-panel .signup-privacy summary { cursor: pointer; padding: 10px 0; color: var(--signup-aqua); }
+.signup-panel .signup-privacy p { margin: 4px 0 10px; color: var(--signup-muted); line-height: 1.5; }
+.signup-panel .app-auth-form > p { margin-block: 0; }
+.signup-feedback:empty { display: none; }
+.signup-panel .signup-footer { display: grid; background: transparent; border: 0; padding: 0; place-items: center; margin-top: 18px; font-size: .94rem; }
+.signup-footer a { font-weight: 650; }
+.signup-footer > a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.signup-footer svg { width: 20px; height: 20px; }
+.signup-footer p { width: 100%; text-align: center; margin: 9px 0 0; padding-top: 16px; border-top: 1px solid #324968; }
+.signup-footer p a { display: inline-flex; align-items: center; min-height: 44px; margin-left: 4px; }
+@media (max-width: 640px) {
+  .app-auth-surface:has(.signup-journey)::before {
+    height: 430px;
+    background: linear-gradient(to bottom, transparent 55%, #030c1f),
+      url("/brand/docked/heroes/signup-stadium-mobile.webp") center top / 100% auto no-repeat;
+  }
+  .signup-tagline { margin-bottom: 19px; }
+  .signup-intro ul { width: 88%; margin-bottom: 18px; }
+}
+@media (max-width: 379px) {
+  .signup-panel .app-auth-check { gap: 8px; }
+}

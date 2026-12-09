@@ -127,8 +127,8 @@ test("missing public account essentials require explicit consent and retry prese
   const { posts, respond } = await openSetup(page, "needs-consent");
   const enter = page.getByRole("button", { name: "Enter Docked", exact: true });
   const username = page.getByRole("textbox", { name: "Public username" });
-  const country = page.getByRole("textbox", { name: "Country code" });
-  const region = page.getByRole("textbox", { name: "State / region" });
+  const country = page.getByRole("textbox", { name: "Country" });
+  const region = page.getByRole("textbox", { name: "State" });
   const agreements = page.getByRole("checkbox");
   await expect(agreements).toHaveCount(3);
   for (const box of await agreements.all()) await expect(box).not.toBeChecked();
