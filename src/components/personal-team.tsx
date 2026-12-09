@@ -26,6 +26,8 @@ type Draft = {
   revision: number;
   selections: SlotSelection[];
   previousSelections?: SlotSelection[];
+  rolling?: boolean;
+  serverTime?: string;
 };
 
 // A quickly reopened editor waits for its outgoing write before reading again.
@@ -138,7 +140,13 @@ export function TeamEditor({
     ) : (
       <p role="status">Loading your team…</p>
     );
-  const { cards, configuration } = team;
+  const { configuration } = team;
+  const serverNow = Date.parse(team.serverTime ?? "");
+  const cards = team.rolling ? team.cards.map(card => ({
+    ...card, gameLocked: Date.parse(card.lockAt ?? "") <= serverNow,
+  })) : team.cards;
+  const fixedPicks = picks.filter(pick => cards.some(card => card.id === pick.card && card.gameLocked));
+  const unlockedCount = picks.length - fixedPicks.length;
   const previousSelections = team.previousSelections ?? [];
   const check = sevenIssues(mode, picks, cards, false, configuration);
   const occupiedCopies = cards.filter(
@@ -227,6 +235,16 @@ export function TeamEditor({
             : null;
         setPicks(original.selections);
         setNeedsReload(true);
+        if (code === "PLAYER_LOCKED" || code === "ROUND_ENTRY_CLOSED") {
+          setMessage(code === "PLAYER_LOCKED"
+            ? "A selected player has kicked off. Reload for the remaining players."
+            : "Round entry closed at the first kickoff.");
+          return;
+        }
+        if (code === "EDITS_PAUSED") {
+          setMessage("Round edits are paused. Your saved team is safe.");
+          return;
+        }
         if (code === "ROUND_LOCKED") {
           setMessage("Kickoff has passed. Your change was not saved.");
           return;
@@ -347,6 +365,7 @@ export function TeamEditor({
                     (needsReplacement ? " · Review changed position" : "")
                   }
                   style={card ? rarityStyle(card.tier) : undefined}
+                  disabled={card?.gameLocked}
                   onClick={() => setActiveSlot(slot.id)}
                 >
                   {card && face && rule ? (
@@ -376,7 +395,7 @@ export function TeamEditor({
                   )}
                   {sport === "nfl" && <small>{slot.id}</small>}
                   {selected && (
-                    <small className="team-replace-label">Replace</small>
+                    <small className="team-replace-label">{card?.gameLocked ? "Locked" : "Replace"}</small>
                   )}
                 </button>
               );
@@ -397,12 +416,11 @@ export function TeamEditor({
         )}
         {confirmClear && (
           <FantasySheet
-            title="Clear this team?"
+            title={fixedPicks.length ? "Clear unstarted players?" : "Clear this team?"}
             onClose={() => setConfirmClear(false)}
           >
             <p>
-              This clears every position and saves the empty team. Your cards
-              stay in your collection.
+              {fixedPicks.length ? "Players who have kicked off keep their positions." : "This clears every position and saves the empty team. Your cards stay in your collection."}
             </p>
             <button type="button" onClick={() => setConfirmClear(false)}>
               Keep team
@@ -410,11 +428,11 @@ export function TeamEditor({
             <button
               type="button"
               onClick={() => {
-                commitChange([]);
+                commitChange(fixedPicks);
                 setConfirmClear(false);
               }}
             >
-              Clear draft
+              {fixedPicks.length ? "Clear unstarted players" : "Clear draft"}
             </button>
           </FantasySheet>
         )}
@@ -434,8 +452,7 @@ export function TeamEditor({
         )}
         {week !== undefined && (
           <p>
-            Empty positions score zero. You can edit your team until the first
-            kickoff.
+            {team.rolling ? "Enter before the first kickoff. After that, swap unstarted players or fill empty slots until each player’s game starts." : "Empty positions score zero. You can edit your team until the first kickoff."}
           </p>
         )}
         <div className="team-actions">
@@ -446,7 +463,7 @@ export function TeamEditor({
             onClick={() => {
               const result = autoSelect(
                 cards
-                  .filter((c) => !c.usedInMode)
+                  .filter((c) => !c.usedInMode && (!c.gameLocked || fixedPicks.some(p => p.card === c.id)))
                   .map((c) => ({ ...c, value: null })),
                 mode,
                 picks,
@@ -461,10 +478,10 @@ export function TeamEditor({
           </button>
           <button
             type="button"
-            disabled={!picks.length}
+            disabled={!unlockedCount}
             onClick={() => setConfirmClear(true)}
           >
-            Clear team
+            {fixedPicks.length ? "Clear unstarted" : "Clear team"}
           </button>
         </div>
       </fieldset>

@@ -15,6 +15,7 @@ export type BoardWeek = {
   opens: string;
   locks: string;
   final: boolean;
+  rollingUntil?: string | null;
 };
 export type BoardRow = {
   key: string;
@@ -48,6 +49,9 @@ export type GridironBoard = {
   weeks: BoardWeek[];
   week?: number;
   serverTime?: string;
+  nextPlayerLock?: string | null;
+  canEdit?: boolean;
+  editsPaused?: boolean;
   roundRows?: BoardRow[];
   seasonRows?: BoardRow[];
   players?: BoardPlayer[];

@@ -109,3 +109,44 @@ test("opening a new round keeps a carried team separate until the member uses it
   await expect(page.getByText("1 / 7 positions filled")).toBeVisible();
   expect(writes).toBe(1);
 });
+
+test("an entered team can fill an empty position after kickoff using an unstarted player", async ({page}) => {
+  const now = "2026-12-12T00:00:00Z";
+  const first = "2026-12-11T01:15:00Z";
+  const last = "2026-12-15T01:15:00Z";
+  const cards = [
+    { id:"starter", player_id:"one", name:"Locked QB", position:"QB", lockAt:first },
+    { id:"played", player_id:"two", name:"Early receiver", position:"WR", lockAt:first },
+    { id:"later", player_id:"three", name:"Later receiver", position:"WR", lockAt:last },
+  ].map(card => ({ ...card, tier:"CORE", team:"BUF", sport:"nfl", serial:1, listed:false, status:"active" }));
+  let selections = [{slot:"QB1",card:"starter"}];
+  let writes = 0;
+  await page.route("https://fixture.invalid/**", route => {
+    const req = route.request();
+    const {pathname} = new URL(req.url());
+    if (pathname === "/script.js") return route.fulfill({contentType:"application/javascript",body:script});
+    if (pathname === "/api/gridiron-rounds") return route.fulfill({json:{
+      week:14,serverTime:now,canEdit:true,nextPlayerLock:last,
+      weeks:[{week:14,opens:"2026-12-06",locks:first,rollingUntil:last,final:false}],
+      players:[{slot:"QB1",name:"Locked QB",position:"QB",team:"BUF",tier:"CORE",tenths:10,points:null}]
+    }});
+    if (pathname === "/api/personal-team") {
+      if (req.method() === "POST") { writes++; selections = req.postDataJSON().selections; }
+      return route.fulfill({json:{revision:writes,serverTime:now,rolling:true,cards,configuration:config,selections}});
+    }
+    return route.fulfill({contentType:"text/html",body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script src="/script.js"></script>'});
+  });
+  await page.setViewportSize({width:360,height:800});
+  await page.goto("https://fixture.invalid/");
+  await page.getByRole("button",{name:"Edit unstarted players"}).click();
+  await expect(page.getByRole("button",{name:/^QB1: Locked QB/})).toBeDisabled();
+  await page.getByRole("button",{name:"WR1: Add player"}).click();
+  const picker = page.getByRole("dialog");
+  const early = picker.getByRole("button",{name:/Early receiver,/});
+  if (await early.count()) await expect(early).toBeDisabled();
+  await picker.getByRole("button",{name:/Later receiver,/}).click();
+  await picker.getByRole("button",{name:"Add to Team"}).click();
+  await expect(page.getByText("Round 14 team saved.")).toBeVisible();
+  expect(writes).toBe(1);
+  expect(selections).toEqual([{slot:"QB1",card:"starter"},{slot:"WR1",card:"later"}]);
+});

@@ -96,6 +96,10 @@ async function team(req: Request, save: boolean) {
     return Response.json(result, { headers });
   } catch (error) {
     const msg = error instanceof Error ? error.message : "";
+    if (msg === "Round edits paused")
+      return Response.json({ code: "EDITS_PAUSED" }, { status: 409, headers });
+    if (msg === "Player locked" || msg === "Round entry closed")
+      return Response.json({ code: msg === "Player locked" ? "PLAYER_LOCKED" : "ROUND_ENTRY_CLOSED" }, { status: 409, headers });
     if (msg === "Round locked")
       return Response.json({ code: "ROUND_LOCKED" }, { status: 409, headers });
     if (msg === "Copy used in other lineup")

@@ -112,6 +112,7 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
   const [mode, setMode] = useState<NflMode>("SALARY_CAP");
   const [week, selectWeek] = useState<number | null>(null);
   const [season, setSeason] = useState(false);
+  const [editingRound, setEditingRound] = useState<string | null>(null);
   const [list, setList] = useState(false);
   const [inspected, inspect] = useState<string | null>(null);
   const [replacement, setReplacement] = useState<{ week: number; slot: string; mode: NflMode } | null>(null);
@@ -125,6 +126,13 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
   useEffect(() => {
     const ctl = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let refreshOnReturn = false;
+    let lastCheck = Date.now();
+    const onReturn = () => {
+      if (refreshOnReturn && document.visibilityState === "visible" && Date.now() - lastCheck >= 60_000)
+        retry(n => n + 1);
+    };
+    document.addEventListener("visibilitychange", onReturn);
     const query = new URLSearchParams({ mode });
     if (week !== null) query.set("week", String(week));
     void boundedFetch("/api/gridiron-rounds?" + query, {
@@ -137,12 +145,16 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
         if (ctl.signal.aborted) return;
         setResult({ key, data });
         const selected = data.weeks.find((w) => w.week === data.week);
+        refreshOnReturn = !!selected?.rollingUntil && !selected.final;
+        lastCheck = Date.now();
         if (selected && data.serverTime) {
           const now = Date.parse(data.serverTime);
           const boundary = [
             Date.parse(selected.opens),
             Date.parse(selected.locks),
-          ].find((t) => t > now);
+            Date.parse(data.nextPlayerLock ?? ""),
+            Date.parse(selected.rollingUntil ?? ""),
+          ].filter((t) => t > now).sort((a, b) => a - b)[0];
           if (boundary && boundary - now < 2_147_000_000)
             timer = setTimeout(() => retry((n) => n + 1), boundary - now + 50);
         }
@@ -151,6 +163,7 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
         if (!ctl.signal.aborted) setResult({ key, error: true });
       });
     return () => {
+      document.removeEventListener("visibilitychange", onReturn);
       ctl.abort();
       clearTimeout(timer);
     };
@@ -161,7 +174,9 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
   const index = selected && board ? board.weeks.indexOf(selected) : -1;
   const now = Date.parse(board?.serverTime ?? "");
   const locked = !!selected && now >= Date.parse(selected.locks);
-  const editable = !!selected && !locked && now >= Date.parse(selected.opens);
+  const editable = board?.canEdit ?? (!!selected && !locked && now >= Date.parse(selected.opens));
+  const editKey = mode + "-" + selected?.week;
+  const showEditor = editable && (!locked || editingRound === editKey);
   const player = board?.players?.find(p => p.slot === inspected);
   const nextOpen = board?.weeks.find(w => selected && w.week > selected.week && Date.parse(w.opens) <= now && now < Date.parse(w.locks));
   const mine = board?.roundRows?.find((row) => row.mine);
@@ -315,9 +330,18 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
                   </p>
                 )}
               </div>
-              {editable ? (
+              {locked && editable && (
+                <button type="button" aria-expanded={showEditor} onClick={() => {
+                  setEditingRound(showEditor ? null : editKey);
+                  if (showEditor) retry(n => n + 1);
+                }}>
+                  {showEditor ? "View round scores" : "Edit unstarted players"}
+                </button>
+              )}
+              {showEditor ? (
                 <>
-                  <p>Locks {kickoff.format(new Date(selected.locks))}</p>
+                  <p>{locked ? "Players lock at their own kickoff." :
+                    (selected.rollingUntil ? "Entries close " : "Locks ") + kickoff.format(new Date(selected.locks))}</p>
                   <TeamEditor
                     key={mode + "-" + selected.week}
                     sport="nfl"
@@ -327,6 +351,8 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
                     onInitialSlotOpened={() => setReplacement(null)}
                   />
                 </>
+              ) : !locked && board.editsPaused ? (
+                <p>Team edits are temporarily paused.</p>
               ) : !locked ? (
                 <p>
                   Team selection opens{" "}

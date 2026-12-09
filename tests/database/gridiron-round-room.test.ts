@@ -240,3 +240,33 @@ test("a six-player entry with an empty QB scores in round and season standings i
     await db.close();
   }
 });
+
+test("both boards default to the current round and keep explicit history and future selections", async () => {
+  const db = await gridironTestDb();
+  try {
+    await db.query("select set_config('test.member',$1,false)", [randomUUID()]);
+    await db.exec(`insert into public_gameplay.gridiron_weeks values
+      (2026,13,now()-interval '8 days',now()-interval '7 days',true,true),
+      (2026,14,now()-interval '2 days',now()+interval '1 day',true,false),
+      (2026,15,now()-interval '1 day',now()+interval '8 days',true,false),
+      (2026,16,now(),now()+interval '15 days',false,false)`);
+    const board = async (format: string, week: number | null = null) =>
+      (await db.query<{ board: GridironBoard }>(
+        "select public_gameplay.gridiron_board(2026,$1,$2) as board", [week,format],
+      )).rows[0].board;
+    for (const format of ["OPEN","SALARY_CAP"]) {
+      assert.equal((await board(format)).week, 14);
+      assert.equal((await board(format,13)).week, 13);
+      assert.equal((await board(format,15)).week, 15);
+      assert.deepEqual((await board(format,16)).weeks, []);
+    }
+    await db.exec("update public_gameplay.gridiron_weeks set locks_at=now()-interval '1 hour' where week=14");
+    assert.equal((await board("OPEN")).week, 14);
+    await db.exec("update public_gameplay.gridiron_weeks set finalised=true where week=14");
+    assert.equal((await board("OPEN")).week, 15);
+    await db.exec("update public_gameplay.gridiron_weeks set finalised=true where week=15");
+    assert.equal((await board("SALARY_CAP")).week, 15);
+  } finally {
+    await db.close();
+  }
+});

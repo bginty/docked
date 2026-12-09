@@ -52,7 +52,9 @@ export async function gridironTestDb() {
     "20261207225703_gridiron_partial_round_entries.sql",
     "20261208054814_gridiron_verified_nonparticipants.sql",
     "20261208092548_gridiron_saved_round_indicator.sql",
+    "20261209102510_gridiron_current_round.sql",
+    "20261209102805_gridiron_rolling_player_locks.sql",
   ])
-    await db.exec(await readFile("supabase/migrations/" + file, "utf8"));
+    await db.exec((await readFile("supabase/migrations/" + file, "utf8")).replaceAll("\r\n", "\n"));
   return db;
 }
