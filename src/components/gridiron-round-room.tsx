@@ -329,6 +329,7 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
                 </>
               ) : !locked ? (
                 <p>
+                  {!!board.players?.length && <>{board.players.length} / 7 positions filled. </>}
                   Team selection opens{" "}
                   {kickoff.format(new Date(selected.opens))}.
                 </p>

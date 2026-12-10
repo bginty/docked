@@ -93,8 +93,8 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
     [
       "Do I need to pick my team again every round?",
       gridiron
-        ? "Open the new round in each format you want to play. If you have a previous lineup, tap Use previous lineup to enter those players together, or pick different players. Each change saves automatically."
-        : "My Team keeps your saved picks. When a competition opens, enter your lineup for that round and check for confirmation.",
+        ? "Your entered All Star and Traditional teams carry into the next round of the season automatically. Eligible cards stay in their positions. Open My Team if you want to swap players. Clearing a team leaves it empty."
+        : "My Team keeps your picks. In the next free competition round, eligible players from your last entry are preselected. Make any swaps, then tap Enter Team before lockout.",
     ],
     [
       "Does card rarity affect my score?",

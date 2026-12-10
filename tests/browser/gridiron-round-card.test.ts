@@ -82,7 +82,7 @@ for (const width of [360,1280]) test("Inspect a frozen player and replace an own
   await expect(page.getByRole("button",{name:"View Sample Quarterback card and round stats"})).toBeVisible();
 });
 
-test("opening a new round keeps a carried team separate until the member uses it", async ({page}) => {
+test("a first entry may use a private team that has never entered this round", async ({page}) => {
   const card = {id:"qb", player_id:"p", name:"Previous QB", tier:"CORE", position:"QB", status:"active", sport:"nfl", serial:1};
   const prior = [{slot:"QB1",card:card.id}];
   let writes = 0;
@@ -108,4 +108,30 @@ test("opening a new round keeps a carried team separate until the member uses it
   await page.reload();
   await expect(page.getByText("1 / 7 positions filled")).toBeVisible();
   expect(writes).toBe(1);
+});
+
+test("a carried team is editable immediately and loading it makes no save request", async ({ page }) => {
+  const card = { id: "qb", player_id: "p", name: "Carried QB", tier: "CORE", position: "QB", status: "active", sport: "nfl", serial: 1 };
+  let writes = 0;
+  await page.route("https://fixture.invalid/**", route => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (url.pathname === "/script.js") return route.fulfill({contentType:"application/javascript",body:script});
+    if (url.pathname === "/api/gridiron-rounds") return route.fulfill({json:{
+      week: Number(url.searchParams.get("week") ?? 16), serverTime:"2026-12-19",
+      weeks:[16,17,18].map(week=>({week,opens:week===16?"2026-12-18":"2026-12-25",locks:week===16?"2026-12-25":"2027-01-01",final:false})),
+      players:[{slot:"QB1",name:card.name,position:"QB",team:"BUF",tier:"CORE",tenths:10,points:null}]
+    }});
+    if (url.pathname === "/api/personal-team") {
+      if (req.method() === "POST") writes++;
+      return route.fulfill({json:{cards:[card],configuration:config,revision:0,selections:[{slot:"QB1",card:card.id}]}});
+    }
+    return route.fulfill({contentType:"text/html",body:'<div id="root"></div><script src="/script.js"></script>'});
+  });
+  await page.goto("https://fixture.invalid/");
+  await expect(page.getByText("1 / 7 positions filled")).toBeVisible();
+  await expect(page.getByRole("button",{name:"Use previous lineup"})).toHaveCount(0);
+  await page.getByLabel("Select round").selectOption("18");
+  await expect(page.getByText(/1 \/ 7 positions filled.*Team selection opens/)).toBeVisible();
+  expect(writes).toBe(0);
 });

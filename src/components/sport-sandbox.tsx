@@ -2,7 +2,7 @@
 import { sportDisplayText } from "@/core/customer-sports";
 import { eligibleInRound, isFreeCore } from "@/core/free-core";
 import { NavigationShortcut } from "./navigation-shortcut";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { CollectibleViewer, type ViewerCard } from "./collectible-viewer";
 import { sandboxCardView } from "@/core/sandbox-card-view";
@@ -17,7 +17,7 @@ import {
   nbaWeeklyConfiguration,
 } from "@/core/sport-configuration";
 import type { SandboxState, SandboxCard } from "@/core/sport-sandbox";
-import { sandboxSelections } from "@/core/sport-lineup-view";
+import { previousAustralianPicks, sandboxSelections } from "@/core/sport-lineup-view";
 import { boundedFetch } from "@/core/bounded-request";
 import type { autoSelect } from "@/core/lineup-auto-select";
 import { useSportDraftGuard } from "./sport-context";
@@ -286,14 +286,16 @@ export function SportSandbox({
           ),
       )
     : [];
+  const carriedPicks = useMemo(() => publicCustomer && comp && !locked && !entry && !saved
+    ? previousAustralianPicks(state, comp) : null, [publicCustomer, comp, locked, entry, saved, state]);
   useEffect(() => {
-    setPicks(sandboxSelections(entry, saved, locked));
+    setPicks(carriedPicks ?? sandboxSelections(entry, saved, locked));
     setDirty(false);
     setProposal(null);
     setSlot(null);
     setViewUser("");
     setError("");
-  }, [comp?.id, entry, saved, locked]);
+  }, [comp?.id, entry, saved, locked, carriedPicks]);
   useEffect(() => setNotice(""), [comp?.id]);
   useEffect(() => {
     const close = () => {
