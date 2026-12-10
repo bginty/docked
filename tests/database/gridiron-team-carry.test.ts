@@ -15,6 +15,7 @@ const publication = "scripts/operations/gridiron-2026-publish-final-rounds.sql";
 async function setup() {
   const db = await gridironTestDb();
   await db.exec(`
+    alter table commercial_billing.cards add column slot integer;
     create schema auth;
     create table auth.users(id uuid primary key,email_confirmed_at timestamptz,is_anonymous bool,banned_until timestamptz);
     create table public.profiles(id uuid primary key,country text,state text,age_attested bool,disabled_at timestamptz,accepted_version text);
@@ -30,6 +31,7 @@ async function setup() {
     insert into private.consent_events values(1,'${member}','privacy','privacy',true,now());
   `);
   await db.exec(await readFile(migration, "utf8"));
+  await db.exec(await readFile("supabase/migrations/20261211003001_gridiron_carry_lineup_slot.sql", "utf8"));
   for (const card of [...quarterbacks, receiver]) {
     const position = card === receiver ? "WR" : "QB";
     await db.query(
