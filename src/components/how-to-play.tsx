@@ -195,9 +195,7 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
             {gridiron ? (
               <p>
                 Pick or replace a player in the open round. Changes save automatically.
-                Look for confirmation such as <strong>Round 14 team saved.</strong> Everyone locks at the
-                first kickoff. You can still view that lineup and edit a later
-                open round.
+                Look for confirmation such as <strong>Round 14 team saved.</strong> Enter before the first kickoff. From Round 14, each player locks at their own kickoff. An entered team can swap unstarted players or fill empty positions. If a kickoff time is unconfirmed, the player locks at the round opener.
               </p>
             ) : (
               <p>

@@ -135,3 +135,51 @@ test("a carried team is editable immediately and loading it makes no save reques
   await expect(page.getByText(/1 \/ 7 positions filled.*Team selection opens/)).toBeVisible();
   expect(writes).toBe(0);
 });
+
+
+test("Rounds 16–18 show the carried players on mobile before editing opens", async ({ page }) => {
+  await page.setViewportSize({ width:360, height:800 });
+  const weeks = [16,17,18].map(week => ({week,opens:"2026-12-20T00:00:00Z",locks:"2026-12-29T00:00:00Z",final:false}));
+  const player = {slot:"QB1",name:"Carried QB",position:"QB",team:"BUF",tier:"CORE",tenths:10,points:null};
+  await page.route("https://fixture.invalid/**", route => {
+    const url = new URL(route.request().url());
+    if (url.pathname === "/script.js") return route.fulfill({contentType:"application/javascript",body:script});
+    if (url.pathname === "/api/gridiron-rounds") return route.fulfill({json:{weeks,week:Number(url.searchParams.get("week") || 16),
+      serverTime:"2026-12-11T00:00:00Z",players:[player],roundRows:[],seasonRows:[]}});
+    if (url.pathname === "/") return route.fulfill({contentType:"text/html",body:'<meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script src="/script.js"></script>'});
+    return route.fulfill({status:404});
+  });
+  await page.goto("https://fixture.invalid/");
+  for (const week of [16,17,18]) {
+    await page.getByLabel("Select round").selectOption(String(week));
+    await expect(page.getByLabel("Upcoming lineup for Round "+week)).toBeVisible();
+    await expect(page.getByText("Carried QB",{exact:true})).toBeVisible();
+    await expect(page.getByText("Empty",{exact:true})).toHaveCount(6);
+  }
+});
+
+
+test("an entered NFL team can open a later player's picker after first kickoff", async ({page}) => {
+  const players = [
+    {slot:"QB1",card:"one",position:"QB",name:"Early player"},
+    {slot:"WR1",card:"two",position:"WR",name:"Later player"},
+  ];
+  const cards=players.map((p,i)=>({id:p.card,player_id:p.card,position:p.position,name:p.name,sport:"nfl",team:"BUF",tier:"CORE",serial:1,
+    status:"active",listed:false,kickoff:i===0?"2026-12-11T01:15:00Z":"2026-12-14T01:15:00Z"}));
+  await page.route("https://fixture.invalid/**", route => {
+    const url = new URL(route.request().url());
+    if(url.pathname==="/script.js") return route.fulfill({contentType:"application/javascript",body:script});
+    if(url.pathname==="/api/gridiron-rounds") return route.fulfill({json:{week:14,entered:true,serverTime:"2026-12-12T00:00:00Z",
+      weeks:[{week:14,rolling:true,opens:"2026-12-01",locks:"2026-12-11T01:15:00Z",nextKickoff:"2026-12-14T01:15:00Z",final:false}],
+      players:players.map(p=>({...p,tier:"CORE",tenths:10,points:null}))}});
+    if(url.pathname==="/api/personal-team") return route.fulfill({json:{cards,configuration:config,rolling:true,
+      serverTime:"2026-12-12T00:00:00Z",lockedSlots:["QB1"],revision:2,selections:players.map(({slot,card})=>({slot,card}))}});
+    if(url.pathname==="/") return route.fulfill({contentType:"text/html",body:'<div id="root"></div><script src="/script.js"></script>'});
+    return route.fulfill({status:404});
+  });
+  await page.goto("https://fixture.invalid/");
+  await expect(page.getByRole("button",{name:"QB1: Early player"})).toContainText("Locked");
+  await expect(page.getByRole("button",{name:"Clear team"})).toBeDisabled();
+  await page.getByRole("button",{name:"WR1: Later player"}).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});

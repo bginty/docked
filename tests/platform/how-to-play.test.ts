@@ -34,7 +34,7 @@ for (const sport of customerSports) {
       );
       assert.match(html, /Round 14 team saved/);
       assert.match(html, /each empty position scores zero/);
-      assert.match(html, /Everyone locks at the first kickoff/);
+      assert.match(html, /each player locks at their own kickoff/);
     } else {
       assert.ok(
         html.includes(

@@ -96,6 +96,8 @@ async function team(req: Request, save: boolean) {
     return Response.json(result, { headers });
   } catch (error) {
     const msg = error instanceof Error ? error.message : "";
+    if (msg === "Player locked")
+      return Response.json({ code: "PLAYER_LOCKED" }, { status: 409, headers });
     if (msg === "Round locked")
       return Response.json({ code: "ROUND_LOCKED" }, { status: 409, headers });
     if (msg === "Copy used in other lineup")

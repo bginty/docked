@@ -83,7 +83,7 @@ function Table({ rows, season }: { rows: BoardRow[]; season: boolean }) {
     </table>
   );
 }
-function RoundCard({ player, inspect }: { player: BoardPlayer; inspect: () => void }) {
+function RoundCard({ player, inspect }: { player: BoardPlayer; inspect?: () => void }) {
   return (
     <button
       type="button"
@@ -91,6 +91,7 @@ function RoundCard({ player, inspect }: { player: BoardPlayer; inspect: () => vo
       style={rarityStyle(player.tier)}
       aria-label={`View ${player.name} card and round stats`}
       aria-haspopup="dialog"
+      disabled={!inspect}
       onClick={inspect}
     >
       <span className="gr-tier">
@@ -142,7 +143,8 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
           const boundary = [
             Date.parse(selected.opens),
             Date.parse(selected.locks),
-          ].find((t) => t > now);
+            Date.parse(selected.nextKickoff ?? ""),
+          ].filter((t) => t > now).sort((a, b) => a - b)[0];
           if (boundary && boundary - now < 2_147_000_000)
             timer = setTimeout(() => retry((n) => n + 1), boundary - now + 50);
         }
@@ -161,7 +163,9 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
   const index = selected && board ? board.weeks.indexOf(selected) : -1;
   const now = Date.parse(board?.serverTime ?? "");
   const locked = !!selected && now >= Date.parse(selected.locks);
-  const editable = !!selected && !locked && now >= Date.parse(selected.opens);
+  const editable = !!selected && !selected.final && (selected.rolling
+    ? !locked || (!!board?.entered && Date.parse(selected.nextKickoff ?? "") > now)
+    : !locked && now >= Date.parse(selected.opens));
   const player = board?.players?.find(p => p.slot === inspected);
   const nextOpen = board?.weeks.find(w => selected && w.week > selected.week && Date.parse(w.opens) <= now && now < Date.parse(w.locks));
   const mine = board?.roundRows?.find((row) => row.mine);
@@ -317,26 +321,23 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
               </div>
               {editable ? (
                 <>
-                  <p>Locks {kickoff.format(new Date(selected.locks))}</p>
+                  <p>{selected.rolling
+                    ? "Players lock at their own scheduled kickoff."
+                    : <>Locks {kickoff.format(new Date(selected.locks))}</>}</p>
                   <TeamEditor
                     key={mode + "-" + selected.week}
                     sport="nfl"
                     mode={mode}
                     week={selected.week}
+                    roundPlayers={board.players} onInspect={inspect}
                     initialSlot={replacement?.week === selected.week && replacement.mode === mode ? replacement.slot : undefined}
                     onInitialSlotOpened={() => setReplacement(null)}
                   />
                 </>
-              ) : !locked ? (
-                <p>
-                  {!!board.players?.length && <>{board.players.length} / 7 positions filled. </>}
-                  Team selection opens{" "}
-                  {kickoff.format(new Date(selected.opens))}.
-                </p>
-              ) : !board.players?.length ? (
-                <p>You have no saved lineup for Round {selected.week}.</p>
               ) : (
                 <>
+                  {!locked && <p>{board.players?.length ?? 0} / 7 positions filled. Team selection opens {kickoff.format(new Date(selected.opens))}.</p>}
+                  {locked && !board.players?.length && <p>You have no saved lineup for Round {selected.week}.</p>}
                   <div className="gr-fieldbar">
                     <strong>Round {selected.week} lineup</strong>
                     <button aria-pressed={list} onClick={() => setList(!list)}>
@@ -345,7 +346,7 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
                   </div>
                   <SevenField
                     list={list}
-                    label={`Locked lineup for Round ${selected.week}`}
+                    label={`${locked ? "Locked" : "Upcoming"} lineup for Round ${selected.week}`}
                   >
                     {(slot) => {
                       const player = board.players?.find(
@@ -355,7 +356,7 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
                         <RoundCard
                           key={selected.week + "-" + mode + "-" + player.name}
                           player={player}
-                          inspect={() => inspect(player.slot)}
+                          inspect={locked ? () => inspect(player.slot) : undefined}
                         />
                       ) : (
                         <div className="gr-empty">
@@ -369,7 +370,7 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
               )}
             </>
           )}
-          {locked && player && inspected && !leaderboard && (
+          {player && inspected && !leaderboard && (
             <GridironPlayerCard key={`${mode}-${selected.week}-${inspected}`} player={player} week={selected.week} mode={mode}
               onClose={() => inspect(null)} replacement={nextOpen ? { week: nextOpen.week, choose: () => {
                 setReplacement({ week: nextOpen.week, slot: player.slot, mode });

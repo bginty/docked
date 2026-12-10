@@ -27,6 +27,8 @@ export type TeamCard = SevenCard &
     serial: number;
     averageScore?: number | null;
     usedInMode?: NflMode | null;
+    kickoff?: string;
+    kickoffLocked?: boolean;
   };
 type Props = {
   cards: TeamCard[];
@@ -94,6 +96,7 @@ export function TeamCardPicker({
         const cost = salary(card.tier, configuration);
         const used = occupied.get(card.canonical_player_id ?? card.player_id);
         const reasons: string[] = [];
+        if (card.kickoffLocked) reasons.push("Kickoff locked");
         if (card.usedInMode)
           reasons.push(
             "In " +
