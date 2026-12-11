@@ -1,5 +1,5 @@
 import { customerOnboardingEnabled } from "@/core/customer-onboarding.mjs";
-import { SignupPanel } from "@/components/signup-panel";
+import { WelcomeSignupPanel } from "@/components/signup-panel";
 import { AppAuthForm } from "@/components/app-auth-forms";
 import { environmentPresentation } from "@/server/presentation";
 import { CustomerSignup } from "@/components/customer-signup";
@@ -12,12 +12,12 @@ export default async function AppSignup({
   const environment = await environmentPresentation();
   if (customerOnboardingEnabled())
     return (
-      <SignupPanel welcome><CustomerSignup /></SignupPanel>
+      <WelcomeSignupPanel><CustomerSignup /></WelcomeSignupPanel>
     );
   const campaign = await publicReferralCampaign();
   const query = await searchParams;
   return (
-    <SignupPanel welcome>
+    <WelcomeSignupPanel>
       {environment.production || environment.publicCustomer ? (
         !environment.registrationAvailable && <p className="app-auth-hint">Registration is unavailable. {environment.reason ?? "Please check back later."}</p>
       ) : <p className="app-auth-hint">Closed Preview · an invitation or approved test email setup is required.</p>}
@@ -32,6 +32,6 @@ export default async function AppSignup({
             : undefined
         }
       />
-    </SignupPanel>
+    </WelcomeSignupPanel>
   );
 }

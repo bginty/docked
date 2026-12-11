@@ -3,7 +3,15 @@ import Link from "next/link";
 import { AdminIcon } from "./admin-icon";
 import "./signup-panel.css";
 
-export function SignupPanel({ children, welcome = false }: { children: ReactNode; welcome?: boolean }) {
+export function SignupPanel({ children }: { children: ReactNode }) {
+  return <SignupFrame welcome={false}>{children}</SignupFrame>;
+}
+
+export function WelcomeSignupPanel({ children }: { children: ReactNode }) {
+  return <SignupFrame welcome>{children}</SignupFrame>;
+}
+
+function SignupFrame({ children, welcome }: { children: ReactNode; welcome: boolean }) {
   return (
     <div className="signup-journey">
       <p className="signup-tagline">Fantasy sports collectibles</p>
