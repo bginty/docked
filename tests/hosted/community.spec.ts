@@ -373,32 +373,28 @@ test(
       ).status === 200,
       "block-restored-after-test",
     );
-    phase("safe-image-quarantine");
-    await page.goto("/profile");
-    await page
-      .getByText("Upload an avatar for review", { exact: true })
-      .click();
+    phase("self-service-profile-picture");
+    await page.goto("/profile?tab=about#profile-picture");
     const image = await sharp({
       create: { width: 144, height: 96, channels: 3, background: "#187b79" },
-    })
-      .png()
-      .toBuffer();
-    await page.getByLabel("Avatar image", { exact: true }).setInputFiles({
-      name: "preview-colour-swatch.png",
-      mimeType: "image/png",
-      buffer: image,
-    });
-    await page
-      .getByLabel("Image description", { exact: true })
-      .fill(`Preview colour swatch ${f.runId}; no sporting evidence.`);
-    const uploaded = page.waitForResponse(
-      (r) =>
-        r.url().endsWith("/api/community") && r.request().method() === "POST",
+    }).png().toBuffer();
+    const file = { name: "preview-colour-swatch.png", mimeType: "image/png", buffer: image };
+    await page.getByLabel("Choose a photo").setInputFiles(file);
+    const saved = page.waitForResponse(
+      (r) => r.url().endsWith("/api/community") && r.request().method() === "POST",
     );
-    await page
-      .getByRole("button", { name: "Upload for moderation", exact: true })
-      .click();
-    const uploadResponse = await uploaded;
+    await page.getByRole("button", { name: "Save profile picture", exact: true }).click();
+    const savedPhoto = await saved;
+    const photo = (await savedPhoto.json()).media;
+    check(savedPhoto.ok() && photo?.avatarAvailable, "photo-saved-without-review");
+    await expect(page.locator(".profile-top .member-photo img")).toHaveAttribute("src", new RegExp(photo.id));
+    check((await api(peerPage, "/api/community", { action: "avatar", mediaId: photo.id })).status === 403, "other-member-cannot-select-photo");
+
+    phase("safe-image-quarantine");
+    const uploadResponse = await page.request.post("/api/community", {
+      headers: { Origin: new URL(page.url()).origin },
+      multipart: { action: "media_upload", file, alt: `Preview colour swatch ${f.runId}` },
+    });
     const upload = await uploadResponse.json();
     check(
       uploadResponse.status() === 200 &&
