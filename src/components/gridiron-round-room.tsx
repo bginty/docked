@@ -190,13 +190,11 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
       className="gr-room"
       aria-label={leaderboard ? "American Football leaderboard" : "American Football team"}
     >
-      {leaderboard ? (
+      {leaderboard && (
         <header className="gr-banner">
           <p>American Football</p>
           <h1>Leaderboard</h1>
         </header>
-      ) : (
-        <h2 className="gr-title">My team</h2>
       )}
       <div
         role="group"
@@ -217,6 +215,7 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
           </button>
         ))}
       </div>
+      {!leaderboard && <h2 className="gr-title">My team</h2>}
       {leaderboard && (
         <div className="gr-switch" role="group" aria-label="Leaderboard period">
           <button

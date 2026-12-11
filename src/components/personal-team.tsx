@@ -46,7 +46,6 @@ export function PersonalTeam({ sport }: { sport: PublicSport }) {
   const [mode, setMode] = useState<NflMode>("SALARY_CAP");
   return (
     <section className="fantasy-panel team-builder" aria-label="Team builder">
-      <h2>My team</h2>
       <div className="owned-sports" role="group" aria-label="Lineup format">
         <button
           type="button"
@@ -63,6 +62,7 @@ export function PersonalTeam({ sport }: { sport: PublicSport }) {
           All Star
         </button>
       </div>
+      <h2>My team</h2>
       <TeamEditor key={sport + mode} sport={sport} mode={mode} />
     </section>
   );
