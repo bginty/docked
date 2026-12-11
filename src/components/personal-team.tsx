@@ -50,17 +50,17 @@ export function PersonalTeam({ sport }: { sport: PublicSport }) {
       <div className="owned-sports" role="group" aria-label="Lineup format">
         <button
           type="button"
-          aria-pressed={mode === "OPEN"}
-          onClick={() => setMode("OPEN")}
-        >
-          All Star
-        </button>
-        <button
-          type="button"
           aria-pressed={mode === "SALARY_CAP"}
           onClick={() => setMode("SALARY_CAP")}
         >
           Traditional
+        </button>
+        <button
+          type="button"
+          aria-pressed={mode === "OPEN"}
+          onClick={() => setMode("OPEN")}
+        >
+          All Star
         </button>
       </div>
       <TeamEditor key={sport + mode} sport={sport} mode={mode} />
@@ -277,7 +277,7 @@ export function TeamEditor({
         {sportDisplayName(sport)} {mode === "OPEN" ? "All-Star" : "Traditional"}{" "}
         {week === undefined ? "draft" : `· Round ${week}`}
       </legend>
-      <p role="status">{message || "Changes save automatically."}</p>
+      <div role="status">{message && <p>{message}</p>}</div>
       {retryPicks && (
         <button type="button" onClick={() => commitChange(retryPicks, true)}>
           Retry change

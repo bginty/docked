@@ -111,6 +111,7 @@ function RoundCard({ player, inspect }: { player: BoardPlayer; inspect?: () => v
 }
 export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
   const [mode, setMode] = useState<NflMode>("SALARY_CAP");
+  const formats: readonly NflMode[] = leaderboard ? ["OPEN", "SALARY_CAP"] : ["SALARY_CAP", "OPEN"];
   const [week, selectWeek] = useState<number | null>(null);
   const [season, setSeason] = useState(false);
   const [list, setList] = useState(false);
@@ -202,7 +203,7 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
         aria-label="Team format"
         className="gr-switch gr-format"
       >
-        {(["OPEN", "SALARY_CAP"] as const).map((m) => (
+        {formats.map((m) => (
           <button
             type="button"
             key={m}
