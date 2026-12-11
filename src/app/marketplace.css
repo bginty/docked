@@ -655,6 +655,7 @@
 .market-chat-note[data-mine=true] { justify-self:end; background:#153d62; }
 .market-chat-note p { margin:.2rem 0; white-space:pre-wrap; }
 .market-chat-note strong,.market-chat-note small { display:block; }
+.market-chat-note small.deal-chat-author { display:flex; align-items:center; flex-wrap:wrap; gap:.3rem; }
 .market-chat-note summary { font-size:.8rem; cursor:pointer; }
 .deal-chat-sheet .sheet-inner > header h2 { overflow-wrap:anywhere; }
 .deal-chat-sheet .deal-chat-member { margin:.25rem 0 .45rem; font-size:.85rem; color:#b9cadd; }

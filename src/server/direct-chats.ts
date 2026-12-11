@@ -1,6 +1,7 @@
 import "server-only";
 import { withCommunityActor, type CommunityTransaction } from "./community-social";
 import { directMessageInput, type ChatMember, type DirectMessage, type DirectSummary } from "@/core/direct-chats";
+import { chatFaces } from "./chat-avatars";
 import { loungeGuidelines } from "@/core/locker-room";
 
 function withChat<T>(scope: string, writing: boolean, task: (tx: CommunityTransaction, viewer: string) => Promise<T>) {
@@ -13,11 +14,13 @@ function withChat<T>(scope: string, writing: boolean, task: (tx: CommunityTransa
 }
 
 export function findChatMembers(prefix: string) {
-  return withChat("search", false, async tx => ({
-    members: await tx<ChatMember[]>`select p.id,p.handle from private.social_profiles p
+  return withChat("search", false, async (tx, viewer) => {
+    const rows = await tx<ChatMember[]>`select p.id,p.handle from private.social_profiles p
       where starts_with(p.handle,${prefix}) and private.direct_chat_peer(p.id)
-      order by p.handle limit 15`,
-  }));
+      order by p.handle limit 15`;
+    const faces = await chatFaces(tx, viewer, rows.map(p => p.id));
+    return { members: rows.map(p => ({ ...p, avatarUrl: faces.get(p.id)?.avatarUrl })) };
+  });
 }
 
 export function directInbox(before?: string) {
@@ -32,7 +35,9 @@ export function directInbox(before?: string) {
       from latest m join private.social_profiles p on p.id=m.peer
       ${before ? tx`where (m.created_at,m.id)<(select created_at,id from private.lounge_direct_messages where id=${before})` : tx``}
       order by m.created_at desc,m.id desc limit 31`;
-    return { rooms: rows.slice(0,30), next: rows.length > 30 ? rows[29].last : null };
+    const page = rows.slice(0,30);
+    const faces = await chatFaces(tx, viewer, page.map(p => p.id));
+    return { rooms: page.map(p => ({ ...p, avatarUrl: faces.get(p.id)?.avatarUrl })), next: rows.length > 30 ? rows[29].last : null };
   });
 }
 
@@ -47,7 +52,8 @@ export function directThread(peer: string, before?: string) {
       from private.lounge_direct_messages where ((sender=${viewer} and recipient=${peer}) or (recipient=${viewer} and sender=${peer}))
       ${before ? tx`and (created_at,id)<(select created_at,id from private.lounge_direct_messages where id=${before} and (sender=${peer} or recipient=${peer}))` : tx``}
       order by created_at desc,id desc limit 41`;
-    return { peer: contact, messages: rows.slice(0,40).reverse(), next: rows.length > 40 ? rows[39].id : null,
+    const faces = await chatFaces(tx, viewer, [viewer, peer]);
+    return { peer: { ...contact, avatarUrl: faces.get(peer)?.avatarUrl }, self: faces.get(viewer), messages: rows.slice(0,40).reverse(), next: rows.length > 40 ? rows[39].id : null,
       canSend: access.writable === true && access.agreed === true, agreed: access.agreed === true };
   });
 }

@@ -1,4 +1,6 @@
 import "server-only";
+import { dockedChatProfile as officialProfileId } from "@/core/chat-avatar";
+import { chatFaces } from "./chat-avatars";
 import { z } from "zod";
 import { cache } from "react";
 import { isCustomerSport } from "@/core/customer-sports";
@@ -35,7 +37,6 @@ function rateBudget(
 function checkFlag() {
   if (process.env.DOCKED_LOCKER_ROOM !== "true") throw Error("Lounge closed");
 }
-const officialProfileId = "00000000-0000-4000-8000-000000000001";
 async function authorizePersona(tx: TransactionSql, asDocked: boolean) {
   if (asDocked) {
     const [actor] = await tx`select private.can_speak_as_docked() allowed`;
@@ -133,9 +134,9 @@ export async function visitLounge(channel: LoungeChannel | null): Promise<Lounge
     await tx`insert into private.lounge_presence as existing(profile_id,channel) values (${profile},${channel})
       on conflict(profile_id) do update set channel=excluded.channel,seen_at=now()
       where existing.channel is distinct from excluded.channel or existing.seen_at < now()-interval '20 seconds'`;
-    const rows = await tx<(OnlineMember & { total: number })[]>`
-      select name,handle,room,total,"chatPeer" from (
-        select p.display_name as name,p.handle,l.channel as room,
+    const rows = await tx<(OnlineMember & { total: number; id: string })[]>`
+      select id,name,handle,room,total,"chatPeer" from (
+        select p.id,p.display_name as name,p.handle,l.channel as room,
           case when p.id<>${profile} and not p.is_official and p.status='active' then p.id end as "chatPeer",
           count(*) over(partition by l.channel)::int total,
           row_number() over(partition by l.channel order by l.seen_at desc,p.id) as seq
@@ -143,9 +144,10 @@ export async function visitLounge(channel: LoungeChannel | null): Promise<Lounge
         where l.seen_at > now()-interval '90 seconds'
       ) visible where seq <= 50 order by room nulls last,seq`;
     const counts = { main: 0, nfl: 0, afl: 0, nrl: 0, lobby: 0 };
-    const members = rows.map(({ total, ...member }) => {
+    const faces = await chatFaces(tx, profile, rows.map(r => r.id));
+    const members = rows.map(({ total, id, ...member }) => {
       counts[member.room ?? "lobby"] = total;
-      return member;
+      return { ...member, avatarUrl: faces.get(id)?.avatarUrl };
     });
     return { viewer: profile, members, counts };
   }, { scope: "lounge:presence", limit: 24 });
@@ -205,6 +207,8 @@ export async function loungeHistory(
       where m.channel=${channel} and not (m.important and not m.giveaway)
         ${anchor ? (focus ? tx`and (m.created_at,m.id)<=(${anchor.created}::timestamptz,${anchor.id}::uuid)` : tx`and (m.created_at,m.id)<(${anchor.created}::timestamptz,${anchor.id}::uuid)`) : tx``}
       order by m.created_at desc,m.id desc limit 41`;
+      const page = rows.slice(0,40).reverse();
+      const faces = await chatFaces(tx, profile, page.filter(m => !m.important && m.profileId !== officialProfileId).map(m => m.profileId));
       const [notice] = await tx`select private.lounge_warning() warning, case when private.can_speak_as_docked()
         then (select display_name from private.social_profiles where id=${profile}) end as personal_name`;
       return {
@@ -212,7 +216,7 @@ export async function loungeHistory(
         personalNameForOfficial: notice.personal_name as string | null,
         unread: await readUnread(tx, profile),
         warning: notice.warning as string | null,
-        messages: rows.slice(0, 40).reverse(),
+        messages: page.map(m => ({ ...m, avatarUrl: m.important ? null : faces.get(m.profileId)?.avatarUrl })),
         more: rows.length > 40,
         preferences: preferences ?? null,
       };

@@ -1,8 +1,11 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
+import { AppIcon } from "./app-icon";
 import { registerModal, topModal } from "@/core/modal-lifecycle";
 export function FantasySheet({
   title,
+  heading,
+  backLabel,
   onClose,
   children,
   className = "",
@@ -10,6 +13,8 @@ export function FantasySheet({
   dismissOnBackdrop = true,
 }: {
   title: string;
+  heading?: ReactNode;
+  backLabel?: string;
   /** Return false to retain this sheet when browser Back requests dismissal. */
   onClose: () => void | false;
   children: ReactNode;
@@ -89,9 +94,9 @@ export function FantasySheet({
     >
       <div className="sheet-inner">
         <header>
-          <h2>{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close panel">
-            ✕
+          <h2>{heading ?? title}</h2>
+          <button type="button" onClick={onClose} aria-label={backLabel ?? "Close panel"}>
+            {backLabel ? <AppIcon name="arrow" size={21} /> : "✕"}
           </button>
         </header>
         {children}

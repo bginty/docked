@@ -1,12 +1,15 @@
 "use client";
+import { ChatWallpaper } from "./chat-wallpaper";
+import { ChatAvatar } from "./chat-avatar";
 import { Capacitor } from "@capacitor/core";
 import { NativeLoungeAlerts } from "./native-lounge-alerts";
 import { WebPushSettings } from "./web-push-settings";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import type { ChatMember, DirectInbox, DirectThread } from "@/core/direct-chats";
 import { messageText } from "@/core/locker-room";
+import { AppIcon } from "./app-icon";
 import { FantasySheet } from "./fantasy-sheet";
 import styles from "./direct-chats.module.css";
 import lounge from "./locker-room.module.css";
@@ -21,6 +24,14 @@ async function chatRequest<T>(viewer: string, query: Record<string,string>, sign
   const data = await res.json();
   if (!res.ok || data.viewer !== viewer) throw Error(data.error || "Chat unavailable.");
   return data;
+}
+
+const timeLabel = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+const dayLabel = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" });
+function sameGroup(a: DirectThread["messages"][number], b?: DirectThread["messages"][number]) {
+  if (!b || a.mine !== b.mine) return false;
+  const first = new Date(a.sent), next = new Date(b.sent);
+  return first.toDateString() === next.toDateString() && Math.abs(+next - +first) < 5 * 60_000;
 }
 
 const errorText = (e: unknown) => e instanceof Error ? e.message : "Couldn’t load chat.";
@@ -54,7 +65,7 @@ function MemberPicker({ viewer, choose }: { viewer: string; choose: (p: ChatMemb
     {error ? <p role="alert">{error}</p> : prefix && !found ? <p role="status">Searching…</p> :
       found?.length === 0 ? <p role="status">No matching members.</p> : null}
     <div className={styles.list}>{found?.map(p => <button key={p.id} onClick={() => choose(p)}>
-      <strong>@{p.handle}</strong><span aria-hidden="true">›</span></button>)}</div>
+      <ChatAvatar name={p.handle} url={p.avatarUrl} /><strong className={styles.memberCopy}>@{p.handle}</strong><span aria-hidden="true">›</span></button>)}</div>
   </>;
 }
 
@@ -116,25 +127,38 @@ function Thread({viewer, peer, onMember}: { viewer: string; peer: Pick<ChatMembe
     {error && <p role="alert">{error} <button className="button" onClick={()=>setRevision(v=>v+1)}>Retry</button></p>}
     {!data && !error && <p role="status">Loading chat…</p>}
     {data && <>
-      <div className={styles.tools}>
-        <Link href={"/profile/" + data.peer.handle}>View profile</Link>
+      {(data.next || before) && <div className={styles.tools}>
         {data.next && <button onClick={()=>page(data.next!)}>Earlier messages</button>}
         {before && <button onClick={()=>page("")}>Latest messages</button>}
-      </div>
+      </div>}
+      <div className={styles.transcript}><ChatWallpaper />
       <div className={styles.messages} ref={scroller} role="log" aria-label="Private messages" onScroll={e=>{
         const el=e.currentTarget; follow.current = el.scrollHeight-el.scrollTop-el.clientHeight<50;
       }}>
         {!data.messages.length && <p>Start the conversation with @{data.peer.handle}.</p>}
-        {data.messages.map(m=><div key={m.id} data-mine={m.mine} className={styles.bubble}>
-          <span className={styles.by}>{m.mine ? "You" : "@" + data.peer.handle}</span>
-          <span>{m.body}</span>
-          <time dateTime={m.sent}>{new Date(m.sent).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</time>
-        </div>)}
-      </div>
+        {data.messages.map((m, index) => {
+          const prev = data.messages[index - 1], next = data.messages[index + 1];
+          const starts = !sameGroup(m, prev), ends = !sameGroup(m, next);
+          const date = new Date(m.sent);
+          const name = m.mine ? data.self?.handle || "You" : data.peer.handle;
+          return <Fragment key={m.id}>
+            {(!prev || new Date(prev.sent).toDateString() !== date.toDateString()) &&
+              <time className={styles.day} dateTime={m.sent}>{dayLabel.format(date)}</time>}
+            <div data-mine={m.mine} data-start={starts} data-end={ends} className={styles.messageRow}>
+              <span className={styles.faceSlot}>{ends &&
+                <ChatAvatar name={name} url={m.mine ? data.self?.avatarUrl : data.peer.avatarUrl} size={28} />}</span>
+              <div className={styles.bubble} title={date.toLocaleString()}>
+                <span className={styles.srOnly}>{m.mine ? "You" : "@" + name} · {timeLabel.format(date)}. </span>{m.body}
+              </div>
+            </div>
+            {ends && <time className={styles.stamp} data-mine={m.mine} dateTime={m.sent} aria-hidden="true">{timeLabel.format(date)}</time>}
+          </Fragment>;
+        })}
+      </div></div>
       {data.canSend ? <form className={styles.compose} onSubmit={e=>{ e.preventDefault(); void send(); }}>
-        <textarea aria-label="Message" placeholder="Message…" maxLength={500} rows={2} disabled={sending}
+        <textarea aria-label="Message" placeholder="Message…" maxLength={500} rows={1} disabled={sending}
           value={body} onChange={e=>{setBody(e.target.value); setSendError("");}} />
-        <button className={lounge.chatAction} disabled={!body.trim() || sending}>{sending ? "Sending…" : "Send"}</button>
+        <button type="submit" className={styles.send} aria-label={sending ? "Sending message" : "Send message"} disabled={!body.trim() || sending}><AppIcon name="arrow" /></button>
       </form> : <p>{data.agreed ? "Sending is unavailable." : <Link href="/fantasy/social?channel=main">Review the Lounge guidelines to send a message</Link>}</p>}
     </>}
     {sendError && <p role="alert">{sendError}</p>}
@@ -181,10 +205,13 @@ export function DirectChats({viewer,initialPeer}: {viewer: string; initialPeer?:
     {error ? <p role="alert">{error} <button onClick={()=>setRevision(v=>v+1)}>Retry</button></p> :
       !inbox ? <p role="status">Loading chats…</p> : !inbox.rooms.length ? <p>No direct chats yet.</p> : null}
     <div className={styles.list}>{inbox?.rooms.map(p=><button key={p.id} onClick={()=>setPeer(p)}>
-      <span><strong>@{p.handle}</strong><small>{p.preview}</small></span><span aria-hidden="true">›</span></button>)}</div>
+      <ChatAvatar name={p.handle} url={p.avatarUrl} /><span className={styles.memberCopy}><strong>@{p.handle}</strong><small>{p.preview}</small></span><span aria-hidden="true">›</span></button>)}</div>
     {inbox?.next && <button onClick={()=>{setBefore(inbox.next!);setInbox(undefined);}}>Older chats</button>}
     {before && <button onClick={()=>{setBefore("");setInbox(undefined);}}>Latest chats</button>}
-    {(picker || peer) && <FantasySheet title={peer ? (peer.handle ? "@" + peer.handle : "Direct chat") : "New chat"} historyEntry={!linked}
+    {(picker || peer) && <FantasySheet backLabel={peer ? "Back to My chats" : undefined} className={peer ? styles.threadSheet : undefined}
+      heading={peer?.handle ? <Link className={styles.contact} href={"/profile/" + peer.handle} aria-label={"View profile for @" + peer.handle}>
+        <ChatAvatar name={peer.handle} url={peer.avatarUrl} size={42} /><span>@{peer.handle}</span>
+      </Link> : undefined} title={peer ? (peer.handle ? "@" + peer.handle : "Direct chat") : "New chat"} historyEntry={!linked}
       onClose={()=>{
         if (initialPeer && new URLSearchParams(location.search).get("peer") === initialPeer)
           history.replaceState(history.state,"","/fantasy/social?view=chats");

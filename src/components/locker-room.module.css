@@ -785,7 +785,9 @@ button.chatAction:disabled { background: #283b50; border-color: #52677a; color: 
 .onlineDot { display: inline-block; flex: none; width: .5em; height: .5em; border-radius: 100%; background: #7c8ea3; }
 .onlineDot[data-active="true"] { background: #51df9c; }
 .avatarStack { margin-left: auto; display: flex; padding-inline-start: .35rem; }
-.avatarStack b { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; margin-left: -.3rem; border-radius: 100%; background: #234579; border: 1px solid #6d9bbf; font-size: .63rem; }
+.avatarStack > span { display: inline-flex; margin-inline-start: -.3rem; font-size: .63rem; }
+.messageAvatar { display: inline-flex; flex: none; font-size: .74rem; text-decoration: none; }
+[data-own] .messageAvatar { order: 1; }
 .peopleDialog {
   box-sizing: border-box; width: min(28rem,calc(100vw - 1.5rem)); max-height: 72dvh; overflow-y: auto;
   margin: auto; padding: 1rem; border: 1px solid #526784; border-radius: 1rem; color: #ecf4ff; background: #0b192b;

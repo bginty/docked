@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ChatFace } from "./chat-avatar";
 import { messageText } from "./locker-room";
 
 export const conversationInput = z.discriminatedUnion("kind", [
@@ -40,6 +41,7 @@ export interface MarketConversation {
   serial: number;
   selling: boolean;
   otherName: string;
+  avatarUrl?: string | null;
   sport: "afl" | "nfl" | "nrl";
   asking: number;
   revision: number;
@@ -61,6 +63,7 @@ export interface MarketMessage {
   sent: string;
 }
 export interface ConversationView {
+  self?: ChatFace;
   focusedHistory?: boolean;
   rooms: MarketConversation[];
   messages: MarketMessage[];

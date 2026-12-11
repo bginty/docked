@@ -23,6 +23,7 @@ import { CommercialMarketView } from "./commercial-market-view";
 import { CommercialMarketRejected } from "./commercial-market-ledger";
 import { readConversations, writeConversation } from "./market-conversation";
 import type { ConversationInput } from "../core/market-conversation";
+import type { ChatFace } from "../core/chat-avatar";
 import type { CollectionRecord } from "../core/profile-overview";
 /** Ordinary authenticated member; body never contains a customer, balance, price
  * or credited amount. TEST admission and synthetic identities are not reused. */
@@ -145,7 +146,8 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
       if (!marketEnabled || process.env.DOCKED_MARKET_CONVERSATIONS !== "true")
         throw Error("Conversations disabled");
       if (input) assertTransactionIdentity();
-      return ledger.sql.begin(async (raw) => {
+      const parties = new Map<string, string>();
+      const result = await ledger.sql.begin(async (raw) => {
         const tx = raw as unknown as Sql;
         await marketActor(tx);
         await marketParty(tx, who.user.id);
@@ -157,8 +159,30 @@ export async function memberCommercial(access: "read" | "mutation" = "read") {
             input,
             marketParty,
           );
-        return readConversations(tx, who.user.id, versions, room, before, focus);
+        return readConversations(tx, who.user.id, versions, room, before, focus, parties);
       });
+      if (input || !("rooms" in result) || !result.rooms.length) return result;
+      // Release the ledger connection before reading optional photos under the social role.
+      try {
+        const { setCommunityClaims } = await import("./community-social");
+        const { chatFaces } = await import("./chat-avatars");
+        const faces = await sql.begin(async tx => {
+          await setCommunityClaims(tx, who);
+          await tx`select private.community_assert_access(${who.user.id},'community_social')`;
+          const [viewer] = await tx`select id from private.social_profiles
+            where user_id=${who.user.id} and status in ('active','restricted')`;
+          if (!viewer) return new Map<string, ChatFace>();
+          return chatFaces(tx, viewer.id, [...parties.values(), who.user.id], "user_id");
+        });
+        return { ...result, self: faces.get(who.user.id), rooms: result.rooms.map(entry => {
+          const party = parties.get(entry.id);
+          const face = party ? faces.get(party) : undefined;
+          return { ...entry, avatarUrl: face?.handle === entry.otherName?.replace(/^@/, "") ? face?.avatarUrl : null };
+        }) };
+      } catch {
+        // A community restriction or unavailable photo service must not interrupt trade chat.
+        return result;
+      }
     },
     rewardSession: async <T>(work: (tx: Sql, member: string, rewards: CommercialLedger) => Promise<T>) => {
       if (isolatedReadOnly || acceptance) throw Error("Public reward member required");

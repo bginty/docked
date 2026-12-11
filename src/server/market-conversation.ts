@@ -21,11 +21,13 @@ export async function readConversations(
   room?: string,
   before?: string,
   focus?: string,
+  parties?: Map<string, string>,
 ): Promise<ConversationView> {
-  const rooms = await tx<
-    MarketConversation[]
+  const page = await tx<
+    (MarketConversation & { party: string })[]
   >`select c.id,c.listing,d.snapshot->>'name' name,k.serial::int serial,
-    d.sport,c.seller=${member} selling,commercial_billing.market_correspondent(c.id) as "otherName",
+    d.sport,case when c.seller=${member} then c.buyer else c.seller end as party,
+    c.seller=${member} selling,commercial_billing.market_correspondent(c.id) as "otherName",
     l.price::int asking,l.revision,l.state='OPEN' as open,coalesce(last.created_at,c.created_at) updated,
     last.kind as "lastKind",last.author=${member} as "lastMine",coalesce(last.price,last.suggested_price)::int as "lastPrice",
     case when last.kind='message' and last.suggested_price is null then left(last.body,90) end as preview
@@ -36,11 +38,15 @@ export async function readConversations(
     and (c.buyer=${member} or c.seller=${member})
     and commercial_billing.market_party_allowed(${member}::uuid,case when c.seller=${member} then c.buyer else c.seller end,${versions.terms},${versions.privacy})
     order by updated desc,c.id limit 101`;
+  const rooms = page.slice(0, 100).map(({ party, ...entry }) => {
+    parties?.set(entry.id, party);
+    return entry;
+  });
   if (!room)
     return {
-      rooms: rooms.slice(0, 100),
+      rooms,
       messages: [],
-      more: rooms.length > 100,
+      more: page.length > 100,
     };
   if (!rooms.length)
     throw new ConversationUnavailable("Conversation unavailable.");

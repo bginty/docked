@@ -1,4 +1,5 @@
 "use client";
+import { ChatAvatar } from "./chat-avatar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import type {
@@ -203,7 +204,7 @@ export function MarketConversations({ member, target, initialRoom, initialFocus,
               className="button market-thread-link"
               onClick={() => openFromInbox ? openFromInbox(c.id) : changeRoom(c.id)}
             >
-              <b className="deal-avatar" aria-hidden="true">{c.otherName.replace(/^@/, "").slice(0,2).toUpperCase()}</b>
+              <ChatAvatar name={c.otherName || "Member"} url={c.avatarUrl} size={38} />
               <span className="deal-thread-copy"><strong>{c.name} · #{c.serial}</strong>
               <span className="deal-thread-member">{c.otherName}{!c.open && " · Closed"}</span>
               {c.lastKind && <small className="deal-thread-preview">
@@ -250,7 +251,8 @@ export function MarketConversations({ member, target, initialRoom, initialFocus,
                   className="market-chat-note"
                   data-mine={m.mine}
                 >
-                  <small>
+                  <small className="deal-chat-author"><ChatAvatar name={m.mine ? view?.self?.handle || "You" : conversation.otherName || "Member"}
+                    url={m.mine ? view?.self?.avatarUrl : conversation.avatarUrl} size={24} />
                     {m.mine ? "You" : conversation.otherName} ·{" "}
                     <time dateTime={m.sent} title={new Date(m.sent).toLocaleString("en-AU")}>
                       {new Date(m.sent).toLocaleString("en-AU", { ...(new Date(m.sent).toDateString() === new Date().toDateString() ? {} : { day:"numeric", month:"short" }), hour:"numeric", minute:"2-digit" })}

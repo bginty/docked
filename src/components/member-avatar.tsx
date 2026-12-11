@@ -6,9 +6,11 @@ import type { SocialProfile } from "@/core/community-social";
 export function MemberAvatar({
   profile,
   size = 44,
+  initials,
 }: {
   profile: Pick<SocialProfile, "displayName" | "avatarUrl" | "isOfficial">;
   size?: number;
+  initials?: string;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
   const photo = useRef<HTMLImageElement>(null);
@@ -41,7 +43,7 @@ export function MemberAvatar({
         />
       ) : (
         <span>
-          {profile.displayName.trim().slice(0, 1).toUpperCase() || "D"}
+          {initials || profile.displayName.trim().slice(0, 1).toUpperCase() || "D"}
         </span>
       )}
     </span>

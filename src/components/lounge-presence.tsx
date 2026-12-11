@@ -1,4 +1,5 @@
 "use client";
+import { ChatAvatar } from "./chat-avatar";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { directChatHref } from "@/core/direct-chat-link";
@@ -50,13 +51,13 @@ export function PresenceList({ presence, room, mention }: {
     <button type="button" className={styles.peopleButton} onClick={() => dialog.current?.showModal()} aria-haspopup="dialog">
       <i className={styles.onlineDot} data-active={!!count} />{count === null ? "Members" : count + " online"}
       <span className={styles.avatarStack} aria-hidden="true">{members.slice(0, 3).map(m =>
-        <b key={m.handle}>{m.name.slice(0, 2).toUpperCase()}</b>)}</span><span aria-hidden="true">›</span>
+        <span key={m.handle}><ChatAvatar name={m.name} url={m.avatarUrl} size={26} /></span>)}</span><span aria-hidden="true">›</span>
     </button>
     <dialog ref={dialog} className={styles.peopleDialog} aria-label="Online members">
       <header><div><h2>Online members</h2><small>{room ? channels[room] : "The Locker Room"} · Active in the last 90 seconds</small></div>
         <button type="button" onClick={() => dialog.current?.close()} aria-label="Close member list">×</button></header>
       {presence ? <>{members.length ? <ul>{members.map(m => <li key={m.handle}>
-        <span className={styles.avatar} aria-hidden="true">{m.name.slice(0, 2).toUpperCase()}</span>
+        <ChatAvatar name={m.name} url={m.avatarUrl} />
         <span><strong>{m.chatPeer && m.chatPeer !== presence.viewer
           ? <Link className={styles.authorLink} prefetch={false} href={directChatHref(m.chatPeer)}
               aria-label={"Message @" + m.handle} onClick={() => dialog.current?.close()}>{m.name}</Link>

@@ -1,4 +1,7 @@
 "use client";
+import { dockedChatProfile } from "@/core/chat-avatar";
+import { ChatWallpaper } from "./chat-wallpaper";
+import { ChatAvatar } from "./chat-avatar";
 import type { CustomerSport } from "@/core/customer-sports";
 import { canStoreLoungeDraft, discardLoungeCard, isLoungeDraftStorageKey, loungeCardHref, pendingLoungeCard } from "@/core/lounge-card-link";
 import { directChatHref } from "@/core/direct-chat-link";
@@ -86,35 +89,6 @@ const chatDate = new Intl.DateTimeFormat("en-AU", {
   timeZone: "Australia/Sydney",
 });
 
-function ChatWallpaper() {
-  const logo = "/brand/docked/logos/docked-wordmark-compact-400w.webp";
-  return (
-    <svg className={styles.wallpaper} aria-hidden="true" focusable="false">
-      <defs>
-        <pattern
-          id="lounge-marks"
-          width="174"
-          height="76"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(-14)"
-        >
-          <image href={logo} x="4" y="13" width="65" height="11" />
-          <svg
-            x="105"
-            y="47"
-            width="24"
-            height="18"
-            viewBox="0 0 80 63"
-            overflow="hidden"
-          >
-            <image href={logo} width="400" height="63" />
-          </svg>
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#lounge-marks)" />
-    </svg>
-  );
-}
 type Preferences = {
   guidelines: string;
   announcement: "anonymous" | "off" | "named";
@@ -671,7 +645,7 @@ export function LockerRoom({
           {rows.map((m, index) => {
             const contact = m.handle && m.profileId !== initial.viewer && !m.ownOfficialPost && !m.important && !m.announcement
               ? directChatHref(m.profileId) : null;
-            const initials = m.displayName.trim().slice(0, 2).toLocaleUpperCase();
+            const avatar = <ChatAvatar name={m.displayName} url={m.avatarUrl} official={m.profileId === dockedChatProfile || !!m.important} />;
             const day = chatDate.format(Date.parse(m.created));
             const startsDay =
               !index ||
@@ -689,10 +663,8 @@ export function LockerRoom({
               >
                 {startsDay && <span className={styles.dateLabel}>{day}</span>}
                 <div className={styles.messageRow}>
-                  {!m.ownOfficialPost && m.profileId !== initial.viewer && (
-                    contact ? <Link href={contact} prefetch={false} className={styles.avatar} aria-label={"Chat with @" + m.handle}>{initials}</Link>
-                      : <span className={styles.avatar} aria-hidden="true">{initials}</span>
-                  )}
+                  {contact ? <Link href={contact} prefetch={false} className={styles.messageAvatar} aria-label={"Chat with @" + m.handle}>{avatar}</Link>
+                    : <span className={styles.messageAvatar}>{avatar}</span>}
                   <div className={styles.messageContent}>
                     <div className={styles.byline}>
                       <strong>
