@@ -157,7 +157,12 @@ test("Lounge migration: verified member admission, consent, ownership of message
       else if(reason==="quiet") await d.q("update public.notification_preferences set quiet_start=extract(hour from now() at time zone 'Australia/Melbourne')::int,quiet_end=(extract(hour from now() at time zone 'Australia/Melbourne')::int+1)%24 where user_id=$1",[d.other]);
       else await d.q("update auth.sessions set not_after=now()-interval '1 hour' where id=$1",[d.sessions[d.other]]);
       await d.pg.exec("set role docked_lounge_push");
-      assert.deepEqual(await claimDirect(),[],reason);
+      const claimed = await claimDirect();
+      if (reason === "quiet") {
+        assert.equal(claimed.length, 1, "a new DM can alert during the recipient's overnight hours");
+        assert.equal(claimed[0].peer, ids[0]);
+        assert.equal(claimed[0].endpoint, endpoint);
+      } else assert.deepEqual(claimed, [], reason);
       await d.pg.exec("reset role; rollback");
     }
     await login(d.user);
