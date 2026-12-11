@@ -620,7 +620,7 @@
     max-width: 200px;
   }
 }
-.marketplace button.market-thread-link {
+:is(.marketplace,.deal-inbox-chats) button.market-thread-link {
   display:grid; grid-template-columns:2rem minmax(0,1fr) auto; align-items:center;
   gap:.65rem; width:100%; margin-block:.4rem; padding:.6rem .7rem;
   text-align:left; white-space:normal; border:1px solid #324b65;

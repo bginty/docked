@@ -50,6 +50,7 @@ export function CompetitionResults({
   sport = "nfl",
   seasonAggregationEnabled = true,
   refreshEndpoint,
+  usernames = false,
 }: {
   rounds: ReviewRound[];
   standings: NflStanding[];
@@ -60,6 +61,7 @@ export function CompetitionResults({
   sport?: string;
   seasonAggregationEnabled?: boolean;
   refreshEndpoint?: string;
+  usernames?: boolean;
 }) {
   const live = useGameDay(
     initialWeekly,
@@ -342,12 +344,12 @@ export function CompetitionResults({
       )}
       <div className="standings-search">
         <label>
-          Search teams
+          {usernames ? "Search usernames" : "Search teams"}
           <input
             type="search"
             value={query.search ?? ""}
             onChange={(e) => change({ search: e.target.value })}
-            placeholder="Team name"
+            placeholder={usernames ? "Username" : "Team name"}
           />
         </label>
         <button
@@ -381,7 +383,7 @@ export function CompetitionResults({
             <thead>
               <tr>
                 <th scope="col">Rank</th>
-                <th scope="col">Team name</th>
+                <th scope="col">{usernames ? "Username" : "Team name"}</th>
                 {period === "season" && (
                   <th scope="col">
                     Weeks

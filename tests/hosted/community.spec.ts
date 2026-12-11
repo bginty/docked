@@ -30,9 +30,7 @@ async function profile(
   await page.goto("/profile");
   const form = page.locator("#edit form").first();
   await form.locator('[name="handle"]').fill(a.handle);
-  await form
-    .locator('[name="displayName"]')
-    .fill(`Preview acceptance ${label}`);
+  await expect(form.locator('[name="displayName"]')).toHaveCount(0);
   await form
     .locator('[name="bio"]')
     .fill(

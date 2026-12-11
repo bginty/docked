@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useState, type ReactNode } from "react";
 import { channels, type LoungeChannel } from "@/core/locker-room";
 import type { CustomerSport } from "@/core/customer-sports";
@@ -7,6 +8,8 @@ import { chooseLoungeForDraft, discardLoungeCard, isLoungeDraftStorageKey, loung
 import { AppIcon, type AppIconName } from "./app-icon";
 import { PresenceList, useLoungePresence } from "./lounge-presence";
 import styles from "./locker-room.module.css";
+
+const MyTradeChats = dynamic(() => import("./my-trade-chats").then(module => module.MyTradeChats));
 
 const rooms: { id: LoungeChannel; description: string; icon: AppIconName }[] = [
   { id: "main", description: "Card pulls and trades", icon: "community" },
@@ -61,7 +64,9 @@ export function LoungeCardRooms({ cardId, sport, member, requestId, unavailable 
   </main>;
 }
 
-export function LoungeDirectory({ data, member }: { data: Directory; member?: string }) {
+export function LoungeDirectory({ data, member, tradeChats, showChats, room, focus }: {
+  data: Directory; member?: string; tradeChats?: boolean; showChats?: boolean; room?: string; focus?: string;
+}) {
   const [draft, setDraft] = useState<LoungeCardDraft | null>(null);
   useEffect(() => {
     if (!member) return;
@@ -107,8 +112,9 @@ export function LoungeDirectory({ data, member }: { data: Directory; member?: st
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [member]);
-  const [tab, setTab] = useState<"Lounge" | "My chats" | "Mentions">("Lounge");
-  const presence = useLoungePresence(data.viewer, null);
+  const [tab, setTab] = useState<"Lounge" | "My chats" | "Mentions">(showChats ? "My chats" : "Lounge");
+  const [showLinkedRoom, setShowLinkedRoom] = useState(!!room);
+  const presence = useLoungePresence(data.viewer, null, tab === "Lounge");
   return <main className={styles.directory}>
     <DirectoryHeader description="Community · Cards · Trades" />
     <div className={styles.directoryBody}>
@@ -123,27 +129,34 @@ export function LoungeDirectory({ data, member }: { data: Directory; member?: st
       </div>}
       <div className={styles.directoryTabs} role="group" aria-label="Locker Room views">
         {(["Lounge", "My chats", "Mentions"] as const).map((name, index) =>
-          <button type="button" key={name} aria-pressed={name === tab} onClick={() => setTab(name)}>
+          <button type="button" key={name} aria-pressed={name === tab} onClick={() => {
+            if (name !== tab) setShowLinkedRoom(false);
+            setTab(name);
+          }}>
             {index === 2 ? <b aria-hidden="true">@</b> : <AppIcon name={index === 0 ? "comment" : "community"} />}{name}
           </button>)}
       </div>
-      <PresenceList presence={presence} />
+      {tab === "Lounge" && <PresenceList presence={presence} />}
       {tab === "Lounge" && <Link prefetch={false} className={styles.notice} href="/fantasy/social?channel=announcements">
         <AppIcon name="bell" /><span><strong>Company announcements</strong><span>{data.announcement?.body ?? "Updates from Docked"}</span></span><b aria-hidden="true">›</b>
       </Link>}
-      <h2>{tab === "Lounge" ? "Choose a Lounge" : tab === "My chats" ? "Rooms you’ve posted in" : "Your mentions"}</h2>
-      {tab === "Mentions" ? data.mentions.length ? data.mentions.map(m =>
-        <Link key={m.id} prefetch={false} className={styles.mentionLink} href={roomHref(m.channel, m.id)}>
-          <small>{channels[m.channel]}</small><strong>{m.body}</strong><b aria-hidden="true">›</b>
-        </Link>) : <p>When someone tags you in a room, their message appears here.</p>
-        : <nav className={styles.roomList} aria-label="Lounge channels">
-          {rooms.filter(r => tab === "Lounge" || data.myRooms.includes(r.id)).map(r =>
-            <RoomTile key={r.id} room={r} href={roomHref(r.id)}>
-              <small>{presence && <><i className={styles.onlineDot} data-active={presence.counts[r.id] > 0} /> {presence.counts[r.id]} online</>}
-              {data.unread.includes(r.id) && <b>Unread</b>}</small>
-            </RoomTile>)}
-          {tab === "My chats" && !data.myRooms.length && <p>Your rooms appear here after you post or reply.</p>}
-        </nav>}
+      {tab === "My chats" ? (
+        tradeChats && member ? <MyTradeChats key={showLinkedRoom ? room : "inbox"} member={member} initialRoom={showLinkedRoom ? room : undefined} initialFocus={showLinkedRoom ? focus : undefined} /> : <p>Trade chat is unavailable.</p>
+      ) : tab === "Mentions" ? <>
+        <h2>Your mentions</h2>
+        {data.mentions.length ? data.mentions.map(m =>
+          <Link key={m.id} prefetch={false} className={styles.mentionLink} href={roomHref(m.channel, m.id)}>
+            <small>{channels[m.channel]}</small><strong>{m.body}</strong><b aria-hidden="true">›</b>
+          </Link>) : <p>When someone tags you in a room, their message appears here.</p>}
+      </> : <>
+        <h2>Choose a Lounge</h2>
+        <nav className={styles.roomList} aria-label="Lounge channels">
+          {rooms.map(r => <RoomTile key={r.id} room={r} href={roomHref(r.id)}>
+            <small>{presence && <><i className={styles.onlineDot} data-active={presence.counts[r.id] > 0} /> {presence.counts[r.id]} online</>}
+            {data.unread.includes(r.id) && <b>Unread</b>}</small>
+          </RoomTile>)}
+        </nav>
+      </>}
     </div>
   </main>;
 }

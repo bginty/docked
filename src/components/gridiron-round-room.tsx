@@ -47,7 +47,7 @@ function Table({ rows, season }: { rows: BoardRow[]; season: boolean }) {
       <thead>
         <tr>
           <th scope="col" aria-label="Rank">#</th>
-          <th scope="col">Team</th>
+          <th scope="col">Username</th>
           <th scope="col" aria-label={season ? "Rounds scored" : "Players scored"}>
             {season ? "Rounds" : "Scored"}
           </th>
@@ -65,7 +65,7 @@ function Table({ rows, season }: { rows: BoardRow[]; season: boolean }) {
             <th scope="row">
               <span className="gr-team-cell">
                 <span className="gr-crest" aria-hidden="true">
-                  {row.name.slice(0, 1).toUpperCase()}
+                  {row.name.replace(/^@/, "").slice(0, 1).toUpperCase()}
                 </span>
                 <span>
                   {row.name}

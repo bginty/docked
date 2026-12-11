@@ -53,7 +53,7 @@ export function sportStandingRounds(state: SandboxState): StandingRound[] {
             const row = score?.rows.find((r) => r.user_id === e.user_id);
             return {
               key: e.user_id,
-              name:
+              name: state.public_play ? (e.username ? "@" + e.username : "Docked member") :
                 row?.name ??
                 (e.user_id === state.user_id
                   ? (state.team_name ?? "Your team")

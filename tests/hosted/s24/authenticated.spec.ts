@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -73,9 +73,7 @@ test("optional disposable members: login, social consent, privacy, export and re
       await form
         .locator('[name="handle"]')
         .fill(`qa_${a.id.replaceAll("-", "").slice(0, 16)}`);
-      await form
-        .locator('[name="displayName"]')
-        .fill(`Preview acceptance ${label}`);
+      await expect(form.locator('[name="displayName"]')).toHaveCount(0);
       await form
         .locator('[name="bio"]')
         .fill(

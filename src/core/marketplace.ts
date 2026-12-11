@@ -22,6 +22,7 @@ export const marketQuery = z
     sell: z.string().max(100).default(""),
     give: z.string().uuid().optional(),
     swapPage: z.coerce.number().int().min(0).max(100000).optional(),
+    swapSport: z.enum(["afl", "nrl", "nfl"]).optional(),
     tab: z.enum(["browse", "listings", "activity", "swaps"]).default("browse"),
     q: z.string().max(100).default(""),
     listingType: z.enum(["all", "sale", "swap"]).default("all"),

@@ -4,9 +4,10 @@ import { boundedFetch } from "@/core/bounded-request";
 import { channels, type LoungeChannel, type LoungePresence } from "@/core/locker-room";
 import styles from "./locker-room.module.css";
 
-export function useLoungePresence(viewer: string, channel: LoungeChannel | null) {
+export function useLoungePresence(viewer: string, channel: LoungeChannel | null, enabled = true) {
   const [presence, setPresence] = useState<LoungePresence | null>(null);
   useEffect(() => {
+    if (!enabled) return;
     const stop = new AbortController();
     let loading = false;
     async function visit() {
@@ -33,7 +34,7 @@ export function useLoungePresence(viewer: string, channel: LoungeChannel | null)
       document.removeEventListener("visibilitychange", visit);
       window.removeEventListener("online", visit);
     };
-  }, [channel, viewer]);
+  }, [channel, viewer, enabled]);
   return presence?.viewer === viewer ? presence : null;
 }
 

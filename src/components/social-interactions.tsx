@@ -566,7 +566,7 @@ export function ProfileEditor({ profile }: { profile: SocialProfile | null }) {
       await communityAction({
         action: "profile",
         handle: d.get("handle"),
-        displayName: d.get("displayName"),
+        displayName: profile?.displayName || d.get("handle"),
         bio: d.get("bio"),
         visibility: d.get("visibility"),
         ...(!profile
@@ -608,15 +608,6 @@ export function ProfileEditor({ profile }: { profile: SocialProfile | null }) {
             Lowercase letters, digits and underscores. Official handles and
             impersonation are blocked.
           </span>
-        </label>
-        <label>
-          Display name
-          <input
-            name="displayName"
-            required
-            maxLength={60}
-            defaultValue={profile?.displayName}
-          />
         </label>
         <label>
           Bio

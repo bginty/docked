@@ -74,7 +74,7 @@ export function CustomerSignup() {
     <>
       <p className="app-auth-hint">
         Welcome to Docked. Use your invited email and choose your own password.
-        We’ll verify your email before you choose your display name and open
+        We’ll verify your email before you choose your username and open
         your free American Football pack.
       </p>
       <form className="app-auth-form" onSubmit={submit}>

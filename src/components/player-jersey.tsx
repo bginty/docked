@@ -36,7 +36,7 @@ export function PlayerJersey({
       ? "#152338"
       : "#f4f0e6";
   const sleeveless =
-    card?.sport === "afl" || card?.sport === "basketball" || !!nrl;
+    card?.sport === "afl" || card?.sport === "basketball";
   const shape = sleeveless
     ? card?.sport === "basketball"
       ? "M54 13L70 15Q90 51 110 15L126 13L132 24Q118 55 139 74L145 164Q90 173 35 164L41 74Q62 55 48 24Z"
@@ -209,11 +209,11 @@ export function PlayerJersey({
           stroke={afl?.trim ?? nrl?.trim ?? p.accent}
           strokeWidth="2"
         />
-        {(afl || nrl) && (
+        {afl && (
           <path
             d="M46 25Q59 56 40 69M134 25Q121 56 140 69"
             fill="none"
-            stroke={afl?.trim ?? nrl?.trim}
+            stroke={afl.trim}
             strokeWidth="4"
           />
         )}

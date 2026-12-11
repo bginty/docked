@@ -92,6 +92,7 @@ function PublicRankings({ sport }: { sport: PublicSport }) {
     return (
       <CompetitionResults
         sport={sport}
+        usernames
         refreshEndpoint={endpoint}
         seasonAggregationEnabled={false}
         rounds={[]}

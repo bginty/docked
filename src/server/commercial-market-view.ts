@@ -93,6 +93,7 @@ export class CommercialMarketView {
             ? await sql`select c.id,d.snapshot,d.rarity,d.sport,d.lifetime_cap,c.serial
           from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack join commercial_billing.definitions d on d.id=c.definition
           where c.owner_id=${this.member} and not c.locked and d.sport in ('afl','nfl','nrl') and ${eligibleMarketPack(sql, this.ledger.environment)}
+          ${q.swapSport ? sql`and d.sport=${q.swapSport}` : sql``}
           and (d.rarity<>'CORE' or ${period.revision>0})
           and not exists(select 1 from commercial_billing.listings l where l.card=c.id and l.state='OPEN')
           and not exists(select 1 from commercial_billing.card_swaps s where s.offered=c.id and s.state='OPEN' and s.expires>clock_timestamp())

@@ -326,7 +326,7 @@ export function SportSandbox({
   ) {
     if (!comp || inFlight.current || (capPending && action !== "seven_draft"))
       return;
-    if (privateBeta && !state.team_name && action !== "auto_select") {
+    if (privateBeta && !publicCustomer && !state.team_name && action !== "auto_select") {
       setError("Choose your permanent team name before saving or entering.");
       return;
     }
@@ -385,8 +385,8 @@ export function SportSandbox({
     if (inFlight.current || readOnly || !cfg) return;
     if (publicCustomer) {
       const invalid = sevenIssues(mode, next, eligibleCards, !!entry, cfg);
-      if (invalid.errors.length || (privateBeta && !state.team_name)) {
-        setError(invalid.errors[0] ?? "Choose your permanent team name before picking players.");
+      if (invalid.errors.length) {
+        setError(invalid.errors[0]);
         return;
       }
     }
@@ -564,7 +564,7 @@ export function SportSandbox({
         }
       />
       <div className="sport-entry-heading">
-        <TeamNameSetup
+        {publicCustomer ? <strong>{state.team_name ? "@" + state.team_name : "My team"}</strong> : <TeamNameSetup
           name={state.team_name}
           busy={busy}
           canChoose={privateBeta}
@@ -613,7 +613,7 @@ export function SportSandbox({
               setBusy(false);
             }
           }}
-        />
+        />}
         <span className="play-status">
           {locked
             ? entry

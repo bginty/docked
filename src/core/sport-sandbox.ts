@@ -72,6 +72,7 @@ export type SandboxState = {
   entries: {
     competition_id: string;
     user_id: string;
+    username?: string | null;
     revision: number;
     updated_at: string;
     snapshot: (SandboxCard & {

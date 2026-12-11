@@ -1,4 +1,7 @@
 import { LogoutControls } from "@/components/account-navigation";
+import { AppearanceSwitch } from "@/components/appearance-switch";
+import { cookies } from "next/headers";
+import { appearanceCookie, customerAppearance } from "@/core/customer-appearance";
 import Link from "next/link";
 import { identity } from "@/server/auth";
 import { config } from "@/server/config";
@@ -40,6 +43,7 @@ export default async function Dashboard({ searchParams }: {
                 <Link href="/notifications">Notification inbox</Link>
               </nav>
             </section>
+            <AppearanceSwitch initial={customerAppearance((await cookies()).get(appearanceCookie)?.value)} />
             <section className="app-panel" id="account-controls">
               <h2>Security and privacy</h2>
               <nav

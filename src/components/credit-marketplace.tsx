@@ -22,19 +22,8 @@ import {
 } from "@/core/purchase-celebration";
 import { PurchaseCelebration } from "./purchase-celebration";
 import { CompactCollectible } from "./compact-collectible";
+import { PrivatePurchaseConfirmation, type PurchaseReview as Review } from "./private-purchase-confirmation";
 type Row = MarketplaceView["rows"][number];
-type Review = {
-  review: string;
-  listing: string;
-  price: number;
-  fee: number;
-  net: number;
-  policy: string;
-  expires: number;
-  privateOffer?: string;
-  availableCredits?: number;
-  cardSnapshot?: { name: string; serial: number };
-};
 const tabs = [
   ["browse", "Browse"],
   ["listings", "My Listings"],
@@ -479,8 +468,7 @@ function MemberMarketplace({ member }: { member: string }) {
       {tab === "swaps" && data && (
         <section className="deal-directory" aria-label="Deals inbox">
           {data.conversationsEnabled && (
-            <MarketConversations member={member} close={closeConversation} review={reviewPrivate} paused={!!chat}
-              openFromInbox={openDealRoom} />
+            <a className="button" href="/fantasy/social?view=chats">My chats</a>
           )}
           <div className="deal-inbox-swaps">
           {data.swapInboxAvailable && <h2>Card swaps</h2>}
@@ -527,9 +515,8 @@ function MemberMarketplace({ member }: { member: string }) {
                       </button>
                       <MarketSwapOffer
                         cards={data.swapCards ?? []}
-                        moreCards={!!data.moreSwapCards}
                         member={member}
-                        sport={sport}
+                        sport={s.received.sport}
                         fee={data.swapFee ?? 50}
                         requested={s.received.id}
                         name={s.received.name}
@@ -773,9 +760,8 @@ function MemberMarketplace({ member }: { member: string }) {
           {!selected.own && data?.offersEnabled && (
             <MarketSwapOffer
               cards={data.swapCards ?? []}
-              moreCards={!!data.moreSwapCards}
               member={member}
-              sport={sport}
+              sport={selected.card.sport}
               fee={data.swapFee ?? 50}
               key={selected.card.id + (params.get("give") ?? "")}
               initialCard={params.get("give") ?? undefined}
@@ -870,40 +856,8 @@ function MemberMarketplace({ member }: { member: string }) {
           review={reviewPrivate}
         />
       )}
-      {review?.privateOffer && (
-        <FantasySheet
-          title="Confirm private purchase"
-          onClose={() => setReview(null)}
-        >
-          <h3>
-            {review.cardSnapshot?.name} · Copy #{review.cardSnapshot?.serial}
-          </h3>
-          <p>You pay {review.price.toLocaleString()} Docked Credits.</p>
-          <p>
-            Available at review: {review.availableCredits?.toLocaleString()}{" "}
-            credits
-          </p>
-          <button
-            className="button primary"
-            disabled={
-              busy || !!pending || (review.availableCredits ?? 0) < review.price
-            }
-            onClick={() =>
-              void send({
-                kind: "buy",
-                listing: review.listing,
-                review: review.review,
-                privateOffer: review.privateOffer,
-                expectedPrice: review.price,
-                policy: review.policy,
-                confirmed: true,
-              })
-            }
-          >
-            Confirm purchase
-          </button>
-        </FantasySheet>
-      )}
+      {review?.privateOffer && <PrivatePurchaseConfirmation review={review}
+        disabled={busy || !!pending} close={() => setReview(null)} confirm={send} />}
       {card && <CollectibleViewer card={card} onClose={() => setCard(null)} />}
     </main>
   );

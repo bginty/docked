@@ -18,11 +18,7 @@ for (const label of ["analyst", "editor", "admin", "auditor"] as const)
     await page.goto("/profile");
     const own = page.locator("#edit form").first();
     await own.locator('[name="handle"]').fill(f.accounts[label].handle);
-    await own
-      .locator('[name="displayName"]')
-      .fill(
-        `Preview reviewer ${["analyst", "editor", "admin", "auditor"].indexOf(label) + 1}`,
-      );
+    await expect(own.locator('[name="displayName"]')).toHaveCount(0);
     await own
       .locator('[name="bio"]')
       .fill("Isolated acceptance review account; no sporting claims.");

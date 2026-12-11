@@ -29,5 +29,5 @@ export default async function OpenTrade({
       </section>
     );
   }
-  redirect(tradeAlertLink(offerRoom, focus, "market")!);
+  redirect(tradeAlertLink(offerRoom, focus, "chats")!);
 }

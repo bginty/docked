@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
+import { appearanceCookie, customerAppearance } from "@/core/customer-appearance";
 import "./brand-theme.css";
 export const dynamic = "force-dynamic";
 import "./globals.css";
@@ -84,9 +86,9 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }) {
-  const environment = await environmentPresentation();
+  const [environment, preferences] = await Promise.all([environmentPresentation(), cookies()]);
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" data-appearance={customerAppearance(preferences.get(appearanceCookie)?.value)}>
       <body className="fantasy-mode">
         {process.env.DOCKED_ISOLATED_GOOGLE_TEST === "true" && (
           <aside
@@ -128,3 +130,4 @@ export default async function Layout({
   );
 }
 import "./owner-reference.css";
+import "./customer-appearance.css";

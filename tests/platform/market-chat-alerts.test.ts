@@ -17,6 +17,7 @@ test("the exact message survives login and owner MFA, with only internal trade d
   assert.equal(postBetaOwnerDestination(owner, entry), "/mfa?next=" + encodeURIComponent(entry));
   assert.equal(postBetaOwnerDestination({...owner, aal:"aal2"}, entry), entry);
   assert.equal(tradeAlertLink(room, message, "market"), "/fantasy/market?offerRoom=" + room + "&focus=" + message);
+  assert.equal(tradeAlertLink(room, message, "chats"), "/fantasy/social?offerRoom=" + room + "&focus=" + message + "&view=chats");
   assert.equal(memberReturnPath("/app/open-trade?offerRoom=https://example.com"),null);
 });
 

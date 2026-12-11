@@ -5,6 +5,8 @@ import Link from "next/link";
 import { LockerRoom } from "@/components/locker-room";
 import { LoungeCardRooms, LoungeDirectory } from "@/components/lounge-directory";
 import { LoungeAnnouncements } from "@/components/lounge-announcements";
+import { MyTradeChats } from "@/components/my-trade-chats";
+import { tradeAlertLink } from "@/core/trade-alert-link";
 import { channelSchema } from "@/core/locker-room";
 import { isCustomerSport } from "@/core/customer-sports";
 import { loungeCardHref } from "@/core/lounge-card-link";
@@ -84,6 +86,8 @@ export default async function FantasyPage({
   params: Promise<{ tab: string }>;
   searchParams: Promise<{
     rooms?: string;
+    view?: string;
+    offerRoom?: string;
     channel?: string;
     focus?: string;
     shareCard?: string;
@@ -257,6 +261,9 @@ export default async function FantasyPage({
     const query = await searchParams;
     const deviceSettings = query.settings === "alerts";
     const companyRoom = query.channel === "announcements";
+    const tradeChats = commercialSurfaceEnabled() && process.env.DOCKED_COMMERCIAL_MARKETPLACE === "true" && process.env.DOCKED_MARKET_CONVERSATIONS === "true";
+    const showChats = query.view === "chats" && !query.channel && !query.shareCard && !deviceSettings;
+    const room = showChats ? z.uuid().safeParse(query.offerRoom).data : undefined;
     const requestedChannel = channelSchema.safeParse(query.channel).data;
     const sharedCard = z.uuid().safeParse(query.shareCard).data;
     let cardSport = isCustomerSport(query.sport) ? query.sport : undefined;
@@ -265,6 +272,7 @@ export default async function FantasyPage({
     const next = sharedCard
       ? loungeCardHref(sharedCard, cardSport, requestedChannel, shareIntent)
       : companyRoom ? "/fantasy/social?channel=announcements" + (focus ? "&focus=" + focus : "")
+      : showChats ? tradeAlertLink(room, focus, "chats") ?? "/fantasy/social?view=chats"
       : deviceSettings ? "/fantasy/social?settings=alerts"
       : focus && requestedChannel ? "/fantasy/social?channel=" + requestedChannel + "&focus=" + focus : "/fantasy/social";
     let member: string;
@@ -280,7 +288,11 @@ export default async function FantasyPage({
         </main>
       );
     }
-    if ((!query.shareCard || sharedCard) && (!query.shareIntent || shareIntent) && await canEnterLounge()) {
+    const loungeAccess = await canEnterLounge();
+    if (showChats && tradeChats && !loungeAccess) return <AppShell authenticated>
+      <h1>My chats</h1><MyTradeChats member={member} initialRoom={room} initialFocus={room ? focus : undefined} />
+    </AppShell>;
+    if ((!query.shareCard || sharedCard) && (!query.shareIntent || shareIntent) && loungeAccess) {
       if (sharedCard) {
         const verified = await loungeCardDraftStatus(sharedCard, shareIntent);
         if (!verified.sport || (requestedChannel && requestedChannel !== "main" && requestedChannel !== verified.sport)) {
@@ -289,14 +301,15 @@ export default async function FantasyPage({
         cardSport = verified.sport;
       }
       const channel = requestedChannel ?? "main";
-      if (!sharedCard && !deviceSettings && (companyRoom || (focus && channel === "main"))) {
+      if (!showChats && !sharedCard && !deviceSettings && (companyRoom || (focus && channel === "main"))) {
         const data = await loungeCompanyPosts(focus, z.uuid().safeParse(query.cursor).data);
         if (companyRoom || data.posts.length) return <AppShell authenticated><LoungeAnnouncements data={data} focus={focus} /></AppShell>;
       }
-      if (!requestedChannel && !focus && !deviceSettings) {
+      if (!requestedChannel && (!focus || showChats) && !deviceSettings) {
         if (sharedCard) return <AppShell authenticated><LoungeCardRooms cardId={sharedCard} sport={cardSport} member={member} requestId={shareIntent} /></AppShell>;
         const data = await loungeDirectory();
-        return <AppShell authenticated><LoungeDirectory key={data.viewer} data={data} member={member} /></AppShell>;
+        return <AppShell authenticated><LoungeDirectory key={[data.viewer,showChats,room,focus].join("/")} data={data} member={member}
+          tradeChats={tradeChats} showChats={showChats} room={room} focus={room ? focus : undefined} /></AppShell>;
       }
       const initial = await loungeHistory(channel, undefined, focus);
       return (

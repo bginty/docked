@@ -44,7 +44,7 @@ for (const width of [390, 1440])
     await expect(
       page.getByRole("heading", { name: "Your private testing invitation" }),
     ).toBeVisible();
-    await page.getByLabel("Display name", { exact: true }).fill("BrentonTest");
+    await page.getByLabel("Username", { exact: true }).fill("BrentonTest");
     const submit = page.getByRole("button", { name: "Complete account setup" });
     await submit.click();
     expect(submitted).toHaveLength(0);

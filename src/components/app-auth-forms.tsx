@@ -169,7 +169,7 @@ export function AppAuthForm({
       {setup && (
         <>
           <AppAuthField
-            label={customerSetup ? "Display name" : "Username"}
+            label="Username"
             name="username"
             autoComplete="username"
             autoCapitalize="none"

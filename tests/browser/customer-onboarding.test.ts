@@ -53,8 +53,8 @@ for (const width of [360, 412, 1366])
     ).toBeEnabled();
     expect(new URL(page.url()).hash).toBe("");
     await page.getByLabel("Invited email").fill("fresh@example.invalid");
-    await page.getByLabel("Choose a password").fill("My isolated password");
-    await page.getByLabel("Confirm password").fill("My isolated password");
+    await page.getByLabel("Choose a password", {exact:true}).fill("My isolated password 7");
+    await page.getByLabel("Confirm password", {exact:true}).fill("My isolated password 7");
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page.getByRole("status")).toContainText("Invite required");
     error = false;
@@ -69,10 +69,10 @@ for (const width of [360, 412, 1366])
     });
     await mount("complete");
     await expect(page.getByLabel("Private beta admission code")).toHaveCount(0);
-    await expect(page.getByLabel("Display name")).toBeVisible();
+    await expect(page.getByLabel("Username")).toBeVisible();
     for (const checkbox of await page.getByRole("checkbox").all())
       await expect(checkbox).not.toBeChecked();
-    await page.getByLabel("Display name").fill("FreshFriend");
+    await page.getByLabel("Username").fill("FreshFriend");
     await page.getByLabel("State").selectOption("QLD");
     for (const checkbox of await page.getByRole("checkbox").all())
       await checkbox.check();

@@ -6,7 +6,12 @@ import type { LoungeMessage } from "../../src/core/locker-room";
 test("room directory shows active members, unread rooms and links to personal chats and mentions", async ({page}) => {
   const script = await bundleCommunityFixture("tests/fixtures/locker-room.tsx");
   await page.route("https://fixture.invalid/**", async route => {
-    const path = new URL(route.request().url()).pathname;
+    const url = new URL(route.request().url());
+    const path = url.pathname;
+    if (path === "/api/marketplace/conversations") return route.fulfill({json:{member:"fixture",result:{
+      rooms:[{id:"sample",name:"Trade card",serial:2,otherName:"@scout",open:true,listing:"card",asking:100}],
+      messages:url.searchParams.has("room") ? [{id:"msg",sent:"2026-12-11T00:00:00Z",kind:"message",body:"Interested in swapping?"}] : []
+    }}});
     if (path === "/api/locker-room") return route.fulfill({ json: {
       viewer:"fixture", members:[{name:"Scout",handle:"scout",room:"afl"}], counts:{lobby:0,main:0,afl:1,nfl:0,nrl:0},
     } });
@@ -36,8 +41,11 @@ test("room directory shows active members, unread rooms and links to personal ch
   await expect(page.getByRole("dialog")).toContainText("@scout · Aussie Rules");
   await page.keyboard.press("Escape");
   await page.getByRole("button",{name:"My chats"}).click();
-  await expect(rooms.getByRole("link")).toHaveCount(1);
-  await expect(rooms).toContainText("American Football");
+  await expect(rooms).toHaveCount(0);
+  await page.getByRole("button",{name:/Trade card/}).click();
+  await expect(page.getByRole("dialog")).toContainText("Interested in swapping?");
+  await page.getByRole("dialog").getByRole("button",{name:/close/i}).first().click();
+  await expect(page.getByRole("button",{name:/Trade card/})).toBeVisible();
   await page.getByRole("button",{name:"Mentions"}).click();
   await expect(page.getByRole("link",{name:/Great pull/})).toHaveAttribute("href",/channel=nrl&focus=2222/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);

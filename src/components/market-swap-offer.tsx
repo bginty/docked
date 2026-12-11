@@ -1,5 +1,5 @@
 "use client";
-import { sportDisplayName } from "@/core/customer-sports";
+import { customerSports, isCustomerSport, sportDisplayName } from "@/core/customer-sports";
 import { useEffect, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import { rarityLabel } from "@/core/card-rarity";
@@ -22,7 +22,6 @@ export function SwapCardFace({ card }: { card: SwapChoice }) {
 
 export function MarketSwapOffer({
   cards,
-  moreCards,
   member,
   sport,
   fee,
@@ -34,7 +33,6 @@ export function MarketSwapOffer({
   send,
 }: {
   cards: SwapChoice[];
-  moreCards: boolean;
   member: string;
   sport: string;
   fee: number;
@@ -49,18 +47,21 @@ export function MarketSwapOffer({
     () => cards.find((c) => c.id === initialCard)?.id ?? "",
   );
   const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState(() => cards.find(c => c.id === initialCard)?.sport ?? sport);
   const [page, setPage] = useState(0);
   const [retry, setRetry] = useState(0);
   const [result, setResult] = useState<{
     page: number;
+    filter: string;
     cards: SwapChoice[];
     more: boolean;
   } | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
-    if (!open || page === 0) return;
+    if (!open) return;
     const controller = new AbortController();
     const query = new URLSearchParams({ sport, swapPage: String(page) });
+    if (isCustomerSport(filter)) query.set("swapSport", filter);
     if (initialCard) query.set("give", initialCard);
     void (async () => {
       try {
@@ -73,7 +74,7 @@ export function MarketSwapOffer({
         if (state.member !== member || !state.offersEnabled) throw Error();
         if (!controller.signal.aborted)
           setResult({
-            page,
+            page, filter,
             cards: state.swapCards ?? [],
             more: !!state.moreSwapCards,
           });
@@ -82,11 +83,11 @@ export function MarketSwapOffer({
       }
     })();
     return () => controller.abort();
-  }, [open, page, retry, member, sport, initialCard]);
-  const visible =
-    page === 0 ? cards : result?.page === page ? result.cards : [];
-  const more = page === 0 ? moreCards : result?.page === page && result.more;
-  const loading = page > 0 && !error && result?.page !== page;
+  }, [open, page, retry, member, sport, initialCard, filter]);
+  const current = result?.page === page && result.filter === filter ? result : null;
+  const visible = current?.cards ?? [];
+  const more = current?.more;
+  const loading = !error && !current;
   const selected = visible.find((card) => card.id === give);
   function turnPage(next: number) {
     setGive("");
@@ -95,11 +96,11 @@ export function MarketSwapOffer({
     setPage(next);
   }
   return (
-    <details
-      className="swap-picker"
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
-      <summary>{parent ? "Make counteroffer" : "Offer a card swap"}</summary>
+    <section className="swap-picker">
+      <button type="button" className="button primary swap-offer-button" aria-expanded={open}
+        onClick={() => { setOpen(!open); setError(false); setResult(null); }}>
+        {parent ? "Make counteroffer" : "Offer a card swap"}
+      </button>
       {open && (
         <>
           <p>
@@ -110,6 +111,12 @@ export function MarketSwapOffer({
           </p>
           <fieldset className="swap-choices" disabled={busy}>
             <legend>Choose the card you give</legend>
+            <label className="swap-sport-filter">Sport
+              <select value={filter} onChange={event => { setFilter(event.target.value); turnPage(0); }}>
+                {customerSports.map(value => <option key={value} value={value}>{sportDisplayName(value)}</option>)}
+                <option value="all">All sports</option>
+              </select>
+            </label>
             <div className="swap-card-grid" aria-busy={loading}>
               {visible.map((card) => (
                 <button
@@ -198,6 +205,6 @@ export function MarketSwapOffer({
           </button>
         </>
       )}
-    </details>
+    </section>
   );
 }
