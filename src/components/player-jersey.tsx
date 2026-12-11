@@ -1,5 +1,6 @@
 "use client";
 import { useId } from "react";
+import { AflGuernsey } from "./afl-guernsey";
 import { aflJersey } from "@/core/afl-jerseys";
 import { nrlJersey } from "@/core/nrl-jerseys";
 import {
@@ -28,6 +29,10 @@ export function PlayerJersey({
     card?.sport === "afl" && !card.preserveArtwork
       ? aflJersey(card.team)
       : undefined;
+  if (afl) {
+    return <AflGuernsey id={id} design={afl} className={className}
+      number={displayNumber && p.number !== "—" ? p.number : undefined} />;
+  }
   const rgb = /^#[0-9a-f]{6}$/i.test(p.primary)
     ? [1, 3, 5].map((i) => parseInt(p.primary.slice(i, i + 2), 16))
     : [0, 0, 0];
@@ -66,10 +71,7 @@ export function PlayerJersey({
       data-number-source={
         displayNumber && p.number !== "—" ? "verified-metadata" : "unavailable"
       }
-      data-afl-template={
-        afl ? (afl.wedge ? "angular" : "horizontal") : undefined
-      }
-      data-team-key={afl?.key ?? nrl?.key}
+      data-team-key={nrl?.key}
       data-nrl-template={nrl?.pattern}
     >
       <defs>
@@ -137,7 +139,7 @@ export function PlayerJersey({
       </defs>
       <path
         d={shape}
-        fill={afl?.upper ?? nrl?.body ?? (card ? p.primary : "#203349")}
+        fill={nrl?.body ?? (card ? p.primary : "#203349")}
         stroke="#99acc2"
         strokeOpacity=".35"
         strokeWidth="1"
@@ -177,15 +179,6 @@ export function PlayerJersey({
             )}
           </g>
         )}
-        {afl &&
-          (afl.wedge ? (
-            <>
-              <path d="M35 69L90 108L145 68V176H35Z" fill={afl.wedge} />
-              <path d="M35 137L145 70V176H35Z" fill={afl.lower} />
-            </>
-          ) : (
-            <path d="M35 96H145V176H35Z" fill={afl.lower} />
-          ))}
         <path d={shape} fill={`url(#${id}-body)`} />
         <path
           d="M43 40Q90 26 137 40L140 158Q90 170 40 158Z"
@@ -201,22 +194,14 @@ export function PlayerJersey({
         />
         <path
           d="M7 49 34 65M146 65 173 49"
-          stroke={afl?.trim ?? nrl?.trim ?? p.accent}
+          stroke={nrl?.trim ?? p.accent}
           strokeWidth="10"
         />
         <path
           d="M5 58 31 73M149 73 175 58"
-          stroke={afl?.trim ?? nrl?.trim ?? p.accent}
+          stroke={nrl?.trim ?? p.accent}
           strokeWidth="2"
         />
-        {afl && (
-          <path
-            d="M46 25Q59 56 40 69M134 25Q121 56 140 69"
-            fill="none"
-            stroke={afl.trim}
-            strokeWidth="4"
-          />
-        )}
         <path
           d="M42 47Q49 57 48 80L52 154 40 158 43 65ZM138 47Q131 57 132 80L128 154 140 158 137 65Z"
           fill="#020814"
@@ -244,7 +229,7 @@ export function PlayerJersey({
         <path
           d="M62 18 70 29 90 37 110 29 118 18"
           fill="none"
-          stroke={afl?.trim ?? nrl?.trim ?? p.accent}
+          stroke={nrl?.trim ?? p.accent}
           strokeWidth="3"
         />
         <path
@@ -281,15 +266,15 @@ export function PlayerJersey({
           <text
             className="jersey-number"
             x="90"
-            y={afl || nrl ? "82" : "119"}
+            y={nrl ? "82" : "119"}
             textAnchor="middle"
-            fill={afl?.trim ?? (nrl ? (nrl.number ?? "#f4f4ed") : print)}
+            fill={nrl ? (nrl.number ?? "#f4f4ed") : print}
             stroke="#050b15"
             strokeWidth="2"
             strokeLinejoin="round"
             paintOrder="stroke"
             fontFamily="Impact, 'Arial Black', Arial, sans-serif"
-            fontSize={afl || nrl ? "31" : "61"}
+            fontSize={nrl ? "31" : "61"}
             fontWeight="900"
             letterSpacing="-2"
           >

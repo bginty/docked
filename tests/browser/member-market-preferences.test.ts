@@ -51,7 +51,7 @@ test("mobile swap picker defaults to the listing sport, supports cross-sport sel
     await expect(page.locator(".swap-card-option")).toHaveCount(3);
     expect(requests).toEqual(["afl","nrl","all"]);
     await expect(page.locator('[aria-label="Rugby jersey"] svg clipPath path').first()).toHaveAttribute("d",/^M57 16L29 27L5 61/);
-    await expect(page.locator('[aria-label="Aussie Rules guernsey"] svg clipPath path').first()).toHaveAttribute("d",/^M59 13L70 16/);
+    await expect(page.locator('[aria-label="Aussie Rules guernsey"] svg[data-uniform="guernsey"]')).toHaveAttribute("data-afl-template","GWS");
     await page.getByRole("button",{name:"Light",exact:true}).click();
     await expect(page.locator("html")).toHaveAttribute("data-appearance","light");
     await expect(page.locator(".app-content")).toHaveCSS("background-color","rgb(237, 243, 249)");

@@ -189,12 +189,11 @@ async function main() {
     });
     await page.goto(origin + "/?view=jerseys&sport=afl");
     await expect(page.locator("[data-team] svg")).toHaveCount(18);
-    await expect(
-      page.locator("[data-team] [data-afl-template=angular]"),
-    ).toHaveCount(6);
-    await expect(
-      page.locator("[data-team] [data-afl-template=horizontal]"),
-    ).toHaveCount(12);
+    for (const tile of await page.locator("[data-team]").all()) {
+      const key = await tile.getAttribute("data-team");
+      assert.ok(key);
+      await expect(tile.locator("svg")).toHaveAttribute("data-afl-template", key);
+    }
     await expect(page.locator("[data-team=ADE] text")).toHaveText("7");
     await expect(page.locator("[data-team=WBD] text")).toHaveCount(0);
     await page
