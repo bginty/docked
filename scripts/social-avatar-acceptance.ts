@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { expect, type APIRequestContext, type Browser } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 
-/** Isolated local users; real API, MFA moderation and private image retrieval. */
+/** Isolated local users; real API, self-service photos and private image retrieval. */
 export async function verifySocialAvatars(
   contexts: APIRequestContext[],
   browser: Browser,
@@ -40,29 +40,9 @@ export async function verifySocialAvatars(
   assert.equal(upload.status(), 200, await upload.text());
   const media = (await upload.json()).media;
   const target = "/api/community?view=media&id=" + media.id + "&variant=avatar";
-  if (media.status !== "approved") {
-    assert.notEqual((await contexts[2].get(target)).status(), 200);
-    assert.notEqual(
-      (await post(1, { action: "avatar", mediaId: media.id })).status(),
-      200,
-    );
-  }
-  const approval = {
-    action: "moderate",
-    targetType: "media",
-    targetId: media.id,
-    decision: "approve",
-    reason: "Reviewed synthetic local avatar fixture only",
-  };
-  assert.notEqual((await post(1, approval)).status(), 200);
-  const approved = await post(3, approval);
-  assert.equal(approved.status(), 200, await approved.text());
+  assert.equal(media.avatarAvailable, true);
   assert.notEqual(
     (await post(2, { action: "avatar", mediaId: media.id })).status(),
-    200,
-  );
-  assert.equal(
-    (await post(1, { action: "avatar", mediaId: media.id })).status(),
     200,
   );
   const image = await contexts[2].get(target);
@@ -117,7 +97,11 @@ export async function verifySocialAvatars(
     await page.screenshot({
       path: `${root}/avatar-crop-mobile.png`,
     });
-    await page.getByRole("button", { name: "Cancel crop" }).click();
+    await page.getByRole("button", { name: "Save profile picture" }).click();
+    await expect(page.getByText("Profile picture saved.")).toBeVisible();
+    await expect(page.getByLabel("Profile photo crop preview")).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator(".profile-top .member-photo img")).toBeVisible();
     await page.getByRole("button", { name: "Remove profile picture" }).click();
     await expect(page.getByText("Profile picture removed.")).toBeVisible({
       timeout: 30000,
@@ -162,7 +146,7 @@ export async function verifySocialAvatars(
     await context.close();
   }
   return [
-    "Private avatar upload/crop, pending approval enforcement, real owner MFA moderation, cross-account selection denied, authenticated no-store 256px retrieval, anonymous denial",
+    "Immediate avatar upload/crop and selection, cross-account selection denied, authenticated no-store 256px retrieval, anonymous denial",
     "Mobile crop preview and reposition, save/remove/reselect/reload persistence, broken-photo initials fallback",
   ];
 }

@@ -106,7 +106,7 @@ async function profiles(
     exists(select 1 from private.social_follows f where f.actor_id=${viewer} and f.target_id=p.id and f.notifications) as follow_notifications,
     exists(select 1 from private.social_mutes m where m.actor_id=${viewer} and m.target_id=p.id) as is_muted,
     exists(select 1 from private.social_blocks b where b.actor_id=${viewer} and b.target_id=p.id) as is_blocked,
-    exists(select 1 from private.social_media m where m.id=p.avatar_media_id and m.owner_id=p.id and m.status='approved' and m.content is not null) as avatar_ready
+    exists(select 1 from private.social_media m where m.id=p.avatar_media_id and m.owner_id=p.id and (m.status='approved' or (m.upload_use in ('avatar','both') and m.status<>'rejected')) and m.content is not null) as avatar_ready
     from private.social_profiles p where p.id=any(${ids})`;
   return rows.map((r) => ({
     id: String(r.id),
@@ -193,13 +193,18 @@ async function readCommunity<T>(
   }
 }
 function toMedia(r: Row, staff = false): SocialMedia {
+  const avatarAvailable =
+    r.status === "approved" ||
+    (r.status !== "rejected" &&
+      (r.upload_use === "avatar" || r.upload_use === "both"));
   return {
     id: String(r.id),
-    url: r.status === "approved" || staff ? mediaUrl(String(r.id)) : null,
+    url: avatarAvailable || staff ? mediaUrl(String(r.id)) : null,
     alt: String(r.alt),
     width: Number(r.width),
     height: Number(r.height),
     status: r.status as SocialMedia["status"],
+    avatarAvailable,
   };
 }
 async function projectPosts(
@@ -631,7 +636,7 @@ export async function processCommunityNotifications(
 export async function purgeCommunityRetention() {
   if (!process.env.DATABASE_URL) return;
   await db().begin(async (tx) => {
-    await tx`update private.social_media set content=null,alt='Expired unapproved upload',status='rejected' where status='quarantine' and expires_at<=clock_timestamp() and content is not null`;
+    await tx`update private.social_media set content=null,alt='Expired unapproved upload',status='rejected' where status='quarantine' and upload_use='post' and expires_at<=clock_timestamp() and content is not null`;
     await tx`delete from private.social_notifications where expires_at<=clock_timestamp()`;
     await tx`delete from private.social_notification_jobs where completed_at<clock_timestamp()-interval '90 days'`;
   });
@@ -652,7 +657,7 @@ export async function communityModeration(
     const tx = db();
     const [reports, media] = await Promise.all([
       tx.unsafe(moderationQueueReportsQuery(kind)),
-      tx`select id,alt,width,height,status from private.social_media where status='quarantine' and content is not null and expires_at>now() order by created_at limit 50`,
+      tx`select id,alt,width,height,status from private.social_media where status='quarantine' and upload_use<>'avatar' and content is not null and expires_at>now() order by created_at limit 50`,
     ]);
     return {
       status: "ready",
@@ -693,7 +698,7 @@ export async function ownCommunityMedia() {
     async (c) => ({
       media: c.profileId
         ? (
-            await c.tx`select id,alt,width,height,status from private.social_media where owner_id=${c.profileId} and content is not null order by created_at desc limit 30`
+            await c.tx`select id,alt,width,height,status,upload_use from private.social_media where owner_id=${c.profileId} and content is not null order by created_at desc limit 30`
           ).map((r) => toMedia(r))
         : [],
     }),
@@ -723,7 +728,10 @@ export async function communityMedia(id: string, thumbnail = false) {
       throw new Error("Community access restricted");
     const viewer = own[0]?.id ?? null;
     const rows =
-      await tx`select m.content,m.mime from private.social_media m where m.id=${id} and m.content is not null and (${staff} or (m.status='approved' and private.social_profile_visible(${viewer},m.owner_id,false) and (m.owner_id=${viewer} or exists(select 1 from private.social_post_media l where l.media_id=m.id and private.social_post_visible(${viewer},l.post_id)) or exists(select 1 from private.social_profiles p where p.avatar_media_id=m.id and private.social_profile_visible(${viewer},p.id,false)))))`;
+      await tx`select m.content,m.mime from private.social_media m where m.id=${id} and m.content is not null and (${staff} or (private.social_profile_visible(${viewer},m.owner_id,false) and m.status<>'rejected' and
+        ((m.status='approved' and exists(select 1 from private.social_post_media l where l.media_id=m.id and private.social_post_visible(${viewer},l.post_id)))
+         or ((m.status='approved' or m.upload_use in ('avatar','both')) and
+             (m.owner_id=${viewer} or exists(select 1 from private.social_profiles p where p.id=m.owner_id and p.avatar_media_id=m.id))))))`;
     if (!rows.length) throw new Error("Media unavailable");
     return {
       content: thumbnail
@@ -763,12 +771,30 @@ export async function uploadCommunityMedia(
     "community_social",
     true,
     async (tx, who, profileId) => {
-      const rows =
-        await tx`insert into private.social_media(owner_id,content,sha256,mime,width,height,alt) values(${profileId},${encoded.data},${createHash("sha256").update(encoded.data).digest("hex")},'image/webp',${encoded.info.width},${encoded.info.height},${alt.trim()}) on conflict(owner_id,sha256) do update set alt=private.social_media.alt returning id,alt,width,height,status`;
-      if (rows[0].status === "rejected")
-        throw new Error(
-          "This image was rejected or expired; upload a different image for review.",
-        );
+      const isAvatar = crop !== undefined;
+      const use = isAvatar ? "avatar" : "post";
+      // community_actor holds the member profile lock throughout this transaction.
+      const rows = await tx`
+        insert into private.social_media as m(owner_id,content,sha256,mime,width,height,alt,upload_use,expires_at)
+        values(${profileId},${encoded.data},${createHash("sha256").update(encoded.data).digest("hex")},'image/webp',
+          ${encoded.info.width},${encoded.info.height},${alt.trim()},${use},
+          case when ${isAvatar} then 'infinity'::timestamptz else now()+interval '7 days' end)
+        on conflict(owner_id,sha256) do update set
+          upload_use=case when m.upload_use=excluded.upload_use then m.upload_use else 'both' end,
+          expires_at=case when m.upload_use='avatar' and excluded.upload_use='post' then excluded.expires_at else m.expires_at end
+        where m.content is not null and m.status<>'rejected'
+        returning id,alt,width,height,status,upload_use`;
+      if (!rows.length)
+        throw new Error("This image is unavailable. Choose a different photo.");
+      if (isAvatar) {
+        await tx`update private.social_profiles set avatar_media_id=${rows[0].id},updated_at=clock_timestamp() where id=${profileId}`;
+        await audit(tx, who.user.id, "avatar_changed", profileId);
+        return {
+          ok: true,
+          media: toMedia(rows[0]),
+          message: "Profile picture saved.",
+        };
+      }
       return {
         ok: true,
         media: toMedia(rows[0]),
@@ -893,10 +919,10 @@ export async function mutateCommunity(input: unknown) {
         avatar &&
         (!existing[0] ||
           !(
-            await tx`select 1 from private.social_media where id=${avatar} and owner_id=${existing[0].id} and status='approved' and content is not null`
+            await tx`select 1 from private.social_media where id=${avatar} and owner_id=${existing[0].id} and (status='approved' or (upload_use in ('avatar','both') and status<>'rejected')) and content is not null`
           ).length)
       )
-        throw new Error("Approved owned avatar required");
+        throw new Error("Choose an available photo from your own profile.");
       const rows =
         await tx`insert into private.social_profiles(user_id,handle,display_name,bio,visibility,avatar_media_id) values(${who.user.id},${action.handle},${action.displayName},${action.bio},${action.visibility},${avatar}) on conflict(user_id) do update set handle=excluded.handle,display_name=excluded.display_name,bio=excluded.bio,visibility=excluded.visibility,avatar_media_id=excluded.avatar_media_id,updated_at=clock_timestamp() returning id`;
       await tx`insert into private.social_notification_preferences(profile_id) values(${rows[0].id}) on conflict do nothing`;
@@ -928,10 +954,10 @@ export async function mutateCommunity(input: unknown) {
         if (
           action.mediaId &&
           !(
-            await tx`select 1 from private.social_media where id=${action.mediaId} and owner_id=${profileId} and status='approved' and content is not null`
+            await tx`select 1 from private.social_media where id=${action.mediaId} and owner_id=${profileId} and (status='approved' or (upload_use in ('avatar','both') and status<>'rejected')) and content is not null`
           ).length
         )
-          throw Error("Approved owned avatar required");
+          throw Error("Choose an available photo from your own profile.");
         await tx`update private.social_profiles set avatar_media_id=${action.mediaId},updated_at=clock_timestamp() where id=${profileId}`;
         await audit(tx, actor.user.id, "avatar_changed", profileId);
         return { ok: true };
@@ -1198,8 +1224,23 @@ export async function mutateCommunity(input: unknown) {
             ? "post"
             : action.commentId
               ? "comment"
-              : "profile",
-          targetId = (action.postId ?? action.commentId ?? action.profileId)!;
+              : action.mediaId
+                ? "media"
+                : "profile",
+          targetId = (action.postId ??
+            action.commentId ??
+            action.mediaId ??
+            action.profileId)!;
+        if (
+          targetType === "media" &&
+          !(
+            await tx`select 1 from private.social_profiles p join private.social_media m on m.id=p.avatar_media_id and m.owner_id=p.id
+            where m.id=${targetId} and m.content is not null and m.status<>'rejected'
+              and (m.status='approved' or m.upload_use in ('avatar','both'))
+              and private.social_profile_visible(${profileId},p.id,false)`
+          ).length
+        )
+          throw new Error("Profile picture unavailable");
         if (targetType === "post")
           await accessiblePost(tx, profileId, targetId);
         if (
@@ -1268,20 +1309,40 @@ export async function mutateCommunity(input: unknown) {
             await tx`update private.social_comments set moderation_status='removed' where id=${action.targetId} and deleted_at is null returning id`;
           if (!r.length) throw new Error("Comment unavailable");
         }
+        let rejectedPhoto = false;
         if (
           action.targetType === "media" &&
           ["approve", "reject"].includes(action.decision)
         ) {
           const r =
-            await tx`update private.social_media set status=${action.decision === "approve" ? "approved" : "rejected"},reviewed_by=${actor.user.id},reviewed_at=clock_timestamp() where id=${action.targetId} and status='quarantine' and content is not null and expires_at>clock_timestamp() returning id`;
+            await tx`update private.social_media set status=${action.decision === "approve" ? "approved" : "rejected"},reviewed_by=${actor.user.id},reviewed_at=clock_timestamp() where id=${action.targetId} and content is not null and
+              ((status='quarantine' and upload_use<>'avatar' and expires_at>clock_timestamp())
+               or (${action.decision === "reject"} and status<>'rejected' and (upload_use in ('avatar','both') or
+                 exists(select 1 from private.social_profiles p where p.id=owner_id and p.avatar_media_id=private.social_media.id))))
+              returning owner_id,upload_use`;
           if (!r.length) throw new Error("Media unavailable");
+          if (action.decision === "reject") {
+            const removed =
+              await tx`update private.social_profiles set avatar_media_id=null,updated_at=clock_timestamp()
+              where id=${r[0].owner_id} and avatar_media_id=${action.targetId} returning id`;
+            rejectedPhoto = r[0].upload_use !== "post" || removed.length > 0;
+          }
         }
         if (
           (["post", "comment"].includes(action.targetType) &&
             action.decision === "remove") ||
           (action.targetType === "media" && action.decision === "reject")
-        )
-          await tx`select private.moderation_retention_command(${tx.json({ requestId: randomUUID(), targetType: action.targetType, targetId: action.targetId, version: 0, action: "retain", reason: action.reason, confirmation: "" })}::jsonb)`;
+        ) {
+          // Photo takedown retains the original private bytes and audit event even
+          // on deployments without the optional moderation case archive.
+          const hasArchive =
+            !rejectedPhoto ||
+            (
+              await tx`select to_regprocedure('private.moderation_retention_command(jsonb)') is not null as available`
+            )[0].available;
+          if (hasArchive)
+            await tx`select private.moderation_retention_command(${tx.json({ requestId: randomUUID(), targetType: action.targetType, targetId: action.targetId, version: 0, action: "retain", reason: action.reason, confirmation: "" })}::jsonb)`;
+        }
         await tx`insert into private.social_moderation_events(actor,report_id,target_type,target_id,decision,reason) values(${actor.user.id},${action.reportId ?? null},${action.targetType},${action.targetId},${action.decision},${action.reason})`;
         if (action.reportId)
           await tx`update private.social_reports set status=${action.decision === "dismiss" ? "dismissed" : action.decision === "escalate" ? "escalated" : "actioned"},closed_at=clock_timestamp() where id=${action.reportId}`;

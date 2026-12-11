@@ -99,14 +99,16 @@ export function ProfileOverview({
   return (
     <div className="profile-overview">
       <header className="profile-overview-header">
-        <MemberAvatar
-          profile={{
-            displayName,
-            avatarUrl: account?.avatarUrl ?? null,
-            isOfficial: false,
-          }}
-          size={76}
-        />
+        <Link href="/profile?tab=about#profile-picture" aria-label="Change profile picture">
+          <MemberAvatar
+            profile={{
+              displayName,
+              avatarUrl: account?.avatarUrl ?? null,
+              isOfficial: false,
+            }}
+            size={76}
+          />
+        </Link>
         <div>
           <h1>{displayName}</h1>
           {account?.handle && <p>@{account.handle}</p>}

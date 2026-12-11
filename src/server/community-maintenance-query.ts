@@ -14,7 +14,7 @@ export const leaseDeletionJobQuery = `update private.job_runs
 
 export const communityRetentionQueries = [
   `update private.social_media set content=null,alt='Expired unapproved upload',status='rejected'
-   where id in (select id from private.social_media where status='quarantine' and expires_at<=clock_timestamp() and content is not null order by expires_at,id limit 1000 for update skip locked)`,
+   where id in (select id from private.social_media where status='quarantine' and upload_use='post' and expires_at<=clock_timestamp() and content is not null order by expires_at,id limit 1000 for update skip locked)`,
   `delete from private.social_notifications where id in (select id from private.social_notifications where expires_at<=clock_timestamp() order by expires_at,id limit 1000 for update skip locked)`,
   `delete from private.social_notification_jobs where id in (select id from private.social_notification_jobs where completed_at<clock_timestamp()-interval '90 days' order by completed_at,id limit 1000 for update skip locked)`,
 ] as const;

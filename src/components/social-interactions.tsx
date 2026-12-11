@@ -81,6 +81,9 @@ function ProfileActionControls({ profile }: { profile: SocialProfile }) {
       setBusy(false);
     }
   }
+  const photoId = profile.avatarUrl
+    ? new URLSearchParams(profile.avatarUrl.split("?")[1]).get("id")
+    : null;
   if (profile.isOwn)
     return (
       <Link className="button ghost" href="/profile?tab=about#edit">
@@ -119,6 +122,7 @@ function ProfileActionControls({ profile }: { profile: SocialProfile }) {
               {profile.isBlocked ? "Unblock" : "Block"}
             </button>
             <ReportForm profileId={profile.id} />
+            {photoId && <ReportForm mediaId={photoId} />}
             {following && !profile.isBlocked && (
               <label className="check small-note">
                 <input
@@ -143,7 +147,9 @@ export function ReportForm({
   postId,
   profileId,
   commentId,
+  mediaId,
 }: {
+  mediaId?: string;
   postId?: string;
   profileId?: string;
   commentId?: string;
@@ -161,6 +167,7 @@ export function ReportForm({
         postId,
         profileId,
         commentId,
+        mediaId,
         reason: form.get("reason"),
         details: form.get("details"),
       });
@@ -175,7 +182,7 @@ export function ReportForm({
   return (
     <div>
       <button type="button" onClick={() => setOpen(!open)}>
-        Report
+        {mediaId ? "Report profile picture" : "Report"}
       </button>
       {open && (
         <form className="app-form" method="post" onSubmit={report}>
@@ -584,6 +591,9 @@ export function ProfileEditor({ profile }: { profile: SocialProfile | null }) {
   return (
     <section className="app-panel" id="edit">
       <h2>Your community profile</h2>
+      {profile && (
+        <AvatarEditor profile={profile} media={media} reload={reloadMedia} />
+      )}
       <form className="app-form" method="post" onSubmit={save}>
         {!profile && (
           <label className="check">
@@ -632,9 +642,6 @@ export function ProfileEditor({ profile }: { profile: SocialProfile | null }) {
         </button>
         <p role="status">{message}</p>
       </form>
-      {profile && (
-        <AvatarEditor profile={profile} media={media} reload={reloadMedia} />
-      )}
     </section>
   );
 }

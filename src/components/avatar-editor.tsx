@@ -21,6 +21,7 @@ export function AvatarEditor({
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
   const running = useRef(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   const router = useRouter();
   useEffect(() => {
     if (!file) {
@@ -78,13 +79,15 @@ export function AvatarEditor({
       const r = await fetch("/api/community", { method: "POST", body });
       const v = await r.json();
       if (!r.ok) throw Error(v.error ?? "Image could not be accepted.");
-      setMessage(
-        v.media?.status === "approved"
-          ? "Crop ready. Choose it below to save your profile picture."
-          : "Photo submitted for review. Your current picture stays in place until you choose the approved photo.",
-      );
-      await reload();
+      if (!v.ok || !v.media?.avatarAvailable)
+        throw Error(
+          "Your profile picture change could not be confirmed. Refresh and try again.",
+        );
       setFile(null);
+      if (fileInput.current) fileInput.current.value = "";
+      setMessage("Profile picture saved.");
+      router.refresh();
+      await reload();
     } catch (e) {
       setMessage((e as Error).message);
     } finally {
@@ -101,7 +104,11 @@ export function AvatarEditor({
     crop.zoom *
     100;
   return (
-    <section className="avatar-editor" aria-label="Profile picture">
+    <section
+      id="profile-picture"
+      className="avatar-editor"
+      aria-label="Profile picture"
+    >
       <div className="section-row">
         <h3>Profile picture</h3>
         <MemberAvatar profile={profile} size={64} />
@@ -110,11 +117,14 @@ export function AvatarEditor({
         <label>
           Choose a photo
           <input
+            ref={fileInput}
             type="file"
             accept="image/jpeg,image/png,image/webp"
             disabled={busy}
             onChange={(e) => {
               const f = e.target.files?.[0];
+              setFile(null);
+              setUrl("");
               if (!f) return;
               if (
                 f.size > communityImageMaxBytes ||
@@ -182,26 +192,26 @@ export function AvatarEditor({
             ))}
             <div className="actions">
               <button disabled={busy} className="button">
-                Submit photo for review
+                {busy ? "Saving…" : "Save profile picture"}
               </button>
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => setFile(null)}
+                onClick={() => {
+                  setFile(null);
+                  if (fileInput.current) fileInput.current.value = "";
+                }}
               >
                 Cancel crop
               </button>
             </div>
           </>
         )}
-        <small>
-          JPEG, PNG or WebP · up to 4 MB. Photos are privately reviewed before
-          other members can see them.
-        </small>
+        <small>JPEG, PNG or WebP · up to 4 MB.</small>
       </form>
       <div className="avatar-choices">
         {media
-          .filter((m) => m.status === "approved")
+          .filter((m) => m.avatarAvailable || m.status === "approved")
           .map((m) => (
             <button
               type="button"
@@ -222,18 +232,6 @@ export function AvatarEditor({
             </button>
           ))}
       </div>
-      {media.some((m) => m.status !== "approved") && (
-        <details>
-          <summary>Photos under review</summary>
-          {media
-            .filter((m) => m.status !== "approved")
-            .map((m) => (
-              <p key={m.id}>
-                {m.alt} · {m.status}
-              </p>
-            ))}
-        </details>
-      )}
       {profile.avatarUrl && (
         <button type="button" disabled={busy} onClick={() => save(null)}>
           Remove profile picture

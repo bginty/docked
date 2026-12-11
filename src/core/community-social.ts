@@ -42,6 +42,7 @@ export type SocialMedia = {
   width: number;
   height: number;
   status: "quarantine" | "approved" | "rejected";
+  avatarAvailable?: boolean;
 };
 export type SocialComment = {
   id: string;
@@ -348,6 +349,7 @@ export const socialActionSchema = z.discriminatedUnion("action", [
   z
     .object({
       action: z.literal("report"),
+      mediaId: uuid.optional(),
       postId: uuid.optional(),
       profileId: uuid.optional(),
       commentId: uuid.optional(),
@@ -365,7 +367,9 @@ export const socialActionSchema = z.discriminatedUnion("action", [
     })
     .strict()
     .refine(
-      (v) => [v.postId, v.profileId, v.commentId].filter(Boolean).length === 1,
+      (v) =>
+        [v.postId, v.profileId, v.commentId, v.mediaId].filter(Boolean)
+          .length === 1,
       "One report target required",
     ),
   z

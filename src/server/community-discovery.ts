@@ -26,7 +26,7 @@ async function project(
     exists(select 1 from private.social_follows where actor_id=${viewer} and target_id=p.id) is_following,
     exists(select 1 from private.social_follows where actor_id=${viewer} and target_id=p.id and notifications) follow_notifications,
     exists(select 1 from private.social_mutes where actor_id=${viewer} and target_id=p.id) is_muted,
-    (select id from private.social_media where id=p.avatar_media_id and owner_id=p.id and status='approved' and content is not null) avatar
+    (select id from private.social_media where id=p.avatar_media_id and owner_id=p.id and (status='approved' or (upload_use in ('avatar','both') and status<>'rejected')) and content is not null) avatar
     from private.social_profiles p where p.id=any(${ids}) and private.social_profile_visible(${viewer}::uuid,p.id,false)`;
   const mapped = new Map(
     rows.map((r) => [
