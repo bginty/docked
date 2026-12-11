@@ -1,9 +1,53 @@
 /* Supplied fantasy card identity. The artwork is never redrawn or recoloured. */
 @font-face {
   font-family: "Sora";
-  src: url("/brand/fonts/Sora-Variable.ttf") format("truetype");
+  src: url("/brand/fonts/Sora-Variable.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 800;
+  font-display: swap;
+}
+
+/* Use the original Sora outlines at each brand weight across browser engines. */
+@font-face {
+  font-family: "Sora";
+  src: url("/brand/fonts/Sora-500.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sora";
+  src: url("/brand/fonts/Sora-600.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sora";
+  src: url("/brand/fonts/Sora-650.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sora";
+  src: url("/brand/fonts/Sora-700.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sora";
+  src: url("/brand/fonts/Sora-750.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 750;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sora";
+  src: url("/brand/fonts/Sora-800.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 800 1000;
   font-display: swap;
 }
 

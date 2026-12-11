@@ -12,7 +12,7 @@ async function mount() {
     ) : location.pathname === "/help" ? (
       <Help />
     ) : (
-      await Settings()
+      await Settings({ searchParams: Promise.resolve({}) })
     );
   createRoot(document.getElementById("fixture-root")!).render(
     <EnvironmentProvider

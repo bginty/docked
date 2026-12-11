@@ -9,6 +9,10 @@ test("account controls stay discoverable and deletion requires an explicit confi
   const script = await bundleCommunityFixture(
     "tests/fixtures/customer-settings.tsx",
     {
+      [require.resolve("next/headers")]:
+        "export async function cookies(){ return { get(){ return undefined; } }; }",
+      [path.resolve("src/components/native-open-preference.tsx")]:
+        "export function NativeOpenPreference(){ return null; }",
       [path.resolve("src/server/auth.ts")]:
         "export async function identity(){ return { user: { id: 'local-member' } }; }",
       [path.resolve("src/server/config.ts")]:
