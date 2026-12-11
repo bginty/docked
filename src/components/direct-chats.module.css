@@ -71,3 +71,5 @@ dialog.threadSheet header > button svg { transform: rotate(180deg); }
 :global(html[data-appearance="light"]) .threadSheet { --chat-bg: #e5eff9; --chat-bar: #edf6fd; --chat-line: #abc4d9;
   --chat-text: #102d47; --chat-muted: #47617b; --chat-received: #d5e6f5; --chat-sent: #1262a3; --chat-field: #fff; }
 :global(html[data-appearance="light"]) .list button { background: #f3f7fc; border-color: #97acc3; color: #193249; }
+
+.stamp button { margin-inline-start: .45rem; color: inherit; text-decoration: underline; }

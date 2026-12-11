@@ -1,6 +1,6 @@
 import "server-only";
 import { withCommunityActor, type CommunityTransaction } from "./community-social";
-import { directMessageInput, type ChatMember, type DirectMessage, type DirectSummary } from "@/core/direct-chats";
+import { directMessageInput, directSeenInput, type ChatMember, type DirectMessage, type DirectSummary } from "@/core/direct-chats";
 import { chatFaces } from "./chat-avatars";
 import { loungeGuidelines } from "@/core/locker-room";
 
@@ -48,7 +48,8 @@ export function directThread(peer: string, before?: string) {
     if (!contact) throw Error("Chat unavailable");
     const [access] = await tx`select private.lounge_actor(true) is not null as writable,
       exists(select from private.lounge_preferences where profile_id=${viewer} and guidelines=${loungeGuidelines}) as agreed`;
-    const rows = await tx<DirectMessage[]>`select id,sender=${viewer} as mine,body,created_at as sent
+    const rows = await tx<DirectMessage[]>`select id,sender=${viewer} as mine,body,created_at as sent,
+      seen_at is not null as seen, case when sender=${viewer} then request_id end as "requestId"
       from private.lounge_direct_messages where ((sender=${viewer} and recipient=${peer}) or (recipient=${viewer} and sender=${peer}))
       ${before ? tx`and (created_at,id)<(select created_at,id from private.lounge_direct_messages where id=${before} and (sender=${peer} or recipient=${peer}))` : tx``}
       order by created_at desc,id desc limit 41`;
@@ -66,8 +67,16 @@ export function sendDirectMessage(raw: unknown) {
     if (!gate?.allowed) throw Error("Chat unavailable");
     await tx`insert into private.lounge_direct_messages(sender,recipient,body,request_id)
       values(${viewer},${input.peer},${input.body},${input.request}) on conflict(sender,request_id) do nothing`;
-    const [sent] = await tx`select id,recipient,body from private.lounge_direct_messages where sender=${viewer} and request_id=${input.request}`;
+    const [sent] = await tx`select id,recipient,body,created_at as sent from private.lounge_direct_messages where sender=${viewer} and request_id=${input.request}`;
     if (!sent || sent.recipient !== input.peer || sent.body !== input.body) throw Error("Request conflict");
-    return { id: String(sent.id) };
+    return { id: String(sent.id), sent: new Date(sent.sent).toISOString() };
+  });
+}
+
+export function markDirectSeen(raw: unknown) {
+  const { peer, ids } = directSeenInput.parse(raw);
+  return withChat("seen", false, async tx => {
+    await tx`select private.mark_lounge_direct_seen(${peer}::uuid, ${ids}::uuid[])`;
+    return { ok: true };
   });
 }

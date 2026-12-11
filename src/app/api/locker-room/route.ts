@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { usernameSearch } from "@/core/direct-chats";
-import { directInbox, directThread, findChatMembers, sendDirectMessage } from "@/server/direct-chats";
+import { directInbox, directThread, findChatMembers, markDirectSeen, sendDirectMessage } from "@/server/direct-chats";
 import { channelSchema, emojis } from "@/core/locker-room";
 import { boundedCommunityBody } from "@/core/community-social";
 import { memberAccessFailure } from "@/core/member-access-recovery";
@@ -102,6 +102,7 @@ export async function POST(req: Request) {
         action: z.enum([
           "send",
           "direct-message",
+          "direct-seen",
           "reaction",
           "preferences",
           "reveal",
@@ -122,6 +123,7 @@ export async function POST(req: Request) {
     }
     if (body.action === "send")
       return reply({ id: await sendLoungeMessage(body.input) });
+    if (body.action === "direct-seen") return reply(await markDirectSeen(body.input));
     if (body.action === "direct-message") return reply(await sendDirectMessage(body.input));
     if (body.action === "seen") await markLoungeRead(body.input);
     else if (body.action === "reveal") await recordRareReveal(body.input);
