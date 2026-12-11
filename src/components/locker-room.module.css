@@ -733,14 +733,16 @@
 .directoryBody h2 { font-size: 1.2rem; margin-top: .4rem; }
 .directoryBody p { margin: .25rem 0; }
 .directoryTabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .35rem; }
-.directoryTabs button, .peopleButton, .peopleDialog button {
+.directoryTabs button, .peopleButton, .peopleDialog button, button.chatAction {
   display: flex; align-items: center; justify-content: center; gap: .4rem;
   color: #f3f7ff; background: #11263b; border: 1px solid #405875;
   border-radius: .65rem; min-height: 44px; font: inherit; font-weight: 650; cursor: pointer;
 }
 .directoryTabs button { padding: .3rem; font-size: .9rem; }
 .directoryTabs svg { width: 1.05rem; height: 1.05rem; }
-.directoryTabs button[aria-pressed="true"] { background: linear-gradient(135deg,#096dcf,#1248ad); border-color: #5eb7ff; }
+.directoryTabs button[aria-pressed="true"], button.chatAction:enabled { background: linear-gradient(135deg,#096dcf,#1248ad); border-color: #5eb7ff; color: #fff; }
+button.chatAction { padding: .5rem .95rem; white-space: nowrap; }
+button.chatAction:disabled { background: #283b50; border-color: #52677a; color: #bfccda; opacity: 1; cursor: not-allowed; }
 .roomList { display: grid; gap: .45rem; }
 .directory .roomTile, .notice, .mentionLink {
   display: flex; align-items: center; gap: .75rem; color: #f4f8ff; text-decoration: none;
@@ -869,7 +871,9 @@
 :global(html[data-appearance="light"]) .directoryHero, :global(html[data-appearance="light"]) .directory .roomTile { color: #fff; }
 :global(html[data-appearance="light"]) .directoryTabs button, :global(html[data-appearance="light"]) .peopleButton, :global(html[data-appearance="light"]) .mentionLink,
 :global(html[data-appearance="light"]) .lounge .composer textarea { background: #f6f9fc; color: #1c3852; border-color: #91a8bf; }
-:global(html[data-appearance="light"]) .directoryTabs button[aria-pressed="true"] { background: #105aa7; color: #fff; }
+:global(html[data-appearance="light"]) .directoryTabs button[aria-pressed="true"],
+:global(html[data-appearance="light"]) button.chatAction:enabled { background: #105aa7; color: #fff; border-color: #91a8bf; }
+:global(html[data-appearance="light"]) button.chatAction:disabled { background: #e4ebf2; color: #475b70; border-color: #a6b8c9; }
 :global(html[data-appearance="light"]) .directory .notice { background: #fff6dc; color: #604300; border-color: #a88942; }
 :global(html[data-appearance="light"]) .notice span, :global(html[data-appearance="light"]) .notice strong, :global(html[data-appearance="light"]) .mentionLink small { color: inherit; }
 :global(html[data-appearance="light"]) .lounge .transcript { background: #eaf1f8; border-color: #b1c3d5; }

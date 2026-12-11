@@ -1,9 +1,9 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
 import type { LoungeMessage } from "../../src/core/locker-room";
 
-test("room directory shows active members, unread rooms and links to personal chats and mentions", async ({page}) => {
+test("room directory shows active members, unread rooms and links to personal chats and mentions", async ({page}, testInfo) => {
   const script = await bundleCommunityFixture("tests/fixtures/locker-room.tsx");
   const contact = {id:"33333333-3333-4333-8333-333333333333",handle:"scout"};
   const texts: string[] = [];
@@ -41,7 +41,10 @@ test("room directory shows active members, unread rooms and links to personal ch
   for (const match of layout.matchAll(/import "\.\/([^"\n]+\.css)"/g)) {
     await page.addStyleTag({content:await readFile("src/app/" + match[1], "utf8")});
   }
-  await page.addStyleTag({content: (await readFile("src/components/locker-room.module.css","utf8")).replace(/:global\(([^)]+)\)/g,"$1")});
+  for (const component of ["locker-room", "direct-chats"]) {
+    const css = await readFile("src/components/" + component + ".module.css", "utf8");
+    await page.addStyleTag({content: css.replace(/:global\(([^)]+)\)/g, "$1")});
+  }
   await page.addScriptTag({content:script});
   const rooms = page.getByRole("navigation",{name:"Lounge channels"});
   await expect(rooms.getByRole("link")).toHaveCount(4);
@@ -55,14 +58,33 @@ test("room directory shows active members, unread rooms and links to personal ch
   await page.keyboard.press("Escape");
   await page.getByRole("button",{name:"My chats"}).click();
   await expect(rooms).toHaveCount(0);
-  await page.getByRole("button",{name:"Start a chat"}).click();
+  await page.evaluate(() => document.body.classList.add("fantasy-mode"));
+  const activeTab = page.locator('button[aria-pressed="true"]').filter({ hasText: "My chats" });
+  async function checkAction(button: Locator, screen: "inbox" | "message") {
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate(value => { document.documentElement.dataset.appearance = value; }, theme);
+      const property = theme === "dark" ? "background-image" : "background-color";
+      const expected = await activeTab.evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), property);
+      expect(expected).toContain(theme === "dark" ? "linear-gradient" : "rgb(16, 90, 167)");
+      await expect(button).toHaveCSS(property, expected);
+      await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
+      if (theme === "dark") await page.screenshot({ path: testInfo.outputPath(screen + ".png") });
+    }
+  }
+  const newChat = page.getByRole("button", { name: "Start a chat" });
+  await checkAction(newChat, "inbox");
+  await newChat.click();
   await page.getByRole("searchbox").fill("zzzz");
   await expect(page.getByRole("status")).toContainText("No matching members");
   await page.getByRole("searchbox").fill("@SCO");
   await page.getByRole("dialog",{name:"New chat"}).getByRole("button",{name:/@scout/}).click();
   const thread=page.getByRole("dialog",{name:"@scout"});
+  const send = thread.getByRole("button", { name: "Send", exact: true });
+  await expect(send).toBeDisabled();
+  await expect(send).toHaveCSS("background-image", "none");
   await thread.getByRole("textbox",{name:"Message"}).fill("Good game!");
-  await thread.getByRole("button",{name:"Send",exact:true}).click();
+  await checkAction(send, "message");
+  await send.click();
   await expect(thread.getByRole("log")).toContainText("Good game!");
   await thread.getByRole("button",{name:"Close panel"}).click();
   await page.getByRole("region",{name:"Direct chats"}).getByRole("button",{name:/Good game!/}).click();

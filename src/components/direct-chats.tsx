@@ -6,6 +6,7 @@ import type { ChatMember, DirectInbox, DirectThread } from "@/core/direct-chats"
 import { messageText } from "@/core/locker-room";
 import { FantasySheet } from "./fantasy-sheet";
 import styles from "./direct-chats.module.css";
+import lounge from "./locker-room.module.css";
 
 type Send = { peer: string; body: string; request: string };
 
@@ -130,7 +131,7 @@ function Thread({viewer, peer}: { viewer: string; peer: ChatMember }) {
       {data.canSend ? <form className={styles.compose} onSubmit={e=>{ e.preventDefault(); void send(); }}>
         <textarea aria-label="Message" placeholder="Message…" maxLength={500} rows={2} disabled={sending}
           value={body} onChange={e=>{setBody(e.target.value); setSendError("");}} />
-        <button className="button primary" disabled={!body.trim() || sending}>{sending ? "Sending…" : "Send"}</button>
+        <button className={lounge.chatAction} disabled={!body.trim() || sending}>{sending ? "Sending…" : "Send"}</button>
       </form> : <p>{data.agreed ? "Sending is unavailable." : <Link href="/fantasy/social?channel=main">Review the Lounge guidelines to send a message</Link>}</p>}
     </>}
     {sendError && <p role="alert">{sendError}</p>}
@@ -163,7 +164,7 @@ export function DirectChats({viewer}: {viewer: string}) {
   },[viewer,peer,picker,before,revision]);
   return <section className={styles.direct} aria-label="Direct chats">
     <div className={styles.heading}><h2>Direct chats</h2>
-      <button className="button primary" aria-label="Start a chat" onClick={()=>setPicker(true)}><span aria-hidden="true">+</span> New chat</button></div>
+      <button className={lounge.chatAction} aria-label="Start a chat" onClick={()=>setPicker(true)}><span aria-hidden="true">+</span> New chat</button></div>
     {error ? <p role="alert">{error} <button onClick={()=>setRevision(v=>v+1)}>Retry</button></p> :
       !inbox ? <p role="status">Loading chats…</p> : !inbox.rooms.length ? <p>No direct chats yet.</p> : null}
     <div className={styles.list}>{inbox?.rooms.map(p=><button key={p.id} onClick={()=>setPeer(p)}>
