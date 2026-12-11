@@ -1,0 +1,16 @@
+.direct, .list, .search { display: grid; gap: .5rem; min-width: 0; }
+.heading, .tools, .compose { display: flex; align-items: center; gap: .65rem; }
+.heading { justify-content: space-between; }
+.heading h2, .direct p { margin: 0; }
+.heading button, .list button, .compose button { min-height: 44px; }
+.list button { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; min-width: 0; text-align: left; padding: .6rem .8rem; background: var(--panel, #112337); color: inherit; border: 1px solid var(--line, #426079); border-radius: .65rem; }
+.list button > span:first-child { min-width: 0; }
+.list strong, .list small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search input, .compose textarea { width: 100%; min-width: 0; padding: .65rem; font: inherit; border-radius: .6rem; }
+.tools { flex-wrap: wrap; justify-content: space-between; font-size: .9rem; }
+.messages { display: flex; flex-direction: column; gap: .55rem; max-height: min(50dvh, 30rem); overflow: auto; margin: .8rem 0; }
+.bubble { max-width: 88%; align-self: flex-start; display: grid; gap: .2rem; padding: .5rem .75rem; border-radius: .7rem; background: #1b354d; color: #fff; overflow-wrap: anywhere; white-space: pre-wrap; }
+.bubble[data-mine="true"] { align-self: flex-end; background: #0c4f88; }
+.bubble time, .by { font-size: .74rem; color: #dcecfb; }
+.compose textarea { flex: 1; resize: vertical; }
+:global(html[data-appearance="light"]) .list button { background: #f3f7fc; border-color: #97acc3; color: #193249; }

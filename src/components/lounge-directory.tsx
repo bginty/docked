@@ -10,6 +10,7 @@ import { PresenceList, useLoungePresence } from "./lounge-presence";
 import styles from "./locker-room.module.css";
 
 const MyTradeChats = dynamic(() => import("./my-trade-chats").then(module => module.MyTradeChats));
+const DirectChats = dynamic(() => import("./direct-chats").then(module => module.DirectChats));
 
 const rooms: { id: LoungeChannel; description: string; icon: AppIconName }[] = [
   { id: "main", description: "Card pulls and trades", icon: "community" },
@@ -141,7 +142,10 @@ export function LoungeDirectory({ data, member, tradeChats, showChats, room, foc
         <AppIcon name="bell" /><span><strong>Company announcements</strong><span>{data.announcement?.body ?? "Updates from Docked"}</span></span><b aria-hidden="true">›</b>
       </Link>}
       {tab === "My chats" ? (
-        tradeChats && member ? <MyTradeChats key={showLinkedRoom ? room : "inbox"} member={member} initialRoom={showLinkedRoom ? room : undefined} initialFocus={showLinkedRoom ? focus : undefined} /> : <p>Trade chat is unavailable.</p>
+        <>
+          <DirectChats key={data.viewer} viewer={data.viewer} />
+          {tradeChats && member && <MyTradeChats key={showLinkedRoom ? room : "inbox"} member={member} initialRoom={showLinkedRoom ? room : undefined} initialFocus={showLinkedRoom ? focus : undefined} />}
+        </>
       ) : tab === "Mentions" ? <>
         <h2>Your mentions</h2>
         {data.mentions.length ? data.mentions.map(m =>

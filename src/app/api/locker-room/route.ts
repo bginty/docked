@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { usernameSearch } from "@/core/direct-chats";
+import { directInbox, directThread, findChatMembers, sendDirectMessage } from "@/server/direct-chats";
 import { channelSchema, emojis } from "@/core/locker-room";
 import { boundedCommunityBody } from "@/core/community-social";
 import { memberAccessFailure } from "@/core/member-access-recovery";
@@ -25,6 +27,7 @@ const reply = (value: unknown, status = 200) =>
 function failure(error: unknown) {
   const message = error instanceof Error ? error.message : "";
   const kind = memberAccessFailure(error);
+  if (message === "Chat unavailable") return reply({ error: "This chat is unavailable." }, 403);
   if (message === "Mention up to five members per message")
     return reply({ error: message }, 400);
   if (message === "Docked identity unavailable")
@@ -57,6 +60,11 @@ function failure(error: unknown) {
 export async function GET(req: Request) {
   try {
     const q = new URL(req.url).searchParams;
+    if (q.get("scope") === "direct-search") return reply(await findChatMembers(usernameSearch.parse(q.get("q"))));
+    if (q.get("scope") === "direct-inbox" || q.get("scope") === "direct-thread") {
+      const before = q.has("before") ? z.uuid().parse(q.get("before")) : undefined;
+      return reply(q.get("scope") === "direct-inbox" ? await directInbox(before) : await directThread(z.uuid().parse(q.get("peer")), before));
+    }
     if (q.get("scope") === "card-draft") {
       return reply(await loungeCardDraftStatus(z.uuid().parse(q.get("card")), z.uuid().parse(q.get("intent"))));
     }
@@ -93,6 +101,7 @@ export async function POST(req: Request) {
       .strictObject({
         action: z.enum([
           "send",
+          "direct-message",
           "reaction",
           "preferences",
           "reveal",
@@ -113,6 +122,7 @@ export async function POST(req: Request) {
     }
     if (body.action === "send")
       return reply({ id: await sendLoungeMessage(body.input) });
+    if (body.action === "direct-message") return reply(await sendDirectMessage(body.input));
     if (body.action === "seen") await markLoungeRead(body.input);
     else if (body.action === "reveal") await recordRareReveal(body.input);
     else if (body.action === "safety") await loungeSafety(body.input);

@@ -5,9 +5,22 @@ import type { LoungeMessage } from "../../src/core/locker-room";
 
 test("room directory shows active members, unread rooms and links to personal chats and mentions", async ({page}) => {
   const script = await bundleCommunityFixture("tests/fixtures/locker-room.tsx");
+  const contact = {id:"33333333-3333-4333-8333-333333333333",handle:"scout"};
+  const texts: string[] = [];
   await page.route("https://fixture.invalid/**", async route => {
     const url = new URL(route.request().url());
     const path = url.pathname;
+    const scope = url.searchParams.get("scope");
+    if (path === "/api/locker-room" && route.request().method() === "POST" && route.request().postDataJSON().action === "direct-message") {
+      const input = route.request().postDataJSON().input;
+      expect(input.peer).toBe(contact.id);
+      texts.push(input.body);
+      return route.fulfill({json:{viewer:"fixture",id:"sent"}});
+    }
+    if (scope === "direct-search") return route.fulfill({json:{viewer:"fixture",members:url.searchParams.get("q")==="sco" ? [contact] : []}});
+    if (scope === "direct-inbox") return route.fulfill({json:{viewer:"fixture",rooms:texts.length ? [{...contact,preview:texts[0]}] : [], next:null}});
+    if (scope === "direct-thread") return route.fulfill({json:{viewer:"fixture",peer:contact,canSend:true,agreed:true,next:null,
+      messages:texts.map((body,i)=>({id:String(i),mine:true,body,sent:"2026-12-11T00:00:00Z"}))}});
     if (path === "/api/marketplace/conversations") return route.fulfill({json:{member:"fixture",result:{
       rooms:[{id:"sample",name:"Trade card",serial:2,otherName:"@scout",open:true,listing:"card",asking:100}],
       messages:url.searchParams.has("room") ? [{id:"msg",sent:"2026-12-11T00:00:00Z",kind:"message",body:"Interested in swapping?"}] : []
@@ -42,6 +55,20 @@ test("room directory shows active members, unread rooms and links to personal ch
   await page.keyboard.press("Escape");
   await page.getByRole("button",{name:"My chats"}).click();
   await expect(rooms).toHaveCount(0);
+  await page.getByRole("button",{name:"Start a chat"}).click();
+  await page.getByRole("searchbox").fill("zzzz");
+  await expect(page.getByRole("status")).toContainText("No matching members");
+  await page.getByRole("searchbox").fill("@SCO");
+  await page.getByRole("dialog",{name:"New chat"}).getByRole("button",{name:/@scout/}).click();
+  const thread=page.getByRole("dialog",{name:"@scout"});
+  await thread.getByRole("textbox",{name:"Message"}).fill("Good game!");
+  await thread.getByRole("button",{name:"Send",exact:true}).click();
+  await expect(thread.getByRole("log")).toContainText("Good game!");
+  await thread.getByRole("button",{name:"Close panel"}).click();
+  await page.getByRole("region",{name:"Direct chats"}).getByRole("button",{name:/Good game!/}).click();
+  await expect(thread.getByRole("log")).toContainText("Good game!");
+  await thread.getByRole("button",{name:"Close panel"}).click();
+  expect(texts).toEqual(["Good game!"]);
   await page.getByRole("button",{name:/Trade card/}).click();
   await expect(page.getByRole("dialog")).toContainText("Interested in swapping?");
   await page.getByRole("dialog").getByRole("button",{name:/close/i}).first().click();

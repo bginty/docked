@@ -102,11 +102,36 @@ test("Lounge migration: verified member admission, consent, ownership of message
         [channel, actor, id, parent],
       );
     await assert.rejects(send(ids[0]), /row-level security/);
+    const directId = randomUUID();
+    const direct = (actor: string, peer: string, request: string) =>
+      d.q("insert into private.lounge_direct_messages(sender,recipient,request_id,body) values($1,$2,$3,'Hello') on conflict(sender,request_id) do nothing", [actor,peer,request]);
+    await assert.rejects(direct(ids[0], ids[1], directId), /row-level security/);
     await d.q(
       "insert into private.lounge_preferences(profile_id,guidelines) values($1,'locker-room-v1')",
       [ids[0]],
     );
     const mid = (await send(ids[0]))[0].id;
+    assert.equal((await d.q("select private.direct_chat_peer($1) allowed",[ids[1]]))[0].allowed,true);
+    await direct(ids[0],ids[1],directId);
+    await direct(ids[0],ids[1],directId);
+    await assert.rejects(direct(ids[0],ids[0],randomUUID()),/row-level security/);
+    await assert.rejects(direct(ids[1],ids[0],randomUUID()),/row-level security/);
+    await login(d.other);
+    assert.deepEqual(await d.q("select body from private.lounge_direct_messages"),[{body:"Hello"}]);
+    await d.pg.exec("reset role; set role anon");
+    await assert.rejects(d.q("select body from private.lounge_direct_messages"),/permission denied/);
+    const third = randomUUID();
+    d.sessions[third] = randomUUID();
+    await d.pg.exec("reset role; begin");
+    await d.q("insert into auth.users(id,email_confirmed_at,phone,phone_confirmed_at) values($1,now(),'+61491570009',now())",[third]);
+    await d.q("insert into auth.sessions(id,user_id) values($1,$2)",[d.sessions[third],third]);
+    await d.q("insert into public.profiles(id,country,state,age_attested,accepted_version) values($1,'AU','NSW',true,'lounge-qa')",[third]);
+    await d.q("insert into private.social_profiles(user_id,handle,display_name) values($1,'observer','Observer')",[third]);
+    await login(third);
+    assert.ok(await enter());
+    assert.deepEqual(await d.q("select body from private.lounge_direct_messages"),[]);
+    await d.pg.exec("rollback");
+    await login(d.user);
     await d.q("insert into private.lounge_presence(profile_id,channel) values($1,'afl')", [ids[0]]);
     await assert.rejects(d.q("insert into private.lounge_presence(profile_id,channel) values($1,'nrl')", [ids[1]]), /row-level security/);
     await d.q("insert into private.lounge_reactions(message_id,profile_id,emoji) values($1,$2,'⭐')", [mid, ids[0]]);
@@ -121,6 +146,11 @@ test("Lounge migration: verified member admission, consent, ownership of message
     await d.q("insert into private.lounge_presence(profile_id,channel) values($1,'nrl') on conflict(profile_id) do update set channel=excluded.channel,seen_at=now()", [ids[0]]);
     await d.pg.exec("reset role");
     await d.q("insert into private.social_blocks(actor_id,target_id) values($1,$2)", ids);
+    await login(d.other);
+    assert.deepEqual(await d.q("select body from private.lounge_direct_messages"),[]);
+    assert.equal((await d.q("select private.direct_chat_peer($1) allowed",[ids[0]]))[0].allowed,false);
+    await login(d.user);
+    await assert.rejects(direct(ids[0],ids[1],randomUUID()),/row-level security/);
     await login(d.other);
     assert.deepEqual(await d.q("select channel from private.lounge_presence"), []);
     await d.pg.exec("reset role");
