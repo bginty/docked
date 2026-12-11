@@ -186,22 +186,16 @@
 }
 .collectible-family {
   display: block;
+  font-size: 14px;
   font-size: 10.5cqi;
   letter-spacing: -0.045em;
   max-width: 100%;
   text-transform: uppercase;
   color: #edf5ff;
-  background: linear-gradient(
-    #faffff 10%,
-    #d8e5f5 40%,
-    #8d9eb9 57%,
-    #f0f7ff 85%
-  );
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 1px #000);
+  text-shadow: 0 1px 1px #000;
 }
 .collectible-long-name .collectible-family {
+  font-size: 10px;
   font-size: 6.8cqi;
   letter-spacing: -0.035em;
   text-wrap: balance;
