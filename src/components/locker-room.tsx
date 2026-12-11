@@ -1,6 +1,7 @@
 "use client";
 import type { CustomerSport } from "@/core/customer-sports";
 import { canStoreLoungeDraft, discardLoungeCard, isLoungeDraftStorageKey, loungeCardHref, pendingLoungeCard } from "@/core/lounge-card-link";
+import { directChatHref } from "@/core/direct-chat-link";
 import Link from "next/link";
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -668,6 +669,9 @@ export function LockerRoom({
           )}
           {!rows.length && <p>No messages yet in {channels[channel]}.</p>}
           {rows.map((m, index) => {
+            const contact = m.handle && m.profileId !== initial.viewer && !m.ownOfficialPost && !m.important && !m.announcement
+              ? directChatHref(m.profileId) : null;
+            const initials = m.displayName.trim().slice(0, 2).toLocaleUpperCase();
             const day = chatDate.format(Date.parse(m.created));
             const startsDay =
               !index ||
@@ -686,14 +690,15 @@ export function LockerRoom({
                 {startsDay && <span className={styles.dateLabel}>{day}</span>}
                 <div className={styles.messageRow}>
                   {!m.ownOfficialPost && m.profileId !== initial.viewer && (
-                    <span className={styles.avatar} aria-hidden="true">
-                      {m.displayName.trim().slice(0, 2).toLocaleUpperCase()}
-                    </span>
+                    contact ? <Link href={contact} prefetch={false} className={styles.avatar} aria-label={"Chat with @" + m.handle}>{initials}</Link>
+                      : <span className={styles.avatar} aria-hidden="true">{initials}</span>
                   )}
                   <div className={styles.messageContent}>
                     <div className={styles.byline}>
                       <strong>
-                        {m.important ? "Community announcement" : m.displayName}
+                        {contact ? <Link prefetch={false} href={contact} className={styles.authorLink}
+                          aria-label={"Message @" + m.handle}>{m.displayName}</Link>
+                          : m.important ? "Community announcement" : m.displayName}
                       </strong>
                       <span aria-hidden="true">·</span>
                       <MessageAge created={m.created} />

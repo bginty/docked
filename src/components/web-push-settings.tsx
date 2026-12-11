@@ -8,11 +8,12 @@ export function WebPushSettings({
   lounge = false,
   offers = false,
   chat = false,
+  direct = false,
   allowEnable = true,
   ensureCategories,
   readCapabilities,
-}: { lounge?: boolean; offers?: boolean; chat?: boolean; allowEnable?: boolean; ensureCategories?: () => Promise<void>; readCapabilities?: () => Promise<PushCapabilities> } = {}) {
-  const endpoint = chat ? "/api/locker-room/push?topic=market-chat" : offers ? "/api/locker-room/push?topic=market-offer" : lounge ? "/api/locker-room/push" : "/api/notifications/push";
+}: { lounge?: boolean; offers?: boolean; chat?: boolean; direct?: boolean; allowEnable?: boolean; ensureCategories?: () => Promise<void>; readCapabilities?: () => Promise<PushCapabilities> } = {}) {
+  const endpoint = direct ? "/api/locker-room/push?topic=direct-chat" : chat ? "/api/locker-room/push?topic=market-chat" : offers ? "/api/locker-room/push?topic=market-offer" : lounge ? "/api/locker-room/push" : "/api/notifications/push";
   const [config, setConfig] = useState<{
       available: boolean;
       publicKey: string | null;
@@ -59,7 +60,7 @@ export function WebPushSettings({
           lounge
             ? c.available
               ? ""
-              : chat ? "Message alerts are currently unavailable." : offers ? "Offer alerts are currently unavailable." : "Lounge push delivery is unavailable on this deployment."
+              : (chat || direct) ? "Message alerts are currently unavailable." : offers ? "Offer alerts are currently unavailable." : "Lounge push delivery is unavailable on this deployment."
             : c.available
               ? "Enable card-sale alerts on this device. Permission is requested only when you choose Enable."
               : "Push delivery is awaiting server configuration. In-app sale notifications are available.",
@@ -100,7 +101,7 @@ export function WebPushSettings({
       active = false;
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [endpoint, lounge, offers, chat, readCapabilities]);
+  }, [endpoint, lounge, offers, chat, direct, readCapabilities]);
   async function update() {
     if (changing.current) return;
     changing.current = true;
@@ -185,7 +186,7 @@ export function WebPushSettings({
     }
   }
   if (lounge && !androidHandoff) {
-    return <LoungeNotificationSwitch label={chat ? "Message alerts on this phone" : offers ? "Offer alerts on this phone" : undefined} enabled={enabled && allowEnable} busy={checking || busy}
+    return <LoungeNotificationSwitch label={direct ? "Direct message alerts on this phone" : chat ? "Message alerts on this phone" : offers ? "Offer alerts on this phone" : undefined} enabled={enabled && allowEnable} busy={checking || busy}
       unavailable={!supported || (!config?.available && !enabled)}
       message={checking ? "" : message} onToggle={() => void update()} />;
   }

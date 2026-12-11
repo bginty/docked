@@ -1,3 +1,4 @@
+import { directAlertHref } from "./direct-chat-link";
 import { tradeAlertLink } from "./trade-alert-link";
 /** Presentation/routing only. Identity and MFA must still pass server checks. */
 export function memberReturnPath(value?: string | null): string | null {
@@ -21,6 +22,7 @@ export function memberReturnPath(value?: string | null): string | null {
         ? url.pathname + "?case=" + ticket
         : url.pathname;
     }
+    if (url.pathname === "/notifications") return directAlertHref(url.searchParams.get("direct"));
     if (url.pathname === "/app/open-trade")
       return tradeAlertLink(url.searchParams.get("offerRoom"), url.searchParams.get("focus"));
     if (

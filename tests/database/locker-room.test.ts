@@ -112,8 +112,55 @@ test("Lounge migration: verified member admission, consent, ownership of message
     );
     const mid = (await send(ids[0]))[0].id;
     assert.equal((await d.q("select private.direct_chat_peer($1) allowed",[ids[1]]))[0].allowed,true);
+    // Register only the recipient for direct alerts. No real providers are contacted.
+    const endpoint = 'native:apns:' + 'de'.repeat(32);
+    const directDevice = async (op:string) => (await d.q("select private.lounge_direct_device($1,'{}',$2) enabled",[endpoint,op]))[0].enabled;
+    await d.pg.exec("reset role");
+    await d.q("insert into public.notification_preferences(user_id,quiet_start,quiet_end) values($1,0,0) on conflict(user_id) do update set quiet_start=0,quiet_end=0",[d.other]);
+    await login(d.other);
+    assert.equal(await directDevice('status'),false);
+    assert.equal(await directDevice('enable'),true);
+    await login(d.user);
+    assert.equal(await directDevice('status'),false);
     await direct(ids[0],ids[1],directId);
     await direct(ids[0],ids[1],directId);
+    await assert.rejects(d.q("select * from private.claim_lounge_direct_push()"),/permission denied/);
+    await d.pg.exec("reset role");
+    const notices = await d.q("select recipient_id,actor_id,title,href from private.social_notifications where group_key='Direct messages'");
+    assert.deepEqual(notices,[{recipient_id:ids[1],actor_id:ids[0],title:'New direct message',href:'/notifications?direct='+ids[0]}]);
+    assert.deepEqual(await d.q("select enabled from private.lounge_devices where endpoint=$1",[endpoint]),[{enabled:false}]);
+    await d.pg.exec("set role docked_lounge_push");
+    const claimDirect = () => d.q("select * from private.claim_lounge_direct_push()");
+    const [alert] = await claimDirect();
+    assert.equal(alert?.peer,ids[0]);
+    assert.equal(alert.endpoint,endpoint);
+    assert.equal(alert.body,undefined);
+    assert.deepEqual(await claimDirect(),[]);
+    await d.q("select private.finish_lounge_direct_push($1,$2,'sent')",[alert.id,randomUUID()]);
+    await d.q("select private.finish_lounge_direct_push($1,$2,'sent')",[alert.id,alert.lease]);
+    await d.pg.exec("reset role");
+    assert.deepEqual(await d.q("select state from private.lounge_direct_deliveries"),[{state:'sent'}]);
+    // Each subcase rolls back its synthetic message and preference changes.
+    for (const reason of ["opt out","mute","block","paused","quiet","expired session"]) {
+      await d.pg.exec("begin");
+      await login(d.user);
+      await direct(ids[0],ids[1],randomUUID());
+      await d.pg.exec("reset role");
+      if(reason==="opt out") {
+        await login(d.other); assert.equal(await directDevice('disable'),false);
+        assert.equal(await directDevice('enable'),true); // Fresh opt-in cannot replay the old delivery.
+        await d.pg.exec("reset role");
+      } else if(reason==="mute" || reason==="block") {
+        const table=reason==="mute"?"private.social_mutes":"private.social_blocks";
+        await d.q("insert into "+table+"(actor_id,target_id) values($1,$2)",[ids[1],ids[0]]);
+      } else if(reason==="paused") await d.q("update public.notification_preferences set paused=true where user_id=$1",[d.other]);
+      else if(reason==="quiet") await d.q("update public.notification_preferences set quiet_start=extract(hour from now() at time zone 'Australia/Melbourne')::int,quiet_end=(extract(hour from now() at time zone 'Australia/Melbourne')::int+1)%24 where user_id=$1",[d.other]);
+      else await d.q("update auth.sessions set not_after=now()-interval '1 hour' where id=$1",[d.sessions[d.other]]);
+      await d.pg.exec("set role docked_lounge_push");
+      assert.deepEqual(await claimDirect(),[],reason);
+      await d.pg.exec("reset role; rollback");
+    }
+    await login(d.user);
     await assert.rejects(direct(ids[0],ids[0],randomUUID()),/row-level security/);
     await assert.rejects(direct(ids[1],ids[0],randomUUID()),/row-level security/);
     await login(d.other);

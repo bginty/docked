@@ -882,3 +882,7 @@ button.chatAction:disabled { background: #283b50; border-color: #52677a; color: 
 :global(html[data-appearance="light"]) .lounge [data-notice] .bubble { background: #fff4d3; }
 :global(html[data-appearance="light"]) .lounge .byline strong, :global(html[data-appearance="light"]) .lounge .byline time, :global(html[data-appearance="light"]) .lounge .sentTime { color: #435b71; }
 :global(html[data-appearance="light"]) .lounge [data-notice] .byline strong { color: #6d4c0a; }
+
+.authorLink, a.avatar { color: inherit; text-decoration: none; }
+.authorLink:hover { text-decoration: underline; }
+.authorLink:focus-visible, a.avatar:focus-visible { outline: 2px solid #69ccff; outline-offset: 2px; }

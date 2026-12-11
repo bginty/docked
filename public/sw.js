@@ -72,6 +72,17 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     (async () => {
       const data = event.data?.json();
+      if (data?.kind === "lounge-direct") {
+        const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+        if (!uuid.test(data.peer) || !uuid.test(data.message)) return;
+        const tag = "docked-direct-" + data.message;
+        if (!(await rememberPush(tag))) return;
+        await self.registration.showNotification("New direct message", {
+          body: "Open My chats to read it.", tag, renotify: false,
+          data: { href: "/notifications?direct=" + data.peer },
+        });
+        return;
+      }
       if (data?.kind === "market-offer" || data?.kind === "market-chat") {
         const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
         if (!uuid.test(data.id) || !uuid.test(data.room)) return;

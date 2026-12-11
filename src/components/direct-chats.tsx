@@ -1,4 +1,7 @@
 "use client";
+import { Capacitor } from "@capacitor/core";
+import { NativeLoungeAlerts } from "./native-lounge-alerts";
+import { WebPushSettings } from "./web-push-settings";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
@@ -55,7 +58,7 @@ function MemberPicker({ viewer, choose }: { viewer: string; choose: (p: ChatMemb
   </>;
 }
 
-function Thread({viewer, peer}: { viewer: string; peer: ChatMember }) {
+function Thread({viewer, peer, onMember}: { viewer: string; peer: Pick<ChatMember,"id">; onMember: (p: ChatMember) => void }) {
   const [data,setData] = useState<DirectThread>();
   const [before,setBefore] = useState("");
   const [revision,setRevision] = useState(0);
@@ -78,7 +81,7 @@ function Thread({viewer, peer}: { viewer: string; peer: ChatMember }) {
       let delay = 20000;
       try {
         const result = await chatRequest<DirectThread>(viewer,{scope:"direct-thread", peer:peer.id, ...(before && {before})}, controller.signal);
-        if (!controller.signal.aborted) { setData(result); setError(""); }
+        if (!controller.signal.aborted) { setData(result); onMember(result.peer); setError(""); }
       } catch (e) {
         if (!controller.signal.aborted) { setData(undefined); setError(errorText(e)); }
         delay = 60000;
@@ -90,7 +93,7 @@ function Thread({viewer, peer}: { viewer: string; peer: ChatMember }) {
     void load();
     document.addEventListener("visibilitychange",load);
     return () => { controller.abort(); clearTimeout(timer); document.removeEventListener("visibilitychange",load); };
-  },[viewer,peer.id,before,revision]);
+  },[viewer,peer.id,before,revision,onMember]);
   useEffect(() => {
     if (!before && follow.current && scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
   },[data,before]);
@@ -138,9 +141,18 @@ function Thread({viewer, peer}: { viewer: string; peer: ChatMember }) {
   </>;
 }
 
-export function DirectChats({viewer}: {viewer: string}) {
+function DirectAlerts() {
+  const [native,setNative] = useState<boolean | null>(null);
+  useEffect(() => setNative(Capacitor.isNativePlatform()), []);
+  if (native === null) return null;
+  return native ? <NativeLoungeAlerts hasCategories revision={0} topic="direct-chat" />
+    : <WebPushSettings lounge direct />;
+}
+
+export function DirectChats({viewer,initialPeer}: {viewer: string; initialPeer?: string}) {
   const [picker,setPicker] = useState(false);
-  const [peer,setPeer] = useState<ChatMember | null>(null);
+  const [linked,setLinked] = useState(!!initialPeer);
+  const [peer,setPeer] = useState<ChatMember | null>(initialPeer ? {id:initialPeer,handle:""} : null);
   const [inbox,setInbox] = useState<DirectInbox>();
   const [before,setBefore] = useState("");
   const [revision,setRevision] = useState(0);
@@ -165,15 +177,20 @@ export function DirectChats({viewer}: {viewer: string}) {
   return <section className={styles.direct} aria-label="Direct chats">
     <div className={styles.heading}><h2>Direct chats</h2>
       <button className={lounge.chatAction} aria-label="Start a chat" onClick={()=>setPicker(true)}><span aria-hidden="true">+</span> New chat</button></div>
+    {!picker && !peer && <DirectAlerts />}
     {error ? <p role="alert">{error} <button onClick={()=>setRevision(v=>v+1)}>Retry</button></p> :
       !inbox ? <p role="status">Loading chats…</p> : !inbox.rooms.length ? <p>No direct chats yet.</p> : null}
     <div className={styles.list}>{inbox?.rooms.map(p=><button key={p.id} onClick={()=>setPeer(p)}>
       <span><strong>@{p.handle}</strong><small>{p.preview}</small></span><span aria-hidden="true">›</span></button>)}</div>
     {inbox?.next && <button onClick={()=>{setBefore(inbox.next!);setInbox(undefined);}}>Older chats</button>}
     {before && <button onClick={()=>{setBefore("");setInbox(undefined);}}>Latest chats</button>}
-    {(picker || peer) && <FantasySheet title={peer ? "@" + peer.handle : "New chat"} historyEntry
-      onClose={()=>{setPicker(false);setPeer(null);setBefore("");}}>
-      {peer ? <Thread key={peer.id} viewer={viewer} peer={peer} /> :
+    {(picker || peer) && <FantasySheet title={peer ? (peer.handle ? "@" + peer.handle : "Direct chat") : "New chat"} historyEntry={!linked}
+      onClose={()=>{
+        if (initialPeer && new URLSearchParams(location.search).get("peer") === initialPeer)
+          history.replaceState(history.state,"","/fantasy/social?view=chats");
+        setLinked(false);setPicker(false);setPeer(null);setBefore("");
+      }}>
+      {peer ? <Thread key={peer.id} viewer={viewer} peer={peer} onMember={setPeer} /> :
         <MemberPicker viewer={viewer} choose={p=>{setPicker(false);setPeer(p);}} />}
     </FantasySheet>}
   </section>;

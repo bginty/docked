@@ -52,4 +52,20 @@ test("web and native trade alerts use generic copy and open the private conversa
   assert.equal(nativeReplyHref({...payload, message}),notifications[0].data.href);
   assert.equal(nativeReplyHref({kind:"market-offer",room}),"/app/open-trade?offerRoom="+room);
   assert.ok(!nativeReplyHref({...payload,room:"invalid"}).includes("offerRoom"));
+
+  const direct = {kind:"lounge-direct",peer:room,message,body:"PRIVATE TEST MESSAGE"};
+  await push(direct);
+  await push(direct);
+  await push({...direct,peer:"https://example.com"});
+  assert.equal(notifications.length,2);
+  const entry = "/notifications?direct="+room;
+  assert.equal(notifications[1].data.href,entry);
+  assert.equal(notifications[1].title,loungePushCopy(direct.kind).title);
+  assert.equal(notifications[1].body,loungePushCopy(direct.kind).body);
+  assert.ok(!JSON.stringify(notifications[1]).includes(direct.body));
+  assert.equal(nativeReplyHref(direct),entry);
+  assert.equal(nativeReplyHref({...direct,peer:"invalid"}),"/fantasy/social?view=chats");
+  assert.equal(memberReturnPath(entry),entry);
+  assert.equal(memberReturnPath("/notifications?direct=https://example.com"),null);
+  assert.equal(postBetaOwnerDestination({postBetaOwner:true,aal:"aal1",customerView:false},entry),"/mfa?next="+encodeURIComponent(entry));
 });

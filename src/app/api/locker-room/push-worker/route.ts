@@ -5,7 +5,7 @@ import { safePushEndpoint } from "@/core/web-push";
 import { readNativeEndpoint } from "@/core/lounge-native-push";
 import { sendNativeLoungeAlert } from "@/server/lounge-native-push";
 import { databaseConnectionOptions } from "@/server/database-tls";
-import { dispatchMarketOffers } from "@/server/market-offer-push";
+import { dispatchMarketOffers, dispatchDirectMessages } from "@/server/market-offer-push";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 export async function GET(req: Request) {
@@ -75,8 +75,9 @@ export async function GET(req: Request) {
       }),
     );
     const offers = process.env.DOCKED_MARKET_CONVERSATIONS === "true" ? await dispatchMarketOffers(sql) : 0;
+    const direct = await dispatchDirectMessages(sql);
     return Response.json(
-      { processed: jobs.length, offers },
+      { processed: jobs.length, offers, direct },
       { headers: { "Cache-Control": "no-store" } },
     );
   } finally {

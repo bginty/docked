@@ -22,10 +22,11 @@ const room = (
     }}
   />,
 );
-const directory = <LoungeDirectory member="fixture" tradeChats data={{ viewer: "fixture", unread: ["afl"], myRooms: ["nfl"],
+const query = new URLSearchParams(location.search);
+const directory = <LoungeDirectory showChats={query.get("view")==="chats"} initialPeer={query.get("peer") ?? undefined} member="fixture" tradeChats data={{ viewer: "fixture", unread: ["afl"], myRooms: ["nfl"],
   announcement: {id:"11111111-1111-4111-8111-111111111111", body:"Weekend pack news"},
   mentions:[{id:"22222222-2222-4222-8222-222222222222",channel:"nrl",body:"@fixture Great pull!"}] }} />;
-const screen = new URLSearchParams(location.search).has("directory") ? directory : room;
+const screen = query.has("directory") || query.get("view")==="chats" ? directory : room;
 createRoot(document.getElementById("fixture-root")!).render(
   new URLSearchParams(location.search).has("shell") ? <AppShell authenticated>{screen}</AppShell> : screen,
 );

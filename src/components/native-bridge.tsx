@@ -125,11 +125,13 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
               // or while another conversation is open. Navigate with both IDs.
               window.location.assign(href);
             }
+          } else if (action.notification.data?.kind === "lounge-direct") {
+            window.location.assign(nativeReplyHref(action.notification.data));
           } else if (["lounge-reply", "lounge-giveaway", "lounge-mention", "lounge-community"].includes(action.notification.data?.kind)) router.push(nativeReplyHref(action.notification.data));
         }))
       ).catch(() => {});
       const registerDevice = () => { void import("./native-lounge-alerts").then(m =>
-        Promise.allSettled([m.refreshNativeLoungeDevice(), m.refreshNativeLoungeDevice("market-offer"), m.refreshNativeLoungeDevice("market-chat")])).catch(() => {}); };
+        Promise.allSettled([m.refreshNativeLoungeDevice(), m.refreshNativeLoungeDevice("market-offer"), m.refreshNativeLoungeDevice("market-chat"), m.refreshNativeLoungeDevice("direct-chat")])).catch(() => {}); };
       registerDevice();
       window.addEventListener("docked-native-resume", registerDevice);
       cleanup.push(() => window.removeEventListener("docked-native-resume", registerDevice));

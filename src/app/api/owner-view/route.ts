@@ -1,3 +1,4 @@
+import { directAlertHref } from "@/core/direct-chat-link";
 import { NextResponse } from "next/server";
 import { publicCustomersEnabled } from "@/core/public-customer";
 import { ownerViewBinding, ownerViewCookie } from "@/core/owner-view";
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
   const dedicatedStaff = mode === "owner" &&
     process.env.DOCKED_HOSTED_PRODUCTION === "true" &&
     process.env.SITE_URL === "https://docked.com.au";
-  const customerDestination = tradeAlertLink(params.get("offerRoom"), params.get("focus")) ?? "/app";
+  const customerDestination = directAlertHref(params.get("direct")) ?? tradeAlertLink(params.get("offerRoom"), params.get("focus")) ?? "/app";
   const response = NextResponse.redirect(
     dedicatedStaff
       ? new URL("https://staff.docked.com.au/admin/operations")

@@ -8,7 +8,7 @@ export function postBetaOwnerDestination(
   if (!who?.postBetaOwner) return null;
   if (who.customerView && who.aal === "aal2") return null;
   const candidate = memberReturnPath(next);
-  if (candidate?.startsWith("/app/open-trade?"))
+  if (candidate?.startsWith("/app/open-trade?") || candidate?.startsWith("/notifications?direct="))
     return who.aal === "aal2" ? candidate : "/mfa?next=" + encodeURIComponent(candidate);
   const destination =
     candidate && /^\/admin(?:\/|$)/.test(candidate)

@@ -3,6 +3,7 @@ import { memberAccessFailure } from "@/core/member-access-recovery";
 import { StartupReady } from "@/components/startup-loading";
 import Link from "next/link";
 import { LockerRoom } from "@/components/locker-room";
+import { directChatHref } from "@/core/direct-chat-link";
 import { LoungeCardRooms, LoungeDirectory } from "@/components/lounge-directory";
 import { LoungeAnnouncements } from "@/components/lounge-announcements";
 import { MyTradeChats } from "@/components/my-trade-chats";
@@ -88,6 +89,7 @@ export default async function FantasyPage({
     rooms?: string;
     view?: string;
     offerRoom?: string;
+    peer?: string;
     channel?: string;
     focus?: string;
     shareCard?: string;
@@ -264,6 +266,7 @@ export default async function FantasyPage({
     const tradeChats = commercialSurfaceEnabled() && process.env.DOCKED_COMMERCIAL_MARKETPLACE === "true" && process.env.DOCKED_MARKET_CONVERSATIONS === "true";
     const showChats = query.view === "chats" && !query.channel && !query.shareCard && !deviceSettings;
     const room = showChats ? z.uuid().safeParse(query.offerRoom).data : undefined;
+    const peer = showChats && !room ? z.uuid().safeParse(query.peer).data : undefined;
     const requestedChannel = channelSchema.safeParse(query.channel).data;
     const sharedCard = z.uuid().safeParse(query.shareCard).data;
     let cardSport = isCustomerSport(query.sport) ? query.sport : undefined;
@@ -272,6 +275,7 @@ export default async function FantasyPage({
     const next = sharedCard
       ? loungeCardHref(sharedCard, cardSport, requestedChannel, shareIntent)
       : companyRoom ? "/fantasy/social?channel=announcements" + (focus ? "&focus=" + focus : "")
+      : peer ? directChatHref(peer)
       : showChats ? tradeAlertLink(room, focus, "chats") ?? "/fantasy/social?view=chats"
       : deviceSettings ? "/fantasy/social?settings=alerts"
       : focus && requestedChannel ? "/fantasy/social?channel=" + requestedChannel + "&focus=" + focus : "/fantasy/social";
@@ -289,6 +293,7 @@ export default async function FantasyPage({
       );
     }
     const loungeAccess = await canEnterLounge();
+    if (peer && !loungeAccess) return <AppShell authenticated><h1>My chats</h1><p>This direct chat is unavailable.</p></AppShell>;
     if (showChats && tradeChats && !loungeAccess) return <AppShell authenticated>
       <h1>My chats</h1><MyTradeChats member={member} initialRoom={room} initialFocus={room ? focus : undefined} />
     </AppShell>;
@@ -308,8 +313,8 @@ export default async function FantasyPage({
       if (!requestedChannel && (!focus || showChats) && !deviceSettings) {
         if (sharedCard) return <AppShell authenticated><LoungeCardRooms cardId={sharedCard} sport={cardSport} member={member} requestId={shareIntent} /></AppShell>;
         const data = await loungeDirectory();
-        return <AppShell authenticated><LoungeDirectory key={[data.viewer,showChats,room,focus].join("/")} data={data} member={member}
-          tradeChats={tradeChats} showChats={showChats} room={room} focus={room ? focus : undefined} /></AppShell>;
+        return <AppShell authenticated><LoungeDirectory key={[data.viewer,showChats,room,peer,focus].join("/")} data={data} member={member}
+          tradeChats={tradeChats} showChats={showChats} initialPeer={peer} room={room} focus={room ? focus : undefined} /></AppShell>;
       }
       const initial = await loungeHistory(channel, undefined, focus);
       return (

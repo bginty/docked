@@ -65,8 +65,8 @@ export function LoungeCardRooms({ cardId, sport, member, requestId, unavailable 
   </main>;
 }
 
-export function LoungeDirectory({ data, member, tradeChats, showChats, room, focus }: {
-  data: Directory; member?: string; tradeChats?: boolean; showChats?: boolean; room?: string; focus?: string;
+export function LoungeDirectory({ data, member, tradeChats, showChats, initialPeer, room, focus }: {
+  data: Directory; member?: string; tradeChats?: boolean; showChats?: boolean; initialPeer?: string; room?: string; focus?: string;
 }) {
   const [draft, setDraft] = useState<LoungeCardDraft | null>(null);
   useEffect(() => {
@@ -114,7 +114,7 @@ export function LoungeDirectory({ data, member, tradeChats, showChats, room, foc
     };
   }, [member]);
   const [tab, setTab] = useState<"Lounge" | "My chats" | "Mentions">(showChats ? "My chats" : "Lounge");
-  const [showLinkedRoom, setShowLinkedRoom] = useState(!!room);
+  const [showLinkedRoom, setShowLinkedRoom] = useState(!!room || !!initialPeer);
   const presence = useLoungePresence(data.viewer, null, tab === "Lounge");
   return <main className={styles.directory}>
     <DirectoryHeader description="Community · Cards · Trades" />
@@ -143,7 +143,7 @@ export function LoungeDirectory({ data, member, tradeChats, showChats, room, foc
       </Link>}
       {tab === "My chats" ? (
         <>
-          <DirectChats key={data.viewer} viewer={data.viewer} />
+          <DirectChats key={data.viewer} viewer={data.viewer} initialPeer={showLinkedRoom ? initialPeer : undefined} />
           {tradeChats && member && <MyTradeChats key={showLinkedRoom ? room : "inbox"} member={member} initialRoom={showLinkedRoom ? room : undefined} initialFocus={showLinkedRoom ? focus : undefined} />}
         </>
       ) : tab === "Mentions" ? <>

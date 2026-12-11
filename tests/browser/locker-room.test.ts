@@ -25,8 +25,14 @@ test("room directory shows active members, unread rooms and links to personal ch
       rooms:[{id:"sample",name:"Trade card",serial:2,otherName:"@scout",open:true,listing:"card",asking:100}],
       messages:url.searchParams.has("room") ? [{id:"msg",sent:"2026-12-11T00:00:00Z",kind:"message",body:"Interested in swapping?"}] : []
     }}});
+    if (path === "/api/locker-room/events") return route.fulfill({contentType:"text/event-stream",body:"data: ready\n\n"});
+    if (path === "/api/locker-room" && !scope && route.request().method()==="GET") return route.fulfill({json:{
+      messages:[{id:"55555555-5555-4555-8555-555555555555",displayName:"Scout",profileId:contact.id,handle:contact.handle,
+        channel:"main",created:"2026-12-11T01:01:00Z",body:"See you at kickoff",card:null,announcement:false,replyTo:null,reactions:[]}],
+      more:false,unread:[],warning:null,
+    }});
     if (path === "/api/locker-room") return route.fulfill({ json: {
-      viewer:"fixture", members:[{name:"Scout",handle:"scout",room:"afl"}], counts:{lobby:0,main:0,afl:1,nfl:0,nrl:0},
+      viewer:"fixture", members:[{name:"Scout",handle:"scout",room:"afl",chatPeer:contact.id}], counts:{lobby:0,main:0,afl:1,nfl:0,nrl:0},
     } });
     if (path.startsWith("/brand/")) {
       const image = await readFile((process.env.DOCKED_TEST_PUBLIC ?? "public") + path).catch(() => null);
@@ -55,6 +61,8 @@ test("room directory shows active members, unread rooms and links to personal ch
   if (process.env.DOCKED_DIRECTORY_PREVIEW) await page.screenshot({path:process.env.DOCKED_DIRECTORY_PREVIEW});
   await page.getByRole("button",{name:"1 online"}).click();
   await expect(page.getByRole("dialog")).toContainText("@scout · Aussie Rules");
+  await expect(page.getByRole("dialog").getByRole("link",{name:"Message @scout"}))
+    .toHaveAttribute("href","/fantasy/social?view=chats&peer="+contact.id);
   await page.keyboard.press("Escape");
   await page.getByRole("button",{name:"My chats"}).click();
   await expect(rooms).toHaveCount(0);
@@ -98,6 +106,20 @@ test("room directory shows active members, unread rooms and links to personal ch
   await page.getByRole("button",{name:"Mentions"}).click();
   await expect(page.getByRole("link",{name:/Great pull/})).toHaveAttribute("href",/channel=nrl&focus=2222/);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto("https://fixture.invalid/fantasy/social?channel=main");
+  await page.addScriptTag({content:script});
+  const author = page.getByRole("link",{name:"Message @scout",exact:true});
+  const target = "/fantasy/social?view=chats&peer="+contact.id;
+  await expect(author).toHaveAttribute("href",target);
+  await expect(page.getByRole("link",{name:"Chat with @scout"})).toHaveAttribute("href",target);
+  await author.click();
+  await page.waitForURL(url=>url.searchParams.get("peer")===contact.id);
+  await page.addScriptTag({content:script});
+  await expect(thread.getByRole("log")).toContainText("Good game!");
+  expect(texts).toEqual(["Good game!"]);
+  await thread.getByRole("button",{name:"Close panel"}).click();
+  await expect.poll(()=>new URL(page.url()).searchParams.has("peer")).toBe(false);
+  await expect(page.getByRole("switch",{name:"Direct message alerts on this phone"})).toBeVisible();
 });
 
 test("mobile Lounge posting, reaction, channel choices and reconnection refresh", async ({

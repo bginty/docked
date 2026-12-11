@@ -134,8 +134,9 @@ export async function visitLounge(channel: LoungeChannel | null): Promise<Lounge
       on conflict(profile_id) do update set channel=excluded.channel,seen_at=now()
       where existing.channel is distinct from excluded.channel or existing.seen_at < now()-interval '20 seconds'`;
     const rows = await tx<(OnlineMember & { total: number })[]>`
-      select name,handle,room,total from (
+      select name,handle,room,total,"chatPeer" from (
         select p.display_name as name,p.handle,l.channel as room,
+          case when p.id<>${profile} and not p.is_official and p.status='active' then p.id end as "chatPeer",
           count(*) over(partition by l.channel)::int total,
           row_number() over(partition by l.channel order by l.seen_at desc,p.id) as seq
         from private.lounge_presence l join private.social_profiles p on p.id=l.profile_id

@@ -7,7 +7,7 @@ import { readPushCapabilities, type PushCapabilities } from "@/core/push-capabil
 import { nativeListenerScope } from "@/core/native-listener-scope";
 import { LoungeNotificationSwitch } from "./lounge-notification-switch";
 
-type Topic = "lounge" | "market-offer" | "market-chat";
+type Topic = "direct-chat" | "lounge" | "market-offer" | "market-chat";
 const apiFor = (topic: Topic) => "/api/locker-room/push" + (topic === "lounge" ? "" : "?topic=" + topic);
 const savedFor = (topic: Topic) => "docked-" + topic + "-device";
 const provider = () => (Capacitor.getPlatform() === "ios" ? "apns" : "fcm");
@@ -177,7 +177,7 @@ export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision, 
     }
   }
   return (
-    <LoungeNotificationSwitch label={topic === "market-chat" ? "Message alerts on this phone" : topic === "market-offer" ? "Offer alerts on this phone" : undefined} enabled={enabled && hasCategories} busy={busy} unavailable={!ready && !enabled}
+    <LoungeNotificationSwitch label={topic === "direct-chat" ? "Direct message alerts on this phone" : topic === "market-chat" ? "Message alerts on this phone" : topic === "market-offer" ? "Offer alerts on this phone" : undefined} enabled={enabled && hasCategories} busy={busy} unavailable={!ready && !enabled}
       message={message} onToggle={() => void toggle()} />
   );
 }

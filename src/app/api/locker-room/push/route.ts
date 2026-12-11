@@ -73,7 +73,9 @@ export async function POST(request: Request) {
       "community_social",
       false,
       async (tx) => {
-        const [r] = offers
+        const [r] = new URL(request.url).searchParams.get("topic") === "direct-chat"
+          ? await tx`select private.lounge_direct_device(${native ? nativeEndpoint(subscription) : subscription.endpoint},${tx.json(native ? {} : subscription.keys)},${q.action}) enabled`
+          : offers
           ? await tx`select private.market_offer_device(${native ? nativeEndpoint(subscription) : subscription.endpoint},${tx.json(native ? {} : subscription.keys)},${action}) enabled`
           : native
           ? await tx`select private.lounge_native_reply_device(${nativeEndpoint(subscription)},${q.action}) enabled`

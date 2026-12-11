@@ -12,7 +12,7 @@ export const channels = {
 export const channelSchema = z.enum(["main", "nfl", "afl", "nrl"]);
 export type LoungeChannel = z.infer<typeof channelSchema>;
 export const emojis = ["👍", "🔥", "🏆", "👏", "❤️", "😂", "⭐", "🤯", "🙌", "👀", "💪", "🎉"] as const;
-export type OnlineMember = { name: string; handle: string; room: LoungeChannel | null };
+export type OnlineMember = { chatPeer?: string | null; name: string; handle: string; room: LoungeChannel | null };
 export type LoungePresence = {
   viewer: string;
   members: OnlineMember[];

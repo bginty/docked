@@ -722,3 +722,58 @@ test("verified Owners switch straight into the customer shell before phone, user
     "/app/verify-phone",
   );
 });
+
+
+test("direct message alerts preserve the conversation through sign-in, owner MFA and customer view", async () => {
+  const peer = "12345678-1234-4234-8234-123456789abc";
+  const entry = "/notifications?direct=" + peer;
+  let who: {mfaRequired:boolean; aal:string; postBetaOwner:boolean; customerView:boolean} | null = null;
+  const route = await load("src/app/notifications/page.tsx", {
+    "@/server/auth": {identity:()=>who},
+    "@/server/app-view": {}, "@/server/community-social": {}, "@/server/preview-maintenance": {},
+    "@/components/app-shell": {}, "@/components/notification-centre": {}, "@/components/community-basics": {},
+    "next/navigation": {redirect},
+  });
+  const open = () => route.default({searchParams:Promise.resolve({direct:peer})});
+  await redirected(open,"/app/login?next="+encodeURIComponent(entry));
+  who = {mfaRequired:true,aal:"aal1",postBetaOwner:true,customerView:false};
+  await redirected(open,"/mfa?next="+encodeURIComponent(entry));
+  who.aal = "aal2";
+  const gate = await open();
+  const form = gate.props.children.find((node: {type:string})=>node.type==="form");
+  assert.equal(form.props.method,"post");
+  assert.equal(form.props.action,"/api/owner-view?mode=customer&direct="+peer);
+  who.customerView = true;
+  await redirected(open,"/fantasy/social?view=chats&peer="+peer);
+  who = {mfaRequired:false,aal:"aal1",postBetaOwner:false,customerView:false};
+  await redirected(open,"/fantasy/social?view=chats&peer="+peer);
+});
+
+test("direct delivery hands only the generic notification target to web, iOS and Android senders", async () => {
+  const sender = "12345678-1234-4234-8234-123456789abc";
+  const message = "87654321-1234-4234-8234-123456789abc";
+  const native: string[] = [], outcomes: string[] = [], web: string[] = [];
+  const worker = await load("src/server/market-offer-push.ts", {
+    "./lounge-native-push": { sendNativeLoungeAlert: async (device: {provider:string},target: {peer:string;message:string},kind:string) => {
+      assert.equal(kind,"lounge-direct");
+      assert.deepEqual(Object.keys(target).sort(),["channel","message","peer"]);
+      assert.equal(target.peer,sender);
+      assert.equal(target.message,message);
+      native.push(device.provider);
+      return "sent";
+    }},
+    "web-push": {sendNotification:async (_subscription:unknown,payload:string)=>{web.push(payload);}},
+  },{WEB_PUSH_VAPID_SUBJECT:"mailto:qa@example.invalid",WEB_PUSH_VAPID_PUBLIC_KEY:"fixture",WEB_PUSH_VAPID_PRIVATE_KEY:"fixture"});
+  const endpoints = ["native:apns:"+"df".repeat(32),"native:fcm:"+"x".repeat(40),"https://fcm.googleapis.com/fcm/send/fixture"];
+  const sql = async (parts: TemplateStringsArray,...values:unknown[]) => {
+    if (parts[0].includes("claim_lounge_direct_push")) return endpoints.map((endpoint,i)=>({
+      endpoint, keys:{}, id:"job-"+i,lease:"lease-"+i,peer:sender,message,body:"Private message text",
+    }));
+    assert.ok(parts[0].includes("finish_lounge_direct_push"));
+    outcomes.push(String(values[2])); return [];
+  };
+  assert.equal(await worker.dispatchDirectMessages(sql),3);
+  assert.deepEqual(native.sort(),["apns","fcm"]);
+  assert.deepEqual(web.map(value=>JSON.parse(value)),[{kind:"lounge-direct",message,peer:sender}]);
+  assert.deepEqual(outcomes,["sent","sent","sent"]);
+});

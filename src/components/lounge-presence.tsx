@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { directChatHref } from "@/core/direct-chat-link";
 import { boundedFetch } from "@/core/bounded-request";
 import { channels, type LoungeChannel, type LoungePresence } from "@/core/locker-room";
 import styles from "./locker-room.module.css";
@@ -55,7 +57,10 @@ export function PresenceList({ presence, room, mention }: {
         <button type="button" onClick={() => dialog.current?.close()} aria-label="Close member list">×</button></header>
       {presence ? <>{members.length ? <ul>{members.map(m => <li key={m.handle}>
         <span className={styles.avatar} aria-hidden="true">{m.name.slice(0, 2).toUpperCase()}</span>
-        <span><strong>{m.name}</strong><small>@{m.handle}{!room && m.room ? " · " + channels[m.room] : ""}</small></span>
+        <span><strong>{m.chatPeer && m.chatPeer !== presence.viewer
+          ? <Link className={styles.authorLink} prefetch={false} href={directChatHref(m.chatPeer)}
+              aria-label={"Message @" + m.handle} onClick={() => dialog.current?.close()}>{m.name}</Link>
+          : m.name}</strong><small>@{m.handle}{!room && m.room ? " · " + channels[m.room] : ""}</small></span>
         {mention && <button aria-label={"Mention " + m.handle} onClick={() => { dialog.current?.close(); mention(m.handle); }}>@</button>}
       </li>)}</ul> : <p>No members are active here right now.</p>}
       {count !== null && members.length < count && <p>Showing the 50 most recently active members per room.</p>}</>

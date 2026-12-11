@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { directAlertHref } from "./direct-chat-link";
 import { tradeAlertLink } from "./trade-alert-link";
 
 export const nativeRegistration = z.discriminatedUnion("provider", [
@@ -20,10 +21,12 @@ const replyTarget = z.object({
   message: z.uuid(),
   kind: z.string().optional(),
   room: z.uuid().optional(),
+  peer: z.uuid().optional(),
 });
 export type ReplyTarget = z.infer<typeof replyTarget>;
 export function loungePushCopy(category: string) {
   switch (category) {
+    case "lounge-direct": return { title: "New direct message", body: "Open My chats to read it.", kind: "lounge-direct" };
     case "market-chat": return { title: "New Docked trade message", body: "Open My chats to read your message.", kind: "market-chat" };
     case "market-offer": return { title: "New Docked card offer", body: "Open My chats to review the offer.", kind: "market-offer" };
     case "giveaway": return { title: "Docked giveaways & offers", body: "Open the Main Lounge to see the latest offer.", kind: "lounge-giveaway" };
@@ -33,6 +36,10 @@ export function loungePushCopy(category: string) {
   }
 }
 export function nativeReplyHref(data: unknown) {
+  if (z.object({ kind: z.literal("lounge-direct") }).safeParse(data).success) {
+    const direct = z.object({ peer: z.uuid(), message: z.uuid() }).safeParse(data);
+    return direct.success ? directAlertHref(direct.data.peer)! : "/fantasy/social?view=chats";
+  }
   const offer = z.object({ kind: z.enum(["market-offer", "market-chat"]), room: z.uuid(), message: z.uuid().optional() }).safeParse(data);
   if (offer.success) {
     return tradeAlertLink(offer.data.room, offer.data.message)!;
