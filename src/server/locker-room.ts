@@ -88,15 +88,13 @@ export async function loungeDirectory() {
     const [announcement] = await tx<{ id: string; body: string }[]>`
       select id,left(body,160) as body from private.lounge_messages where important and not giveaway and removed_at is null and channel='main'
       order by created_at desc,id desc limit 1`;
-    const myRooms = await tx<{ channel: LoungeChannel }[]>`
-      select distinct m.channel from private.lounge_messages m where m.author_id=${profile}`;
     const mentions = await tx<{ id: string; channel: LoungeChannel; body: string }[]>`
       select m.id,m.channel,m.body from private.social_notifications n
       join private.lounge_messages m on m.id=n.lounge_message_id
       where n.recipient_id=${profile} and n.group_key='Lounge mentions' and n.expires_at>now()
       order by n.created_at desc,n.id desc limit 30`;
     return { viewer: profile, unread: await readUnread(tx, profile), announcement: announcement ?? null,
-      myRooms: myRooms.map(r => r.channel), mentions };
+      mentions };
   });
 }
 

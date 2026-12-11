@@ -74,7 +74,8 @@ test("room directory shows active members, unread rooms and links to personal ch
       const property = theme === "dark" ? "background-image" : "background-color";
       const expected = await activeTab.evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), property);
       expect(expected).toContain(theme === "dark" ? "linear-gradient" : "rgb(16, 90, 167)");
-      await expect(button).toHaveCSS(property, expected);
+      if (screen === "inbox") await expect(button).toHaveCSS(property, expected);
+      else await expect(button).toHaveCSS("background-color", "rgb(9, 105, 188)");
       await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
       if (theme === "dark") await page.screenshot({ path: testInfo.outputPath(screen + ".png") });
     }
@@ -87,17 +88,17 @@ test("room directory shows active members, unread rooms and links to personal ch
   await page.getByRole("searchbox").fill("@SCO");
   await page.getByRole("dialog",{name:"New chat"}).getByRole("button",{name:/@scout/}).click();
   const thread=page.getByRole("dialog",{name:"@scout"});
-  const send = thread.getByRole("button", { name: "Send", exact: true });
+  const send = thread.getByRole("button", { name: "Send message", exact: true });
   await expect(send).toBeDisabled();
   await expect(send).toHaveCSS("background-image", "none");
   await thread.getByRole("textbox",{name:"Message"}).fill("Good game!");
   await checkAction(send, "message");
   await send.click();
   await expect(thread.getByRole("log")).toContainText("Good game!");
-  await thread.getByRole("button",{name:"Close panel"}).click();
+  await thread.getByRole("button",{name:"Back to My chats"}).click();
   await page.getByRole("region",{name:"Direct chats"}).getByRole("button",{name:/Good game!/}).click();
   await expect(thread.getByRole("log")).toContainText("Good game!");
-  await thread.getByRole("button",{name:"Close panel"}).click();
+  await thread.getByRole("button",{name:"Back to My chats"}).click();
   expect(texts).toEqual(["Good game!"]);
   await page.getByRole("button",{name:/Trade card/}).click();
   await expect(page.getByRole("dialog")).toContainText("Interested in swapping?");
@@ -117,7 +118,7 @@ test("room directory shows active members, unread rooms and links to personal ch
   await page.addScriptTag({content:script});
   await expect(thread.getByRole("log")).toContainText("Good game!");
   expect(texts).toEqual(["Good game!"]);
-  await thread.getByRole("button",{name:"Close panel"}).click();
+  await thread.getByRole("button",{name:"Back to My chats"}).click();
   await expect.poll(()=>new URL(page.url()).searchParams.has("peer")).toBe(false);
   await expect(page.getByRole("switch",{name:"Direct message alerts on this phone"})).toBeVisible();
 });

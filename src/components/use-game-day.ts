@@ -6,6 +6,7 @@ import type { StandingRound } from "@/core/standings";
 export function useGameDay(
   initial: StandingRound[] = [],
   endpoint = "/api/fantasy/standings",
+  readOnMount = true,
 ) {
   const [rounds, setRounds] = useState(initial);
   const [error, setError] = useState("");
@@ -41,7 +42,7 @@ export function useGameDay(
       }
     }
     refresh.current = () => void read();
-    void read();
+    if (readOnMount) void read();
     const timer = setInterval(read, 30000);
     const resume = () => void read();
     window.addEventListener("focus", resume);
@@ -55,7 +56,7 @@ export function useGameDay(
       window.removeEventListener("docked-app-resume", resume);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [endpoint]);
+  }, [endpoint, readOnMount]);
   return {
     rounds,
     error,

@@ -12,5 +12,5 @@ const contents = post && (focus || post.body.length <= 240 ? post : { ...post, b
 createRoot(document.getElementById("root")!).render(
   location.pathname.startsWith("/admin") ? <main className="owner-quick"><OwnerAnnouncementComposer /></main>
     : room ? <LoungeAnnouncements data={{ posts:contents ? [contents] : [], next:null, canReact:true }} focus={focus} />
-    : <LoungeDirectory data={{viewer:"member",unread:[],myRooms:[],mentions:[],announcement:post ? {id:post.id,body:post.body.slice(0,160)} : null}} />,
+    : <LoungeDirectory data={{viewer:"member",unread:[],mentions:[],announcement:post ? {id:post.id,body:post.body.slice(0,160)} : null}} />,
 );

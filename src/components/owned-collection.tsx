@@ -182,6 +182,7 @@ function CollectionInventory({
   const close = useCallback(() => setDetail(null), []);
   const scroller = useRef<HTMLDivElement>(null);
   const backgroundRefresh = useRef(false);
+  const collectionRequest = useRef<AbortController | null>(null);
   useEffect(() => {
     const t = setTimeout(() => {
       setDebounced(search.trim());
@@ -190,7 +191,7 @@ function CollectionInventory({
     return () => clearTimeout(t);
   }, [search]);
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const invalidate = () => {
       backgroundRefresh.current = false;
       cache.clear();
@@ -198,6 +199,7 @@ function CollectionInventory({
       setDetail(null);
       clearTimeout(timer);
       timer = setTimeout(() => {
+        timer = undefined;
         setCursors([undefined]);
         setAttempt((n) => n + 1);
       }, 120);
@@ -218,7 +220,7 @@ function CollectionInventory({
     document.addEventListener("visibilitychange", resume);
     // Cross-device transfers are rechecked while this collection is visible.
     const poll = setInterval(() => {
-      if (document.visibilityState !== "visible") return;
+      if (document.visibilityState !== "visible" || timer !== undefined || collectionRequest.current) return;
       backgroundRefresh.current = true;
       setAttempt((n) => n + 1);
     }, 30000);
@@ -239,6 +241,7 @@ function CollectionInventory({
   }, [sport]);
   useEffect(() => {
     const controller = new AbortController();
+    collectionRequest.current = controller;
     setLoading(true);
     setError("");
     setDenied(false);
@@ -288,9 +291,13 @@ function CollectionInventory({
           setError(e instanceof Error ? e.message : "Collection unavailable");
       })
       .finally(() => {
+        if (collectionRequest.current === controller) collectionRequest.current = null;
         if (!controller.signal.aborted) setLoading(false);
       });
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      if (collectionRequest.current === controller) collectionRequest.current = null;
+    };
   }, [url, key, member, sport, attempt]);
   const reset = () => {
     setSearch("");

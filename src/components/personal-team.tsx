@@ -1,7 +1,7 @@
 "use client";
 import { sportDisplayName } from "@/core/customer-sports";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FantasySheet } from "./fantasy-sheet";
 import { PlayerJersey } from "./player-jersey";
 import { collectiblePresentation } from "@/core/card-presentation";
@@ -138,6 +138,18 @@ export function TeamEditor({
     setTeam(null);
     reload((a) => a + 1);
   };
+  const inventory = team?.cards;
+  const rolling = team?.rolling;
+  const serverTime = team?.serverTime;
+  const cards = useMemo(() => {
+    if (!inventory) return [];
+    if (!rolling) return inventory;
+    const asOf = Date.parse(serverTime ?? "");
+    return inventory.map(card => card.kickoff
+      ? { ...card, kickoffLocked: Date.parse(card.kickoff) <= asOf }
+      : card);
+  }, [inventory, rolling, serverTime]);
+  const cardsById = useMemo(() => new Map(cards.map(card => [card.id, card])), [cards]);
   if (!team)
     return message ? (
       <p role="alert">
@@ -147,9 +159,6 @@ export function TeamEditor({
       <p role="status">Loading your team…</p>
     );
   const configuration = team.configuration;
-  const cards = team.cards.map(card => team.rolling && card.kickoff
-    ? { ...card, kickoffLocked: Date.parse(card.kickoff) <= Date.parse(team.serverTime ?? "") }
-    : card);
   const lockedSlots = team.lockedSlots ?? [];
   const previousSelections = team.previousSelections ?? [];
   const check = sevenIssues(mode, picks, cards, false, configuration);
@@ -176,7 +185,7 @@ export function TeamEditor({
     ).errors;
     if (
       invalid.length ||
-      next.some((p) => team.cards.some((c) => c.id === p.card && c.usedInMode))
+      next.some((p) => cardsById.get(p.card)?.usedInMode)
     ) {
       setPicks(next);
       setMessage(
@@ -338,7 +347,7 @@ export function TeamEditor({
               const selected = picks.find(
                 (pick) => pick.slot === slot.id,
               )?.card;
-              const card = cards.find((item) => item.id === selected);
+              const card = selected ? cardsById.get(selected) : undefined;
               const isLocked = lockedSlots.includes(slot.id);
               const stats = roundPlayers?.find(p => p.slot === slot.id);
               const face = card && collectiblePresentation(card);

@@ -49,7 +49,7 @@ export function CompetitionResults({
   selection = {},
   sport = "nfl",
   seasonAggregationEnabled = true,
-  refreshEndpoint,
+  freshWeeklyFrom,
   usernames = false,
 }: {
   rounds: ReviewRound[];
@@ -60,15 +60,17 @@ export function CompetitionResults({
   selection?: Selection;
   sport?: string;
   seasonAggregationEnabled?: boolean;
-  refreshEndpoint?: string;
+  /** The caller just fetched weekly from this URL. Resume and interval refreshes still apply. */
+  freshWeeklyFrom?: string;
   usernames?: boolean;
 }) {
   const live = useGameDay(
     initialWeekly,
-    refreshEndpoint ??
+    freshWeeklyFrom ??
       (sport === "nfl"
         ? "/api/fantasy/standings"
         : `/api/sports-beta?view=standings&sport=${sport}`),
+    freshWeeklyFrom === undefined,
   );
   const roundWord = competitionRoundWord(sport);
   const weekly = live.rounds;

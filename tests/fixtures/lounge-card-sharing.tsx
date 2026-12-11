@@ -22,7 +22,7 @@ const screen = location.pathname === "/fantasy/cards" ? <OwnedCollection member=
       initial={{ viewer, preferences, warning: null, more: false, messages: [], unread: [] }} />
   : sharedCard ? <LoungeCardRooms cardId={sharedCard} sport={cardSport} member={viewer} requestId={requestId} />
   : <LoungeDirectory member={params.has("otherAccount") ? "different-owner" : viewer}
-      data={{ viewer, unread: [], myRooms: [], mentions: [], announcement: null }} />;
+      data={{ viewer, unread: [], mentions: [], announcement: null }} />;
 
 createRoot(document.getElementById("fixture-root")!).render(
   <EnvironmentProvider value={{

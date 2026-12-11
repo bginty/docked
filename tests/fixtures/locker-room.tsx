@@ -20,10 +20,10 @@ const room = (
         community: false,
       },
     }}
-  />,
+  />
 );
 const query = new URLSearchParams(location.search);
-const directory = <LoungeDirectory showChats={query.get("view")==="chats"} initialPeer={query.get("peer") ?? undefined} member="fixture" tradeChats data={{ viewer: "fixture", unread: ["afl"], myRooms: ["nfl"],
+const directory = <LoungeDirectory showChats={query.get("view")==="chats"} initialPeer={query.get("peer") ?? undefined} member="fixture" tradeChats data={{ viewer: "fixture", unread: ["afl"],
   announcement: {id:"11111111-1111-4111-8111-111111111111", body:"Weekend pack news"},
   mentions:[{id:"22222222-2222-4222-8222-222222222222",channel:"nrl",body:"@fixture Great pull!"}] }} />;
 const screen = query.has("directory") || query.get("view")==="chats" ? directory : room;

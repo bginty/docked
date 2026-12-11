@@ -132,11 +132,32 @@ function useReadReceipts(viewer: string, peer: string, page: DirectThread | unde
   }, [viewer, peer, page, scroller]);
 }
 
+function DirectComposer({ available, sending, error, clearError, send }: {
+  available: boolean;
+  sending: boolean;
+  error: string;
+  clearError: () => void;
+  send: (body: string) => boolean;
+}) {
+  const [body, setBody] = useState("");
+  if (!available) return null;
+  return <form className={styles.compose} onSubmit={event => {
+    event.preventDefault();
+    if (send(body)) setBody("");
+  }}>
+    <textarea aria-label="Message" placeholder="Message…" maxLength={500} rows={1}
+      value={body} onChange={event => {
+        setBody(event.target.value);
+        if (error) clearError();
+      }} />
+    <button type="submit" className={styles.send} aria-label={sending ? "Sending message" : "Send message"} disabled={!body.trim() || sending}><AppIcon name="arrow" /></button>
+  </form>;
+}
+
 function Thread({viewer, peer, onMember}: { viewer: string; peer: Pick<ChatMember,"id">; onMember: (p: ChatMember) => void }) {
   const [data,setData] = useState<DirectThread>();
   const [before,setBefore] = useState("");
   const [revision,setRevision] = useState(0);
-  const [body,setBody] = useState("");
   const [error,setError] = useState("");
   const [sendError,setSendError] = useState("");
   const [sending,setSending] = useState(false);
@@ -187,15 +208,16 @@ function Thread({viewer, peer, onMember}: { viewer: string; peer: Pick<ChatMembe
       setOutbox(current => current.map(m => m.input.request === input.request ? { ...m, state: "failed" } : m));
     } finally { lock.current = false; setSending(false); }
   }
-  function send() {
-    if (lock.current || !data?.canSend) return;
+  function send(body: string) {
+    if (lock.current || !data?.canSend) return false;
     const parsed = messageText.safeParse(body);
-    if (!parsed.success || !parsed.data) { setSendError(parsed.error?.issues[0]?.message || "Enter a message."); return; }
+    if (!parsed.success || !parsed.data) { setSendError(parsed.error?.issues[0]?.message || "Enter a message."); return false; }
     const input = {peer:peer.id,body:parsed.data,request:crypto.randomUUID()};
-    follow.current = true; setBody("");
+    follow.current = true;
     if (before) { setData(undefined); setBefore(""); }
     setOutbox(current => [...current, {input, sent: new Date().toISOString(), state:"sending"}]);
     void submit(input);
+    return true;
   }
   function retry(local: LocalSend) {
     if (lock.current || !data?.canSend) return;
@@ -247,12 +269,9 @@ function Thread({viewer, peer, onMember}: { viewer: string; peer: Pick<ChatMembe
           </Fragment>;
         })}
       </div></div>
-      {data.canSend ? <form className={styles.compose} onSubmit={e=>{ e.preventDefault(); void send(); }}>
-        <textarea aria-label="Message" placeholder="Message…" maxLength={500} rows={1}
-          value={body} onChange={e=>{setBody(e.target.value); setSendError("");}} />
-        <button type="submit" className={styles.send} aria-label={sending ? "Sending message" : "Send message"} disabled={!body.trim() || sending}><AppIcon name="arrow" /></button>
-      </form> : <p>{data.agreed ? "Sending is unavailable." : <Link href="/fantasy/social?channel=main">Review the Lounge guidelines to send a message</Link>}</p>}
+      {!data.canSend && <p>{data.agreed ? "Sending is unavailable." : <Link href="/fantasy/social?channel=main">Review the Lounge guidelines to send a message</Link>}</p>}
     </>}
+    <DirectComposer available={!!data?.canSend} sending={sending} send={send} error={sendError} clearError={() => setSendError("")} />
     {sendError && <p role="alert">{sendError}</p>}
   </>;
 }

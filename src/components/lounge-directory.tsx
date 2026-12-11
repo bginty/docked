@@ -19,7 +19,7 @@ const rooms: { id: LoungeChannel; description: string; icon: AppIconName }[] = [
   { id: "nrl", description: "Match chat and team picks", icon: "shield" },
 ];
 type Directory = {
-  viewer: string; unread: string[]; myRooms: LoungeChannel[];
+  viewer: string; unread: string[];
   announcement: { id: string; body: string } | null;
   mentions: { id: string; channel: LoungeChannel; body: string }[];
 };

@@ -93,7 +93,7 @@ function PublicRankings({ sport }: { sport: PublicSport }) {
       <CompetitionResults
         sport={sport}
         usernames
-        refreshEndpoint={endpoint}
+        freshWeeklyFrom={endpoint}
         seasonAggregationEnabled={false}
         rounds={[]}
         standings={[]}
