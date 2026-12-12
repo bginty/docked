@@ -1,4 +1,5 @@
 "use client";
+import { CustomerLightIcon } from "./app-icon";
 import { customerSportNames } from "@/core/customer-sports";
 import { useSport } from "./sport-context";
 import { isHiddenWorkspaceSport } from "@/core/workspace-sport";
@@ -30,7 +31,7 @@ export function SportNavigation() {
               aria-pressed={sport === key}
               onClick={() => change(key)}
             >
-              {label}
+              <CustomerLightIcon name={key === "basketball" ? "trophy" : key} />{label}
             </button>
           ))}
       </nav>

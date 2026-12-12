@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 export type AppIconName =
+  | "sun" | "moon" | "palette" | "mail" | "pack" | "cards" | "nfl" | "afl" | "nrl"
   | "list"
   | "grid"
   | "home"
@@ -24,6 +25,15 @@ export type AppIconName =
   | "info"
   | "arrow";
 const paths: Record<AppIconName, ReactNode> = {
+  sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>,
+  moon: <path d="M20 14A8.5 8.5 0 0 1 10 3a9 9 0 1 0 10 11Z"/>,
+  palette: <><path d="M21 12c0 2-1.5 3-3.5 3h-1c-1.9 0-2.3 1.6-1.6 3 .6 1.4-.3 3-2.7 3A9 9 0 1 1 21 12Z"/><path d="M7.5 10h.01M11 7h.01m4.5 1.3h.01" strokeWidth="3"/></>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></>,
+  pack: <><path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10"/></>,
+  cards: <><rect x="8" y="3" width="12" height="17" rx="2"/><path d="M5 6 3 7l2 14c.2 1 1 1.5 2 1.3l6-1"/></>,
+  nfl: <><path d="M3 20C2 13 8 3 20 3c1 9-7 18-17 17Z"/><path d="m8 16 8-8m-6 3 3 3m0-6 3 3M4 14l5 5m6-15 5 5"/></>,
+  afl: <><ellipse cx="12" cy="12" rx="6.4" ry="10" transform="rotate(38 12 12)"/><path d="m9 13 5-6m-4 2 3 2"/></>,
+  nrl: <><path d="M3 20C2 12 10 3 21 3c1 9-9 18-18 17Z"/><path d="M5 12c4 4 8 6 11 6M9 7c3 3 6 5 11 6"/></>,
   list: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
   grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
   gamepad: <path d="M8 6h8c3 0 4 2 5 6l1 5c.5 3-2 4-4 2l-3-3H9l-3 3c-2 2-4.5 1-4-2l1-5c1-4 2-6 5-6Zm-2 5h5m-2.5-2.5v5M16 10h.01M18 13h.01" />,
@@ -130,4 +140,9 @@ export function AppIcon({
       {paths[name]}
     </svg>
   );
+}
+
+/** Illustrations added to light mode only. The control supplies its accessible name. */
+export function CustomerLightIcon({ name }: { name: AppIconName }) {
+  return <span className="customer-light-icon" aria-hidden="true"><AppIcon name={name} size={19} /></span>;
 }

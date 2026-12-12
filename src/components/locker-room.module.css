@@ -860,29 +860,29 @@ button.chatAction:disabled { background: #283b50; border-color: #52677a; color: 
   :global(.community-shell[data-keyboard-open="true"]) .roomTitle h1 { display: inline; font-size: 1rem; }
 }
 :global(html[data-appearance="light"]) .directory, :global(html[data-appearance="light"]) .lounge {
-  --ink: #172d44;
-  --muted: #495e72;
-  --line: #aabed2;
+  --ink: var(--ui-ink, #172d44);
+  --muted: var(--ui-muted, #495e72);
+  --line: var(--ui-line, #aabed2);
   color: var(--ink);
-  background: #f5f8fc;
+  background: var(--ui-canvas, #f5f8fc);
   border-color: var(--line);
 }
 :global(html[data-appearance="light"]) .directoryBody, :global(html[data-appearance="light"]) .lounge .composer, :global(html[data-appearance="light"]) .peopleDialog {
-  background: #fff; color: #172d44;
+  background: #fff; color: var(--ui-ink, #172d44);
 }
 :global(html[data-appearance="light"]) .directoryHero, :global(html[data-appearance="light"]) .directory .roomTile { color: #fff; }
 :global(html[data-appearance="light"]) .directoryTabs button, :global(html[data-appearance="light"]) .peopleButton, :global(html[data-appearance="light"]) .mentionLink,
-:global(html[data-appearance="light"]) .lounge .composer textarea { background: #f6f9fc; color: #1c3852; border-color: #91a8bf; }
+:global(html[data-appearance="light"]) .lounge .composer textarea { background: var(--ui-surface, #f6f9fc); color: var(--ui-ink, #1c3852); border-color: var(--ui-control, #91a8bf); }
 :global(html[data-appearance="light"]) .directoryTabs button[aria-pressed="true"],
-:global(html[data-appearance="light"]) button.chatAction:enabled { background: #105aa7; color: #fff; border-color: #91a8bf; }
-:global(html[data-appearance="light"]) button.chatAction:disabled { background: #e4ebf2; color: #475b70; border-color: #a6b8c9; }
-:global(html[data-appearance="light"]) .directory .notice { background: #fff6dc; color: #604300; border-color: #a88942; }
+:global(html[data-appearance="light"]) button.chatAction:enabled { background: var(--ui-blue, #105aa7); color: #fff; border-color: var(--ui-control, #91a8bf); }
+:global(html[data-appearance="light"]) button.chatAction:disabled { background: var(--ui-soft, #e4ebf2); color: var(--ui-muted, #475b70); border-color: var(--ui-line, #a6b8c9); }
+:global(html[data-appearance="light"]) .directory .notice { background: var(--ui-warning-bg, #fff6dc); color: #604300; border-color: #a88942; }
 :global(html[data-appearance="light"]) .notice span, :global(html[data-appearance="light"]) .notice strong, :global(html[data-appearance="light"]) .mentionLink small { color: inherit; }
-:global(html[data-appearance="light"]) .lounge .transcript { background: #eaf1f8; border-color: #b1c3d5; }
-:global(html[data-appearance="light"]) .lounge .bubble { background: #fff; color: #152e46; border: 1px solid #b4c5d6; }
-:global(html[data-appearance="light"]) .lounge [data-own] .bubble { background: #dbeeff; }
+:global(html[data-appearance="light"]) .lounge .transcript { background: var(--ui-canvas, #eaf1f8); border-color: var(--ui-line, #b1c3d5); }
+:global(html[data-appearance="light"]) .lounge .bubble { background: #fff; color: var(--ui-ink, #152e46); border: 1px solid var(--ui-line, #b4c5d6); }
+:global(html[data-appearance="light"]) .lounge [data-own] .bubble { background: var(--ui-active, #dbeeff); }
 :global(html[data-appearance="light"]) .lounge [data-notice] .bubble { background: #fff4d3; }
-:global(html[data-appearance="light"]) .lounge .byline strong, :global(html[data-appearance="light"]) .lounge .byline time, :global(html[data-appearance="light"]) .lounge .sentTime { color: #435b71; }
+:global(html[data-appearance="light"]) .lounge .byline strong, :global(html[data-appearance="light"]) .lounge .byline time, :global(html[data-appearance="light"]) .lounge .sentTime { color: var(--ui-muted, #435b71); }
 :global(html[data-appearance="light"]) .lounge [data-notice] .byline strong { color: #6d4c0a; }
 
 .authorLink, a.avatar { color: inherit; text-decoration: none; }

@@ -8,7 +8,7 @@
 .swap-picker .swap-offer-button { min-height: 44px; margin-block: .6rem; }
 .swap-sport-filter { display: grid; gap: .25rem; margin-block: .45rem .75rem; }
 .swap-sport-filter select { min-height: 44px; width: min(100%, 22rem); }
-html[data-appearance="light"] .community-shell {
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) {
   color-scheme: light;
   --app-canvas: #edf3f9;
   --app-raised: #fff;
@@ -23,49 +23,303 @@ html[data-appearance="light"] .community-shell {
   --play-muted: #435b71;
   background: var(--app-canvas); color: var(--app-text);
 }
-html[data-appearance="light"] body.fantasy-mode:has(.community-shell) { background: #edf3f9; }
-html[data-appearance="light"] .community-shell :is(.app-content,.app-workspace,.fantasy-screen,.app-settings,.fixed-market,.owned-collection) {
+html[data-appearance="light"] body.fantasy-mode:has(.community-shell:not([data-customer-ui])) { background: #edf3f9; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.app-content,.app-workspace,.fantasy-screen,.app-settings,.fixed-market,.owned-collection) {
   color: var(--app-text); background: var(--app-canvas);
 }
-html[data-appearance="light"] .community-shell :is(.app-panel,.fantasy-panel,.market-result,.market-tile,.market-activity,.market-extra-filters,.market-device-alerts,.owned-disclosure,.member-row,.member-menu-row,.seven-list,.sport-team-summary,.lineup-summary,.selection-filters) {
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.app-panel,.fantasy-panel,.market-result,.market-tile,.market-activity,.market-extra-filters,.market-device-alerts,.owned-disclosure,.member-row,.member-menu-row,.seven-list,.sport-team-summary,.lineup-summary,.selection-filters) {
   color: var(--app-text); background: var(--app-raised); border-color: var(--app-border);
 }
-html[data-appearance="light"] .community-shell :is(.app-topbar,.app-sidebar) {
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.app-topbar,.app-sidebar) {
   background: #0b2138; color: #eff7ff;
   --app-text: #eff7ff; --app-text-secondary: #c5d9eb; --app-border: #66809a;
 }
-html[data-appearance="light"] .community-shell .app-bottom-nav { background: white; color: #233f5c; border-color: var(--app-border); }
-html[data-appearance="light"] .community-shell .app-bottom-nav a { color: #37516a; }
-html[data-appearance="light"] .community-shell .app-bottom-nav a[aria-current="page"] { background: #d9ecff; color: #064f9d; }
-html[data-appearance="light"] .community-shell :is(.app-page-heading,.owned-heading,.market-result h3,.fixed-market .market-count,.app-settings h2,.member-section-heading) { color: var(--app-text); }
-html[data-appearance="light"] .community-shell :is(.app-footnote,.market-result-copy > small,.market-result-copy > span,.market-results-bar,.market-seller,.swap-copy,.owned-heading p) { color: var(--app-text-secondary); }
-html[data-appearance="light"] .community-shell .market-result-price { color: #775006; }
-html[data-appearance="light"] .community-shell .market-result-price[data-swap=true] { color: #6833a0; }
-html[data-appearance="light"] .community-shell .appearance-options button:not([aria-pressed="true"]),
-html[data-appearance="light"] .community-shell .member-settings-links a { background: #edf5fc; color: #104b83; border-color: #a8c0d5; }
-html[data-appearance="light"] .community-shell :is(.market-tabs,.market-facets,.owned-tabs) { background: #e2ecf5; }
-html[data-appearance="light"] .community-shell :is(.market-banner,.standings-hero,.fantasy-field,.personal-pitch,.seven-field,.pack-wrapper,.collectible-face,.team-marker,.prize-reward-item) { color: #f3f8ff; }
-html[data-appearance="light"] .community-shell :is(.fantasy-sheet,.owned-filter-sheet) .sheet-inner { background: #fff; color: #162e45; border-color: #abc0d2; }
-html[data-appearance="light"] .community-shell :is(.market-chat-note,.deal-chat-sheet .market-chat-note) { color: #152e46; background: #edf4fb; border-color: #a1b9ce; }
-html[data-appearance="light"] .community-shell .deal-chat-sheet .market-chat-note[data-mine=true] { background: #dbeeff; }
-html[data-appearance="light"] .community-shell .deal-chat-sheet .market-chat-note[data-highlighted=true] { outline-color: #1561ae; }
-html[data-appearance="light"] .community-shell :is(.deal-chat-member,.market-chat-note small,.swap-picker p,.market-listing-sheet .market-seller) { color: #435b71; }
-html[data-appearance="light"] .community-shell :is(.market-search-tools,.owned-search,.swap-picker,.app-settings) :is(input, select, textarea) {
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .app-bottom-nav { background: white; color: #233f5c; border-color: var(--app-border); }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .app-bottom-nav a { color: #37516a; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .app-bottom-nav a[aria-current="page"] { background: #d9ecff; color: #064f9d; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.app-page-heading,.owned-heading,.market-result h3,.fixed-market .market-count,.app-settings h2,.member-section-heading) { color: var(--app-text); }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.app-footnote,.market-result-copy > small,.market-result-copy > span,.market-results-bar,.market-seller,.swap-copy,.owned-heading p) { color: var(--app-text-secondary); }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .market-result-price { color: #775006; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .market-result-price[data-swap=true] { color: #6833a0; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .appearance-options button:not([aria-pressed="true"]),
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .member-settings-links a { background: #edf5fc; color: #104b83; border-color: #a8c0d5; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.market-tabs,.market-facets,.owned-tabs) { background: #e2ecf5; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.market-banner,.standings-hero,.fantasy-field,.personal-pitch,.seven-field,.pack-wrapper,.collectible-face,.team-marker,.prize-reward-item) { color: #f3f8ff; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.fantasy-sheet,.owned-filter-sheet) .sheet-inner { background: #fff; color: #162e45; border-color: #abc0d2; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.market-chat-note,.deal-chat-sheet .market-chat-note) { color: #152e46; background: #edf4fb; border-color: #a1b9ce; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .deal-chat-sheet .market-chat-note[data-mine=true] { background: #dbeeff; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .deal-chat-sheet .market-chat-note[data-highlighted=true] { outline-color: #1561ae; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.deal-chat-member,.market-chat-note small,.swap-picker p,.market-listing-sheet .market-seller) { color: #435b71; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.market-search-tools,.owned-search,.swap-picker,.app-settings) :is(input, select, textarea) {
   background: #fff; color: #152d44; border-color: #8098b0;
 }
-html[data-appearance="light"] .community-shell .gr-room {
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room {
   --gr-border: #a6bcd0; --gr-muted: #405971;
   background: #f5f8fc; color: #162e45;
 }
-html[data-appearance="light"] .community-shell .gr-room .gr-summary,
-html[data-appearance="light"] .community-shell .gr-room .gr-progress { background: #e5eff9; color: #1b3b59; }
-html[data-appearance="light"] .community-shell .gr-room .gr-summary :is(small,strong),
-html[data-appearance="light"] .community-shell .gr-room .gr-progress b { color: #164770; }
-html[data-appearance="light"] .community-shell .gr-room .gr-table :is(th,td) { background: #fff; color: #20394e; }
-html[data-appearance="light"] .community-shell .gr-room .gr-table thead th { background: #d7e6f3; color: #244963; }
-html[data-appearance="light"] .community-shell .gr-room .gr-table .gr-own > * { background: #dbefff; }
-html[data-appearance="light"] .community-shell .gr-room .gr-table th small { color: #27577d; }
-html[data-appearance="light"] .community-shell .gr-room .gr-table tbody td:last-child { color: #79530a; }
-html[data-appearance="light"] .community-shell .gr-room .gr-team-cell { color: inherit; }
-html[data-appearance="light"] .community-shell .gr-banner { color: #fff; }
-html[data-appearance="light"] .community-shell :focus-visible { outline: 3px solid #1974c9; outline-offset: 2px; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-summary,
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-progress { background: #e5eff9; color: #1b3b59; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-summary :is(small,strong),
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-progress b { color: #164770; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-table :is(th,td) { background: #fff; color: #20394e; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-table thead th { background: #d7e6f3; color: #244963; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-table .gr-own > * { background: #dbefff; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-table th small { color: #27577d; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-table tbody td:last-child { color: #79530a; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-team-cell { color: inherit; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-banner { color: #fff; }
+html[data-appearance="light"] .community-shell:not([data-customer-ui]) :focus-visible { outline: 3px solid #1974c9; outline-offset: 2px; }
+
+/* Customer daylight palette. New controls should use the semantic tokens below.
+   Shell opt-in keeps the staff portal outside this cascade. Garments, collectible
+   faces and field markers retain their deliberately independent art palettes. */
+.customer-light-icon { display: none; }
+html[data-appearance="light"] body:has([data-customer-ui]) { background: #f0f5fa; }
+html[data-appearance="light"] [data-customer-ui] {
+  color-scheme: light;
+  --ui-canvas: #f0f5fa;
+  --ui-surface: #fff;
+  --ui-soft: #e9f1fa;
+  --ui-active: #d9ecff;
+  --ui-ink: #0b2039;
+  --ui-secondary: #344d68;
+  --ui-muted: #50657b;
+  --ui-line: #c7d7e7;
+  --ui-control: #758da5;
+  --ui-navy: #081c35;
+  --ui-blue: #005bc8;
+  --ui-deep: #00469e;
+  --ui-white: #fff;
+  --ui-success: #126334;
+  --ui-success-bg: #e4f5e9;
+  --ui-warning: #754700;
+  --ui-warning-bg: #fff1c9;
+  --ui-danger: #a72524;
+  --ui-danger-bg: #fff0ed;
+  --ui-gold: #e9b94e;
+  --ui-purple: #6338a1;
+  --ui-primary: linear-gradient(155deg,#0066db,var(--ui-deep));
+  --ui-header: linear-gradient(112deg,#07192e 8%,#12385c 68%,#091e37);
+  --ui-shadow: 0 1px 2px rgb(11 31 56 / 6%),0 4px 14px rgb(22 56 91 / 7%);
+  --app-canvas: var(--ui-canvas); --app-raised: var(--ui-surface); --app-text: var(--ui-ink);
+  --app-text-secondary: var(--ui-muted); --app-border: var(--ui-line); --app-selected: var(--ui-blue);
+  --play-surface: var(--ui-soft); --play-raised: var(--ui-surface); --play-line: var(--ui-line);
+  --play-text: var(--ui-ink); --play-muted: var(--ui-muted);
+  --action-primary: var(--ui-blue); --action-link: var(--ui-deep);
+  background: var(--ui-canvas); color: var(--ui-ink);
+}
+html[data-appearance="light"] [data-customer-ui] .customer-light-icon {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle;
+}
+html[data-appearance="light"] [data-customer-ui] {
+  & :is(.app-workspace,.app-content,.fantasy-screen,.app-settings,.fixed-market,.owned-collection,.pack-shop,.standings-page,.prizes-page,.round-prizes,.test-wallet) {
+    color: var(--ui-ink); background: transparent;
+  }
+  & :is(.app-panel,.fantasy-panel,.gr-room,.member-row,.member-menu-row,.wallet-history,.wallet-balance,.credit-options,.wallet-breakdown,.market-result,.market-tile,.market-activity,.market-confirmed,.market-extra-filters,.market-device-alerts,.pack-family,.pack-library,.pack-history-row,.pack-product,.pack-disclosures,.daily-core,.owned-disclosure,.standings-table-wrap,.standings-empty,.standings-explanation,.round-prizes-info,.sport-scoring-panel,.scoring-example,.scoring-explainer,.standings-context,.portfolio-summary,.team-detail-card,.sport-team-summary,.selection-filters,.signup-panel,.app-auth-state,.member-help section) {
+    color: var(--ui-ink); background: var(--ui-surface); border: 1px solid var(--ui-line);
+    border-radius: 15px; box-shadow: var(--ui-shadow);
+  }
+  & :is(.app-page-heading,.owned-heading,.market-heading,.gr-title,.pack-shop-heading,.wallet-heading,.standings-controls,.member-section-heading,.inbox-page-title,.signup-panel h1,.signup-intro h1,.app-settings h2,.market-result h3,.fixed-market .market-count,.market-activity-name,.pack-family h2,.sport-scoring-header h1,.prizes-heading) { color: var(--ui-ink); }
+  & :is(.form-help,.app-footnote,.owned-heading p,.owned-kind,.pack-shop-balance,.pack-no-cash,.pack-history-row small,.pack-product-guarantee,.market-result-copy > small,.market-result-copy > span,.market-results-bar,.market-seller,.market-alert-label,.market-device-alerts [role=status],.market-fee-note,.swap-copy,.standings-column-note,.game-day-freshness,.wallet-disclaimer,.signup-tagline,.app-auth-hint,.gr-source-note,.inbox-subtitle,.market-empty,.owned-empty) { color: var(--ui-muted); }
+  & :is(.app-panel,.member-help,.app-auth-content,.signup-footer,.owned-heading,.gr-room,.wallet-history,.app-footnote) a:not([class]),
+  & :is(.owned-reset,.market-filter-clear,.deal-chat-member,.app-auth-secondary,.member-password button) { color: var(--ui-deep); }
+  & :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=image],[type=submit],[type=button]),select,textarea) {
+    color-scheme: light; background-color: var(--ui-surface); color: var(--ui-ink); border-color: var(--ui-control); caret-color: var(--ui-blue);
+  }
+  & :is(input,textarea)::placeholder { color: var(--ui-muted); opacity: 1; }
+  & select option { background: var(--ui-surface); color: var(--ui-ink); }
+  & :is(input[type=checkbox],input[type=radio]) { accent-color: var(--ui-blue); }
+  & :focus-visible { outline: 3px solid var(--ui-blue); outline-offset: 2px; }
+  & :is(.pack-primary,.pack-control.primary,.button.primary,.app-auth-submit,.picker-confirm,.market-primary,.market-primary-action,.wallet-credit-actions .primary,.signup-panel button[type=submit]):enabled,
+  & a:is(.button.primary,.pack-control.primary) { background: var(--ui-primary); color: var(--ui-white); border-color: var(--ui-deep); }
+  & :is(.pack-control.secondary,.button.secondary,.picker-tools button,.picker-controls button,.field-toolbar button,.team-actions button,.owned-search button,.market-search-line .button,.market-result-actions .button,.market-pagination button,.owned-pagination button,.sheet-inner > header button,.navigation-shortcut,.pack-settings summary,.app-auth-secondary.button) {
+    color: var(--ui-ink); background: var(--ui-surface); border-color: var(--ui-control);
+  }
+  & :is(.app-panel,.fantasy-sheet,.app-auth-form,.pack-shop,.market-search-tools,.team-actions) button:disabled {
+    color: var(--ui-muted); background: var(--ui-soft); border-color: var(--ui-line); opacity: 1;
+  }
+  & :is(.app-topbar,.app-sidebar) {
+    background: var(--ui-header); color: var(--ui-white); border-color: #294a6b;
+    --app-text: white; --app-text-secondary: #d9eaff; --app-border: #486783;
+  }
+  & .app-topbar :is(a,button) { color: #ddf1ff; }
+  & .app-bottom-nav { background: var(--ui-surface); border-color: var(--ui-line); box-shadow: 0 -2px 12px rgb(11 31 56 / 8%); }
+  & .app-bottom-nav a { color: var(--ui-secondary); border-radius: 12px; }
+  & .app-bottom-nav a[aria-current=page] { background: var(--ui-active); color: var(--ui-deep); box-shadow: inset 0 2px var(--ui-blue); }
+  & :is(.appearance-options,.owned-tabs,.pack-tabs,.market-tabs,.gr-switch,.standings-segments,.round-prizes-periods,.market-view-options,.owned-sports) {
+    background: var(--ui-soft); border-color: var(--ui-line);
+  }
+  & :is(.appearance-options,.owned-tabs,.pack-tabs,.market-tabs,.gr-switch,.standings-segments,.round-prizes-periods,.market-view-options,.owned-sports) :is(button,a,.button) {
+    display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+    background: transparent; color: var(--ui-secondary); border-color: transparent; text-shadow: none;
+  }
+  & :is(.appearance-options,.owned-tabs,.pack-tabs,.market-tabs,.gr-switch,.standings-segments,.round-prizes-periods,.market-view-options,.owned-sports) :is([aria-pressed=true],[aria-current=page],[aria-selected=true]) {
+    background: var(--ui-primary); color: var(--ui-white); border-color: var(--ui-blue); box-shadow: 0 2px 5px rgb(0 69 158 / 18%);
+  }
+  & .workspace-sport-navigation .owned-sports {
+    background: var(--ui-header); border: 1px solid var(--ui-navy); border-radius: 15px; padding: 3px;
+  }
+  & .workspace-sport-navigation .owned-sports button { flex-direction: column; gap: .16rem; padding: .35rem .18rem; color: #e7f2ff; line-height: 1.13; }
+  & .workspace-sport-navigation .owned-sports button:disabled { color: #acc0d6; }
+  & .clubhouse-links { gap: .36rem; }
+  & .clubhouse-links .pack-control.secondary { display: inline-flex; justify-content: center; align-items: center; gap: .32rem; color: var(--ui-white); background: var(--ui-header); border-color: var(--ui-navy); }
+  & :is(.gr-format,.team-builder > .owned-sports) { background: var(--ui-header); }
+  & :is(.gr-format,.team-builder > .owned-sports) button { color: #d8e7fd; }
+  & :is(.gr-format,.team-builder > .owned-sports) button:first-of-type[aria-pressed=true] { color: #fff4c7; background: linear-gradient(125deg,#4b3212,#201d1d); border-color: var(--ui-gold); box-shadow: inset 0 -2px var(--ui-gold); }
+  & :is(.gr-format,.team-builder > .owned-sports) button:last-of-type[aria-pressed=true] { background: linear-gradient(125deg,#153f76,#0b2658); border-color: #78b5ff; color: white; }
+  & .gr-room { --gr-border: var(--ui-line); --gr-muted: var(--ui-muted); gap: .48rem; }
+  & .gr-room .gr-round { background: var(--ui-header); color: var(--ui-white); border-color: var(--ui-navy); }
+  & .gr-round :is(select,button) { background: transparent; color: white; }
+  & .gr-room :is(.gr-summary,.gr-progress) { color: var(--ui-ink); background: linear-gradient(180deg,var(--ui-surface),var(--ui-soft)); border-color: var(--ui-line); }
+  & .gr-room .gr-summary > * { border-color: var(--ui-line); }
+  & .gr-room .gr-summary strong { color: var(--ui-deep); }
+  & .gr-room .gr-summary small { color: var(--ui-secondary); }
+  & .gr-room .gr-progress b { color: var(--ui-ink); }
+  & .gr-status { background: var(--ui-warning-bg); color: var(--ui-warning); border-color: currentColor; }
+  & .gr-status[data-state=Final] { color: var(--ui-success); background: var(--ui-success-bg); }
+  & .personal-pitch { color: var(--ui-ink); }
+  & .field-toolbar { color: var(--ui-ink); background: var(--ui-surface); border-radius: 10px; padding: .4rem; gap: .4rem; }
+  & .field-toolbar :is(span,strong) { color: var(--ui-ink); }
+  & .field-toolbar span strong { color: var(--ui-success); }
+  & .personal-team-editor > [role=status]:empty { display: none; }
+  & :is(.seven-list,.sport-slot-list,.picker-budget,.picker-controls,.picker-current,.gr-empty,.gr-fieldbar) { color: var(--ui-ink); background-color: var(--ui-soft); border-color: var(--ui-line); }
+  & .gr-table :is(th,td), & .standings-table :is(th,td) { color: var(--ui-ink); background: var(--ui-surface); border-color: var(--ui-line); }
+  & .standings-table th, & .gr-room .gr-table thead th { color: var(--ui-secondary); background: var(--ui-soft); }
+  & .gr-room .gr-table .gr-own > *, & .standings-table .current-member > * { background: var(--ui-active); }
+  & .owned-kind { font-weight: 600; }
+  & .owned-rarities button { color: var(--ui-white); background: var(--ui-navy); }
+  & .owned-rarities button[aria-pressed=true] { color: white; background: var(--ui-primary); box-shadow: inset 0 -2px #69b9ff; }
+  & .owned-rarities span { opacity: 1; }
+  & .market-search-line > label, & .market-facets { background: transparent; color: var(--ui-secondary); }
+  & .market-device-alerts :is(button[role=switch],.market-alert-label) { background: transparent; color: var(--ui-ink); }
+  & .market-device-alerts [role=switch][aria-checked=true] > :last-child { background: var(--ui-blue); border-color: var(--ui-deep); }
+  & .fixed-market .market-result-actions .market-primary-action { color: white; background: var(--ui-primary); border-color: var(--ui-blue); }
+  & .fixed-market .market-result-actions .market-primary-action[data-swap=true] { background: var(--ui-purple); border-color: var(--ui-purple); }
+  & .market-result-price { color: var(--ui-warning); }
+  & .market-result-price[data-swap=true] { color: var(--ui-purple); }
+  & :is(.market-banner,.standings-hero,.gr-banner,.round-prizes-hero) { color: white; }
+  & :is(.owned-error,.market-error,.signup-feedback[data-kind=error],.app-auth-message[role=alert]) { color: var(--ui-danger); background-color: var(--ui-danger-bg); }
+  & :is(.wallet-positive,.market-status,.daily-core-claimed) { color: var(--ui-success); }
+  & .wallet-negative { color: var(--ui-danger); }
+  & :is(.market-row-skeleton,.app-loading-line) { background: linear-gradient(100deg,var(--ui-soft),var(--ui-surface),var(--ui-soft)); }
+  & :is(.fantasy-sheet,.owned-filter-sheet), & .fantasy-sheet > .sheet-inner { background-color: var(--ui-surface); color: var(--ui-ink); border-color: var(--ui-line); }
+  & .fantasy-sheet::backdrop { background: rgb(7 24 45 / 58%); }
+  & :is(.sheet-inner,.owned-filter-fields,.pack-purchase-review,.signup-panel,.app-auth-content) label { color: var(--ui-ink); }
+  & .app-settings { display: grid; gap: .8rem; }
+  & .app-settings > * { margin-block: 0; min-width: 0; }
+  & .app-settings .app-panel { padding: clamp(.8rem,2vw,1.1rem); }
+  & .app-settings h2 { display: flex; align-items: center; gap: .55rem; margin: 0 0 .65rem; font-size: 1.08rem; }
+  & .app-settings .customer-light-icon { color: var(--ui-blue); }
+  & .member-settings-links { display: grid; gap: 0; }
+  & .member-settings-links a { min-height: 44px; display: flex; align-items: center; gap: .6rem; padding: .45rem .25rem; color: var(--ui-ink); background: var(--ui-surface); border: 0; border-top: 1px solid var(--ui-line); border-radius: 0; text-decoration: none; }
+  & .member-settings-links a::after { content: ""; width: .45rem; height: .45rem; margin-inline: auto .45rem; flex: none; border: solid var(--ui-muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+  & .member-settings-links .customer-light-icon { width: 1.8rem; height: 1.8rem; border-radius: .5rem; background: var(--ui-soft); }
+  & .appearance-options { width: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  & .appearance-options button .customer-light-icon { color: inherit; }
+  & :is(.member-settings-links a,.market-result-actions button):hover { border-color: var(--ui-blue); }
+  & .member-settings-links a:hover { background: var(--ui-soft); }
+  &.app-auth-surface { color-scheme: light; color: var(--ui-ink); background: var(--ui-canvas); }
+  &.app-auth-surface::before { background: none; }
+  & .app-auth-brand { background: var(--ui-header); padding: .65rem .9rem; border-radius: 12px; }
+  & .app-auth-preview { color: var(--ui-white); }
+  & :is(.signup-panel,.signup-footer,.app-auth-check,.app-auth-switch,.signup-journey,.signup-intro) { --signup-aqua: var(--ui-deep); --signup-muted: var(--ui-muted); --signup-edge: var(--ui-line); color: var(--ui-ink); }
+  & .signup-footer a, & .app-auth-check a { color: var(--ui-deep); }
+  @media (max-width: 600px) {
+    & .workspace-sport-navigation .owned-sports button { font-size: clamp(.74rem,3.15vw,.9rem); }
+    & .clubhouse-links .pack-control.secondary { min-height: 44px; padding-inline: .2rem; font-size: clamp(.72rem,3.15vw,.87rem); }
+    & .clubhouse-links .customer-light-icon svg { width: 15px; height: 15px; }
+    & .gr-room, & .team-builder { padding: .55rem; }
+    & .owned-heading h1, & .app-page-heading h1 { font-size: clamp(1.45rem,5.8vw,1.9rem); }
+  }
+}
+/* Reading, account and store surfaces share the same foreground and status roles. */
+html[data-appearance="light"] [data-customer-ui] {
+  & :is(.docked-inbox,.play-guide,.app-empty,.guide-faq,.guide-instruction,.credit-status,.signup-intro,.identity-page,.member-help,.sport-scoring-reference) { color: var(--ui-ink); color-scheme: light; }
+  & :is(.docked-inbox,.play-guide,.app-auth-form,.signup-journey) { --inbox-line: var(--ui-line); --inbox-muted: var(--ui-muted); --inbox-link: var(--ui-deep); }
+  & :is(.inbox-settings,.inbox-item,.inbox-empty,.guide-steps > li,.guide-faq,.play-guide,.app-empty,.credit-status,.panel,.credit-options > *,#credit-history,.pack-disclosures details,.pack-review-actions,.scoring-breakdown,.scoring-equation,.gr-stat-back,.gr-player-sheet .sheet-inner) { background: var(--ui-surface); border-color: var(--ui-line); color: var(--ui-ink); }
+  & .inbox-item[data-unread=true] { background: var(--ui-soft); border-inline-start-color: var(--ui-blue); }
+  & :is(.inbox-item .inbox-destination,.docked-inbox .inbox-group h2,.guide-instruction h2,.guide-instruction strong,.guide-faq summary,.play-guide > h2,.app-auth-content h1,.signup-intro h1,.wallet-heading h1,.wallet-spendable,.wallet-amount,.pack-product h3,.pack-family header h2,.guide-faq h2) { color: var(--ui-ink); }
+  & :is(.inbox-item .inbox-read-state,.guide-instruction a,.guide-instruction h2 span,.guide-faq a,.pack-price strong,.pack-shop-balance strong,.wallet-credit-actions a,.signup-intro h1 em) { color: var(--ui-deep); }
+  & :is(.guide-instruction p,.guide-faq details p,.pack-family header p,.pack-price,.wallet-heading p,.inbox-sale p,.signup-panel .app-auth-form > p,.gr-room > p,.signup-intro li,.signup-footer p,.signup-tagline) { color: var(--ui-muted); }
+  & .pack-family[data-family=PREMIUM] .pack-price strong { color: var(--ui-warning); }
+  & :is(.guide-actions a,.inbox-action,.pack-disclosures summary,.pack-review-actions button,.owned-filter-fields button) { background: var(--ui-soft); color: var(--ui-deep); border-color: var(--ui-control); }
+  & .docked-inbox .inbox-save { color: white; background: var(--ui-primary); }
+  & :is(.signup-feedback:not(:empty),.signup-panel [role=alert]:not(:empty)) { background: var(--ui-warning-bg); border-color: var(--ui-warning); color: var(--ui-warning); }
+  & .signup-feedback :is(svg,strong) { color: inherit; }
+  & .app-auth-content .app-auth-field :is(input,select,textarea) { background: var(--ui-surface); color: var(--ui-ink); border-color: var(--ui-control); }
+  & .signup-panel .app-auth-check { color: var(--ui-ink); background: var(--ui-soft); }
+  & .signup-panel .app-auth-check :is(span,svg) { color: inherit; }
+  &.app-auth-surface:has(.signup-journey)::before { background: none; }
+  & .guide-home { background: var(--ui-header); padding-inline: .7rem; border-radius: .65rem; }
+  & :is(.guide-hero,.round-prizes-card,.round-prizes-hero,.gr-banner,.market-banner,.guide-art) { color: white; }
+  & .gr-room :is(.gr-round,.gr-picker) { background: var(--ui-header); }
+  & .gr-room .gr-picker select { background: transparent; color: white; }
+  & .gr-room .gr-picker select option { background: var(--ui-surface); color: var(--ui-ink); }
+  & .gr-room .gr-format button[data-format=SALARY_CAP][aria-pressed=true] { color: #fff4c7; background: linear-gradient(125deg,#4b3212,#201d1d); border-color: var(--ui-gold); box-shadow: inset 0 -2px var(--ui-gold); }
+  & .gr-room .gr-format button[data-format=OPEN][aria-pressed=true] { background: linear-gradient(125deg,#153f76,#0b2658); border-color: #78b5ff; box-shadow: inset 0 -2px #78b5ff; color: white; }
+  & :is(.round-prizes-intro,.round-prizes-info) { color: var(--ui-ink); }
+}
+html[data-appearance="light"] [data-customer-ui] {
+  & :is(.app-panel,.fantasy-panel,.panel) > :is(h1,h2,h3,strong),
+  &.member-help .app-panel h2, & .app-settings .member-settings-links a { color: var(--ui-ink); }
+  & :is(.app-panel,.fantasy-panel,.panel) > p, &.member-help .app-panel p { color: var(--ui-secondary); }
+  &.member-help > a, &.member-help .app-panel a:not(.pack-control), & .fantasy-panel > a,
+  & :is(.credit-store-links,.wallet-credit-actions,.pack-wallet .panel,.guide-instruction) a:not(.button) { color: var(--ui-deep); }
+  & .market-heading.market-banner h1, & .gr-banner h1, & .guide-hero h1 { color: var(--ui-white); }
+  & .market-heading.market-banner p { color: #e0efff; }
+  & .market-device-alerts button[role=switch]:disabled { opacity: 1; color: var(--ui-muted); }
+  & .market-device-alerts [role=status] { color: var(--ui-muted); }
+  & .wallet-heading.wallet-balance { padding: .9rem 1rem; }
+  & .wallet-heading.wallet-balance h1 { margin: 0; font-size: 1.2rem; line-height: 1.25; }
+  & .wallet-heading.wallet-balance .wallet-spendable { margin: .3rem 0 0; font-size: clamp(1.35rem,5vw,1.9rem); line-height: 1.25; color: var(--ui-ink); }
+  & .pack-wallet .panel { padding: .8rem 1rem; }
+  & .pack-wallet .credit-store-links { display: flex; flex-wrap: wrap; gap: .75rem; }
+  & .signup-intro li svg { color: var(--ui-blue); }
+  & .member-password-input, & .member-password-input button { color: var(--ui-deep); background: var(--ui-soft); border-color: var(--ui-control); }
+  & :is(.pack-shop-heading,.wallet-heading) .eyebrow { color: var(--ui-deep); }
+  & .market-chat-note { background: var(--ui-soft); color: var(--ui-ink); border-color: var(--ui-line); }
+  & .market-chat-note[data-mine=true] { background: var(--ui-active); }
+  & .gr-room .gr-table th small { color: var(--ui-deep); }
+  & .gr-room .gr-table .gr-team-cell { color: inherit; }
+  & .gr-room .gr-table tbody td:last-child { color: var(--ui-warning); }
+  & .gr-room .gr-picker select { text-shadow: none; }
+  & .gr-room .gr-progress { padding: .45rem .55rem; }
+  & .gr-summary small { line-height: 1.3; }
+  & .team-builder .owned-sports button { min-height: 44px; }
+  & :is(.personal-pitch,.team-selection-controls,.personal-team-editor) { min-inline-size: 0; }
+  & .member-settings-links { grid-template-columns: 1fr; }
+  & .app-settings > .app-panel { margin: 0; }
+  &.docked-home { --action-blue: var(--ui-primary); --hairline: var(--ui-line); background: var(--ui-canvas); }
+  & .dh-header, & .dh-footer { color: white; background: var(--ui-header); }
+  & .dh-header { width: 100%; padding-inline: max(1rem,calc((100% - 1120px)/2)); }
+  & :is(.dh-hero,.dh-phone-screen,.dh-packs,.dh-tier) { color: white; }
+  & :is(.dh-steps li,.dh-guide) { color: var(--ui-ink); background: var(--ui-surface); border-color: var(--ui-line); }
+  & :is(.dh-guide h2,.dh-guide-heading,.dh-steps strong) { color: var(--ui-ink); }
+  & .dh-steps small, & .dh-guide-terms { color: var(--ui-muted); }
+  & .dh-steps svg { color: var(--ui-blue); filter: none; }
+  & :is(.profile-overview,.profile-wallet,.identity-page) > :is(p,h1,h2), & .portfolio-summary strong { color: var(--ui-ink); }
+  & .profile-wallet p { color: var(--ui-secondary); }
+  & .round-prizes-intro > p, & .round-prizes-info > p { color: var(--ui-secondary); }
+  & :is(.rules-rarity-table,.economy-table,.scoring-breakdown) :is(td,th) { background: var(--ui-surface); color: var(--ui-ink); border-color: var(--ui-line); }
+  & :is(.rules-rarity-table,.economy-table,.scoring-breakdown) thead th { background: var(--ui-soft); color: var(--ui-secondary); }
+}
+html[data-appearance="light"] [data-customer-ui] {
+  & .app-settings > p a,
+  & .profile-overview .fantasy-panel .actions a:not(.pack-control),
+  & .dh-guide-terms a { color: var(--ui-deep); }
+  & .profile-overview .fantasy-panel :is(dt,p,.small-note),
+  & .profile-overview-header p,
+  & :is(.pack-shop,.pack-wallet) .small-note,
+  & .pack-opening :is(.pack-kicker,.pack-count),
+  & :is(.dh-guide-caption,.dh-guide-terms),
+  & .fixed-market :is(.market-trading-period,.market-fees,.market-help,.market-fee-note) { color: var(--ui-secondary); }
+  & .fixed-market :is(.market-trading-period,.market-fees,.market-help) summary { color: var(--ui-ink); }
+  & .dh-sports li strong { color: white; }
+  & .round-prizes-intro h2, & .round-prizes > h2 { color: var(--ui-ink); }
+  & .profile-record-stats > div { color: var(--ui-ink); background: var(--ui-soft); border-color: var(--ui-line); }
+  & .gr-room > a { color: var(--ui-deep); background: var(--ui-soft); border-color: var(--ui-control); }
+  & .gr-room .gr-round { background: transparent; }
+  & .gr-room .gr-progress svg { color: var(--ui-blue); }
+  & .gr-room .gr-picker :focus-visible { outline-color: white; outline-offset: -3px; }
+  & :is(.pack-control.primary,.market-primary-action,.app-auth-submit):enabled:hover { filter: brightness(.94); }
+}

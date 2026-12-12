@@ -12,7 +12,7 @@ export default async function Sport({
   const item = sports.find((s) => s.slug === sport);
   if (!item) notFound();
   return (
-    <AppAuthShell>
+    <AppAuthShell customer>
       <h1>{item.title}</h1>
       <p>
         {sport === "nfl"

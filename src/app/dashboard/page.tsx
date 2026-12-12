@@ -1,3 +1,4 @@
+import { CustomerLightIcon } from "@/components/app-icon";
 import { LogoutControls } from "@/components/account-navigation";
 import { AppearanceSwitch } from "@/components/appearance-switch";
 import { cookies } from "next/headers";
@@ -27,39 +28,39 @@ export default async function Dashboard({ searchParams }: {
         ) : (
           <>
             <section className="app-panel" id="preferences">
-              <h2>Profile and preferences</h2>
+              <h2><CustomerLightIcon name="profile" />Profile and preferences</h2>
               <nav
                 className="member-settings-links"
                 aria-label="Profile and preferences"
               >
-                <Link href="/fantasy/profile">My profile</Link>
-                <Link href="/profile#edit">Edit community profile</Link>
+                <Link href="/fantasy/profile"><CustomerLightIcon name="profile" />My profile</Link>
+                <Link href="/profile#edit"><CustomerLightIcon name="settings" />Edit community profile</Link>
                 <Link href="/app/onboarding?edit=preferences">
-                  Sports preferences
+                  <CustomerLightIcon name="trophy" />Sports preferences
                 </Link>
                 <Link href="/fantasy/social?settings=alerts">
-                  Notification preferences
+                  <CustomerLightIcon name="bell" />Notification preferences
                 </Link>
-                <Link href="/notifications">Notification inbox</Link>
+                <Link href="/notifications"><CustomerLightIcon name="mail" />Notification inbox</Link>
               </nav>
             </section>
             <AppearanceSwitch initial={customerAppearance((await cookies()).get(appearanceCookie)?.value)} />
             <section className="app-panel" id="account-controls">
-              <h2>Security and privacy</h2>
+              <h2><CustomerLightIcon name="shield" />Security and privacy</h2>
               <nav
                 className="member-settings-links"
                 aria-label="Security and privacy"
               >
-                <Link href="/mfa">Multi-factor authentication</Link>
+                <Link href="/mfa"><CustomerLightIcon name="shield" />Multi-factor authentication</Link>
                 <a href="/api/member" download>
-                  Export account data
+                  <CustomerLightIcon name="share" />Export account data
                 </a>
-                <Link href="/privacy">Privacy and legal</Link>
-                <Link href="/dashboard/delete">Delete account</Link>
+                <Link href="/privacy"><CustomerLightIcon name="info" />Privacy and legal</Link>
+                <Link href="/dashboard/delete"><CustomerLightIcon name="profile" />Delete account</Link>
               </nav>
             </section>
             <p>
-              <Link href="/help">Help &amp; Support</Link>
+              <Link href="/help"><CustomerLightIcon name="comment" />Help &amp; Support</Link>
             </p>
             <NativeOpenPreference member={who.user.id} result={(await searchParams).appOpens} />
             <LogoutControls allDevices />

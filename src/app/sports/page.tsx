@@ -4,7 +4,7 @@ import { AppAuthShell } from "@/components/app-auth-shell";
 export const metadata = { title: "Sports" };
 export default function Sports() {
   return (
-    <AppAuthShell>
+    <AppAuthShell customer>
       <h1>Choose your sport</h1>
       <p>
         Football fantasy cards are implemented in Preview. Other sports

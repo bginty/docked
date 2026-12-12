@@ -165,6 +165,7 @@ export function AppShell({
       )
     : nav;
   const destination = appDestination(path);
+  const customerUi = /^\/(admin|staff|session|owner)(\/|$)/.test(path) ? undefined : "";
   const shell = useEditingViewport(authenticated);
   const inherited = useContext(ShellContext);
   if (inherited)
@@ -176,7 +177,7 @@ export function AppShell({
     );
   if (!authenticated)
     return (
-      <div className="community-public">
+      <div className="community-public" data-customer-ui={customerUi}>
         {!loading && <StartupReady />}
         {children}
       </div>
@@ -186,7 +187,7 @@ export function AppShell({
       {!loading && <StartupReady />}
       <div
         ref={shell}
-        className="community-shell"
+        className="community-shell" data-customer-ui={customerUi}
         data-authenticated="true"
         data-workspace={destination.split("/").at(-1)}
       >

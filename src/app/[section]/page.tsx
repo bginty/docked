@@ -33,7 +33,7 @@ export default async function Page({
   if (redirects[section]) redirect(redirects[section]);
   if (section === "mfa")
     return (
-      <AppAuthShell>
+      <AppAuthShell customer>
         <h1>Protect your account</h1>
         <p>
           Sign in first. Privileged operations require a verified MFA session.
@@ -44,7 +44,7 @@ export default async function Page({
     );
   if (section === "unsubscribe")
     return (
-      <AppAuthShell>
+      <AppAuthShell customer>
         <h1>Pause optional messages</h1>
         <ApiForm
           endpoint={
@@ -61,7 +61,7 @@ export default async function Page({
     );
   if (!["about", "contact", "legacy-support"].includes(section)) notFound();
   return (
-    <AppAuthShell>
+    <AppAuthShell customer>
       <h1>{section === "about" ? brand.tagline : "Docked support"}</h1>
       <p>
         Docked is a fantasy sports card platform. Collect limited cards, build

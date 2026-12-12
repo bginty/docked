@@ -1,4 +1,5 @@
 "use client";
+import { CustomerLightIcon } from "./app-icon";
 import { useState } from "react";
 import { appearanceCookie, customerAppearance, type CustomerAppearance } from "@/core/customer-appearance";
 
@@ -12,11 +13,11 @@ export function AppearanceSwitch({initial}: {initial: CustomerAppearance}) {
     setAppearance(mode);
   }
   return <section className="app-panel" id="appearance" aria-labelledby="appearance-heading">
-    <h2 id="appearance-heading">Appearance</h2>
+    <h2 id="appearance-heading"><CustomerLightIcon name="palette" />Appearance</h2>
     <div className="appearance-options" role="group" aria-label="Colour mode on this device">
       {(["light", "dark"] as const).map(mode =>
         <button key={mode} type="button" aria-pressed={appearance === mode} onClick={() => select(mode)}>
-          {mode === "light" ? "Light" : "Dark"}
+          <CustomerLightIcon name={mode === "light" ? "sun" : "moon"} />{mode === "light" ? "Light" : "Dark"}
         </button>)}
     </div>
   </section>;

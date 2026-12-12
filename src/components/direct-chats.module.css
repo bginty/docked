@@ -68,8 +68,8 @@ dialog.threadSheet header > button svg { transform: rotate(180deg); }
   }
   :global(.community-shell[data-keyboard-open="true"]) .compose { padding-bottom: .45rem; }
 }
-:global(html[data-appearance="light"]) .threadSheet { --chat-bg: #e5eff9; --chat-bar: #edf6fd; --chat-line: #abc4d9;
-  --chat-text: #102d47; --chat-muted: #47617b; --chat-received: #d5e6f5; --chat-sent: #1262a3; --chat-field: #fff; }
-:global(html[data-appearance="light"]) .list button { background: #f3f7fc; border-color: #97acc3; color: #193249; }
+:global(html[data-appearance="light"]) .threadSheet { --chat-bg: var(--ui-canvas, #e5eff9); --chat-bar: var(--ui-surface, #edf6fd); --chat-line: var(--ui-line, #abc4d9);
+  --chat-text: var(--ui-ink, #102d47); --chat-muted: var(--ui-muted, #47617b); --chat-received: var(--ui-soft, #d5e6f5); --chat-sent: var(--ui-blue, #1262a3); --chat-field: var(--ui-surface, #fff); }
+:global(html[data-appearance="light"]) .list button { background: var(--ui-surface, #f3f7fc); border-color: var(--ui-control, #97acc3); color: var(--ui-ink, #193249); }
 
 .stamp button { margin-inline-start: .45rem; color: inherit; text-decoration: underline; }

@@ -12,7 +12,7 @@ export default async function PublicHowToPlayPage({ searchParams }: {
   const { sport: requested } = await searchParams;
   const sport = isCustomerSport(requested) ? requested : "nfl";
   return (
-    <div className="public-play-guide">
+    <div className="public-play-guide" data-customer-ui="">
       <Link className="guide-home" href="/" aria-label="Docked home"><FantasyLogo /></Link>
       <nav className="guide-sports" aria-label="Choose a sport">
         {customerSports.map(id => <Link key={id} href={`/how-to-play?sport=${id}`}

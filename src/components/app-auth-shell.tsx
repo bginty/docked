@@ -3,11 +3,11 @@ import { config } from "@/server/config";
 import { FantasyLogo } from "./fantasy-brand";
 import { StartupReady } from "./startup-loading";
 
-export function AppAuthShell({ children }: { children: ReactNode }) {
+export function AppAuthShell({ children, customer = false }: { children: ReactNode; customer?: boolean }) {
   const settings = config();
   const beta = process.env.DOCKED_RELEASE_CHANNEL === "beta";
   return (
-    <section className="app-auth-surface" aria-label="Docked account">
+    <section className="app-auth-surface" data-customer-ui={customer ? "" : undefined} aria-label="Docked account">
       <StartupReady />
       <header className="app-auth-brand">
         <FantasyLogo />

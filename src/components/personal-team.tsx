@@ -1,4 +1,5 @@
 "use client";
+import { CustomerLightIcon } from "./app-icon";
 import { sportDisplayName } from "@/core/customer-sports";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -52,14 +53,14 @@ export function PersonalTeam({ sport }: { sport: PublicSport }) {
           aria-pressed={mode === "SALARY_CAP"}
           onClick={() => setMode("SALARY_CAP")}
         >
-          Traditional
+          <CustomerLightIcon name="trophy" />Traditional
         </button>
         <button
           type="button"
           aria-pressed={mode === "OPEN"}
           onClick={() => setMode("OPEN")}
         >
-          All Star
+          <CustomerLightIcon name="points" />All Star
         </button>
       </div>
       <h2>My team</h2>

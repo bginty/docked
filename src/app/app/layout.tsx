@@ -10,5 +10,5 @@ export default function AppAccountLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <AppAuthShell>{children}</AppAuthShell>;
+  return <AppAuthShell customer>{children}</AppAuthShell>;
 }

@@ -51,7 +51,7 @@ const guideSteps = [
 export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
   preload("/brand/docked/packs/daily-core/stadium.webp", { as: "image", fetchPriority: "high" });
   return (
-    <div className="docked-home">
+    <div className="docked-home" data-customer-ui="">
       <header className="dh-header">
         <Link href="/" aria-label="Docked Fantasy home" className="dh-brand">
           <img src={fantasyAssets.compact} width="400" height="63" alt="Docked" />

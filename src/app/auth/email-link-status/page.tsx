@@ -19,7 +19,7 @@ export default async function EmailLinkStatus({
       ? "This link has expired or has already been used. If you already verified your email, sign in to continue."
       : "This link is incomplete or invalid. Open the verification link in your most recent Docked signup email.";
   return (
-    <AppAuthShell>
+    <AppAuthShell customer>
       <SignupPanel>
         <div className="app-auth-state">
           <h1>Check your verification email</h1>

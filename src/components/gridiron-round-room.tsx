@@ -205,6 +205,7 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
           <button
             type="button"
             key={m}
+            data-format={m}
             aria-pressed={mode === m}
             onClick={() => setMode(m)}
           >

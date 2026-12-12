@@ -1,4 +1,5 @@
 "use client";
+import { CustomerLightIcon } from "./app-icon";
 import {
   lazy,
   memo,
@@ -104,13 +105,13 @@ export function OwnedCollection({ member }: { member: string }) {
           aria-pressed={tab === "cards"}
           onClick={() => selectTab("cards")}
         >
-          My Cards
+          <CustomerLightIcon name="cards" />My Cards
         </button>
         <button
           aria-pressed={tab === "packs"}
           onClick={() => selectTab("packs")}
         >
-          Packs
+          <CustomerLightIcon name="pack" />Packs
         </button>
       </nav>
       {tab === "cards" ? (
