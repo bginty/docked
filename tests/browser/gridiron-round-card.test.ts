@@ -180,6 +180,14 @@ test("an entered NFL team can open a later player's picker after first kickoff",
   await page.goto("https://fixture.invalid/");
   await expect(page.getByRole("button",{name:"QB1: Early player"})).toContainText("Locked");
   await expect(page.getByRole("button",{name:"Clear team"})).toBeDisabled();
+  const instructions = page.getByText(/Empty positions score zero\./);
+  await expect(instructions).toBeVisible();
+  const instructionsBox = await instructions.boundingBox();
+  for (const name of ["Auto Fill", "Clear team", "Refresh scores"]) {
+    const control = await page.getByRole("button", { name, exact: true }).boundingBox();
+    expect(control).not.toBeNull();
+    expect(control!.y + control!.height).toBeLessThanOrEqual(instructionsBox!.y + 1);
+  }
   await page.getByRole("button",{name:"WR1: Later player"}).click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });

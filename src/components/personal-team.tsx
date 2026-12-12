@@ -458,11 +458,6 @@ export function TeamEditor({
             . Remove each shared copy from one team.
           </p>
         )}
-        {week !== undefined && (
-          <p>
-            Empty positions score zero. {team.rolling ? "Enter before the first kickoff. After that, swap players or fill empty positions until each player’s kickoff. Players without a confirmed time are held at the round opener." : "You can edit your team until the first kickoff."}
-          </p>
-        )}
         <div className="team-actions">
           <button
             disabled={
