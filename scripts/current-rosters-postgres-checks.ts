@@ -47,7 +47,7 @@ type Fixture = {
     family: "STANDARD" | "PREMIUM",
     size: 1 | 3 | 9,
     quantity?: number,
-  ) => OwnerPackAwardCommand["lines"][number];
+  ) => OwnerPackAwardCommand["lines"][number] & { family: "STANDARD" | "PREMIUM" };
   noAuthorisation: Authorize;
 };
 

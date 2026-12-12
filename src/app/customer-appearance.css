@@ -108,6 +108,8 @@ html[data-appearance="light"] [data-customer-ui] {
   --action-primary: var(--ui-blue); --action-link: var(--ui-deep);
   background: var(--ui-canvas); color: var(--ui-ink);
 }
+/* Account navigation shares one layout across themes, including the icon affordances. */
+html [data-customer-ui] .app-settings .customer-light-icon,
 html[data-appearance="light"] [data-customer-ui] .customer-light-icon {
   display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle;
 }
@@ -207,17 +209,6 @@ html[data-appearance="light"] [data-customer-ui] {
   & :is(.fantasy-sheet,.owned-filter-sheet), & .fantasy-sheet > .sheet-inner { background-color: var(--ui-surface); color: var(--ui-ink); border-color: var(--ui-line); }
   & .fantasy-sheet::backdrop { background: rgb(7 24 45 / 58%); }
   & :is(.sheet-inner,.owned-filter-fields,.pack-purchase-review,.signup-panel,.app-auth-content) label { color: var(--ui-ink); }
-  & .app-settings { display: grid; gap: .8rem; }
-  & .app-settings > * { margin-block: 0; min-width: 0; }
-  & .app-settings .app-panel { padding: clamp(.8rem,2vw,1.1rem); }
-  & .app-settings h2 { display: flex; align-items: center; gap: .55rem; margin: 0 0 .65rem; font-size: 1.08rem; }
-  & .app-settings .customer-light-icon { color: var(--ui-blue); }
-  & .member-settings-links { display: grid; gap: 0; }
-  & .member-settings-links a { min-height: 44px; display: flex; align-items: center; gap: .6rem; padding: .45rem .25rem; color: var(--ui-ink); background: var(--ui-surface); border: 0; border-top: 1px solid var(--ui-line); border-radius: 0; text-decoration: none; }
-  & .member-settings-links a::after { content: ""; width: .45rem; height: .45rem; margin-inline: auto .45rem; flex: none; border: solid var(--ui-muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
-  & .member-settings-links .customer-light-icon { width: 1.8rem; height: 1.8rem; border-radius: .5rem; background: var(--ui-soft); }
-  & .appearance-options { width: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-  & .appearance-options button .customer-light-icon { color: inherit; }
   & :is(.member-settings-links a,.market-result-actions button):hover { border-color: var(--ui-blue); }
   & .member-settings-links a:hover { background: var(--ui-soft); }
   &.app-auth-surface { color-scheme: light; color: var(--ui-ink); background: var(--ui-canvas); }
@@ -294,8 +285,8 @@ html[data-appearance="light"] [data-customer-ui] {
     & .team-format-selector[data-core] .customer-light-icon { display: none; }
   }
   & :is(.personal-pitch,.team-selection-controls,.personal-team-editor) { min-inline-size: 0; }
-  & .member-settings-links { grid-template-columns: 1fr; }
-  & .app-settings > .app-panel { margin: 0; }
+
+
   &.docked-home { --action-blue: var(--ui-primary); --hairline: var(--ui-line); background: var(--ui-canvas); }
   & .dh-header, & .dh-footer { color: white; background: var(--ui-header); }
   & .dh-header { width: 100%; padding-inline: max(1rem,calc((100% - 1120px)/2)); }
@@ -331,4 +322,59 @@ html[data-appearance="light"] [data-customer-ui] {
   & .pwa-status button { color: var(--ui-white); background: var(--ui-primary); border-color: var(--ui-deep); }
   & .gr-room .gr-picker :focus-visible { outline-color: white; outline-offset: -3px; }
   & :is(.pack-control.primary,.market-primary-action,.app-auth-submit):enabled:hover { filter: brightness(.94); }
+}
+
+html [data-customer-ui] {
+  & .app-settings { display: grid; gap: .8rem; }
+  & .app-settings > * { margin-block: 0; min-width: 0; }
+  & .app-settings .app-panel { padding: clamp(.8rem,2vw,1.1rem); }
+  & .app-settings h2 { display: flex; align-items: center; gap: .55rem; margin: 0 0 .65rem; font-size: 1.08rem; }
+  & .app-settings .customer-light-icon { color: var(--ui-blue); }
+  & .member-settings-links { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; }
+  & .member-settings-links a { min-height: 44px; display: flex; align-items: center; gap: .6rem; padding: .45rem .25rem; color: var(--ui-ink); background: var(--settings-row, var(--ui-surface)); border: 0; border-top: 1px solid var(--ui-line); border-radius: 0; text-decoration: none; }
+  & .member-settings-links a::after { content: ""; width: .45rem; height: .45rem; margin-inline: auto .45rem; flex: none; border: solid var(--ui-muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+  & .member-settings-links .customer-light-icon { width: 1.8rem; height: 1.8rem; border-radius: .5rem; background: var(--ui-soft); }
+  & .appearance-options { width: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  & .appearance-options button .customer-light-icon { color: inherit; }
+  & .app-settings > .app-panel { margin: 0; }
+  & .app-settings > p a { display: inline-flex; gap: .5rem; align-items: center; }
+}
+
+html:not([data-appearance="light"]) [data-customer-ui] {
+  & :is(.app-settings, .profile-overview) {
+    --ui-blue: #76caff;
+    --ui-ink: #f3f8ff;
+    --ui-muted: #9cbcdc;
+    --ui-line: #2b4460;
+    --ui-soft: #163653;
+    --settings-row: transparent;
+    --settings-panel: linear-gradient(125deg, #132b46, #0e2036 55%, #0c1b30);
+  }
+  & .app-settings > .app-panel, & .profile-overview .fantasy-panel {
+    background: var(--settings-panel);
+    border: 1px solid #314d6d;
+    border-radius: 1rem;
+    box-shadow: inset 0 1px #ffffff08, 0 5px 15px #01091235;
+  }
+  & .app-settings .member-settings-links a { color: var(--ui-ink); }
+  & .app-settings .member-settings-links a:is(:hover,:focus-visible), & .profile-shortcuts a:is(:hover,:focus-visible) {
+    background: var(--ui-soft);
+  }
+  & .member-settings-links .customer-light-icon { box-shadow: inset 0 0 0 1px #72c8ff26; }
+  & .profile-overview .profile-shortcuts a {
+    border: 1px solid var(--ui-line);
+    background: #0c1d32;
+    color: var(--ui-ink);
+    border-radius: .8rem;
+  }
+  & .app-settings .appearance-options { background: #08182b; border: 1px solid var(--ui-line); padding: 3px; }
+  & .app-settings .appearance-options button {
+    display: inline-flex; justify-content: center; align-items: center; gap: .45rem;
+    min-width: 0; padding: .4rem; background: transparent; color: #c2d6ee; border-color: transparent;
+  }
+  & .app-settings .appearance-options button[aria-pressed=true] {
+    color: white; background: linear-gradient(140deg, #066cdb, #004ba9);
+    border-color: #49aafb; box-shadow: 0 2px 8px #00112880, inset 0 1px #ffffff24;
+    font-weight: 700;
+  }
 }

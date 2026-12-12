@@ -24,9 +24,16 @@ for (const sport of customerSports) {
     assert.ok(html.includes(`$${config.salaryCap.toLocaleString("en-AU")}`));
     assert.ok(html.includes(`${config.slots.length} positions.`));
     assert.match(html, /24-hour timer/);
-    assert.match(html, /different copy in each format/);
-    assert.match(html, /Yes, in both All Star and Traditional\./);
-    assert.match(html, /Legendary card earns 70 \(1\.4×\)/);
+    assert.match(html, /choose one sport for 27 free cards/);
+    assert.match(html, /different eligible copy in each team/);
+    assert.match(
+      html,
+      /In Traditional and All Star, a 50-point game earns 50 points for Core and 70 for Legendary \(1\.4\u00d7\)/,
+    );
+    assert.equal(
+      html.includes("In Core, every card scores at 1.0\u00d7."),
+      sport !== "nfl",
+    );
     if (sport === "nfl") {
       assert.match(
         html,

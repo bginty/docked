@@ -41,6 +41,14 @@ test("Production catalogue coverage includes all 18 paid and three existing Star
   }
 });
 
+test("Core nines use the Core foil and their own card count", () => {
+  for (const sport of ["afl", "nrl", "nfl"]) {
+    const face = finishedFoilPack({ name: "Core 9 Pack", sport, count: 9, core: true });
+    assert.equal(face?.tier, "CORE");
+    assert.match(face?.label ?? "", /9 Core cards/);
+  }
+});
+
 test("artwork never invents unavailable sizes or changes hidden NBA", () => {
   for (const sport of ["basketball", "nba", "unknown"])
     assert.equal(
@@ -53,7 +61,7 @@ test("artwork never invents unavailable sizes or changes hidden NBA", () => {
       null,
     );
   assert.equal(
-    finishedFoilPack({ name: "Starter", sport: "afl", count: 9, core: true }),
+    finishedFoilPack({ name: "Starter", sport: "afl", count: 5, core: true }),
     null,
   );
   assert.equal(finishedFoilPack({ name: "Unknown historical pack" }), null);

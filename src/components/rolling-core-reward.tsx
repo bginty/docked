@@ -1,11 +1,13 @@
 "use client";
 import { sportDisplayName } from "@/core/customer-sports";
 import { useState, useEffect, useRef } from "react";
+import { CoreStarter } from "./core-starter";
 import { AppIcon } from "./app-icon";
 import { PackArtwork } from "./pack-artwork";
 
 type CoreClaim = {
   enabled: boolean;
+  starterAvailable?: boolean;
   member: string;
   canClaim: boolean;
   issuancePaused?: boolean;
@@ -88,7 +90,7 @@ export function RollingCoreReward({
         const state: CoreClaim = await response.json();
         if (controller.signal.aborted || generation !== claimGeneration.current)
           return;
-        if (state.enabled && state.member !== member)
+        if ((state.enabled || state.starterAvailable) && state.member !== member)
           throw Error("Account changed");
         setClaimState(state);
         setError("");
@@ -141,7 +143,10 @@ export function RollingCoreReward({
     );
     return () => clearTimeout(timer);
   }, [claimState]);
+  const starter = claimState?.starterAvailable && claimState.member === member
+    ? <CoreStarter member={member} sport={sport} /> : null;
   if (!claimState?.enabled || claimState.member !== member) {
+    if (starter) return starter;
     if (!error && !claimFeedback) return null;
     return (
       <p role="status">
@@ -223,6 +228,8 @@ export function RollingCoreReward({
   const nextAt = claimState.nextAt && new Date(claimState.nextAt);
   const savedId = claimState.packId;
   return (
+    <>
+    {starter}
     <section className="daily-core" aria-label="Daily Core pack">
       <div className="daily-core-hero">
         <div className="daily-core-top">
@@ -300,5 +307,6 @@ export function RollingCoreReward({
       {error && <p role="status">{error}</p>}
       {claimFeedback && <p role="status">{claimFeedback.message}</p>}
     </section>
+    </>
   );
 }

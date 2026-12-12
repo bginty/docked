@@ -20,11 +20,12 @@ export async function rollingCoreStatus(tx: Sql, member: string, sport?: string)
         sport: string | null;
         opened: boolean;
       };
+      starter_available: boolean;
       environment: BillingEnvironment;
       policy_version: string;
       approvals: Record<string, unknown>;
     }[]
-  >`select ${status} status,
+  >`select ${status} status, commercial_billing.core_starter_available(${member}::uuid) starter_available,
       environment,policy_version,approvals from commercial_billing.control where id`;
   if (!control) throw Error("Daily pack status unavailable");
   let issuancePaused = false;
@@ -36,6 +37,7 @@ export async function rollingCoreStatus(tx: Sql, member: string, sport?: string)
   }
   return {
     ...control.status,
+    starterAvailable: control.starter_available,
     canClaim: control.status.canClaim && !issuancePaused,
     issuancePaused,
   };

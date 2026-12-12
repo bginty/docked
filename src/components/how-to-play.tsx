@@ -143,7 +143,8 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
                 Buy Packs
               </Link>
               , tap <strong>Claim daily pack</strong> for three free Core cards.
-              Each sport has its own 24-hour timer. Open purchased or awarded
+              Each sport has its own 24-hour timer. If you see Core starter packs,
+              choose one sport for 27 free cards. Open purchased or awarded
               packs in{" "}
               <Link prefetch={false} href={packShopHref(sport, "mine")}>
                 My Packs

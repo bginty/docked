@@ -77,10 +77,10 @@ const reasonLabel = (reason: "PROMOTION" | "PRIZE") =>
   reason === "PROMOTION" ? "Promotion" : "Prize";
 function packLabel(p: {
   sport: string;
-  family: "STANDARD" | "PREMIUM";
+  family: "STANDARD" | "PREMIUM" | "CORE";
   size: number;
 }) {
-  return `${sportDisplayName(p.sport)} · ${p.family === "PREMIUM" ? "Premium" : "Standard"} ${p.size}-card pack`;
+  return `${sportDisplayName(p.sport)} · ${p.family === "CORE" ? "Core" : p.family === "PREMIUM" ? "Premium" : "Standard"} ${p.size}-card pack`;
 }
 function counts(lines: OwnerPackAwardCommand["lines"]) {
   return lines.reduce(
@@ -770,7 +770,7 @@ export function OwnerPackAwards({
           <section className={styles.panel} aria-labelledby="award-packs">
             <h2 id="award-packs">2. Choose packs</h2>
             <p>
-              Mix Standard and Premium packs, with 1, 3 or 9 cards per pack. Up
+              Choose Core (9 cards), Standard or Premium (1, 3 or 9 cards). Up
               to {maximumOwnerAwardPacks} packs per award.
             </p>
             <div className={styles.row}>
@@ -829,7 +829,10 @@ export function OwnerPackAwards({
                         <strong>
                           {line.quantity} × {packLabel(line.product)}
                         </strong>
-                        <span>{line.quantity * line.product.size} cards</span>
+                        <span>
+                          {line.quantity * line.product.size}{" "}
+                          {line.quantity * line.product.size === 1 ? "card" : "cards"}
+                        </span>
                       </div>
                       <button
                         type="button"

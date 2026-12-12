@@ -13,7 +13,7 @@ import {
   prizesForPeriod,
 } from "@/core/opening-round-prizes";
 
-const ranks = ["", "1st", "2nd", "3rd", "4th", "5th"];
+const ranks = ["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th"];
 const periods = [
   { id: "opening", label: `Round ${openingPrizeRound}`, heading: `Round ${openingPrizeRound}` },
   { id: "weekly", label: "Weekly", heading: "Weekly prizes" },

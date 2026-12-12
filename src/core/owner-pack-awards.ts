@@ -8,12 +8,13 @@ export const ownerPackAwardReason = z.enum(["PROMOTION", "PRIZE"]);
 const line = z
   .object({
     sport: z.enum(["nfl", "afl", "nrl"]),
-    family: z.enum(["STANDARD", "PREMIUM"]),
+    family: z.enum(["STANDARD", "PREMIUM", "CORE"]),
     size: z.union([z.literal(1), z.literal(3), z.literal(9)]),
     quantity: z.number().int().min(1).max(maximumOwnerAwardPacks),
     configurationHash: z.string().regex(/^[a-f0-9]{64}$/),
   })
-  .strict();
+  .strict()
+  .refine(item => item.family !== "CORE" || item.size === 9, "Core awards have nine cards");
 
 /** An award describes products, never customer balances, chosen cards or prices. */
 export const ownerPackAwardCommand = z
@@ -66,7 +67,7 @@ export type OwnerPackAwardProduct = {
   id: string;
   name: string;
   sport: CommercialSport;
-  family: "STANDARD" | "PREMIUM";
+  family: "STANDARD" | "PREMIUM" | "CORE";
   size: 1 | 3 | 9;
   configurationHash: string;
   available: boolean;
@@ -83,7 +84,7 @@ export type OwnerPackAwardReceipt = {
   packs: {
     id: string;
     sport: CommercialSport;
-    family: "STANDARD" | "PREMIUM";
+    family: "STANDARD" | "PREMIUM" | "CORE";
     size: 1 | 3 | 9;
     name: string;
   }[];

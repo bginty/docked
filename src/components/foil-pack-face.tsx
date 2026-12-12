@@ -18,7 +18,7 @@ export function FoilPackFace({ asset, sizes, decorative, loading }: FaceProps) {
       <span className="foil-sport-name" aria-hidden="true">
         {asset.sport === "nfl" ? <span className="foil-printed-name">{sportName}</span> : sportName}
       </span>
-      {asset.tier === "CORE" && <span className="foil-core-count" aria-hidden="true">3 cards</span>}
+      {asset.tier === "CORE" && <span className="foil-core-count" aria-hidden="true">{asset.count} cards</span>}
     </span>
   );
 }

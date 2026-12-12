@@ -315,3 +315,47 @@ for (const [sport, sportName, delayedRetry] of [
       }
     },
   );
+
+test("one starter choice opens three sealed Core nines in the chosen sport and leaves the daily pack available", async ({ page }) => {
+  const member = "00000000-0000-4000-8000-000000000003";
+  const script = await bundleCommunityFixture("tests/fixtures/commercial-purchase-recovery.tsx");
+  const packs = [1, 2, 3].map(i => ({
+    id: "00000000-0000-4000-8000-00000000000" + i, name: "Starter Core 9 Pack",
+    sport: "nrl", type: "CORE", cardCount: 9, status: "SEALED", paidCredits: 0, product: "starter-core-9",
+  }));
+  let claims = 0;
+  await page.addInitScript(id => Object.assign(window, { fixtureMember: id }), member);
+  await page.route("**/*", async route => {
+    const url = new URL(route.request().url());
+    if (url.pathname === "/api/rewards/core") {
+      if (route.request().method() === "POST") {
+        expect(url.searchParams.get("sport")).toBe("nrl");
+        expect(route.request().postDataJSON()).toEqual({ expectedMember: member, sport: "nrl", kind: "starter" });
+        claims++;
+        return route.fulfill({json:{member,sport:"nrl"}});
+      }
+      return route.fulfill({json:{member,enabled:true,starterAvailable:!claims,canClaim:true,packId:null}});
+    }
+    if (url.pathname === "/api/store/google/commercial") {
+      return route.fulfill({json:{member,environment:"commercial",economyEnabled:true,
+        wallet:{spendable:0},products:[],history:[],next:null,packs:claims ? packs : []}});
+    }
+    if (url.pathname === "/fantasy/cards") {
+      return route.fulfill({contentType:"text/html",
+        body:'<main id="fixture-root"></main><script>'+script.replaceAll("</script","<\\/script")+'</script>'});
+    }
+    return route.fulfill({status:404,body:""});
+  });
+  await page.goto("https://fixture.invalid/fantasy/cards?tab=packs&sport=afl");
+  await page.getByRole("combobox",{name:"Starter sport"}).selectOption("nrl");
+  await page.getByRole("button",{name:"Get 3 free packs"}).click();
+  await expect(page.getByRole("button",{name:"Claim daily pack"})).toBeEnabled();
+  await page.getByRole("link",{name:"Open My Packs"}).click();
+  await expect(page).toHaveURL(/sport=nrl&packs=mine/);
+  await expect(page.locator('.sealed-pack-tile [data-foil-variant="CORE:nrl:9"]')).toHaveCount(3);
+  await expect(page.locator(".sealed-pack-tile .foil-core-count").first()).toHaveText("9 cards");
+  await page.getByRole("button",{name:"Buy Packs",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Claim daily pack"})).toBeEnabled();
+  await expect(page.getByRole("combobox",{name:"Starter sport"})).toHaveCount(0);
+  expect(claims).toBe(1);
+});

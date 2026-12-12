@@ -54,6 +54,15 @@ export function commercialReceiptKey(
 
 type Funding = { lot: string; receipt: string; amount: number }[];
 type PackProduct = ReturnType<typeof commercialPack>;
+
+// Promotional only. Keep Core out of the paid product catalogue and finite draw pool.
+function coreAwardPack(sport: CommercialSport) {
+  const product = {
+    id: `${sport}:core-award-9-v1`, sport, type: "CORE" as const, name: "Core 9 Pack",
+    cards: 9 as const, priceCredits: 0, origin: "award",
+  };
+  return { ...product, configurationHash: digest(product) };
+}
 type PackDefinition = {
   id: string;
   player_id: string;
@@ -825,7 +834,13 @@ export class CommercialLedger {
           rarity: string;
           players: number;
         }[]
-      >`select sport,rarity,count(distinct player_id) filter(where issued<lifetime_cap and commercial_billing.roster_can_issue(sport,player_id))::integer players from commercial_billing.definitions where approved group by sport,rarity`;
+      >`select sport,rarity,count(distinct player_id) filter(where issued<lifetime_cap and commercial_billing.roster_can_issue(sport,player_id))::integer players
+          from commercial_billing.definitions where approved and rarity<>'CORE' group by sport,rarity
+        union all
+        select sport,'CORE',count(*)::integer from commercial_billing.definitions
+          where approved and rarity='RARE' and nullif(btrim(rights_reference),'') is not null
+            and (${this.environment}='acceptance' or snapshot->'synthetic'='false'::jsonb)
+            and commercial_billing.roster_can_issue(sport,player_id) group by sport`;
       const products: OwnerPackAwardView["products"] = [];
       for (const sport of commercialSports) {
         const pool = supply.filter((row) => row.sport === sport);
@@ -844,6 +859,12 @@ export class CommercialLedger {
               available: enabled && hasRequiredPackSupply(product, pool),
             });
           }
+        const core = coreAwardPack(sport);
+        products.push({
+          id: core.id, name: core.name, sport, family: core.type, size: core.cards,
+          configurationHash: core.configurationHash,
+          available: enabled && pool.some(row => row.rarity === "CORE" && row.players >= core.cards),
+        });
       }
       const page = await tx<
         { id: string }[]
@@ -894,21 +915,23 @@ export class CommercialLedger {
         await tx`select commercial_billing.pack_award_recipient(${actor}::uuid,${command.member}::uuid,${versions.terms},${versions.privacy})`;
         await this.noHold(tx, command.member);
         const products = command.lines.flatMap((line) => {
-          const product = commercialPack(line.sport, line.family, line.size);
+          const product = line.family === "CORE"
+            ? coreAwardPack(line.sport)
+            : commercialPack(line.sport, line.family, line.size);
           if (product.configurationHash !== line.configurationHash)
             throw new OwnerPackAwardRejected(
               "Pack details changed. Refresh the pack options and review again.",
             );
           return Array.from({ length: line.quantity }, () => product);
         });
-        const pool = await this.packPool(
-          tx,
-          products.map((product) => product.sport),
-        );
+        const finite = products.filter(product => product.type !== "CORE");
+        const pool = finite.length ? await this.packPool(tx, finite.map(product => product.sport)) : [];
         const [award] =
           await tx`select * from commercial_billing.create_pack_award(${actor}::uuid,${tx.json(command)},${commandHash},${tx.json(products)},${versions.terms},${versions.privacy})`;
         if (!award) throw Error("Pack award could not be prepared");
         for (const [index, product] of products.entries()) {
+          // The award insert trigger fulfils Core lines in this same transaction.
+          if (product.type === "CORE") continue;
           const draw = this.drawPack(product, pool);
           await this.allocatePack(
             tx,
@@ -940,7 +963,7 @@ export class CommercialLedger {
       // retain the same request for recovery instead of risking a second award.
       if (priorAbsent && error instanceof Error) {
         const message = error.message;
-        if (message === "Pack supply unavailable; no charge or substitution")
+        if (message === "Pack supply unavailable; no charge or substitution" || message === "Insufficient eligible Core players")
           throw new OwnerPackAwardRejected(
             "The full selection is no longer available. No packs were issued. Refresh and review your selection.",
           );

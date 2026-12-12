@@ -63,7 +63,7 @@ test("weekly packs and cash prizes and the season podium apply per sport in 2027
           ? [
               ["All Star", "Premium", 9, [[1, 1, 750, 5], [2, 2, 300, 2], [3, 5, 0, 1]]],
               ["Traditional", "Standard", 9, [[1, 1, 250, 5], [2, 2, 100, 5], [3, 5, 0, 3]]],
-              ["Core", "Standard", 9, [[1, 1, 0, 1], [2, 2, 0, 1], [3, 5, 0, 1]]],
+              ["Core", "Standard", 9, [[1, 1, 0, 3], [2, 2, 0, 2], [3, 10, 0, 1]]],
             ]
           : [
               ["All Star", "Premium", 9, [[1, 1, 5000, 0], [2, 2, 750, 0], [3, 3, 500, 0]]],
@@ -75,11 +75,11 @@ test("weekly packs and cash prizes and the season podium apply per sport in 2027
     }
   }
 });
-test("Core gives one pack per place, with the right tier and number of cards", () => {
+test("Core awards thirteen Standard nines across ten places per sport", () => {
   for (const sport of ["afl", "nrl"] as const) {
     const core = prizesForPeriod(sport, 2027, "weekly").find(g => g.format === "Core")!;
-    const awards = core.placements.flatMap(p => Array.from({ length: p.last-p.first+1 }, () => [p.packs,p.tier,p.cardsPerPack]));
-    assert.deepEqual(awards, [[1,"Premium",3],[1,"Standard",9],[1,"Standard",3],[1,"Standard",3],[1,"Standard",3]]);
+    const awards = core.placements.flatMap(p => Array.from({ length: p.last-p.first+1 }, () => [p.packs, p.tier ?? core.tier, p.cardsPerPack ?? core.cardsPerPack]));
+    assert.deepEqual(awards, [3, 2, ...Array(8).fill(1)].map(n => [n, "Standard", 9]));
     assert.ok(prizeWeek.safeParse({sport, mode:"CORE_ONLY",week:"2027-04-05"}).success);
   }
 });

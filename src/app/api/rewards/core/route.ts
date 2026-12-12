@@ -23,7 +23,22 @@ const claim = z
   })
   .strict();
 
-function failure(error: unknown) {
+const requestClaim = z.union([
+  claim,
+  claim
+    .omit({ previous: true })
+    .extend({ kind: z.literal("starter") })
+    .strict(),
+]);
+
+function failure(error: unknown, starter = false) {
+  if (error instanceof CommercialRateLimit)
+    return respond({ error: "Try again shortly." }, 429);
+  if (starter)
+    return respond(
+      { error: "Starter packs unavailable. Check My Packs or try again." },
+      409,
+    );
   if (
     error instanceof Error &&
     [
@@ -40,8 +55,6 @@ function failure(error: unknown) {
       },
       503,
     );
-  if (error instanceof CommercialRateLimit)
-    return respond({ error: "Try again shortly." }, 429);
   if (
     error instanceof Error &&
     ["Daily claim changed", "Daily pack not due"].includes(error.message)
@@ -62,7 +75,9 @@ export async function GET(req: Request) {
     return respond({ error: "Unknown sport." }, 400);
   try {
     const member = await memberCommercial();
-    const result = await member.rewardSession((tx, id) => rollingCoreStatus(tx, id, sport ?? undefined));
+    const result = await member.rewardSession((tx, id) =>
+      rollingCoreStatus(tx, id, sport ?? undefined),
+    );
     return respond(result);
   } catch (error) {
     return failure(error);
@@ -71,8 +86,9 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   if (disabled() || !sameOrigin(req))
     return respond({ error: "Claim unavailable." }, 403);
+  let starter = false;
   try {
-    const body = claim.parse(
+    const body = requestClaim.parse(
       JSON.parse(
         new TextDecoder().decode(await boundedCommunityBody(req, 1024)),
       ),
@@ -80,14 +96,23 @@ export async function POST(req: Request) {
     const sport = new URL(req.url).searchParams.get("sport");
     if (sport !== null && sport !== body.sport)
       return respond({ error: "Sport changed. Refresh to continue." }, 409);
+    starter = "kind" in body;
     const member = await memberCommercial("mutation");
     if (member.member !== body.expectedMember)
       return respond({ error: "Account changed. Refresh to continue." }, 409);
+    if ("kind" in body) {
+      const result = await member.rewardSession(async (tx, id) => {
+        const [receipt] =
+          await tx`select commercial_billing.claim_core_starter(${id}::uuid,${body.sport}) sport`;
+        return { member: id, sport: receipt.sport };
+      });
+      return respond(result);
+    }
     const result = await member.rewardSession((tx, id) =>
       claimRollingCore(tx, id, body.sport, body.previous, sport !== null),
     );
     return respond(result);
   } catch (error) {
-    return failure(error);
+    return failure(error, starter);
   }
 }

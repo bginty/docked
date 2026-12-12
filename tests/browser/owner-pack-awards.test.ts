@@ -40,6 +40,10 @@ test("Owner reviews a mixed free-pack award and recovers an interrupted result w
       }),
     ),
   );
+  for (const sport of ["nfl", "afl", "nrl"] as const) {
+    products.push({ sport, id: sport + ":core-award-9-v1", family: "CORE", name: "Core 9 Pack",
+      size: 9, available: true, configurationHash: "a".repeat(64) });
+  }
   const view: OwnerPackAwardView = {
     enabled: true,
     products,
@@ -131,7 +135,7 @@ test("Owner reviews a mixed free-pack award and recovers an interrupted result w
               sport: line.sport,
               family: line.family,
               size: line.size,
-              name: commercialPack(line.sport, line.family, line.size).name,
+              name: line.family === "CORE" ? "Core 9 Pack" : commercialPack(line.sport, line.family, line.size).name,
             })),
           ),
         };
@@ -182,7 +186,7 @@ test("Owner reviews a mixed free-pack award and recovers an interrupted result w
     page
       .getByRole("combobox", { name: "Pack option", exact: true })
       .locator("option"),
-  ).toHaveCount(18);
+  ).toHaveCount(21);
   await page
     .getByRole("combobox", { name: "Pack option", exact: true })
     .selectOption(premium.id);
@@ -195,6 +199,10 @@ test("Owner reviews a mixed free-pack award and recovers an interrupted result w
   await page
     .getByRole("combobox", { name: "Pack option", exact: true })
     .selectOption(standard.id);
+  await page.getByRole("button", { name: "Add pack", exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Pack option", exact: true })
+    .selectOption("afl:core-award-9-v1");
   await page.getByRole("button", { name: "Add pack", exact: true }).click();
   await page
     .getByRole("combobox", { name: "Reason", exact: true })
@@ -211,7 +219,7 @@ test("Owner reviews a mixed free-pack award and recovers an interrupted result w
     review.getByText(`Customer: ${member}`, { exact: true }),
   ).toBeVisible();
   await expect(
-    review.getByText("2 packs · 10 cards · Free", { exact: true }),
+    review.getByText("3 packs · 19 cards · Free", { exact: true }),
   ).toBeVisible();
   expect(requests).toHaveLength(0);
   await page.screenshot({
@@ -245,6 +253,10 @@ test("Owner reviews a mixed free-pack award and recovers an interrupted result w
     .getByRole("button", { name: "Add pack", exact: true })
     .click();
   await secondTab
+    .getByRole("combobox", { name: "Pack option", exact: true })
+    .selectOption("afl:core-award-9-v1");
+  await secondTab.getByRole("button", { name: "Add pack", exact: true }).click();
+  await secondTab
     .getByRole("combobox", { name: "Reason", exact: true })
     .selectOption("PRIZE");
   await secondTab
@@ -273,9 +285,9 @@ test("Owner reviews a mixed free-pack award and recovers an interrupted result w
     key,
   );
   await Promise.all([
-    page.getByRole("button", { name: "Award 2 packs", exact: true }).click(),
+    page.getByRole("button", { name: "Award 3 packs", exact: true }).click(),
     secondTab
-      .getByRole("button", { name: "Award 2 packs", exact: true })
+      .getByRole("button", { name: "Award 3 packs", exact: true })
       .click(),
   ]);
   await page.evaluate(() =>
@@ -307,6 +319,7 @@ test("Owner reviews a mixed free-pack award and recovers an interrupted result w
   expect(
     requests[0].lines.map((line) => [line.family, line.size, line.quantity]),
   ).toEqual([
+    ["CORE", 9, 1],
     ["PREMIUM", 1, 1],
     ["STANDARD", 9, 1],
   ]);
@@ -335,7 +348,7 @@ test("Owner reviews a mixed free-pack award and recovers an interrupted result w
   expect(requests).toHaveLength(2);
   expect(requests[1]).toEqual(requests[0]);
   expect(view.awards).toHaveLength(1);
-  expect(committed!.packs).toHaveLength(2);
+  expect(committed!.packs).toHaveLength(3);
   expect(
     await page.evaluate((key) => localStorage.getItem(key), key),
   ).toBeNull();

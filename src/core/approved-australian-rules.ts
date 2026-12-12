@@ -25,7 +25,7 @@ export function approvedAustralianPrizes(
   mode: CompetitionMode,
 ) {
   if (mode === "CORE_ONLY") return {
-    version: `core-only-weekly-2027-v1-${sport}`, sport, mode, scope: "weekly" as const,
+    version: `core-only-weekly-2027-v2-${sport}`, sport, mode, scope: "weekly" as const,
     active: false, tiePolicy: null, season: "2027", items: coreWeeklyItems(sport),
   };
   const premium = mode === "OPEN";

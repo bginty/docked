@@ -53,6 +53,17 @@ test("pack-only award command preserves the requested mixed bundle and normalise
   );
 });
 
+test("only nine-card Core packs are valid owner awards", () => {
+  const input = {
+    request: randomUUID(), member: randomUUID(), reason: "PROMOTION", reference: "Welcome",
+    confirmed: true,
+    lines: [{ sport: "afl", family: "CORE", size: 9, quantity: 3, configurationHash: "a".repeat(64) }],
+  };
+  assert.ok(ownerPackAwardCommand.safeParse(input).success);
+  input.lines[0].size = 3;
+  assert.ok(!ownerPackAwardCommand.safeParse(input).success);
+});
+
 test("all Standard and Premium sizes can be awarded, with bounded positive quantities", () => {
   const input = command();
   for (const family of ["STANDARD", "PREMIUM"] as const) {

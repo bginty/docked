@@ -9,7 +9,7 @@ for (const league of [aflConfiguration, nrlConfiguration]) {
   test(league.id + " Core Only enforces rarity on round entry and inherits its own pack schedule", async () => {
     // Replay the competition baseline and its new migration. The wallet uses a separate schema fixture.
     const db = await multiSportDatabase(league, false, undefined, true, false,
-      name => name < "20261205035005" || name.endsWith("_core_only_competition.sql"));
+      name => name < "20261205035005" || name.endsWith("_core_only_competition.sql") || name.endsWith("_core_weekly_top_ten.sql"));
     try {
       const sport = league.id as "afl" | "nrl";
       const newRound = randomUUID();

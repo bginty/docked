@@ -62,9 +62,9 @@ const schedule: readonly (Omit<FormatPrizes, "placements"> &
 const coreWeekly: FormatPrizes = {
   format: "Core", tier: "Standard", cardsPerPack: 9,
   placements: [
-    { first: 1, last: 1, aud: 0, packs: 1, tier: "Premium", cardsPerPack: 3 },
-    { first: 2, last: 2, aud: 0, packs: 1, tier: "Standard", cardsPerPack: 9 },
-    { first: 3, last: 5, aud: 0, packs: 1, tier: "Standard", cardsPerPack: 3 },
+    { first: 1, last: 1, aud: 0, packs: 3 },
+    { first: 2, last: 2, aud: 0, packs: 2 },
+    { first: 3, last: 10, aud: 0, packs: 1 },
   ],
 };
 
