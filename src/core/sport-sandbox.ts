@@ -1,3 +1,4 @@
+import type { CompetitionMode } from "./competition-display";
 import { z } from "zod";
 import { eligibleInRound, isFreeCore } from "./free-core";
 import {
@@ -57,7 +58,7 @@ export type SandboxState = {
     locks_at: string;
     fixture_kind?: "practice" | "verified";
     rules: {
-      mode: "SALARY_CAP" | "OPEN";
+      mode: CompetitionMode;
       lineup_version: string;
       scoring_version?: string;
       replaces_competition?: string;

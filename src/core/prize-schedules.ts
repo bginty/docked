@@ -50,16 +50,16 @@ export const prizeCommand = z
   })
   .strict();
 export type PrizeItem = z.infer<typeof prizeItem>;
+export function australianPrizePack(version?: string) {
+  const match = /^(standard|premium)-(1|3|9)-(afl|nrl)-real-roster-beta-v1$/.exec(version ?? "");
+  return match ? { premium: match[1] === "premium", count: Number(match[2]), sport: match[3] } : null;
+}
 export function prizeRewardLabel(item: PrizeItem) {
   if (item.type === "credits")
     return `${item.amount.toLocaleString("en-AU")} Docked Credits`;
-  const sportProduct =
-    item.type === "pack" &&
-    item.productVersion?.match(
-      /^(standard|premium)-(1|3|9)-(afl|nrl)-real-roster-beta-v1$/,
-    );
+  const sportProduct = item.type === "pack" && australianPrizePack(item.productVersion);
   if (sportProduct)
-    return `${item.amount} × ${sportProduct[1] === "standard" ? "Standard" : "Premium"} ${sportProduct[2]} Pack ${sportDisplayName(sportProduct[3])}`;
+    return `${item.amount} × ${sportProduct.premium ? "Premium" : "Standard"} ${sportProduct.count} Pack ${sportDisplayName(sportProduct.sport)}`;
   const product =
     item.type === "pack" &&
     paidPackOffers.find((p) => p.id === item.productVersion);
@@ -133,7 +133,7 @@ export function prizeSelection(
     (c) => c.id === query.competition && c.sport === sport,
   );
   const mode =
-    query.mode === "OPEN" || query.mode === "SALARY_CAP"
+    query.mode === "OPEN" || query.mode === "SALARY_CAP" || (query.mode === "CORE_ONLY" && competitions.some(c => c.sport === sport && c.mode === "CORE_ONLY"))
       ? query.mode
       : (requested?.mode ?? "SALARY_CAP");
   const options = competitions.filter(

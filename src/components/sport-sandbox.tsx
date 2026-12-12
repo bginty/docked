@@ -26,6 +26,8 @@ import { usePlayerPickerPreferences } from "./player-picker-preferences";
 import {
   competitionName,
   competitionRoundWord,
+  hasCoreCompetition,
+  type CompetitionMode,
 } from "@/core/competition-display";
 import { usesApprovedAustralianSalary } from "@/core/approved-australian-rules";
 import { competitionHref } from "@/core/prize-schedules";
@@ -48,12 +50,12 @@ export function SportSandbox({
 }) {
   const [inspecting, setInspecting] = useState<ViewerCard | null>(null);
   const [state, setState] = useState(initial),
-    [mode, setMode] = useState<"OPEN" | "SALARY_CAP">(() => {
+    [mode, setMode] = useState<CompetitionMode>(() => {
       const q = new URLSearchParams(
         typeof location === "undefined" ? "" : location.search,
       );
       const requested = q.get("mode");
-      return requested === "SALARY_CAP" || requested === "OPEN"
+      return requested === "SALARY_CAP" || requested === "OPEN" || (requested === "CORE_ONLY" && publicCustomer && hasCoreCompetition(initial.sport))
         ? requested
         : (initial.competitions.find(
             (c) => c.sport === initial.sport && c.id === q.get("competition"),
@@ -165,6 +167,13 @@ export function SportSandbox({
       }),
     );
   }
+  function changeFormat(next: CompetitionMode) {
+    const matching = state.competitions.find(
+      (c) => c.sport === state.sport && c.rules.mode === next &&
+        c.season === comp?.season && c.round === comp?.round,
+    );
+    navigateRound(matching?.id ?? "", next);
+  }
   const appliedMultiplier =
     state.sport === "basketball" &&
     comp?.rules.scoring_version !== nbaRarityWeeklyVersion
@@ -260,7 +269,7 @@ export function SportSandbox({
     };
   }, [nbaProposal, locked, comp?.id, state.sport]);
   const selected = slot && cfg?.slots.find((s) => s.id === slot);
-  const eligibleCards = state.cards.filter((c) => eligibleInRound(c, comp?.id));
+  const eligibleCards = state.cards.filter((c) => eligibleInRound(c, comp?.id) && (mode !== "CORE_ONLY" || c.tier === "CORE"));
   const hasRealRoster = eligibleCards.some(
     (c) => c.inventory_class === "real-roster-beta-v1",
   );
@@ -269,7 +278,7 @@ export function SportSandbox({
         (c) =>
           c.owner_id === state.user_id &&
           c.sport === state.sport &&
-          (!pickerRarity || c.tier === pickerRarity) &&
+          (mode === "CORE_ONLY" || !pickerRarity || c.tier === pickerRarity) &&
           (!hasRealRoster ||
             isFreeCore(c) ||
             c.inventory_class === "real-roster-beta-v1") &&
@@ -542,6 +551,7 @@ export function SportSandbox({
       <span className="competition-label">Competition</span>
       <CompetitionSwitch
         mode={mode}
+        onCore={publicCustomer && hasCoreCompetition(state.sport) ? () => changeFormat("CORE_ONLY") : undefined}
         disabled={busy}
         salaryLabel={
           salaryDollars && cfg
@@ -550,18 +560,7 @@ export function SportSandbox({
               ? "Provisional test cap"
               : "Configuration pending"
         }
-        onChange={(next) =>
-          navigateRound(
-            state.competitions.find(
-              (c) =>
-                c.sport === state.sport &&
-                c.rules.mode === next &&
-                c.season === comp?.season &&
-                c.round === comp?.round,
-            )?.id ?? "",
-            next,
-          )
-        }
+        onChange={changeFormat}
       />
       <div className="sport-entry-heading">
         {publicCustomer ? <strong>{state.team_name ? "@" + state.team_name : "My team"}</strong> : <TeamNameSetup
@@ -794,8 +793,8 @@ export function SportSandbox({
                 ))}
               </dl>
               <h3>{competitionName(mode)}</h3>
-              {mode === "OPEN" ? (
-                <p>No salary cap</p>
+              {mode !== "SALARY_CAP" ? (
+                <p>{mode === "CORE_ONLY" ? "Core cards only · No salary cap" : "No salary cap"}</p>
               ) : capPending ? (
                 <p role="status">
                   Traditional salary configuration pending. Team entry is
@@ -953,7 +952,8 @@ export function SportSandbox({
           <label>
             Rarity
             <select
-              value={pickerRarity}
+              value={mode === "CORE_ONLY" ? "CORE" : pickerRarity}
+              disabled={mode === "CORE_ONLY"}
               onChange={(e) => {
                 updatePicker({ rarity: e.target.value });
                 setPickerLimit(30);
@@ -967,7 +967,7 @@ export function SportSandbox({
               ))}
             </select>
           </label>
-          {(pickerQuery || pickerRarity) && <button type="button" onClick={() => {
+          {(pickerQuery || (mode !== "CORE_ONLY" && pickerRarity)) && <button type="button" onClick={() => {
             updatePicker({ search: "", rarity: "" });
             setPickerLimit(30);
           }}>Reset filters</button>}

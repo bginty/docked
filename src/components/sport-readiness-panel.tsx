@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { competitionName } from "../core/competition-display";
 import { evaluateReadiness } from "../core/sport-readiness";
 import type { SportReadinessReport } from "../core/sport-readiness-report";
 import { sportConfigurations } from "../core/sport-configuration";
@@ -271,7 +272,7 @@ export function SportReadinessPanel() {
               <article key={p.hash} className="admin-workspace-panel">
                 <h4>
                   {sportConfigurations[p.body.sport].label} · {p.body.season} ·{" "}
-                  {p.body.mode === "OPEN" ? "All-Star" : "Traditional"}
+                  {competitionName(p.body.mode)}
                 </h4>
                 <p>
                   {status.readyForRelease

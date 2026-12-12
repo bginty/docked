@@ -77,8 +77,8 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
       "Yes. Putting a card in your team keeps it in your collection.",
     ],
     [
-      "Can I use the same player in both competitions?",
-      "In My Team, yes, if you own two eligible copies. Use a different copy in each format. A player can fill only one position per lineup.",
+      "Can I use the same player in different competitions?",
+      "Yes. Use a different eligible copy in each team. A player can fill one position per lineup.",
     ],
     [
       "What happens if a player doesn’t play?",
@@ -98,7 +98,7 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
     ],
     [
       "Does card rarity affect my score?",
-      "Yes, in both All Star and Traditional. If a player scores 50 points, their Core card earns 50 for your team. Their Legendary card earns 70 (1.4×).",
+      "In Traditional and All Star, a 50-point game earns 50 points for Core and 70 for Legendary (1.4×)." + (gridiron ? "" : " In Core Only, every card scores at 1.0×."),
     ],
   ];
   return (
@@ -163,7 +163,7 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
             <p>
               <strong>Traditional</strong> gives you a $
               {lineup.salaryCap.toLocaleString("en-AU")} fantasy salary cap.{" "}
-              <strong>All Star</strong> has no cap. Picking players costs no
+              <strong>All Star</strong> has no cap. {!gridiron && <><strong>Core Only</strong> accepts Core cards at 1.0× with no salary cap. </>}Picking players costs no
               Docked Credits.
             </p>
           </div>

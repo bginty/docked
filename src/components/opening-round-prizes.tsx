@@ -70,28 +70,23 @@ export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
       <div className="round-prizes-formats">
         {groups.map((group) => {
           const premium = group.tier === "Premium";
-          const art =
-            group.placements.some((row) => row.packs > 0) &&
-            finishedFoilPack({
-              name: group.tier,
-              sport,
-              premium,
-              count: group.cardsPerPack,
-            });
+          const core = group.format === "Core Only";
           return (
             <section
               className="round-prizes-card"
-              data-tier={group.tier}
+              data-tier={core ? "Core" : group.tier}
               key={group.format}
             >
               <h3>
-                <AppIcon name={premium ? "points" : "trophy"} size={25} />
+                <AppIcon name={core ? "cards" : premium ? "points" : "trophy"} size={25} />
                 {group.format}
               </h3>
               <dl className="round-prizes-card-body">
                 {group.placements.map((row) => {
-                  const picturedPack = row.packs > 0 && art;
-                  const packLabel = `${row.packs} ${group.tier} ${group.cardsPerPack}-card ${row.packs === 1 ? "pack" : "packs"}`;
+                  const tier = row.tier ?? group.tier;
+                  const count = row.cardsPerPack ?? group.cardsPerPack;
+                  const picturedPack = row.packs > 0 && finishedFoilPack({ name: tier, sport, premium: tier === "Premium", count });
+                  const packLabel = `${row.packs} ${tier} ${count}-card ${row.packs === 1 ? "pack" : "packs"}`;
                   return (
                     <div className="round-prizes-placement" key={row.first}>
                       <dt data-place={row.first}>

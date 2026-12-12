@@ -1,17 +1,19 @@
-import type { NflMode } from "@/core/nfl-seven";
+import type { CompetitionMode } from "@/core/competition-display";
 import { CustomerLightIcon } from "./app-icon";
 
 export function TeamFormatSelector({
   mode,
   onChange,
   label,
+  onCore,
 }: {
-  mode: NflMode;
-  onChange: (mode: NflMode) => void;
+  onCore?: () => void;
+  mode: CompetitionMode;
+  onChange: (mode: Exclude<CompetitionMode, "CORE_ONLY">) => void;
   label: string;
 }) {
   return (
-    <div className="owned-sports team-format-selector" role="group" aria-label={label}>
+    <div className="owned-sports team-format-selector" role="group" aria-label={label} data-core={onCore ? true : undefined}>
       <button
         type="button"
         aria-pressed={mode === "SALARY_CAP"}
@@ -26,6 +28,9 @@ export function TeamFormatSelector({
       >
         <CustomerLightIcon name="points" />All Star
       </button>
+      {onCore && <button type="button" aria-pressed={mode === "CORE_ONLY"} onClick={onCore}>
+        <CustomerLightIcon name="cards" />Core Only
+      </button>}
     </div>
   );
 }

@@ -1,16 +1,17 @@
 import { z } from "zod";
+import { hasCoreCompetition } from "./competition-display";
 import { publicSports } from "./public-customer";
 
 export const prizeWeek = z.object({
   sport: z.enum(publicSports),
-  mode: z.enum(["SALARY_CAP", "OPEN"]),
+  mode: z.enum(["SALARY_CAP", "OPEN", "CORE_ONLY"]),
   week: z.iso
     .date()
     .refine(
       (value) => new Date(value + "T00:00:00Z").getUTCDay() === 1,
       "Choose a Monday",
     ),
-});
+}).refine(p => p.mode !== "CORE_ONLY" || hasCoreCompetition(p.sport), "Core Only is unavailable for this sport");
 export type PrizeWeek = z.infer<typeof prizeWeek>;
 export type WeeklyPrizePlan = { revision: number; description: string };
 export const prizeEdit = z.object({

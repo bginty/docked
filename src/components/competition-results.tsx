@@ -6,6 +6,7 @@ import { useGameDay } from "./use-game-day";
 import { GameDaySummary } from "./game-day-summary";
 import { GameDayPlayerScore } from "./game-day-player-score";
 import { SevenField } from "./seven-field";
+import { hasCoreCompetition } from "@/core/competition-display";
 import { CompetitionSwitch } from "./competition-switch";
 import { competitionHref } from "@/core/prize-schedules";
 import type { ReviewRound } from "@/core/competition-review";
@@ -106,7 +107,7 @@ export function CompetitionResults({
     (r) => r.competitionId === query.competition,
   );
   const mode =
-    query.mode === "OPEN" || query.mode === "SALARY_CAP"
+    query.mode === "OPEN" || query.mode === "SALARY_CAP" || (query.mode === "CORE_ONLY" && usernames && hasCoreCompetition(sport))
       ? query.mode
       : (selectedRound?.mode ?? "SALARY_CAP");
   const period = query.period === "season" ? "season" : "weekly";
@@ -209,6 +210,7 @@ export function CompetitionResults({
             round?.salaryLabel ?? (sport !== "nfl" ? "Test cap" : undefined)
           }
           onChange={(mode) => change({ mode, competition: "", series: "" })}
+          onCore={usernames && hasCoreCompetition(sport) ? () => change({ mode: "CORE_ONLY", competition: "", series: "" }) : undefined}
         />
       </header>
       <div className="standings-controls">

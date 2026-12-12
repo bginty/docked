@@ -1,4 +1,5 @@
 "use client";
+import { competitionName, hasCoreCompetition, type CompetitionMode } from "@/core/competition-display";
 import { TeamFormatSelector } from "./team-format-selector";
 import { sportDisplayName } from "@/core/customer-sports";
 
@@ -17,7 +18,6 @@ import { autoSelect } from "@/core/lineup-auto-select";
 import {
   fitsSlot,
   sevenIssues,
-  type NflMode,
   type SlotSelection,
 } from "@/core/nfl-seven";
 import type { LineupConfiguration } from "@/core/sport-configuration";
@@ -44,10 +44,10 @@ function samePicks(a: SlotSelection[], b: SlotSelection[]) {
 }
 
 export function PersonalTeam({ sport }: { sport: PublicSport }) {
-  const [mode, setMode] = useState<NflMode>("SALARY_CAP");
+  const [mode, setMode] = useState<CompetitionMode>("SALARY_CAP");
   return (
     <section className="fantasy-panel team-builder" aria-label="Team builder">
-      <TeamFormatSelector mode={mode} onChange={setMode} label="Lineup format" />
+      <TeamFormatSelector mode={mode} onChange={setMode} label="Lineup format" onCore={hasCoreCompetition(sport) ? () => setMode("CORE_ONLY") : undefined} />
       <h2>My team</h2>
       <TeamEditor key={sport + mode} sport={sport} mode={mode} />
     </section>
@@ -64,7 +64,7 @@ export function TeamEditor({
   onInitialSlotOpened,
 }: {
   sport: PublicSport;
-  mode: NflMode;
+  mode: CompetitionMode;
   week?: number;
   initialSlot?: string;
   roundPlayers?: BoardPlayer[];
@@ -269,7 +269,7 @@ export function TeamEditor({
   return (
     <fieldset className="personal-team-editor" disabled={saving}>
       <legend>
-        {sportDisplayName(sport)} {mode === "OPEN" ? "All-Star" : "Traditional"}{" "}
+        {sportDisplayName(sport)} {competitionName(mode)}{" "}
         {week === undefined ? "draft" : `· Round ${week}`}
       </legend>
       <div role="status">{message && <p>{message}</p>}</div>
@@ -296,9 +296,10 @@ export function TeamEditor({
           </button>
         )}
         {!cards.length && (
-          <p>
-            Open a pack to add eligible {sportDisplayName(sport)} cards to your
-            team.
+          <p className="team-format-note">
+            {mode === "CORE_ONLY"
+              ? `Open a daily ${sportDisplayName(sport)} pack to collect Core cards.`
+              : `Open a pack to add eligible ${sportDisplayName(sport)} cards to your team.`}
           </p>
         )}
         <div className="lineup-pitch personal-pitch">
@@ -474,7 +475,7 @@ export function TeamEditor({
         </div>
       </fieldset>
       {week === undefined && (
-        <p>Your team stays private. Empty positions are allowed.</p>
+        <p className="team-format-note">Your team stays private. Empty positions are allowed.</p>
       )}
     </fieldset>
   );

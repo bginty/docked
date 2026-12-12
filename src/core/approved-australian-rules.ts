@@ -1,3 +1,5 @@
+import { coreWeeklyItems } from "./opening-round-prizes";
+import type { CompetitionMode } from "./competition-display";
 import { nflSeven } from "./nfl-seven";
 import { aflConfiguration, nrlConfiguration } from "./sport-configuration";
 import type { PrizeItem } from "./prize-schedules";
@@ -20,8 +22,12 @@ export function approvedAustralianLineup(sport: "afl" | "nrl") {
 }
 export function approvedAustralianPrizes(
   sport: "afl" | "nrl",
-  mode: "SALARY_CAP" | "OPEN",
+  mode: CompetitionMode,
 ) {
+  if (mode === "CORE_ONLY") return {
+    version: `core-only-weekly-2027-v1-${sport}`, sport, mode, scope: "weekly" as const,
+    active: false, tiePolicy: null, season: "2027", items: coreWeeklyItems(sport),
+  };
   const premium = mode === "OPEN";
   const productVersion = `${premium ? "premium" : "standard"}-9-${sport}-real-roster-beta-v1`;
   const credits = (place: number, amount: number): PrizeItem => ({

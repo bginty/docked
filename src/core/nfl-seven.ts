@@ -1,4 +1,4 @@
-import { competitionNames } from "./competition-display";
+import { competitionNames, type CompetitionMode } from "./competition-display";
 import configuration from "../../config/nfl-seven-v1.json";
 import { rarityRule, type Rarity } from "./card-rarity";
 import { nflFutureRarityRules } from "./scoring-v1";
@@ -53,7 +53,7 @@ export function salary(tier: string, config = nflSeven) {
 }
 /** Advisory UI validation; trusted inventory, fixture time and constraints are rechecked in SQL. */
 export function sevenIssues(
-  mode: NflMode,
+  mode: CompetitionMode,
   picks: SlotSelection[],
   inventory: SevenCard[],
   complete = false,
@@ -72,6 +72,8 @@ export function sevenIssues(
       errors.push("A selected card is no longer in your collection.");
       continue;
     }
+    if (mode === "CORE_ONLY" && card.tier !== "CORE")
+      errors.push("Choose a Core card for Core Only.");
     if (card.sport && card.sport !== config.sport)
       errors.push("Selected card belongs to another sport.");
     if (!slot || !fitsSlot(card, slot.positions))

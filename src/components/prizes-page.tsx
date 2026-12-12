@@ -14,6 +14,7 @@ import { approvedAustralianPrizes } from "@/core/approved-australian-rules";
 import { paidPackOffers } from "@/core/paid-pack-catalogue";
 import { PackArtwork } from "./pack-artwork";
 import {
+  australianPrizePack,
   competitionHref,
   prizeSelection,
   prizeRewardLabel,
@@ -93,7 +94,7 @@ export function PrizesPage({
     !items.length &&
     period === "weekly" &&
     (sport === "afl" || sport === "nrl")
-      ? approvedAustralianPrizes(sport, mode === "OPEN" ? "OPEN" : "SALARY_CAP")
+      ? approvedAustralianPrizes(sport, mode === "CORE_ONLY" || mode === "OPEN" ? mode : "SALARY_CAP")
       : null;
   const displayedItems = upcoming?.items ?? items;
   return (
@@ -126,6 +127,7 @@ export function PrizesPage({
           round?.salaryLabel ?? (sport !== "nfl" ? "Test cap" : undefined)
         }
         onChange={(mode) => change({ mode, competition: "" })}
+        onCore={competitions.some(c => c.sport === sport && c.mode === "CORE_ONLY") ? () => change({ mode: "CORE_ONLY", competition: "" }) : undefined}
       />
       <div className="standings-controls">
         <nav className="standings-segments" aria-label="Prize period">
@@ -244,24 +246,20 @@ export function PrizesPage({
                       const product = paidPackOffers.find(
                         (p) => p.id === item.productVersion,
                       );
-                      const upcomingPack =
-                        item.type === "pack" &&
-                        upcoming?.items.some(
-                          (p) => p.productVersion === item.productVersion,
-                        );
+                      const leaguePack = australianPrizePack(item.productVersion);
                       return (
                         <div className="prize-reward-item" key={item.type}>
                           {item.type === "pack" &&
-                            (product || upcomingPack) && (
+                            (product || leaguePack) && (
                               <PackArtwork
                                 compact
                                 name={item.description}
                                 sport={sport}
-                                count={product?.cards ?? 9}
+                                count={product?.cards ?? leaguePack?.count}
                                 premium={
                                   product
                                     ? product.type === "PREMIUM"
-                                    : mode === "OPEN"
+                                    : leaguePack?.premium === true
                                 }
                               />
                             )}

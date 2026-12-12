@@ -5,8 +5,8 @@ import type { SandboxCard, SandboxState } from "../../src/core/sport-sandbox";
 import { previousAustralianPicks } from "../../src/core/sport-lineup-view";
 
 for (const sport of ["afl", "nrl"] as const) {
-  test(
-    sport +
+  for (const mode of ["OPEN", "CORE_ONLY"] as const) test(
+    `${sport} ${mode}` +
       " reuses owned cards and round-specific free players only within the member's format and season",
     () => {
       const config = approvedAustralianLineup(sport);
@@ -17,7 +17,7 @@ for (const sport of ["afl", "nrl"] as const) {
         season: "2027",
         name: "Practice",
         locks_at: "2027-04-01",
-        rules: { mode: "OPEN" as const, lineup_version: config.version },
+        rules: { mode, lineup_version: config.version },
       };
       const base: SandboxCard = {
         id: "collectible",

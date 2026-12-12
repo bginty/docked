@@ -9,12 +9,12 @@ import {
   averageLabel,
 } from "@/core/average-score";
 import { useMemo, useState } from "react";
+import { competitionName, type CompetitionMode } from "@/core/competition-display";
 import { rarities, rarityRule, type Rarity } from "@/core/card-rarity";
 import {
   fitsSlot,
   salary,
   sevenIssues,
-  type NflMode,
   type SevenCard,
   type SlotSelection,
 } from "@/core/nfl-seven";
@@ -26,7 +26,7 @@ export type TeamCard = SevenCard &
   CollectibleIdentity & {
     serial: number;
     averageScore?: number | null;
-    usedInMode?: NflMode | null;
+    usedInMode?: CompetitionMode | null;
     kickoff?: string;
     kickoffLocked?: boolean;
   };
@@ -35,7 +35,7 @@ type Props = {
   picks: SlotSelection[];
   position: LineupConfiguration["slots"][number];
   configuration: LineupConfiguration;
-  mode: NflMode;
+  mode: CompetitionMode;
   onChange: (id?: string) => void;
   onClose: () => void;
 };
@@ -89,6 +89,7 @@ export function TeamCardPicker({
     const rows = cards
       .filter(
         (card) =>
+          (mode !== "CORE_ONLY" || card.tier === "CORE") &&
           fitsSlot(card, position.positions) &&
           matchesAverage(card.averageScore, average),
       )
@@ -100,9 +101,7 @@ export function TeamCardPicker({
         if (card.usedInMode)
           reasons.push(
             "In " +
-              (card.usedInMode === "OPEN"
-                ? "All-Star (Open)"
-                : "Traditional (Capped)"),
+              competitionName(card.usedInMode),
           );
         if (card.id === currentId) reasons.push("In this position");
         if (used) reasons.push("In lineup · " + used);
@@ -162,8 +161,8 @@ export function TeamCardPicker({
         {position.positions.join(" / ")}
       </p>
       <div className="picker-budget">
-        {mode === "OPEN" ? (
-          <strong>All-Star · No salary cap</strong>
+        {mode !== "SALARY_CAP" ? (
+          <strong>{competitionName(mode)} · No salary cap</strong>
         ) : (
           <>
             <span>

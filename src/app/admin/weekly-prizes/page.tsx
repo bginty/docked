@@ -95,6 +95,7 @@ export default async function WeeklyPrizes({
             >
               <option value="SALARY_CAP">Traditional Draft</option>
               <option value="OPEN">All-Star Draft</option>
+              <option value="CORE_ONLY">Core Only Draft (Aussie Rules or Rugby League)</option>
             </select>
           </label>
           <label>
@@ -127,7 +128,7 @@ export default async function WeeklyPrizes({
               {sportDisplayName(selected.data.sport)} ·{" "}
               {selected.data.mode === "OPEN"
                 ? "All-Star Draft"
-                : "Traditional Draft"}{" "}
+                : selected.data.mode === "CORE_ONLY" ? "Core Only Draft" : "Traditional Draft"}{" "}
               · {selected.data.week}
             </h2>
             <p>

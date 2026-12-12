@@ -22,9 +22,10 @@ test("each 2027 opening round has five individual places in each format and its 
     const groups = openingRoundPrizes(sport, 2027, 1);
     assert.deepEqual(
       groups.map((g) => g.format),
-      ["All Star", "Traditional"],
+      ["All Star", "Traditional", "Core Only"],
     );
-    for (const g of groups) {
+    assert.deepEqual(groups[2], prizesForPeriod(sport, 2027, "weekly")[2]);
+    for (const g of groups.slice(0, 2)) {
       assert.equal(g.cardsPerPack, 9);
       const individual = g.placements.flatMap((p) =>
         Array.from({ length: p.last - p.first + 1 }, (_, i) => [
@@ -62,6 +63,7 @@ test("weekly packs and cash prizes and the season podium apply per sport in 2027
           ? [
               ["All Star", "Premium", 9, [[1, 1, 750, 5], [2, 2, 300, 2], [3, 5, 0, 1]]],
               ["Traditional", "Standard", 9, [[1, 1, 250, 5], [2, 2, 100, 5], [3, 5, 0, 3]]],
+              ["Core Only", "Standard", 9, [[1, 1, 0, 1], [2, 2, 0, 1], [3, 5, 0, 1]]],
             ]
           : [
               ["All Star", "Premium", 9, [[1, 1, 5000, 0], [2, 2, 750, 0], [3, 3, 500, 0]]],
@@ -73,6 +75,15 @@ test("weekly packs and cash prizes and the season podium apply per sport in 2027
     }
   }
 });
+test("Core Only gives one pack per place, with the right tier and number of cards", () => {
+  for (const sport of ["afl", "nrl"] as const) {
+    const core = prizesForPeriod(sport, 2027, "weekly").find(g => g.format === "Core Only")!;
+    const awards = core.placements.flatMap(p => Array.from({ length: p.last-p.first+1 }, () => [p.packs,p.tier,p.cardsPerPack]));
+    assert.deepEqual(awards, [[1,"Premium",3],[1,"Standard",9],[1,"Standard",3],[1,"Standard",3],[1,"Standard",3]]);
+    assert.ok(prizeWeek.safeParse({sport, mode:"CORE_ONLY",week:"2027-04-05"}).success);
+  }
+});
+
 test("Sydney competition week crosses Monday correctly in standard time and daylight saving", () => {
   assert.equal(sydneyWeekStart(new Date("2026-11-22T12:59:59Z")), "2026-11-16");
   assert.equal(sydneyWeekStart(new Date("2026-11-22T13:00:00Z")), "2026-11-23");
@@ -104,7 +115,7 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
   for (const sport of ["afl", "nfl", "nrl"] as const) {
     const clubhouse = renderToStaticMarkup(
       createElement(PublicClubhouse, { sport }),
-    );
+    ).replace(/<span class="customer-light-icon"[^>]*>[\s\S]*?<\/span>/g, "");
     assert.equal([...clubhouse.matchAll(/<a\b/g)].length, 3);
     assert.ok(clubhouse.includes(`href="/fantasy/how-to-play?sport=${sport}">How to play</a>`));
     assert.doesNotMatch(

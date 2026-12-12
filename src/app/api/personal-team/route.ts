@@ -1,3 +1,4 @@
+import { hasCoreCompetition } from "@/core/competition-display";
 import { publishedAverages } from "@/server/published-player-averages";
 import { z } from "zod";
 import { commercialRuntime } from "@/server/commercial-runtime";
@@ -10,7 +11,7 @@ import { gridironEnabled, gridironSeason, gridironWeek } from "@/core/gridiron-r
 const query = z
   .object({
     sport: z.enum(["nfl", "afl", "nrl"]),
-    mode: z.enum(["SALARY_CAP", "OPEN"]),
+    mode: z.enum(["SALARY_CAP", "OPEN", "CORE_ONLY"]),
     week: gridironWeek.optional(),
     view: z.literal("editor").optional(),
   })
@@ -34,6 +35,8 @@ async function team(req: Request, save: boolean) {
   );
   if (!params.success) return new Response(null, { status: 400, headers });
   const { week } = params.data;
+  if (params.data.mode === "CORE_ONLY" && !hasCoreCompetition(params.data.sport))
+    return new Response(null, { status: 404, headers });
   if (week !== undefined && (params.data.sport !== "nfl" || !gridironEnabled()))
     return new Response(null, { status: 404, headers });
   try {

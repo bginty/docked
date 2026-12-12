@@ -1,8 +1,8 @@
+import type { CompetitionMode } from "./competition-display";
 import {
   nflSeven,
   salary,
   fitsSlot,
-  type NflMode,
   type SevenCard,
   type SlotSelection,
 } from "./nfl-seven";
@@ -73,7 +73,7 @@ function better(a: Option, b: Option) {
  * Cardinality, known observations, historical value, lower cost, stable IDs break ties. */
 export function autoSelect(
   cards: RankedCard[],
-  mode: NflMode,
+  mode: CompetitionMode,
   fixed: SlotSelection[] = [],
   config = nflSeven,
 ) {
@@ -94,7 +94,7 @@ export function autoSelect(
     const c = cards.find((c) => c.id === p.card),
       index = config.slots.findIndex((s) => s.id === p.slot);
     if (
-      !c ||
+      !c || (mode === "CORE_ONLY" && c.tier !== "CORE") ||
       index < 0 ||
       !fitsSlot(c, config.slots[index].positions) ||
       seed.mask & (1 << index) ||
@@ -112,6 +112,7 @@ export function autoSelect(
   for (const c of [...cards].sort((a, b) => a.id.localeCompare(b.id))) {
     const id = c.canonical_player_id ?? c.player_id;
     if (
+      (mode === "CORE_ONLY" && c.tier !== "CORE") ||
       fixedPlayers.has(id) ||
       c.listed ||
       c.status !== "active" ||
@@ -163,7 +164,7 @@ export function autoSelect(
             known: prev.known + Number(c.value !== null),
             mask: prev.mask | (1 << i),
           };
-          const k = `${candidate.mask}:${mode === "OPEN" ? 0 : cost}`,
+          const k = `${candidate.mask}:${mode === "SALARY_CAP" ? cost : 0}`,
             old = next.get(k);
           if (!old || better(candidate, old)) next.set(k, candidate);
         }

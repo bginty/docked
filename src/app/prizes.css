@@ -140,6 +140,12 @@
   --edge: #438fd5;
   --glow: #1889ff33;
 }
+.round-prizes-card[data-tier="Core"] {
+  --metal: #ccd7e4;
+  --light: #f1f5fb;
+  --edge: #8c9daf;
+  --glow: #9eafc52b;
+}
 .round-prizes-card h3 {
   position: relative;
   isolation: isolate;

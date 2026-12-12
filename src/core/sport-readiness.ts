@@ -34,7 +34,7 @@ export const readinessPackage = z
     schemaVersion: z.literal(1),
     sport: z.enum(["afl", "football", "basketball", "nrl"]),
     season: id,
-    mode: z.enum(["OPEN", "SALARY_CAP"]),
+    mode: z.enum(["OPEN", "SALARY_CAP", "CORE_ONLY"]),
     formatVersion: id,
     scoringVersion: id,
     // All approval evidence must refer to the same immutable release inputs.
@@ -125,7 +125,8 @@ export function evaluateReadiness(
       gate === "scoring-rules" &&
       (cfg.scoringVersion !== p.scoringVersion ||
         (p.mode === "SALARY_CAP" && p.salaryCap === null) ||
-        (p.mode === "OPEN" && p.salaryCap !== null))
+        (p.mode !== "SALARY_CAP" && p.salaryCap !== null) ||
+        (p.mode === "CORE_ONLY" && p.sport !== "afl" && p.sport !== "nrl"))
     ) {
       passed = false;
       reason = "Rules version or competition salary policy missing/mismatched";

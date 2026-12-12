@@ -63,13 +63,19 @@ export function competitionRoundOption(c: RoundDisplay, now: number) {
 export const competitionNames = {
   SALARY_CAP: "Traditional",
   OPEN: "All-Star",
+  CORE_ONLY: "Core Only",
 } as const;
+export type CompetitionMode = keyof typeof competitionNames;
+export function hasCoreCompetition(sport: string) {
+  return sport === "afl" || sport === "nrl";
+}
 export function competitionName(mode: unknown) {
-  return mode === "SALARY_CAP" || mode === "OPEN"
+  return mode === "SALARY_CAP" || mode === "OPEN" || mode === "CORE_ONLY"
     ? competitionNames[mode]
     : "Legacy";
 }
 export function competitionSubtitle(mode: unknown) {
+  if (mode === "CORE_ONLY") return "Core cards only";
   return mode === "SALARY_CAP"
     ? `$${(config.salaryCap / 1_000_000).toLocaleString("en-AU")}m salary cap`
     : "No salary cap";
@@ -82,7 +88,7 @@ export function competitionLabel(c: {
   sport?: string;
 }) {
   return c.rules.lineup_version &&
-    (c.rules.mode === "SALARY_CAP" || c.rules.mode === "OPEN")
+    (c.rules.mode === "SALARY_CAP" || c.rules.mode === "OPEN" || c.rules.mode === "CORE_ONLY")
     ? `${competitionName(c.rules.mode)} · ${competitionRoundLabel(c)}${competitionContextBadge(c) ? ` · ${competitionContextBadge(c)}` : ""}`
     : c.name;
 }
@@ -95,7 +101,7 @@ export function reviewCompetitionLabel(r: {
   lineup: unknown;
   sport?: string;
 }) {
-  return r.lineup && (r.mode === "SALARY_CAP" || r.mode === "OPEN")
+  return r.lineup && (r.mode === "SALARY_CAP" || r.mode === "OPEN" || r.mode === "CORE_ONLY")
     ? `${competitionName(r.mode)} · ${competitionRoundWord(r.sport)} ${r.week}${competitionContextBadge(r) ? ` · ${competitionContextBadge(r)}` : ""}`
     : r.name;
 }
@@ -111,7 +117,7 @@ export function contextualCompetitionName(
   name: string,
   display?: CompetitionDisplayContext,
 ) {
-  return display?.lineupVersion && ["SALARY_CAP", "OPEN"].includes(display.mode)
+  return display?.lineupVersion && ["SALARY_CAP", "OPEN", "CORE_ONLY"].includes(display.mode)
     ? `${competitionName(display.mode)} · ${competitionRoundWord(display.sport)} ${display.week}${competitionContextBadge({ ...display, name }) ? ` · ${competitionContextBadge({ ...display, name })}` : ""}`
     : name;
 }

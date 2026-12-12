@@ -1,13 +1,15 @@
+import type { PrizeItem } from "./prize-schedules";
 import type { PublicSport } from "./public-customer";
 
 export const openingPrizeSeason = 2027;
 export const openingPrizeRound = 1;
 
 export type PrizePeriod = "opening" | "weekly" | "season";
-type Placement = { first: number; last: number; aud: number; packs: number };
+type PackTier = "Premium" | "Standard";
+type Placement = { first: number; last: number; aud: number; packs: number; tier?: PackTier; cardsPerPack?: 3 | 9 };
 type FormatPrizes = {
-  format: "All Star" | "Traditional";
-  tier: "Premium" | "Standard";
+  format: "All Star" | "Traditional" | "Core Only";
+  tier: PackTier;
   cardsPerPack: 9;
   placements: readonly Placement[];
 };
@@ -57,18 +59,37 @@ const schedule: readonly (Omit<FormatPrizes, "placements"> &
   },
 ];
 
+const coreWeekly: FormatPrizes = {
+  format: "Core Only", tier: "Standard", cardsPerPack: 9,
+  placements: [
+    { first: 1, last: 1, aud: 0, packs: 1, tier: "Premium", cardsPerPack: 3 },
+    { first: 2, last: 2, aud: 0, packs: 1, tier: "Standard", cardsPerPack: 9 },
+    { first: 3, last: 5, aud: 0, packs: 1, tier: "Standard", cardsPerPack: 3 },
+  ],
+};
+
+export function coreWeeklyItems(sport: "afl" | "nrl"): PrizeItem[] {
+  return coreWeekly.placements.map(row => {
+    const tier = row.tier ?? coreWeekly.tier;
+    const count = row.cardsPerPack ?? coreWeekly.cardsPerPack;
+    return { from: row.first, to: row.last, type: "pack", amount: row.packs,
+      description: `${tier} ${count}-card pack`, productVersion: `${tier.toLowerCase()}-${count}-${sport}-real-roster-beta-v1` };
+  });
+}
+
 export function prizesForPeriod(
   sport: PublicSport,
   season: number,
   period: PrizePeriod,
 ): FormatPrizes[] {
   if ((sport !== "afl" && sport !== "nrl") || season !== openingPrizeSeason) return [];
-  return schedule.map((group) => ({
+  const groups = schedule.map((group) => ({
     format: group.format,
     tier: group.tier,
     cardsPerPack: group.cardsPerPack,
     placements: group[period],
   }));
+  return period === "season" ? groups : [...groups, coreWeekly];
 }
 
 export function openingRoundPrizes(

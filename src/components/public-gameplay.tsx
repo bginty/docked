@@ -134,7 +134,7 @@ export function PublicGameplay(props: {
   return (
     <>
       <PublicClubhouse sport={props.sport} />
-      <PersonalTeam sport={props.sport} />
+      <PersonalTeam key={props.sport} sport={props.sport} />
       <CompetitionWorkspace sport={props.sport} />
     </>
   );
