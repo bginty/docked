@@ -1,3 +1,4 @@
+import { deliverFriendInvitation } from "./friend-invitation.mjs";
 import {
   emailHandler,
   messagesFor,
@@ -6,7 +7,7 @@ import {
 } from "./mail.mjs";
 import { queueJobs, queueRpc, drainOne } from "./queue.mjs";
 import { deliverReferralNotice } from "./referral.mjs";
-import { deliverFriendInvitation } from "./friend-invitation.mjs";
+import { enqueueWithdrawalNotice } from "./withdrawal.mjs";
 
 export function hookRouter(env, verify, suppliedRpc, fetcher = fetch) {
   const rpc = (...args) => (suppliedRpc ?? queueRpc(env, fetcher))(...args);
@@ -133,17 +134,46 @@ export function hookRouter(env, verify, suppliedRpc, fetcher = fetch) {
       // Four independent leases bound runtime to one provider timeout budget.
       // A failed/ambiguous job never triggers an automatic submission retry.
       const jobs = Array.from({ length: 4 }, () =>
-          drainOne({ env, mode: "production", rpc, fetcher }),
+        drainOne({ env, mode: "production", rpc, fetcher }),
       );
       if (env.DOCKED_GRAPH_REFERRAL_NOTICES === "true") {
-        jobs.push(deliverFriendInvitation(env,fetcher).then(state=>({state})).catch(()=>{
-          console.error("friend_invitation_requires_review");
-          return {state:"review"};
-        }));
-        jobs.push(deliverReferralNotice(env, fetcher).then(state => ({state})).catch(() => {
-          console.error("referral_winner_email_requires_review");
-          return {state:"review"};
-        }));
+        jobs.push(
+          deliverFriendInvitation(env, fetcher)
+            .then((state) => ({ state }))
+            .catch(() => {
+              console.error("friend_invitation_requires_review");
+              return { state: "review" };
+            }),
+        );
+        jobs.push(
+          deliverReferralNotice(env, fetcher)
+            .then((state) => ({ state }))
+            .catch(() => {
+              console.error("referral_winner_email_requires_review");
+              return { state: "review" };
+            }),
+        );
+      }
+      if (
+        env.SUPABASE_SERVICE_ROLE_KEY &&
+        productionRecipientAllowed("support@docked.com.au", env)
+      ) {
+        jobs.push(
+          enqueueWithdrawalNotice(env, rpc, fetcher)
+            .then((state) => ({ state }))
+            .catch(() => {
+              console.error("withdrawal_support_notice_requires_review");
+              return { state: "review" };
+            }),
+        );
+        jobs.push(
+          enqueueWithdrawalNotice(env, rpc, fetcher, true)
+            .then((state) => ({ state }))
+            .catch(() => {
+              console.error("payout_support_notice_requires_review");
+              return { state: "review" };
+            }),
+        );
       }
       const outcomes = await Promise.allSettled(jobs);
       return {

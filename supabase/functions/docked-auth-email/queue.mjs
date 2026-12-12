@@ -51,6 +51,65 @@ export async function queueJobs(
   mode,
   diagnosticId = undefined,
 ) {
+  return sealedQueueJobs(messages, secret, mode, diagnosticId);
+}
+
+export async function withdrawalNoticeJob(caseId, secret, payout) {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(
+      caseId,
+    )
+  )
+    throw Error("Invalid case reference");
+  const message = {
+    subject: "Docked withdrawal documents received · " + caseId,
+    body: {
+      contentType: "Text",
+      content:
+        "A member submitted identity and bank ownership documents for review. Sign in to Docked with your reviewer account to open the case.\n\nCase " +
+        caseId +
+        "\nhttps://docked.com.au/staff/withdrawal-reviews?case=" +
+        caseId,
+    },
+    toRecipients: [{ emailAddress: { address: "support@docked.com.au" } }],
+  };
+  if (payout) {
+    if (
+      !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(payout.id) ||
+      !Number.isSafeInteger(payout.credits) ||
+      payout.credits <= 0 ||
+      payout.credits > 1000000000
+    )
+      throw Error("Invalid payout request");
+    message.subject = "Docked withdrawal request · " + payout.id;
+    message.body.content = [
+      payout.credits.toLocaleString("en-AU") +
+        " credits requested (A$" +
+        (payout.credits / 100).toFixed(2) +
+        ").",
+      "Request " + payout.id,
+      "Sign in to review the request and its verified bank destination.",
+      "https://docked.com.au/staff/withdrawal-reviews?case=" + caseId,
+    ].join("\n");
+  }
+  return (
+    await sealedQueueJobs(
+      [message],
+      secret,
+      "production",
+      undefined,
+      payout ? "payout:" + payout.id : caseId,
+    )
+  )[0];
+}
+
+async function sealedQueueJobs(
+  messages,
+  secret,
+  mode,
+  diagnosticId,
+  withdrawalCase,
+) {
   if (!["controlled", "production"].includes(mode))
     throw Error("Invalid queue mode");
   const key = await keys(secret);
@@ -66,12 +125,19 @@ export async function queueJobs(
         throw Error("Unapproved controlled recipient");
       const diagnostic =
         mode === "controlled" && /^[a-f0-9]{64}$/.test(diagnosticId ?? "");
-      const link = diagnostic ? null : authenticationLink(message.body);
-      const token = diagnostic
-        ? diagnosticId
-        : (link.searchParams.get("token") ??
-          link.searchParams.get("token_hash"));
-      const action = diagnostic ? "diagnostic" : link.searchParams.get("type");
+      const link =
+        diagnostic || withdrawalCase ? null : authenticationLink(message.body);
+      const token =
+        withdrawalCase ??
+        (diagnostic
+          ? diagnosticId
+          : (link.searchParams.get("token") ??
+            link.searchParams.get("token_hash")));
+      const action = withdrawalCase
+        ? "withdrawal-evidence"
+        : diagnostic
+          ? "diagnostic"
+          : link.searchParams.get("type");
       if (!token || !action) throw Error("Missing authentication link");
       // Stable across signed-hook retries, encryption nonces and webhook IDs.
       const id = hex(
