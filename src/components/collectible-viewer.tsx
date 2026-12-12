@@ -140,7 +140,7 @@ export function FlippableCard({
             onClick={toggle}
           >
             <span className="collectible-watermark" aria-hidden="true" />
-            <CollectibleFrame />
+            <CollectibleFrame tier={card.tier} />
             <span className="collectible-top">
               <span className="collectible-position">{card.position}</span>
               <RarityBadge

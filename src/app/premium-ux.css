@@ -208,9 +208,6 @@
     0 0 16px color-mix(in srgb, var(--tier) 45%, transparent)
   );
 }
-.purchase-card .collectible-art {
-  width: 100%;
-}
 .purchase-podium {
   position: absolute;
   z-index: -1;

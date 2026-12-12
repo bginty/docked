@@ -3,7 +3,6 @@ import {
   type JerseyMetadata,
 } from "@/core/card-presentation";
 import { rarityStyle, rarityPresentation } from "@/core/rarity-theme";
-import { fantasyAssets } from "@/brand/fantasy-assets";
 import { PlayerJersey } from "./player-jersey";
 import { RarityBadge } from "./rarity-badge";
 import { CollectibleFrame } from "./collectible-frame";
@@ -34,11 +33,11 @@ export function CollectibleFace({
     <span
       className={`collectible-face collectible-${variant} collectible-material-${rarityPresentation(card.tier).treatment}${p.longName ? " collectible-long-name" : ""}`}
       style={rarityStyle(card.tier)}
-      data-card-design="futuristic-v1"
+      data-card-design="perimeter-v2"
       data-tier={card.tier}
     >
       <span className="collectible-watermark" aria-hidden="true" />
-      <CollectibleFrame />
+      <CollectibleFrame tier={card.tier} />
       <span className="collectible-top">
         <span className="collectible-position">{card.position || "—"}</span>
         <RarityBadge
@@ -52,19 +51,13 @@ export function CollectibleFace({
       </span>
       <span className="collectible-name" data-player-name={p.name}>
         {p.given && <span className="collectible-given">{p.given} </span>}
-        <span className="collectible-family">{p.family}</span>
+        <span className="collectible-family" data-fit={p.family.length > 10 ? "compact" : undefined}>{p.family}</span>
       </span>
-      <span className="collectible-city">{p.location}</span>
-      <span className="collectible-edition">
-        <span className="collectible-serial">{p.serial}</span>
-        <img
-          className="collectible-brand"
-          src={fantasyAssets.compact}
-          width="100"
-          height="28"
-          alt="Docked"
-          loading="lazy"
-        />
+      <span className="collectible-footer">
+        <span className="collectible-city">{p.location}</span>
+        <span className="collectible-edition">
+          <span className="collectible-serial">{p.serial}</span>
+        </span>
       </span>
     </span>
   );

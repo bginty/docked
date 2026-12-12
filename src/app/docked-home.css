@@ -159,12 +159,6 @@
   .dh-card { width:42%; left:19%; bottom:6%; }
   .dh-card:first-child { left:-2%; bottom:6%; }
   .dh-card:nth-child(2) { left:5%; bottom:7%; }
-  .docked-home .dh-card .collectible-position { font-size:6cqi; }
-  .docked-home .dh-card .collectible-given { font-size:4.7cqi; }
-  .docked-home .dh-card .collectible-city,.docked-home .dh-card .collectible-serial { font-size:3.4cqi; }
-  .docked-home .dh-card .collectible-brand { display:block; }
-  .docked-home .dh-card .collectible-top .rarity-badge { font-size:4cqi; border-width:.3cqi; }
-  .docked-home .dh-card .collectible-top .rarity-badge-name { font-size:1em; }
   .dh-copy > p { grid-column:1/-1; margin:0; max-width:none; font-size:.95rem; }
   .dh-copy > .dh-button { grid-column:1/-1; justify-self:start; }
   .dh-stores { grid-column:1/-1; margin:0; }

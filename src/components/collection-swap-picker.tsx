@@ -179,7 +179,7 @@ export function CollectionSwapPicker({
                     >
                       <span className="swap-card-face">
                         <CollectibleFace card={target} variant="compact" />
-                        <span className="swap-copy">Copy #{target.serial}</span>
+                        {target.tier === "CORE" && <span className="swap-copy">Copy #{target.serial}</span>}
                         <span className="market-seller">Listed by {seller}</span>
                       </span>
                       {selectedId === target.id && (

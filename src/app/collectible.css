@@ -46,7 +46,7 @@
   padding: 0;
   color: #eef5ff;
   text-align: center;
-  border-radius: 8%;
+  border-radius: 6.5% / 4.33%;
   overflow: hidden;
   background: radial-gradient(
     ellipse at 50% 34%,
@@ -55,8 +55,8 @@
     #020710 85%
   );
   box-shadow:
-    0 8px 16px #0007,
-    0 0 5px color-mix(in srgb, var(--tier) 20%, transparent);
+    0 3px 7px #010b1c29,
+    0 0 3px color-mix(in srgb, var(--tier) 27%, transparent);
 }
 .collectible-face::before {
   content: "";
@@ -92,7 +92,7 @@
 }
 .collectible-top {
   position: absolute;
-  top: 5.8%;
+  top: 6.1%;
   left: 8.5%;
   right: 8.5%;
   z-index: 4;
@@ -103,7 +103,7 @@
   min-width: 0;
 }
 .collectible-position {
-  font-size: clamp(12px, 6cqi, 28px);
+  font-size: 7.7cqi;
   font-weight: 850;
   line-height: 1.1;
   white-space: nowrap;
@@ -119,7 +119,7 @@
   padding: 0.35em 0.55em;
   min-width: 0;
   width: auto;
-  font-size: clamp(9px, 4cqi, 18px);
+  font-size: 4.6cqi;
   line-height: 1.1;
   border-radius: 0.5em;
   background: var(--rarity-badge);
@@ -143,10 +143,10 @@
 }
 .collectible-art {
   position: absolute;
-  top: 16%;
+  top: 17%;
   left: 9%;
   width: 82%;
-  height: 49%;
+  height: 44%;
   display: block;
 }
 .fantasy-mode .collectible-art .player-jersey {
@@ -162,15 +162,15 @@
   position: absolute;
   left: 8%;
   right: 8%;
-  top: 68%;
-  height: 16%;
+  top: 61.6%;
+  height: 17%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   min-height: 0;
-  gap: 1cqi;
+  gap: 2.3cqi;
   overflow-wrap: anywhere;
   word-break: normal;
   text-align: center;
@@ -184,7 +184,7 @@
 }
 .collectible-given {
   display: block;
-  font-size: clamp(8px, 4.7cqi, 22px);
+  font-size: 4.8cqi;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: #b9cce3;
@@ -192,17 +192,16 @@
 }
 .collectible-family {
   display: block;
-  font-size: 14px;
-  font-size: 10.5cqi;
+  font-size: 9.3cqi;
   letter-spacing: -0.045em;
   max-width: 100%;
   text-transform: uppercase;
   color: #edf5ff;
   text-shadow: 0 1px 1px #000;
 }
+.collectible-family[data-fit="compact"] { font-size: 6.6cqi; }
 .collectible-long-name .collectible-family {
-  font-size: 10px;
-  font-size: 6.8cqi;
+  font-size: 5.8cqi;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
@@ -210,25 +209,38 @@
   font-size: 4cqi;
   letter-spacing: 0.1em;
 }
-.collectible-city {
+.collectible-footer {
   position: absolute;
-  top: 85%;
-  left: 9%;
-  right: 9%;
-  min-height: 0;
-  padding-top: 1.5cqi;
-  border-top: 1px solid #a7c8f230;
-  color: #acbed4;
-  font-size: clamp(8px, 3.4cqi, 16px);
-  line-height: 1.3;
+  inset: 79.5% 9% 5.8%;
+  display: grid;
+  align-content: center;
+  gap: 2.15cqi;
+  font-weight: 500;
+  border-top: 1px solid #a6c7ea47;
+  color: #e2eaf5;
+  text-align: center;
+  line-height: 1.24;
+}
+.collectible-city {
+  font-size: 5.2cqi;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  overflow-wrap: normal;
-  word-break: normal;
+  letter-spacing: .09em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
-.collectible-city:empty {
-  border: 0;
+.collectible-footer .collectible-edition {
+  position: static;
+  display: block;
 }
+.collectible-footer .collectible-serial {
+  display: block;
+  color: #e5ecf6;
+  font-size: 5.35cqi;
+  line-height: 1.2;
+  letter-spacing: .025em;
+  text-align: center;
+}
+
 .collectible-edition {
   position: absolute;
   bottom: 6%;
@@ -251,9 +263,6 @@
   width: 28%;
   height: auto;
   object-fit: contain;
-}
-.collectible-material-double .collectible-frame {
-  filter: drop-shadow(0 0 1px var(--tier));
 }
 @media (hover: hover) {
   :is(button, a, [role="button"]):hover > .collectible-face {

@@ -179,7 +179,7 @@ export default function PullImagePreview({
     >
       <div ref={artwork} hidden aria-hidden="true">
         <PlayerJersey card={details.jersey} />
-        <CollectibleFrame />
+        <CollectibleFrame tier={card.tier} />
       </div>
       <div className="pack-pull-preview-body">
         <div className="pack-pull-preview-image">

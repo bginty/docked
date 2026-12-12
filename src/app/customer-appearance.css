@@ -195,7 +195,6 @@ html[data-appearance="light"] [data-customer-ui] {
   & .market-device-alerts [role=switch][aria-checked=true] > :last-child { background: var(--ui-blue); border-color: var(--ui-deep); }
   & .fixed-market .market-result-actions .market-primary-action { color: white; background: var(--ui-primary); border-color: var(--ui-blue); }
   & .fixed-market .market-result-actions .market-primary-action[data-swap=true] { background: var(--ui-purple); border-color: var(--ui-purple); }
-  & .swap-card-option { background: var(--ui-surface); border-color: var(--ui-line); }
   & .swap-card-option[aria-pressed=true] { background: var(--ui-active); outline-color: var(--ui-blue); }
   & .swap-card-option:focus-visible { outline-color: var(--ui-blue); }
   & .market-result-price { color: var(--ui-warning); }

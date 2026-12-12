@@ -14,7 +14,7 @@ export function SwapCardFace({ card }: { card: SwapChoice }) {
         variant="compact"
       />
       <span className="swap-copy">
-        {sportDisplayName(card.sport)} · Copy #{card.serial}
+        {sportDisplayName(card.sport)}{card.rarity === "CORE" && <> · Copy #{card.serial}</>}
       </span>
     </span>
   );
