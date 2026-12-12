@@ -8,7 +8,7 @@
 .swap-picker .swap-offer-button { min-height: 44px; margin-block: .6rem; }
 .swap-sport-filter { display: grid; gap: .25rem; margin-block: .45rem .75rem; }
 .swap-sport-filter select { min-height: 44px; width: min(100%, 22rem); }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) {
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) {
   color-scheme: light;
   --app-canvas: #edf3f9;
   --app-raised: #fff;
@@ -23,52 +23,52 @@ html[data-appearance="light"] .community-shell:not([data-customer-ui]) {
   --play-muted: #435b71;
   background: var(--app-canvas); color: var(--app-text);
 }
-html[data-appearance="light"] body.fantasy-mode:has(.community-shell:not([data-customer-ui])) { background: #edf3f9; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.app-content,.app-workspace,.fantasy-screen,.app-settings,.fixed-market,.owned-collection) {
+html[data-appearance="light"] body.fantasy-mode:has(.community-shell:where(:not([data-customer-ui]))) { background: #edf3f9; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) :is(.app-content,.app-workspace,.fantasy-screen,.app-settings,.fixed-market,.owned-collection) {
   color: var(--app-text); background: var(--app-canvas);
 }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.app-panel,.fantasy-panel,.market-result,.market-tile,.market-activity,.market-extra-filters,.market-device-alerts,.owned-disclosure,.member-row,.member-menu-row,.seven-list,.sport-team-summary,.lineup-summary,.selection-filters) {
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) :is(.app-panel,.fantasy-panel,.market-result,.market-tile,.market-activity,.market-extra-filters,.market-device-alerts,.owned-disclosure,.member-row,.member-menu-row,.seven-list,.sport-team-summary,.lineup-summary,.selection-filters) {
   color: var(--app-text); background: var(--app-raised); border-color: var(--app-border);
 }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.app-topbar,.app-sidebar) {
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) :is(.app-topbar,.app-sidebar) {
   background: #0b2138; color: #eff7ff;
   --app-text: #eff7ff; --app-text-secondary: #c5d9eb; --app-border: #66809a;
 }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .app-bottom-nav { background: white; color: #233f5c; border-color: var(--app-border); }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .app-bottom-nav a { color: #37516a; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .app-bottom-nav a[aria-current="page"] { background: #d9ecff; color: #064f9d; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.app-page-heading,.owned-heading,.market-result h3,.fixed-market .market-count,.app-settings h2,.member-section-heading) { color: var(--app-text); }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.app-footnote,.market-result-copy > small,.market-result-copy > span,.market-results-bar,.market-seller,.swap-copy,.owned-heading p) { color: var(--app-text-secondary); }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .market-result-price { color: #775006; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .market-result-price[data-swap=true] { color: #6833a0; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .appearance-options button:not([aria-pressed="true"]),
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .member-settings-links a { background: #edf5fc; color: #104b83; border-color: #a8c0d5; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.market-tabs,.market-facets,.owned-tabs) { background: #e2ecf5; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.market-banner,.standings-hero,.fantasy-field,.personal-pitch,.seven-field,.pack-wrapper,.collectible-face,.team-marker,.prize-reward-item) { color: #f3f8ff; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.fantasy-sheet,.owned-filter-sheet) .sheet-inner { background: #fff; color: #162e45; border-color: #abc0d2; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.market-chat-note,.deal-chat-sheet .market-chat-note) { color: #152e46; background: #edf4fb; border-color: #a1b9ce; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .deal-chat-sheet .market-chat-note[data-mine=true] { background: #dbeeff; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .deal-chat-sheet .market-chat-note[data-highlighted=true] { outline-color: #1561ae; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.deal-chat-member,.market-chat-note small,.swap-picker p,.market-listing-sheet .market-seller) { color: #435b71; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) :is(.market-search-tools,.owned-search,.swap-picker,.app-settings) :is(input, select, textarea) {
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .app-bottom-nav { background: white; color: #233f5c; border-color: var(--app-border); }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .app-bottom-nav a { color: #37516a; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .app-bottom-nav a[aria-current="page"] { background: #d9ecff; color: #064f9d; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) :is(.app-page-heading,.owned-heading,.market-result h3,.fixed-market .market-count,.app-settings h2,.member-section-heading) { color: var(--app-text); }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) :is(.app-footnote,.market-result-copy > small,.market-result-copy > span,.market-results-bar,.market-seller,.swap-copy,.owned-heading p) { color: var(--app-text-secondary); }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .market-result-price { color: #775006; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .market-result-price[data-swap=true] { color: #6833a0; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .appearance-options button:not([aria-pressed="true"]),
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .member-settings-links a { background: #edf5fc; color: #104b83; border-color: #a8c0d5; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) :is(.market-tabs,.market-facets,.owned-tabs) { background: #e2ecf5; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) :is(.market-banner,.standings-hero,.fantasy-field,.personal-pitch,.seven-field,.pack-wrapper,.collectible-face,.team-marker,.prize-reward-item) { color: #f3f8ff; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) :is(.fantasy-sheet,.owned-filter-sheet) .sheet-inner { background: #fff; color: #162e45; border-color: #abc0d2; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) :is(.market-chat-note,.deal-chat-sheet .market-chat-note) { color: #152e46; background: #edf4fb; border-color: #a1b9ce; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .deal-chat-sheet .market-chat-note[data-mine=true] { background: #dbeeff; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .deal-chat-sheet .market-chat-note[data-highlighted=true] { outline-color: #1561ae; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) :is(.deal-chat-member,.market-chat-note small,.swap-picker p,.market-listing-sheet .market-seller) { color: #435b71; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) :is(.market-search-tools,.owned-search,.swap-picker,.app-settings) :is(input, select, textarea) {
   background: #fff; color: #152d44; border-color: #8098b0;
 }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room {
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .gr-room {
   --gr-border: #a6bcd0; --gr-muted: #405971;
   background: #f5f8fc; color: #162e45;
 }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-summary,
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-progress { background: #e5eff9; color: #1b3b59; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-summary :is(small,strong),
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-progress b { color: #164770; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-table :is(th,td) { background: #fff; color: #20394e; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-table thead th { background: #d7e6f3; color: #244963; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-table .gr-own > * { background: #dbefff; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-table th small { color: #27577d; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-table tbody td:last-child { color: #79530a; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-room .gr-team-cell { color: inherit; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) .gr-banner { color: #fff; }
-html[data-appearance="light"] .community-shell:not([data-customer-ui]) :focus-visible { outline: 3px solid #1974c9; outline-offset: 2px; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .gr-room .gr-summary,
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .gr-room .gr-progress { background: #e5eff9; color: #1b3b59; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .gr-room .gr-summary :is(small,strong),
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .gr-room .gr-progress b { color: #164770; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .gr-room .gr-table :is(th,td) { background: #fff; color: #20394e; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .gr-room .gr-table thead th { background: #d7e6f3; color: #244963; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .gr-room .gr-table .gr-own > * { background: #dbefff; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .gr-room .gr-table th small { color: #27577d; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .gr-room .gr-table tbody td:last-child { color: #79530a; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .gr-room .gr-team-cell { color: inherit; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) .gr-banner { color: #fff; }
+html[data-appearance="light"] .community-shell:where(:not([data-customer-ui])) :focus-visible { outline: 3px solid #1974c9; outline-offset: 2px; }
 
 /* Customer daylight palette. New controls should use the semantic tokens below.
    Shell opt-in keeps the staff portal outside this cascade. Garments, collectible
