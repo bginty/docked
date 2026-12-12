@@ -293,6 +293,14 @@
 .competition-switch small {
   white-space: normal;
 }
+.competition-switch[data-core] button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-inline: .25rem;
+  white-space: nowrap;
+}
 .standings-page .standings-controls,
 .prizes-page .standings-controls {
   display: grid;

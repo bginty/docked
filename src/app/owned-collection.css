@@ -128,6 +128,28 @@
 }
 .owned-sports.team-format-selector button { font-weight: 700; line-height: 1.12; }
 .owned-sports button { white-space:normal; text-wrap:balance; line-height:1.12; padding-inline:4px; }
+.team-format-selector[data-core] {
+  display: grid;
+  inline-size: 100%;
+  box-sizing: border-box;
+  grid-template-columns: repeat(3, auto);
+  container: team-formats / inline-size;
+  gap: 2px;
+}
+.team-format-selector[data-core] button {
+  min-height: 44px;
+  padding-inline: .2rem;
+  white-space: nowrap;
+}
+@container team-formats (max-width: 24rem) {
+  .team-format-selector[data-core] button {
+    font-size: .875rem;
+  }
+  .team-format-selector[data-core] .customer-light-icon svg {
+    width: 1em;
+    height: 1em;
+  }
+}
 .owned-sports button[aria-pressed="true"],
 .owned-tabs button[aria-pressed="true"] {
   background: linear-gradient(135deg, #0669e8, #0c3f8a);

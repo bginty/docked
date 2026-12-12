@@ -20,6 +20,11 @@ export function CompetitionSwitch({
 }) {
   return (
     <nav className={`${className} competition-switch`} aria-label="Competition" data-core={onCore ? true : undefined}>
+      {onCore && (
+        <button type="button" aria-pressed={mode === "CORE_ONLY"} disabled={disabled} onClick={onCore}>
+          Core Only<small>Core cards only</small>
+        </button>
+      )}
       {(["SALARY_CAP", "OPEN"] as const).map((m) => (
         <button
           type="button"
@@ -36,9 +41,6 @@ export function CompetitionSwitch({
           </small>
         </button>
       ))}
-      {onCore && <button type="button" aria-pressed={mode === "CORE_ONLY"} disabled={disabled} onClick={onCore}>
-        Core Only<small>Core cards only</small>
-      </button>}
     </nav>
   );
 }

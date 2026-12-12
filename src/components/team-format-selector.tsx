@@ -14,8 +14,19 @@ export function TeamFormatSelector({
 }) {
   return (
     <div className="owned-sports team-format-selector" role="group" aria-label={label} data-core={onCore ? true : undefined}>
+      {onCore && (
+        <button
+          type="button"
+          data-format="CORE_ONLY"
+          aria-pressed={mode === "CORE_ONLY"}
+          onClick={onCore}
+        >
+          <CustomerLightIcon name="cards" />Core Only
+        </button>
+      )}
       <button
         type="button"
+        data-format="SALARY_CAP"
         aria-pressed={mode === "SALARY_CAP"}
         onClick={() => onChange("SALARY_CAP")}
       >
@@ -23,14 +34,12 @@ export function TeamFormatSelector({
       </button>
       <button
         type="button"
+        data-format="OPEN"
         aria-pressed={mode === "OPEN"}
         onClick={() => onChange("OPEN")}
       >
         <CustomerLightIcon name="points" />All Star
       </button>
-      {onCore && <button type="button" aria-pressed={mode === "CORE_ONLY"} onClick={onCore}>
-        <CustomerLightIcon name="cards" />Core Only
-      </button>}
     </div>
   );
 }
