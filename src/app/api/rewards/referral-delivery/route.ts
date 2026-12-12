@@ -35,7 +35,7 @@ export async function GET(req: Request) {
     for (const { id } of pairs) {
       if (Date.now() >= deadline) break;
       try {
-        if (await ledger.deliverFriendPair(id, versions)) delivered += 2;
+        delivered += Number(await ledger.deliverFriendPair(id, versions));
       } catch {
         blocked++;
         await ledger.sql`select commercial_billing.defer_friend_pack(${id}::uuid)`;

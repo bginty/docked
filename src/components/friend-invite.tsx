@@ -133,11 +133,11 @@ export function FriendInvite({
     <article className="friend-page">
       <header>
         <h1>Refer a friend</h1>
-        <p>Give a pack. Get a pack.</p>
+        <p>{dashboard.customerOnly ? "Give a friend their first pack." : "Give a pack. Get a pack."}</p>
       </header>
       <section className="friend-reward" aria-label="Referral reward">
         <div className="friend-packs">
-          {["Your friend", "You"].map((label) => (
+          {(dashboard.customerOnly ? ["Your friend"] : ["Your friend", "You"]).map((label) => (
             <figure key={label}>
               <img
                 src={art.src}
@@ -149,7 +149,7 @@ export function FriendInvite({
             </figure>
           ))}
         </div>
-        <strong>One Standard 9-card pack each</strong>
+        <strong>{dashboard.customerOnly ? "One Standard 9-card pack for your friend" : "One Standard 9-card pack each"}</strong>
         <span>{sportDisplayName(selected)}</span>
       </section>
       <section className="friend-panel">
@@ -234,12 +234,12 @@ export function FriendInvite({
       <details>
         <summary>How it works and eligibility</summary>
         <p>
-          Your friend enters your code at signup and chooses the sport for both
-          packs. Once their email and Australian mobile are verified, eligible
-          members receive their packs in My Packs.
+          Your friend chooses a sport at signup. After they verify their email
+          and Australian mobile, their Standard 9-card pack appears in My Packs.
+          {dashboard.customerOnly ? " As an owner, you can give packs to new customers. Only your friend receives a pack." : " You receive a pack in the same sport."}
         </p>
         <p>
-          Open to eligible adults in NSW, VIC, QLD and TAS. Staff are excluded.
+          Open to eligible adults in NSW, VIC, QLD and TAS. Only customers can earn packs.
           Each new account and verified mobile can qualify once.
         </p>
         <Link href="/rewards">Full eligibility</Link>

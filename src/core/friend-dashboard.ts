@@ -46,6 +46,7 @@ export const referralHelp = {
   ],
 } as const;
 export type FriendDashboard = {
+  customerOnly?: boolean;
   reason: keyof typeof referralHelp | "eligible";
   code: string | null;
   sent: number;

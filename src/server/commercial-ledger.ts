@@ -633,11 +633,11 @@ export class CommercialLedger {
       const tx = raw as unknown as Sql;
       const [row] = await tx`select commercial_billing.reserve_friend_pair(${claim}::uuid,${versions.terms},${versions.privacy}) result`;
       if (!row.result) return false;
-      const { sponsor, joined, sport } = z.object({
-        sponsor: uuid, joined: uuid, sport: z.enum(["afl", "nrl", "nfl"]),
+      const { sponsor, joined, sport, customerOnly } = z.object({
+        sponsor: uuid, joined: uuid, sport: z.enum(["afl", "nrl", "nfl"]), customerOnly: z.boolean().default(false),
       }).parse(row.result);
       const control = await this.control(tx, "referral_pack");
-      const members = [sponsor, joined].sort();
+      const members = customerOnly ? [joined] : [sponsor, joined].sort();
       await this.accounts(tx, members);
       const product = commercialPack(sport, "STANDARD", 9);
       const pool = await this.packPool(tx, [sport]);
@@ -647,7 +647,7 @@ export class CommercialLedger {
           this.drawPack(product, pool), [], control.policy_version, { friendClaim: claim });
         await this.audit(tx, member, "friend-standard-pack-issued", pack, { claim, sport, cards: 9 });
       }
-      return true;
+      return members.length;
     });
   }
   async deliverRoundOneReferral(spin: string, versions: { terms: string; privacy: string }) {

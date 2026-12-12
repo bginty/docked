@@ -17,7 +17,9 @@ export function invitationMessage(job) {
       content:
         '<div style="font:16px/1.5 Arial,sans-serif;max-width:520px;margin:auto;color:#102840">' +
         '<div style="padding:20px;background:#081c35;color:white;font-size:24px"><strong>DOCKED</strong></div>' +
-        "<h1>Give a pack. Get a pack.</h1><p>Your friend asked DOCKED to send you this invitation. Sign up with this email and verify your Australian mobile. If you both qualify, you each receive a Standard 9-card pack.</p>" +
+        (job.customerOnly
+          ? "<h1>A pack for you.</h1><p>A DOCKED owner invited you. Sign up with this email and verify your Australian mobile. If you qualify, you receive one Standard 9-card pack.</p>"
+          : "<h1>Give a pack. Get a pack.</h1><p>Your friend asked DOCKED to send you this invitation. Sign up with this email and verify your Australian mobile. If you both qualify, you each receive a Standard 9-card pack.</p>") +
         '<p><a style="display:inline-block;padding:12px 24px;border-radius:8px;background:#0759b7;color:white" href="' +
         join +
         '">Join DOCKED</a></p>' +
@@ -27,7 +29,7 @@ export function invitationMessage(job) {
         { afl: "Aussie Rules", nrl: "Rugby League", nfl: "American Football" }[
           job.sport
         ] +
-        ". You can change it for both packs.</p>" +
+        ". You can choose your sport at signup.</p>" +
         '<p><a href="https://docked.com.au/rewards">Eligibility</a> · <a href="' +
         stop +
         '">Unsubscribe from referral invitations</a></p>' +

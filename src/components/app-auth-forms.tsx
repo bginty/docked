@@ -270,11 +270,11 @@ export function AppAuthForm({
           {mobileBrowser && !skipInvitation && referralCode && checked.code===invite.trim().toUpperCase() && invite===referralCode &&
             <a href={"docked://app/signup?"+(referralToken ? new URLSearchParams({invite:referralToken}) : new URLSearchParams({ref:referralCode,campaign:friendPackVersion,sport:referralSport}))}>Continue in the DOCKED app</a>}
           {invite.trim() && <label className="app-auth-field">
-            <span>Sport for both free packs</span>
+            <span>Sport for your free pack</span>
             <select name="referralSport" defaultValue={referralSport}>
               <option value="afl">Aussie Rules</option><option value="nrl">Rugby League</option><option value="nfl">American Football</option>
             </select>
-            <small>You each get one Standard 9-card pack after you verify your email and Australian mobile. <Link href="/rewards">Eligibility</Link></small>
+            <small>You get one Standard 9-card pack after you verify your email and Australian mobile and meet the <Link href="/rewards">eligibility requirements</Link>.</small>
           </label>}
         </>
       )}

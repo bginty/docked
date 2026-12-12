@@ -9,10 +9,10 @@ export default async function FreeRewards() {
   const [campaign, friendsOpen] = await Promise.all([publicReferralCampaign(), friendPacksOpen()]);
   if (friendsOpen) return <article className="page narrow">
     <h1>Refer a friend</h1>
-    <p>Share your code or invite link from Profile. When a friend uses it to create a new account and verifies their email and Australian mobile, you each receive one unopened Standard 9-card pack in My Packs.</p>
-    <p>Your friend chooses the sport for both packs at signup. Each pack uses the normal Standard player pool and rarity chances. Delivery is automatic and usually takes a few minutes.</p>
+    <p>Share your code or invite link from Profile. When an eligible new customer signs up and verifies their email and Australian mobile, they receive one unopened Standard 9-card pack in My Packs. A referring customer also earns one pack. For an invitation from a DOCKED owner, only the new customer earns a pack.</p>
+    <p>Your friend chooses the sport at signup. Each pack uses the normal Standard player pool and rarity chances. Delivery is automatic and usually takes a few minutes.</p>
     <p>If your friend asks for an email invitation, you can send one from Profile. Their invitation link lasts 30 days and works with the email address that received it. The email includes a link to stop future referral invitations.</p>
-    <p>Open to eligible members aged 18 or older in NSW, Victoria, Queensland and Tasmania. Staff, restricted accounts and self-referrals are ineligible. Each new account and verified mobile can qualify once. No purchase is required.</p>
+    <p>Open to eligible customers aged 18 or older in NSW, Victoria, Queensland and Tasmania. Approved owners may invite customers. Staff cannot earn rewards. Restricted accounts and self-referrals are ineligible. Each new account and verified mobile can qualify once. No purchase is required.</p>
     <p>We link the two accounts and use a protected fingerprint of the verified mobile to prevent repeat awards. Your friend’s contact details stay private.</p>
     <p><Link href="/profile/referrals">Find my referral code</Link> · <Link href="/rewards/round-one-2027">Earlier Round 1 promotion</Link></p>
     <p>Ginty United Investments Pty Ltd · ABN 78 606 187 106. Apple has no involvement. <a href="mailto:support@docked.com.au">Contact Docked support</a></p>
