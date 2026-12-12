@@ -287,10 +287,6 @@ export function MarketListings({
           const { card, price } = row;
           const swap = commercial && price === 0;
           const blockedSale = commercial && price > 0 && card.tier === "CORE";
-          const value =
-            price > 0 && row.averageScore != null
-              ? (row.averageScore * 100) / price
-              : null;
           return (
             <article className="market-result" key={row.id}>
               <div className="market-result-art">
@@ -301,18 +297,6 @@ export function MarketListings({
               </div>
               <div className="market-result-copy">
                 <h3>{card.name}</h3>
-                <span>
-                  {rarityLabel(card.tier)} ·{" "}
-                  {card.tier === "CORE"
-                    ? "Unlimited"
-                    : "#" +
-                      card.serial +
-                      " / " +
-                      card.max_supply.toLocaleString()}
-                </span>
-                <span>
-                  {card.team} · {card.position}
-                </span>
                 <strong className="market-result-price" data-swap={swap}>
                   {swap
                     ? "Swap only"
@@ -320,15 +304,6 @@ export function MarketListings({
                       ? "Sale unavailable"
                       : price.toLocaleString() + " credits"}
                 </strong>
-                {data.query.sort === "best-value" && (
-                  <small>
-                    {value === null
-                      ? "Unranked"
-                      : value.toLocaleString("en-AU", {
-                          maximumFractionDigits: 2,
-                        }) + " pts / 100 credits"}
-                  </small>
-                )}
               </div>
               <button
                 type="button"

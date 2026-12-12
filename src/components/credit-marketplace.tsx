@@ -756,7 +756,10 @@ function MemberMarketplace({ member }: { member: string }) {
           {commercialSurface && (selected.price === 0 || selected.card.tier === "CORE") ? <p>Swap only</p> : <><strong className="market-price">
             {(review?.price ?? selected.price).toLocaleString()} Docked Credits
           </strong>
-          <p>No buyer commission.</p></>}
+          <p>No buyer commission.</p>
+          {selected.averageScore != null && selected.price > 0 && (
+            <p>{((selected.averageScore * 100) / selected.price).toLocaleString("en-AU", {maximumFractionDigits: 2})} pts / 100 credits</p>
+          )}</>}
           {!selected.own && data?.offersEnabled && (
             <MarketSwapOffer
               cards={data.swapCards ?? []}

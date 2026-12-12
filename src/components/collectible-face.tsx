@@ -35,6 +35,7 @@ export function CollectibleFace({
       className={`collectible-face collectible-${variant} collectible-material-${rarityPresentation(card.tier).treatment}${p.longName ? " collectible-long-name" : ""}`}
       style={rarityStyle(card.tier)}
       data-card-design="futuristic-v1"
+      data-tier={card.tier}
     >
       <span className="collectible-watermark" aria-hidden="true" />
       <CollectibleFrame />

@@ -1,7 +1,6 @@
 "use client";
 import { PackPullShare } from "./pack-pull-share";
 import { MarketListingDialog } from "./market-listing-dialog";
-import { CollectionSwapPicker } from "./collection-swap-picker";
 import { useEffect, useId, useRef, useState } from "react";
 import type { AwardedCard } from "@/core/pack-opening";
 import { rarityStyle, rarityPresentation } from "@/core/rarity-theme";
@@ -259,10 +258,8 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
   const { commercialSurface } = useEnvironmentPresentation();
   const coreSwap = commercialSurface && card.tier === "CORE";
   const [listingMode, setListingMode] = useState<"sale" | "swap" | null>(null);
-  const [swapping, setSwapping] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const [eligibility, setEligibility] = useState<{
-      member?: string;
       cardId?: string;
       allowed: boolean;
       swap: boolean;
@@ -301,7 +298,6 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
                       : "");
         if (!controller.signal.aborted)
           setEligibility({
-            member: state.member,
             cardId: card.id,
             allowed: !reason,
             reason,
@@ -323,6 +319,7 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
       });
     return () => controller.abort();
   }, [card.id, card.sport, refresh]);
+  const canListForSwaps = commercialSurface && eligibility?.cardId === card.id && eligibility.swap && eligibility.publicSwaps && eligibility.allowed;
   return (
     <div className="collectible-sell-action">
       {listingMode && (
@@ -333,25 +330,6 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
           onSaved={() => setRefresh((v) => v + 1)}
         />
       )}
-      {swapping && eligibility?.member && eligibility.cardId === card.id && (
-        <CollectionSwapPicker card={card} member={eligibility.member}
-          onClose={() => { setSwapping(false); setRefresh((v) => v + 1); }} />
-      )}
-      {eligibility?.swap && eligibility.member && eligibility.cardId === card.id && (
-        <button type="button"
-          className="pack-control primary"
-          aria-haspopup="dialog"
-          onClick={() => setSwapping(true)}
-        >
-          Offer this card in a swap
-        </button>
-      )}
-      {commercialSurface && eligibility?.cardId === card.id && eligibility?.swap && eligibility.publicSwaps && eligibility.allowed && (
-        <>
-          <button type="button" className="pack-control primary" onClick={() => setListingMode("swap")}>List for swaps</button>
-          <p>List for swaps to invite offers from any eligible member. Offer this card in a swap to send one member a proposal.</p>
-        </>
-      )}
       {eligibility?.outgoing ? (
         <>
           <p role="status">{eligibility.reason}</p>
@@ -360,9 +338,7 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
       ) : eligibility?.listed ? (
         <a className="pack-control primary" href={`/fantasy/market?sport=${card.sport}&tab=listings`}>View my listings</a>
       ) : coreSwap ? (
-        <>
-          <p role="status">{eligibility?.reason || "Core cards can only be swapped during open trade periods."}</p>
-        </>
+        !canListForSwaps && <p role="status">{eligibility?.reason || "Core cards can only be swapped during open trade periods."}</p>
       ) : eligibility?.allowed ? (
         <button className="pack-control primary" onClick={() => setListingMode("sale")}>
           Sell card
@@ -376,6 +352,9 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
             {eligibility?.reason ?? "Checking sale eligibility…"}
           </p>
         </>
+      )}
+      {canListForSwaps && (
+        <button type="button" className="pack-control primary" onClick={() => setListingMode("swap")}>List for swaps</button>
       )}
     </div>
   );

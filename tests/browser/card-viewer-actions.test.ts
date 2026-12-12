@@ -61,6 +61,7 @@ for (const [device, width, height] of [
               member: "fixture-owner",
               purchaseRequired: restricted,
               offersEnabled: !restricted,
+              seasonalSwaps: true,
               tradingEnabled: true,
               inventory: [card],
               swapCards: restricted ? [] : [card],
@@ -85,15 +86,15 @@ for (const [device, width, height] of [
       });
     });
     async function open() {
-      await page.goto("https://fixture.invalid/viewer?tier=LEGENDARY");
+      await page.goto("https://fixture.invalid/viewer?tier=LEGENDARY&commercial");
       await page.getByRole("button", { name: "Open card" }).click();
     }
     await open();
     const modal = page.locator("dialog.collectible-viewer");
     const actions = [
       modal.getByRole("button", { name: "Share Josh Allen" }),
-      modal.getByRole("button", { name: "Offer this card in a swap" }),
       modal.getByRole("button", { name: "Sell card" }),
+      modal.getByRole("button", { name: "List for swaps" }),
     ];
     await expect(actions[2]).toBeEnabled();
     const gradient =
@@ -104,14 +105,11 @@ for (const [device, width, height] of [
       await expect(action).toHaveCSS("border-top-color", "rgb(37, 143, 255)");
       expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
-    await actions[1].click();
-    const picker = page.getByRole("dialog", { name: "Choose a card to receive" });
-    await expect(picker.getByText(/No American Football cards are available/)).toBeVisible();
-    await expect(picker.getByRole("button", { name: "Send swap offer" })).toBeDisabled();
-    await picker.getByLabel("Sport", { exact: true }).selectOption("afl");
-    await expect(picker.getByText(/No Aussie Rules cards are available/)).toBeVisible();
-    await picker.getByRole("button", { name: "Close panel" }).click();
-    await expect(picker).toHaveCount(0);
+    await expect(modal.getByRole("button", {name: "Offer this card in a swap"})).toHaveCount(0);
+    await actions[2].click();
+    const listing = page.getByRole("dialog", {name: "List for swaps"});
+    await expect(listing.getByRole("button", {name: "Confirm swap-only listing"})).toBeEnabled();
+    await listing.getByRole("button", {name: "Close panel"}).click();
     await actions[0].focus();
     await page.keyboard.press("Tab");
     await expect(actions[1]).toBeFocused();
@@ -127,7 +125,7 @@ for (const [device, width, height] of [
       path: path.join(out, `card-actions-${device}.png`),
       animations: "disabled",
     });
-    await actions[2].click();
+    await actions[1].click();
     await expect(
       page.getByRole("heading", { name: "Confirm listing" }),
     ).toBeVisible();
@@ -138,8 +136,8 @@ for (const [device, width, height] of [
         "Buy Docked Credits in the app to unlock member trading.",
       ),
     ).toBeVisible();
-    await expect(actions[2]).toBeDisabled();
-    await expect(actions[2]).toHaveCSS("opacity", "0.5");
-    await expect(actions[1]).toHaveCount(0);
+    await expect(actions[1]).toBeDisabled();
+    await expect(actions[1]).toHaveCSS("opacity", "0.5");
+    await expect(actions[2]).toHaveCount(0);
   });
 }
