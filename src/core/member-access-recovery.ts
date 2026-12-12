@@ -22,6 +22,10 @@ export function memberReturnPath(value?: string | null): string | null {
         ? url.pathname + "?case=" + ticket
         : url.pathname;
     }
+    if (url.pathname === "/profile/referrals") {
+      const sport = url.searchParams.get("sport");
+      return sport && ["afl", "nfl", "nrl"].includes(sport) ? url.pathname + "?sport=" + sport : url.pathname;
+    }
     if (url.pathname === "/notifications") return directAlertHref(url.searchParams.get("direct"));
     if (url.pathname === "/app/open-trade")
       return tradeAlertLink(url.searchParams.get("offerRoom"), url.searchParams.get("focus"));

@@ -34,7 +34,7 @@ async function request<T>(body: object, signal?: AbortSignal): Promise<T> {
   return response.json();
 }
 
-export function ReferralPanelView({ sport }: { sport: PublicSport }) {
+export function ReferralPanelView({ sport, earnedOnly = false }: { sport: PublicSport; earnedOnly?: boolean }) {
   const [panel, setPanel] = useState<ReferralPanel>();
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -72,6 +72,9 @@ export function ReferralPanelView({ sport }: { sport: PublicSport }) {
         </button>
       </section>
     ) : null;
+  if (earnedOnly && !lastPrize && (!panel.enabled || (!panel.available && !panel.pending))) {
+    return <section className="fantasy-panel"><h2>Earlier rewards</h2><p>You have no earlier rewards to collect.</p></section>;
+  }
   if (!panel.enabled) {
     if (!lastPrize) return null;
     return (
@@ -134,14 +137,14 @@ export function ReferralPanelView({ sport }: { sport: PublicSport }) {
       <header>
         <h2>Refer a friend</h2>
         <p>
-          {panel.code
+          {panel.code && !earnedOnly
             ? "Earn one free spin for each eligible referral that qualifies before the promotion closes. No purchase required."
             : "You can collect your earned referral packs here."}{" "}
-          {panel.automatic && panel.code && <>New invites earn packs for {sportDisplayName(sport)}. </>}
+          {panel.automatic && panel.code && !earnedOnly && <>New invites earn packs for {sportDisplayName(sport)}. </>}
           <Link href="/rewards">Referral rules and privacy</Link>
         </p>
       </header>
-      {panel.code && <div className={styles.invite}>
+      {panel.code && !earnedOnly && <div className={styles.invite}>
         <code>{panel.code}</code>
         <button
           className="fantasy-button"

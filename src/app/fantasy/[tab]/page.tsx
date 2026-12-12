@@ -25,6 +25,7 @@ import { PrivateSportPage } from "@/components/private-sport-page";
 import { OwnedCollection } from "@/components/owned-collection";
 import { commercialSurfaceEnabled } from "@/core/commercial-presentation";
 import { publicCustomersEnabled } from "@/core/public-customer";
+import { friendPacksOpen } from "@/server/public-referral-status";
 import { ReferralRewards } from "@/components/referral-rewards";
 import { ProfileOverview } from "@/components/profile-overview";
 import { db } from "@/server/db";
@@ -150,7 +151,7 @@ export default async function FantasyPage({
         return (await tx`select public_gameplay.my_team_name() name`)[0];
       });
       const account = privateAccountSummary(who.user);
-      const social = await boundedRead(ownProfileIdentity()).catch(() => ({}));
+      const [social, friendPacks] = await Promise.all([boundedRead(ownProfileIdentity()).catch(() => ({})), friendPacksOpen()]);
       return (
         <AppShell authenticated customerView={ownerProfile}>
           <ProfileOverview
@@ -159,9 +160,10 @@ export default async function FantasyPage({
               team_name: team?.name ?? null,
               members: [],
             }}
+            friendPacks={friendPacks}
             account={{ ...account, ...social }}
           />
-          {(selectedSport === "afl" || selectedSport === "nfl" || selectedSport === "nrl") && (
+          {!friendPacks && (selectedSport === "afl" || selectedSport === "nfl" || selectedSport === "nrl") && (
             <ReferralRewards sport={selectedSport} />
           )}
         </AppShell>

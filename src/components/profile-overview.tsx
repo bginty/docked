@@ -20,9 +20,11 @@ import { useEnvironmentPresentation } from "./environment-context";
 export function ProfileOverview({
   data,
   account,
+  friendPacks = false,
 }: {
   data: Pick<FantasyState, "user_id" | "team_name" | "members">;
   account?: PrivateAccountSummary;
+  friendPacks?: boolean;
   onRefresh?: () => void;
 }) {
   const { sport, ready: sportReady } = useSport();
@@ -148,7 +150,7 @@ export function ProfileOverview({
             {wallet.value && wallet.status && <small> · {wallet.status}</small>}
           </p>
         )}
-        <div className="actions">
+        <div className="actions" style={friendPacks ? { display: "grid", justifyItems: "stretch" } : undefined}>
           <Link
             className="pack-control primary"
             href={
@@ -159,6 +161,7 @@ export function ProfileOverview({
           >
             {commercialSurface ? "Add Credits" : "Open wallet"}
           </Link>
+          {friendPacks && <Link className="pack-control primary" href={`/profile/referrals?sport=${sport}`}>Refer a friend</Link>}
           {commercialSurface && (
             <Link href="/fantasy/test-wallet#credit-history">
               Transaction history

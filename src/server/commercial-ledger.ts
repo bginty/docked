@@ -592,12 +592,14 @@ export class CommercialLedger {
     draw: ReturnType<CommercialLedger["drawPack"]>,
     funding: Funding,
     policy: string,
-    grant?: { id: string; index: number } | { referralSpin: string },
+    grant?: { id: string; index: number } | { referralSpin: string } | { friendClaim: string },
   ) {
     const id =
       grant && "referralSpin" in grant ? grant.referralSpin : randomUUID();
     if (grant && "referralSpin" in grant)
       await tx`insert into commercial_billing.packs(id,member_id,request,product,price,funding,draw_evidence,policy_version,referral_spin_id) values(${id},${member},${request},${tx.json(product)},0,'[]'::jsonb,${tx.json(draw.evidence)},${policy},${grant.referralSpin})`;
+    else if (grant && "friendClaim" in grant)
+      await tx`insert into commercial_billing.packs(id,member_id,request,product,price,funding,draw_evidence,policy_version,friend_claim) values(${id},${member},${request},${tx.json(product)},0,'[]'::jsonb,${tx.json(draw.evidence)},${policy},${grant.friendClaim})`;
     else if (grant)
       await tx`insert into commercial_billing.packs(id,member_id,request,product,price,funding,draw_evidence,policy_version,award_id,award_index) values(${id},${member},${request},${tx.json(product)},0,'[]'::jsonb,${tx.json(draw.evidence)},${policy},${grant.id},${grant.index})`;
     else
@@ -625,6 +627,28 @@ export class CommercialLedger {
     const prize = row.result;
     if (prize.standardPending !== true) return prize;
     return this.allocateStandardReferral(tx, member, spin, sport, prize);
+  }
+  async deliverFriendPair(claim: string, versions: { terms: string; privacy: string }) {
+    return this.sql.begin(async raw => {
+      const tx = raw as unknown as Sql;
+      const [row] = await tx`select commercial_billing.reserve_friend_pair(${claim}::uuid,${versions.terms},${versions.privacy}) result`;
+      if (!row.result) return false;
+      const { sponsor, joined, sport } = z.object({
+        sponsor: uuid, joined: uuid, sport: z.enum(["afl", "nrl", "nfl"]),
+      }).parse(row.result);
+      const control = await this.control(tx, "referral_pack");
+      const members = [sponsor, joined].sort();
+      await this.accounts(tx, members);
+      const product = commercialPack(sport, "STANDARD", 9);
+      const pool = await this.packPool(tx, [sport]);
+      for (const member of members) {
+        await this.noHold(tx, member);
+        const pack = await this.allocatePack(tx, member, claim, product,
+          this.drawPack(product, pool), [], control.policy_version, { friendClaim: claim });
+        await this.audit(tx, member, "friend-standard-pack-issued", pack, { claim, sport, cards: 9 });
+      }
+      return true;
+    });
   }
   async deliverRoundOneReferral(spin: string, versions: { terms: string; privacy: string }) {
     return this.sql.begin(async (raw) => {

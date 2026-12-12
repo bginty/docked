@@ -160,6 +160,10 @@ export async function referralCampaignChecks(f: {
     assert.equal((await admin`select public.docked_round_one_mail('claim',${randomUUID()}) v`)[0].v,null);
     await admin`select public.docked_round_one_mail('accepted',${fence})`;
     assert.equal((await admin`select count(*)::int n from commercial_billing.round_one_pending()`)[0].n,0);
+    if (process.env.DOCKED_FRIEND_PAIR_CHECK === "1") {
+      const { friendPairChecks } = await import("./friend-pair-postgres-checks");
+      await friendPairChecks(f, createMember, asMember);
+    }
     console.log("PASS approved Round 1 settings, eligibility hold, automatic unopened Standard pack, frozen sport, concurrent replay, custody, private reveal and single email dispatch fence");
     return;
   }

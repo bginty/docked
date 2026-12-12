@@ -19,7 +19,7 @@ export function eligibleMarketPack(sql: Sql, environment: BillingEnvironment) {
   // Promotional origins have an immutable issuance record. The member
   // must open the pack before its cards enter the existing market checks.
   // Older ledgers can predate these promotional pack origins.
-  return sql`p.opened_at is not null and ((p.price=0 and (to_jsonb(p)->>'award_id' is not null or to_jsonb(p)->>'core_reward_id' is not null or to_jsonb(p)->>'referral_spin_id' is not null)) or (
+  return sql`p.opened_at is not null and ((p.price=0 and (to_jsonb(p)->>'award_id' is not null or to_jsonb(p)->>'core_reward_id' is not null or to_jsonb(p)->>'referral_spin_id' is not null or to_jsonb(p)->>'friend_claim' is not null)) or (
     p.price>0 and jsonb_array_length(p.funding)>0
     and not exists (select 1 from jsonb_array_elements(p.funding) f where not exists (
       select 1 from commercial_billing.lots l where l.id::text=f->>'lot'

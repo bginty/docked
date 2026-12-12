@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { friendPacksOpen } from "@/server/public-referral-status";
 import { commercialRuntime } from "@/server/commercial-runtime";
 import { currentConsentVersions } from "@/core/auth-readiness";
 import { referralProgramEnabled } from "@/core/referral-rewards";
@@ -27,6 +28,18 @@ export async function GET(req: Request) {
       // must never roll back a different winner's sealed pack.
       blocked++;
       await ledger.sql`select commercial_billing.defer_round_one_award(${spin}::uuid)`;
+    }
+  }
+  if (await friendPacksOpen()) {
+    const pairs = await ledger.sql<{id: string}[]>`select id from commercial_billing.friend_pack_pending()`;
+    for (const { id } of pairs) {
+      if (Date.now() >= deadline) break;
+      try {
+        if (await ledger.deliverFriendPair(id, versions)) delivered += 2;
+      } catch {
+        blocked++;
+        await ledger.sql`select commercial_billing.defer_friend_pack(${id}::uuid)`;
+      }
     }
   }
   if (blocked) console.error("referral_award_delivery_requires_attention", { blocked });

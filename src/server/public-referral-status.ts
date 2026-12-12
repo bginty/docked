@@ -5,6 +5,16 @@ import {
 } from "@/core/referral-rewards";
 import { db } from "./db";
 
+export async function friendPacksOpen() {
+  if (!referralProgramEnabled()) return false;
+  try {
+    const [row] = await db()`select private.friend_packs_open() as enabled`;
+    return row?.enabled === true;
+  } catch {
+    return false;
+  }
+}
+
 export async function roundOneOpening(): Promise<string | null> {
   try {
     const [row] = await db()`select private.round_one_rules_opening() starts`;

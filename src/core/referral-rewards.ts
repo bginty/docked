@@ -6,6 +6,9 @@ export function referralProgramEnabled(
   return publicCustomersEnabled(env) && env.DOCKED_REFERRAL_REWARDS === "true";
 }
 
+export const friendPackVersion = "friend-standard-nine";
+export const friendCodePattern = /^[A-Z0-9_]+-[0-9]{4}(?:-[0-9]+)?$/i;
+
 export const referralPackSizes = [1, 3, 9] as const;
 export const referralWheelSlots = [1, 3, 1, 3, 1, 9, 1, 3, 1] as const;
 export const referralStandardOdds =

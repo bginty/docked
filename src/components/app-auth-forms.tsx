@@ -14,7 +14,7 @@ import { AppIcon } from "./app-icon";
 import { SignupFeedback } from "./signup-feedback";
 import { MemberPasswordField } from "./member-password-field";
 import { australianRegions } from "@/core/australian-region";
-import { referralPeriod, type ReferralCampaign } from "@/core/referral-rewards";
+import { friendPackVersion, referralPeriod, type ReferralCampaign } from "@/core/referral-rewards";
 import { useEnvironmentPresentation } from "./environment-context";
 import {
   namedTesterNotice,
@@ -61,6 +61,8 @@ export function AppAuthForm({
   namedTester = null,
   referralCode,
   referralCampaign,
+  friendPacks = false,
+  referralSport = "afl",
 }: {
   mode: "login" | "signup" | "recover" | "reset" | "resend" | "complete";
   customerSetup?: boolean;
@@ -68,7 +70,10 @@ export function AppAuthForm({
   namedTester?: NamedTesterSetup | null;
   referralCode?: string;
   referralCampaign?: ReferralCampaign;
+  friendPacks?: boolean;
+  referralSport?: "afl" | "nfl" | "nrl";
 }) {
+  const [invite, setInvite] = useState(referralCode ?? "");
   const router = useRouter();
   const environment = useEnvironmentPresentation();
   const unavailable =
@@ -121,7 +126,8 @@ export function AppAuthForm({
     }
     if (!invited || !environment.invitationAllowed || environment.production)
       delete body.invitationCode;
-    if (!body.referralCode) delete body.referralCode;
+    if (typeof body.referralCode !== "string" || !body.referralCode.trim()) delete body.referralCode;
+    else if (friendPacks) body.referralCampaign = friendPackVersion;
     else if (referralCampaign) body.referralCampaign = referralCampaign.version;
     setBusy(true);
     setMessage("");
@@ -211,6 +217,19 @@ export function AppAuthForm({
           maxLength={128}
           required
         />
+      )}
+      {mode === "signup" && friendPacks && (
+        <>
+          <AppAuthField label="Referral code (optional)" name="referralCode" value={invite}
+            onChange={event => setInvite(event.target.value)} maxLength={64} autoComplete="off" spellCheck={false} />
+          {invite.trim() && <label className="app-auth-field">
+            <span>Sport for both free packs</span>
+            <select name="referralSport" defaultValue={referralSport}>
+              <option value="afl">Aussie Rules</option><option value="nrl">Rugby League</option><option value="nfl">American Football</option>
+            </select>
+            <small>You each get one Standard 9-card pack after you verify your email and Australian mobile. <Link href="/rewards">Eligibility</Link></small>
+          </label>}
+        </>
       )}
       {mode === "signup" && referralCode !== undefined && referralCampaign && (
         <>

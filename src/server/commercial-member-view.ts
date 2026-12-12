@@ -139,7 +139,7 @@ export class CommercialMemberView {
             ),
         );
         const rows =
-          await sql`select p.id,p.product,p.price,p.created_at,p.opened_at,to_jsonb(p)->>'referral_spin_id' referral_spin_id,a.id award_id,a.reason award_reason from commercial_billing.packs p left join commercial_billing.pack_awards a on a.id=p.award_id where p.member_id=${this.member} ${packId ? sql`and p.id=${packId}::uuid` : sql``} order by p.created_at desc,p.id desc limit 51 offset ${offset}`;
+          await sql`select p.id,p.product,p.price,p.created_at,p.opened_at,coalesce(to_jsonb(p)->>'referral_spin_id',to_jsonb(p)->>'friend_claim') referral_spin_id,a.id award_id,a.reason award_reason from commercial_billing.packs p left join commercial_billing.pack_awards a on a.id=p.award_id where p.member_id=${this.member} ${packId ? sql`and p.id=${packId}::uuid` : sql``} order by p.created_at desc,p.id desc limit 51 offset ${offset}`;
         const history = await this.creditHistory(sql);
         const wallet = await this.ledger.wallet(this.member, sql);
         return {

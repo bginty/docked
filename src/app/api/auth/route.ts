@@ -1,5 +1,5 @@
 import { publicCustomersEnabled } from "@/core/public-customer";
-import { referralProgramEnabled } from "@/core/referral-rewards";
+import { friendCodePattern, friendPackVersion, referralProgramEnabled } from "@/core/referral-rewards";
 import { customerOnboardingEnabled } from "@/core/customer-onboarding.mjs";
 import { memberReturnPath } from "@/core/member-access-recovery";
 import { ownerViewCookie } from "@/core/owner-view";
@@ -63,8 +63,10 @@ const schema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^[0-9A-F]{16}$/)
+    .max(64)
+    .refine(code => /^[0-9A-F]{16}$/.test(code) || friendCodePattern.test(code))
     .optional(),
+  referralSport: z.enum(["afl", "nrl", "nfl"]).optional(),
   referralCampaign: z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/).optional(),
   privacy: z.boolean().optional(),
   marketing: z.boolean().optional(),
@@ -452,14 +454,12 @@ export async function POST(request: Request) {
       { error: "Username is unavailable. Choose another name." },
       { status: 409 },
     );
-  if (
-    v.referralCode &&
-    (!v.referralCampaign || !referralProgramEnabled() ||
-      !(
-        await sql`select private.referral_code_available(${v.referralCode},${v.state!}) and
-          private.referral_campaign_status()->>'version' = ${v.referralCampaign} valid`
-      )[0]?.valid)
-  )
+  const fixedReward = v.referralCampaign === friendPackVersion;
+  if (v.referralCode && (!v.referralCampaign || !referralProgramEnabled() ||
+      !(fixedReward
+        ? v.referralSport && (await sql`select private.friend_code_available(${v.referralCode},${v.state!}) valid`)[0]?.valid
+        : (await sql`select private.referral_code_available(${v.referralCode},${v.state!}) and
+          private.referral_campaign_status()->>'version' = ${v.referralCampaign} valid`)[0]?.valid)))
     return NextResponse.json(
       {
         error:
@@ -516,7 +516,9 @@ export async function POST(request: Request) {
       const referralExpired =
         result.created && v.referralCode
           ? !(
-              await tx`select private.bind_signup_referral(${data.user!.id}::uuid,${v.referralCode},${v.referralCampaign!}) bound`
+              fixedReward
+                ? await tx`select private.bind_friend_pack(${data.user!.id}::uuid,${v.referralCode},${v.referralSport!}) bound`
+                : await tx`select private.bind_signup_referral(${data.user!.id}::uuid,${v.referralCode},${v.referralCampaign!}) bound`
             )[0]?.bound
           : false;
       return { ...result, referralExpired };

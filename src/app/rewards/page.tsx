@@ -1,12 +1,21 @@
 import Link from "next/link";
 import { referralPackSizes, referralPeriod, referralWheelSlots } from "@/core/referral-rewards";
-import { publicReferralCampaign } from "@/server/public-referral-status";
+import { friendPacksOpen, publicReferralCampaign } from "@/server/public-referral-status";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Free pack rewards" };
 
 export default async function FreeRewards() {
-  const campaign = await publicReferralCampaign();
+  const [campaign, friendsOpen] = await Promise.all([publicReferralCampaign(), friendPacksOpen()]);
+  if (friendsOpen) return <article className="page narrow">
+    <h1>Refer a friend</h1>
+    <p>Share your code or invite link from Profile. When a friend uses it to create a new account and verifies their email and Australian mobile, you each receive one unopened Standard 9-card pack in My Packs.</p>
+    <p>Your friend chooses the sport for both packs at signup. Each pack uses the normal Standard player pool and rarity chances. Delivery is automatic and usually takes a few minutes.</p>
+    <p>Open to eligible members aged 18 or older in NSW, Victoria, Queensland and Tasmania. Staff, restricted accounts and self-referrals are ineligible. Each new account and verified mobile can qualify once. No purchase is required.</p>
+    <p>We link the two accounts and use a protected fingerprint of the verified mobile to prevent repeat awards. Your friend’s contact details stay private.</p>
+    <p><Link href="/profile/referrals">Find my referral code</Link> · <Link href="/rewards/round-one-2027">Earlier Round 1 promotion</Link></p>
+    <p>Ginty United Investments Pty Ltd · ABN 78 606 187 106. Apple has no involvement. <a href="mailto:support@docked.com.au">Contact Docked support</a></p>
+  </article>;
   return (
     <article className="page narrow">
       <h1>Free pack rewards</h1>
