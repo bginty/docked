@@ -63,7 +63,7 @@ export function competitionRoundOption(c: RoundDisplay, now: number) {
 export const competitionNames = {
   SALARY_CAP: "Traditional",
   OPEN: "All-Star",
-  CORE_ONLY: "Core Only",
+  CORE_ONLY: "Core",
 } as const;
 export type CompetitionMode = keyof typeof competitionNames;
 export function hasCoreCompetition(sport: string) {

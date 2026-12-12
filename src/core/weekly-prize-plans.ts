@@ -11,7 +11,7 @@ export const prizeWeek = z.object({
       (value) => new Date(value + "T00:00:00Z").getUTCDay() === 1,
       "Choose a Monday",
     ),
-}).refine(p => p.mode !== "CORE_ONLY" || hasCoreCompetition(p.sport), "Core Only is unavailable for this sport");
+}).refine(p => p.mode !== "CORE_ONLY" || hasCoreCompetition(p.sport), "The Core competition is unavailable for this sport");
 export type PrizeWeek = z.infer<typeof prizeWeek>;
 export type WeeklyPrizePlan = { revision: number; description: string };
 export const prizeEdit = z.object({

@@ -70,7 +70,7 @@ export function OpeningRoundPrizes({ sport }: { sport: PublicSport }) {
       <div className="round-prizes-formats">
         {groups.map((group) => {
           const premium = group.tier === "Premium";
-          const core = group.format === "Core Only";
+          const core = group.format === "Core";
           return (
             <section
               className="round-prizes-card"

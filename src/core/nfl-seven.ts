@@ -73,7 +73,7 @@ export function sevenIssues(
       continue;
     }
     if (mode === "CORE_ONLY" && card.tier !== "CORE")
-      errors.push("Choose a Core card for Core Only.");
+      errors.push("Choose a Core card for this competition.");
     if (card.sport && card.sport !== config.sport)
       errors.push("Selected card belongs to another sport.");
     if (!slot || !fitsSlot(card, slot.positions))

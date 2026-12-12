@@ -8,7 +8,7 @@ export type PrizePeriod = "opening" | "weekly" | "season";
 type PackTier = "Premium" | "Standard";
 type Placement = { first: number; last: number; aud: number; packs: number; tier?: PackTier; cardsPerPack?: 3 | 9 };
 type FormatPrizes = {
-  format: "All Star" | "Traditional" | "Core Only";
+  format: "All Star" | "Traditional" | "Core";
   tier: PackTier;
   cardsPerPack: 9;
   placements: readonly Placement[];
@@ -60,7 +60,7 @@ const schedule: readonly (Omit<FormatPrizes, "placements"> &
 ];
 
 const coreWeekly: FormatPrizes = {
-  format: "Core Only", tier: "Standard", cardsPerPack: 9,
+  format: "Core", tier: "Standard", cardsPerPack: 9,
   placements: [
     { first: 1, last: 1, aud: 0, packs: 1, tier: "Premium", cardsPerPack: 3 },
     { first: 2, last: 2, aud: 0, packs: 1, tier: "Standard", cardsPerPack: 9 },

@@ -1,4 +1,4 @@
-import type { CompetitionMode } from "@/core/competition-display";
+import { competitionName, type CompetitionMode } from "@/core/competition-display";
 import { CustomerLightIcon } from "./app-icon";
 
 export function TeamFormatSelector({
@@ -21,7 +21,7 @@ export function TeamFormatSelector({
           aria-pressed={mode === "CORE_ONLY"}
           onClick={onCore}
         >
-          <CustomerLightIcon name="cards" />Core Only
+          <CustomerLightIcon name="cards" />{competitionName("CORE_ONLY")}
         </button>
       )}
       <button
