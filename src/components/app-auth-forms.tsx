@@ -63,6 +63,7 @@ export function AppAuthForm({
   referralCampaign,
   friendPacks = false,
   referralSport = "afl",
+  referralToken, invalidInvitation = false,
 }: {
   mode: "login" | "signup" | "recover" | "reset" | "resend" | "complete";
   customerSetup?: boolean;
@@ -72,8 +73,32 @@ export function AppAuthForm({
   referralCampaign?: ReferralCampaign;
   friendPacks?: boolean;
   referralSport?: "afl" | "nfl" | "nrl";
+  referralToken?: string;
+  invalidInvitation?: boolean;
 }) {
   const [invite, setInvite] = useState(referralCode ?? "");
+  const [referralRegion,setReferralRegion] = useState("");
+  const [checked,setChecked] = useState({code:"",message:""});
+  const [skipInvitation,setSkipInvitation] = useState(false);
+  const [mobileBrowser,setMobileBrowser] = useState(false);
+  useEffect(()=>{
+    setMobileBrowser(/Android|iPhone|iPad/i.test(navigator.userAgent) &&
+      !/DockedIOS|; wv\)/i.test(navigator.userAgent) &&
+      !(window as Window & {Capacitor?:{isNativePlatform?:()=>boolean}}).Capacitor?.isNativePlatform?.());
+  },[]);
+  useEffect(()=>{
+    const code=invite.trim().toUpperCase();
+    if(!friendPacks || !code) return;
+    const ctrl=new AbortController();
+    const timer=setTimeout(async ()=>{
+      try {
+        const r=await fetch("/api/referrals/validate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,region:referralRegion}),signal:ctrl.signal});
+        const result=await r.json();
+        if(!ctrl.signal.aborted) setChecked({code,message:r.ok ? result.valid ? "Referral applied. Eligible members receive their pack after email and mobile verification." : "Code unavailable. Check your code and state, or clear the code to continue." : "We’ll check your code when you sign up."});
+      } catch { if(!ctrl.signal.aborted) setChecked({code,message:"We’ll check your code when you sign up."}); }
+    },350);
+    return ()=>{clearTimeout(timer);ctrl.abort()};
+  },[friendPacks,invite,referralRegion]);
   const router = useRouter();
   const environment = useEnvironmentPresentation();
   const unavailable =
@@ -127,7 +152,11 @@ export function AppAuthForm({
     if (!invited || !environment.invitationAllowed || environment.production)
       delete body.invitationCode;
     if (typeof body.referralCode !== "string" || !body.referralCode.trim()) delete body.referralCode;
-    else if (friendPacks) body.referralCampaign = friendPackVersion;
+    else if (friendPacks) {
+      body.referralCampaign = friendPackVersion;
+      body.referralMethod = referralCode && invite.trim().toUpperCase()===referralCode.toUpperCase() ? "link" : "code";
+      if(referralToken && !skipInvitation) body.referralToken = referralToken;
+    }
     else if (referralCampaign) body.referralCampaign = referralCampaign.version;
     setBusy(true);
     setMessage("");
@@ -218,10 +247,28 @@ export function AppAuthForm({
           required
         />
       )}
+      {(mode === "signup" || mode === "reset") && (
+        <>
+          <AppAuthField
+            label="Confirm password"
+            name="confirmPassword"
+            type="password"
+            autoComplete="new-password"
+            minLength={passwordMinimum}
+            maxLength={128}
+            required
+          />
+        </>
+      )}
       {mode === "signup" && friendPacks && (
         <>
+          {invalidInvitation && !skipInvitation && <p role="alert">This email invitation is unavailable. Enter a valid referral code or continue without one.</p>}
           <AppAuthField label="Referral code (optional)" name="referralCode" value={invite}
-            onChange={event => setInvite(event.target.value)} maxLength={64} autoComplete="off" spellCheck={false} />
+            readOnly={!!referralToken && !skipInvitation} onChange={event => setInvite(event.target.value)} maxLength={64} autoComplete="off" spellCheck={false} />
+          {referralToken && !skipInvitation && <><small>Register with the address that received this invitation.</small><button type="button" onClick={()=>{setSkipInvitation(true);setInvite("")}}>Remove invitation</button></>}
+          {invite.trim() && checked.code===invite.trim().toUpperCase() && <small role="status">{checked.message}</small>}
+          {mobileBrowser && !skipInvitation && referralCode && checked.code===invite.trim().toUpperCase() && invite===referralCode &&
+            <a href={"docked://app/signup?"+(referralToken ? new URLSearchParams({invite:referralToken}) : new URLSearchParams({ref:referralCode,campaign:friendPackVersion,sport:referralSport}))}>Continue in the DOCKED app</a>}
           {invite.trim() && <label className="app-auth-field">
             <span>Sport for both free packs</span>
             <select name="referralSport" defaultValue={referralSport}>
@@ -254,19 +301,6 @@ export function AppAuthForm({
             <Link href={referralCampaign.rulesPath}>Dated promotion rules</Link> ·{" "}
             <Link href="/rewards">Dates, eligibility and privacy</Link>
           </p>
-        </>
-      )}
-      {(mode === "signup" || mode === "reset") && (
-        <>
-          <AppAuthField
-            label="Confirm password"
-            name="confirmPassword"
-            type="password"
-            autoComplete="new-password"
-            minLength={passwordMinimum}
-            maxLength={128}
-            required
-          />
         </>
       )}
       {setup && (
@@ -326,6 +360,7 @@ export function AppAuthForm({
                 <select
                   name="state"
                   autoComplete="address-level1"
+                  onChange={event=>setReferralRegion(event.target.value)}
                   defaultValue=""
                   required
                 >
@@ -344,6 +379,7 @@ export function AppAuthForm({
                 label="State"
                 name="state"
                 placeholder="VIC"
+                onChange={event=>setReferralRegion(event.target.value)}
                 autoComplete="address-level1"
                 maxLength={50}
                 required

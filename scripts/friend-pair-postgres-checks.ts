@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import type { Sql } from "postgres";
 import type { CommercialLedger } from "../src/server/commercial-ledger";
 import { eligibleMarketPack } from "../src/server/market-funding";
+import { friendJourneyChecks } from "./friend-journey-checks";
 
 type Member = { id: UUID; session: UUID };
 export async function friendPairChecks(f: { admin: Sql; runtime: Sql; ledger: CommercialLedger; versions: {terms:string;privacy:string} },
@@ -15,12 +16,31 @@ export async function friendPairChecks(f: { admin: Sql; runtime: Sql; ledger: Co
   const start = schema.indexOf("create table private.social_notifications (");
   assert(start >= 0);
   await admin.unsafe(`alter table private.social_profiles add unique(id), add column handle text;
-    create table private.social_posts(id uuid primary key);
-    alter table commercial_billing.control add column if not exists rolling_core_enabled boolean default false;`);
+    create table private.social_posts(id uuid primary key);`);
   await admin.unsafe(schema.slice(start, schema.indexOf("\n);",start)+3));
   const released = readFileSync("supabase/migrations/20261202041006_round_one_referral_card_issuance.sql","utf8");
   await admin.unsafe(released.slice(released.indexOf("create function commercial_billing.current_round_one_pack")));
   await admin.unsafe(readFileSync("supabase/migrations/20261212050356_friend_pack_referrals.sql","utf8"));
+  await admin.unsafe("alter table private.consent_events add column if not exists actor text");
+  // The customer checkout does not install the separate staff project. Exercise its guarded history extension here.
+  await admin.unsafe(`create function private.crm_staff_actor() returns uuid language plpgsql set search_path='' as $$
+    begin
+      if not exists(select from private.roles where user_id=auth.uid() and role='owner') then raise insufficient_privilege; end if;
+      return auth.uid();
+    end $$;
+    create function private.crm_history(member uuid,section text,needle text,page_number integer)
+    returns table(at timestamptz,kind text,detail text,reference text) language plpgsql stable security definer set search_path='' as $$
+    begin
+      perform private.crm_staff_actor();
+      return query with events(t,k,d,r) as (
+        select null::timestamptz,''::text,''::text,''::text where false
+        union all select f.recorded_at,'Referral signup','Earlier promotion',member::text
+        from (values (now())) f(recorded_at) where section='Referrals')
+      select * from events order by t desc limit 26 offset ((page_number-1)*25);
+    end $$;
+    revoke all on function private.crm_staff_actor(),private.crm_history(uuid,text,text,integer) from public;
+    grant execute on function private.crm_history(uuid,text,text,integer) to docked_app;`);
+  await admin.unsafe(readFileSync("supabase/migrations/20261212055427_friend_invitation_journey.sql","utf8"));
   assert.equal((await admin`select private.friend_packs_open() open`)[0].open,false);
   await admin`update private.friend_pack_program set enabled_since=now()-interval '1 second'`;
   await admin`update commercial_billing.control set approvals=approvals || '{"referralPackValidUntil":"infinity"}'::jsonb`;
@@ -29,6 +49,7 @@ export async function friendPairChecks(f: { admin: Sql; runtime: Sql; ledger: Co
   await admin`update private.social_profiles set handle='river_bird' where user_id=${sponsor.id}`;
   const code = await codeFor(sponsor);
   assert.match(code,/^RIVER_BIRD-\d{4}$/);
+  await friendJourneyChecks(f,createMember,asMember,sponsor,code);
   await admin`update private.social_profiles set handle='new_name' where user_id=${sponsor.id}`;
   assert.equal(await codeFor(sponsor),code);
   assert.match((await admin`select title from private.social_notifications where dedupe_key=${"friend-welcome:"+sponsor.id}`)[0].title,new RegExp(code));

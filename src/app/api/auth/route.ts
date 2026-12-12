@@ -67,6 +67,8 @@ const schema = z.object({
     .refine(code => /^[0-9A-F]{16}$/.test(code) || friendCodePattern.test(code))
     .optional(),
   referralSport: z.enum(["afl", "nrl", "nfl"]).optional(),
+  referralToken: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  referralMethod: z.enum(["code","link"]).optional(),
   referralCampaign: z.string().regex(/^[a-z0-9][a-z0-9-]{0,79}$/).optional(),
   privacy: z.boolean().optional(),
   marketing: z.boolean().optional(),
@@ -455,6 +457,9 @@ export async function POST(request: Request) {
       { status: 409 },
     );
   const fixedReward = v.referralCampaign === friendPackVersion;
+  if (v.referralToken && (!v.referralCode || !fixedReward || !referralProgramEnabled() ||
+      !(await sql`select private.friend_invite_matches(${v.referralToken},${v.referralCode},${v.email}) valid`)[0]?.valid))
+    return NextResponse.json({error:"Use the email address that received this invitation, or remove the invitation to sign up without it."},{status:400});
   if (v.referralCode && (!v.referralCampaign || !referralProgramEnabled() ||
       !(fixedReward
         ? v.referralSport && (await sql`select private.friend_code_available(${v.referralCode},${v.state!}) valid`)[0]?.valid
@@ -517,7 +522,7 @@ export async function POST(request: Request) {
         result.created && v.referralCode
           ? !(
               fixedReward
-                ? await tx`select private.bind_friend_pack(${data.user!.id}::uuid,${v.referralCode},${v.referralSport!}) bound`
+                ? await tx`select private.register_friend_invite(${data.user!.id}::uuid,${v.referralCode},${v.referralSport!},${v.referralToken??null},${v.referralMethod??"code"}) bound`
                 : await tx`select private.bind_signup_referral(${data.user!.id}::uuid,${v.referralCode},${v.referralCampaign!}) bound`
             )[0]?.bound
           : false;

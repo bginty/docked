@@ -1,4 +1,5 @@
 import { isCustomerSport } from "./customer-sports";
+import { friendCodePattern, friendPackVersion } from "./referral-rewards";
 const id =
   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 const community = new RegExp(`^/community/(posts)/(${id})$`);
@@ -82,6 +83,13 @@ export function nativeDeepLink(
     route = url.pathname;
   else return null;
   if (route.endsWith("/") && route !== "/") route = route.slice(0, -1);
+  if (url.protocol==="docked:" && route==="/app/signup" && url.search) {
+    const q=url.searchParams, keys=[...q.keys()];
+    if(keys.length===1 && /^[a-f0-9]{64}$/.test(q.get("invite")??"")) return route+url.search;
+    if(keys.length===3 && q.get("campaign")===friendPackVersion && isCustomerSport(q.get("sport")) &&
+      (q.get("ref")??"").length<=64 && friendCodePattern.test(q.get("ref")??"")) return route+url.search;
+    return null;
+  }
   if (url.search) {
     if (!staticPaths.has(route) || !route.startsWith("/fantasy/")) return null;
     const keys = [...url.searchParams.keys()];

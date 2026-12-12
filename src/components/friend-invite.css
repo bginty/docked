@@ -1,0 +1,149 @@
+.friend-page {
+  max-width: 38rem;
+  margin: auto;
+  padding: 1rem;
+  display: grid;
+  gap: 0.85rem;
+  color: var(--ui-ink, #edf5ff);
+}
+.friend-page h1 {
+  font-size: clamp(2rem, 6vw, 3rem);
+  margin: 0;
+  line-height: 1.1;
+}
+.friend-page header p {
+  font-size: 1.12rem;
+  margin: 0.35rem 0;
+  color: var(--ui-secondary, #c2d4e8);
+}
+.friend-reward {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.8rem;
+  border-radius: 1rem;
+  color: #f3f8ff;
+  background:
+    radial-gradient(ellipse at 50% 120%, #12477d, transparent 80%),
+    linear-gradient(110deg, #07172b, #153252, #09192d);
+  border: 1px solid #426789;
+}
+.friend-packs {
+  display: flex;
+  gap: 3rem;
+}
+.friend-packs figure {
+  margin: 0;
+  text-align: center;
+}
+.friend-packs img {
+  display: block;
+  object-fit: contain;
+  width: 4.8rem;
+  height: 6.7rem;
+}
+.friend-packs figcaption,
+.friend-reward span {
+  font-size: 0.84rem;
+  color: #d6e8fc;
+}
+.friend-panel,
+.friend-counts,
+.friend-page details {
+  padding: 1rem;
+  border: 1px solid var(--ui-line, #38516b);
+  border-radius: 0.85rem;
+  background: var(--ui-surface, #102239);
+}
+.friend-panel {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.friend-panel h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+.friend-panel p,
+.friend-counts {
+  margin: 0;
+}
+.friend-panel label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.friend-panel :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  color: inherit;
+  background: var(--ui-soft, #0a182a);
+  border: 1px solid var(--ui-control, #617890);
+  font-size: 1rem;
+}
+.friend-code {
+  font-size: clamp(1.35rem, 5vw, 2rem);
+  font-weight: 750;
+  letter-spacing: 0.055em;
+  overflow-wrap: anywhere;
+  color: var(--ui-deep, #85caff);
+}
+.friend-actions,
+.friend-counts {
+  display: flex;
+  gap: 0.5rem;
+}
+.friend-panel button {
+  min-height: 44px;
+  border: 1px solid #498ddd;
+  border-radius: 0.6rem;
+  background: linear-gradient(155deg, #0866cc, #064a9d);
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  padding: 0.5rem 0.75rem;
+}
+.friend-actions button {
+  flex: 1;
+}
+.friend-permission {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.friend-permission input {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+  margin: 0.12rem 0;
+}
+.friend-panel [role="status"]:empty {
+  display: none;
+}
+.friend-counts div {
+  flex: 1;
+  text-align: center;
+}
+.friend-counts dt {
+  font-size: 0.8rem;
+  color: var(--ui-secondary, #c2d4e8);
+}
+.friend-counts dd {
+  font-weight: 750;
+  font-size: 1.4rem;
+  margin: 0;
+}
+.friend-page summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.friend-page details a {
+  display: inline-block;
+  margin-top: 0.5rem;
+}
+.friend-counts div {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}

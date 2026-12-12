@@ -341,6 +341,8 @@ async function bootstrap() {
 
 async function main() {
   await bootstrap();
+  if (process.env.DOCKED_FRIEND_PAIR_CHECK === "1")
+    await admin.unsafe("alter table commercial_billing.control add column if not exists rolling_core_enabled boolean default false");
   if (process.env.DOCKED_DAILY_CORE_CHECK === "1") {
     const { dailyCoreChecks } = await import("./daily-core-postgres-checks");
     await dailyCoreChecks({ admin, runtime, ledger, recipient, other, versions, fingerprint, authorise });

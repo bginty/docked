@@ -38,7 +38,7 @@ test("a copied invite preselects the code and sport and signup submits the fixed
     import { EnvironmentProvider } from "@/components/environment-context";
     const q = new URLSearchParams(location.search);
     createRoot(document.getElementById("root")).render(location.pathname === "/profile/referrals"
-      ? <FriendInvite code="RIVER_BIRD-2026" sport="nrl" />
+      ? <FriendInvite dashboard={{code:"RIVER_BIRD-2026",reason:"eligible",sent:0,pending:0,earned:0}} sport="nrl" />
       : <EnvironmentProvider value={{ publicCustomer:true, accountConfigured:true, registrationAvailable:true, emailAvailable:true }}>
           <AppAuthForm mode="signup" friendPacks referralCode={q.get("ref") ?? ""} referralSport={q.get("sport") ?? "afl"} />
         </EnvironmentProvider>);
@@ -46,8 +46,8 @@ test("a copied invite preselects the code and sport and signup submits the fixed
   await page.route(origin+"/**", route => route.fulfill({ contentType: "text/html", body: '<main id="root"></main>' }));
   await page.goto(origin+"/profile/referrals");
   await page.addScriptTag({content:script});
-  await page.getByRole("button",{name:"Copy invite link"}).click();
-  await expect(page.getByRole("status")).toHaveText("Invite link copied.");
+  await page.getByRole("button",{name:"Copy Referral Link"}).click();
+  await expect(page.getByText("Referral link copied.")).toBeVisible();
   const link = new URL(await page.evaluate(() => navigator.clipboard.readText()));
   expect(link.origin).toBe(origin);
   expect(link.searchParams.get("campaign")).toBe("friend-standard-nine");

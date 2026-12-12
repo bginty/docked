@@ -6,6 +6,7 @@ import {
 } from "./mail.mjs";
 import { queueJobs, queueRpc, drainOne } from "./queue.mjs";
 import { deliverReferralNotice } from "./referral.mjs";
+import { deliverFriendInvitation } from "./friend-invitation.mjs";
 
 export function hookRouter(env, verify, suppliedRpc, fetcher = fetch) {
   const rpc = (...args) => (suppliedRpc ?? queueRpc(env, fetcher))(...args);
@@ -135,6 +136,10 @@ export function hookRouter(env, verify, suppliedRpc, fetcher = fetch) {
           drainOne({ env, mode: "production", rpc, fetcher }),
       );
       if (env.DOCKED_GRAPH_REFERRAL_NOTICES === "true") {
+        jobs.push(deliverFriendInvitation(env,fetcher).then(state=>({state})).catch(()=>{
+          console.error("friend_invitation_requires_review");
+          return {state:"review"};
+        }));
         jobs.push(deliverReferralNotice(env, fetcher).then(state => ({state})).catch(() => {
           console.error("referral_winner_email_requires_review");
           return {state:"review"};
