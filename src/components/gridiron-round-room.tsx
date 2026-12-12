@@ -16,6 +16,7 @@ import { GridironPlayerCard } from "./gridiron-player-card";
 import { AdminIcon } from "./admin-icon";
 import { SevenField } from "./seven-field";
 import { TeamEditor } from "./personal-team";
+import { TeamFormatSelector } from "./team-format-selector";
 import "./gridiron-round-room.css";
 
 const kickoff = new Intl.DateTimeFormat("en-AU", {
@@ -111,7 +112,7 @@ function RoundCard({ player, inspect }: { player: BoardPlayer; inspect?: () => v
 }
 export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
   const [mode, setMode] = useState<NflMode>("SALARY_CAP");
-  const formats: readonly NflMode[] = leaderboard ? ["OPEN", "SALARY_CAP"] : ["SALARY_CAP", "OPEN"];
+  const formats: readonly NflMode[] = ["OPEN", "SALARY_CAP"];
   const [week, selectWeek] = useState<number | null>(null);
   const [season, setSeason] = useState(false);
   const [list, setList] = useState(false);
@@ -196,26 +197,30 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
           <h1>Leaderboard</h1>
         </header>
       )}
-      <div
-        role="group"
-        aria-label="Team format"
-        className="gr-switch gr-format"
-      >
-        {formats.map((m) => (
-          <button
-            type="button"
-            key={m}
-            data-format={m}
-            aria-pressed={mode === m}
-            onClick={() => setMode(m)}
-          >
-            <span aria-hidden="true">
-              {m === "OPEN" ? "☆" : <AdminIcon name="trophy" />}
-            </span>
-            {m === "OPEN" ? "All Star" : "Traditional"}
-          </button>
-        ))}
-      </div>
+      {leaderboard ? (
+        <div
+          role="group"
+          aria-label="Team format"
+          className="gr-switch gr-format"
+        >
+          {formats.map((m) => (
+            <button
+              type="button"
+              key={m}
+              data-format={m}
+              aria-pressed={mode === m}
+              onClick={() => setMode(m)}
+            >
+              <span aria-hidden="true">
+                {m === "OPEN" ? "☆" : <AdminIcon name="trophy" />}
+              </span>
+              {m === "OPEN" ? "All Star" : "Traditional"}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <TeamFormatSelector mode={mode} onChange={setMode} label="Team format" />
+      )}
       {!leaderboard && <h2 className="gr-title">My team</h2>}
       {leaderboard && (
         <div className="gr-switch" role="group" aria-label="Leaderboard period">

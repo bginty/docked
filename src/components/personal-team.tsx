@@ -1,5 +1,5 @@
 "use client";
-import { CustomerLightIcon } from "./app-icon";
+import { TeamFormatSelector } from "./team-format-selector";
 import { sportDisplayName } from "@/core/customer-sports";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -47,22 +47,7 @@ export function PersonalTeam({ sport }: { sport: PublicSport }) {
   const [mode, setMode] = useState<NflMode>("SALARY_CAP");
   return (
     <section className="fantasy-panel team-builder" aria-label="Team builder">
-      <div className="owned-sports" role="group" aria-label="Lineup format">
-        <button
-          type="button"
-          aria-pressed={mode === "SALARY_CAP"}
-          onClick={() => setMode("SALARY_CAP")}
-        >
-          <CustomerLightIcon name="trophy" />Traditional
-        </button>
-        <button
-          type="button"
-          aria-pressed={mode === "OPEN"}
-          onClick={() => setMode("OPEN")}
-        >
-          <CustomerLightIcon name="points" />All Star
-        </button>
-      </div>
+      <TeamFormatSelector mode={mode} onChange={setMode} label="Lineup format" />
       <h2>My team</h2>
       <TeamEditor key={sport + mode} sport={sport} mode={mode} />
     </section>

@@ -126,6 +126,7 @@
   padding: 8px;
   font-weight: 700;
 }
+.owned-sports.team-format-selector button { font-weight: 700; line-height: 1.12; }
 .owned-sports button { white-space:normal; text-wrap:balance; line-height:1.12; padding-inline:4px; }
 .owned-sports button[aria-pressed="true"],
 .owned-tabs button[aria-pressed="true"] {
