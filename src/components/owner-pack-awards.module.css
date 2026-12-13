@@ -3,6 +3,7 @@
   gap: 1rem;
   min-width: 0;
   max-width: 72rem;
+  color-scheme: dark;
 }
 .heading,
 .row {
@@ -40,6 +41,7 @@
   border: 1px solid #17334d;
   border-radius: 12px;
   background: #061322;
+  color: #edf5fd;
 }
 .review {
   border-color: #4cb2f1;
@@ -65,15 +67,38 @@
   border-radius: 6px;
   padding: 0.65rem;
   background: #0a1c30;
-  color: #edf5fd;
+  color: #fff;
   font: inherit;
 }
-.root button,
+.root button:global(.button),
 .root summary {
   min-height: 44px;
 }
-.root button:disabled {
-  opacity: 0.55;
+/* Both owner surfaces use dark award panels, including in light mode. */
+.root button:global(.button) {
+  color: #fff;
+  background: #075aba;
+  border-color: #489dff;
+  font-weight: 600;
+}
+.root button:global(.ghost) {
+  background: #153957;
+  border-color: #628fb7;
+}
+.root button:global(.button):enabled:hover {
+  background: #0966c7;
+  border-color: #91d4ff;
+}
+.root button:global(.button):enabled:active {
+  background: #06428a;
+}
+.root button:global(.button):disabled,
+.root :is(input, select):disabled {
+  color: #c1d1e2;
+  -webkit-text-fill-color: currentColor;
+  background: #102135;
+  border-color: #38536d;
+  opacity: 1;
   cursor: not-allowed;
 }
 .root :is(button, input, select, a, summary):focus-visible {

@@ -81,7 +81,9 @@ test("Owner reviews a mixed free-pack award and recovers an interrupted result w
   const css = compiled.outputFiles.find((file) =>
     file.path.endsWith(".css"),
   )!.text;
-  const globals = await readFile("src/app/globals.css", "utf8");
+  const globals = (await Promise.all(
+    ["brand-theme", "globals"].map(name => readFile(`src/app/${name}.css`, "utf8")),
+  )).join("\n");
   await page.context().route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === "/api/admin/search") {
@@ -160,12 +162,18 @@ test("Owner reviews a mixed free-pack award and recovers an interrupted result w
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("https://fixture.invalid/admin/pack-awards");
+  const find = page.getByRole("button", { name: "Find customer", exact: true });
+  const add = page.getByRole("button", { name: "Add pack", exact: true });
+  await expect(find).toBeDisabled();
+  await expect(find).toHaveCSS("opacity", "1");
+  await expect(find).toHaveCSS("color", "rgb(193, 209, 226)");
+  await expect(add).toHaveCSS("color", "rgb(255, 255, 255)");
   await page
     .getByLabel("Customer name or member ID", { exact: true })
     .fill("Synthetic");
-  await page
-    .getByRole("button", { name: "Find customer", exact: true })
-    .click();
+  await expect(find).toHaveCSS("color", "rgb(255, 255, 255)");
+  await page.screenshot({ path: testInfo.outputPath("award-controls.png") });
+  await find.click();
   await page
     .getByRole("button", {
       name: `Select Synthetic member, ${member}`,
