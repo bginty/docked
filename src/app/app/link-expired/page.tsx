@@ -10,7 +10,7 @@ export default function AppLinkExpired() {
       <Link className="button" href="/app/forgot-password">
         Request a reset link
       </Link>
-      <Link className="app-auth-secondary" href="/app/check-email">
+      <Link className="app-auth-secondary" href="/app/check-email?type=verification&resend=1">
         Resend verification
       </Link>
       <Link className="app-auth-secondary" href="/app/login">

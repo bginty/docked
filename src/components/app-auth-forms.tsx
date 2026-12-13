@@ -485,6 +485,11 @@ export function AppAuthForm({
       {setup ? <SignupFeedback message={message} error={messageIsError} /> : (
         <p className="app-auth-message" role="status" aria-live="polite">{message}</p>
       )}
+      {mode === "login" && messageIsError && !unavailable && environment.emailAvailable && (
+        <Link className="app-auth-secondary" href="/app/check-email?type=verification&resend=1">
+          Need to verify your email? Request a new link
+        </Link>
+      )}
       {message && mode === "complete" && (
         <a href="mailto:support@docked.com.au">Contact Docked support</a>
       )}

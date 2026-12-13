@@ -4,7 +4,7 @@ import { environmentPresentation } from "@/server/presentation";
 export default async function AppCheckEmail({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string; referral?: string }>;
+  searchParams: Promise<{ type?: string; referral?: string; resend?: string }>;
 }) {
   const query = await searchParams;
   const recovery = query.type === "recovery";
@@ -35,7 +35,7 @@ export default async function AppCheckEmail({
         </p>
       )}
       {!recovery && (
-        <details>
+        <details open={query.resend === "1"}>
           <summary>Need another verification link?</summary>
           <AppAuthForm mode="resend" />
         </details>
