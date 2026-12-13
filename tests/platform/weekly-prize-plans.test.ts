@@ -111,6 +111,19 @@ test("weekly plans accept both supported formats and reject invalid weeks and de
     false,
   );
 });
+test("Play labels the competition choices between the clubhouse links and My team", () => {
+  for (const sport of ["afl", "nrl", "nfl"] as const) {
+    const play = renderToStaticMarkup(
+      createElement(PublicGameplay, { sport, surface: "play" }),
+    );
+    assert.equal(play.match(/Select competition/g)?.length, 1);
+    assert.match(play, /<\/nav><div id="play-competition-label"[^>]*>Select competition<\/div>/);
+    if (sport !== "nfl") {
+      assert.match(play, /Select competition[\s\S]*aria-labelledby="play-competition-label"[\s\S]*>Core<\/button>[\s\S]*>Traditional<\/button>[\s\S]*>All Star<\/button>[\s\S]*>My team<\/h2>/);
+    }
+  }
+});
+
 test("all three clubhouses link to member Rankings and Prizes without advertising a payable award in Practice", () => {
   for (const sport of ["afl", "nfl", "nrl"] as const) {
     const clubhouse = renderToStaticMarkup(
@@ -134,6 +147,7 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
       createElement(PublicGameplay, { sport, surface: "prizes" }),
     );
     const name = sportDisplayName(sport);
+    assert.doesNotMatch(prizes, /Select competition/);
     assert.ok(prizes.includes(`${name} prizes`));
     if (sport === "nfl") {
       assert.ok(prizes.includes("No American Football prizes are scheduled."));

@@ -125,17 +125,29 @@ export function PublicGameplay(props: {
   sport: PublicSport;
   surface: "play" | "results" | "prizes";
 }) {
-  if (props.sport === "nfl" && props.surface !== "prizes" && gridironEnabled())
-    return <>{props.surface === "play" && <PublicClubhouse sport="nfl" />}<GridironRoundRoom leaderboard={props.surface === "results"} /></>;
-  if (props.surface === "results")
-    return <PublicRankings key={props.sport} sport={props.sport} />;
   if (props.surface === "prizes")
     return <OpeningRoundPrizes sport={props.sport} />;
+  const gridiron = props.sport === "nfl" && gridironEnabled();
+  if (props.surface === "results")
+    return gridiron ? (
+      <GridironRoundRoom leaderboard />
+    ) : (
+      <PublicRankings key={props.sport} sport={props.sport} />
+    );
   return (
     <>
       <PublicClubhouse sport={props.sport} />
-      <PersonalTeam key={props.sport} sport={props.sport} />
-      <CompetitionWorkspace sport={props.sport} />
+      <div id="play-competition-label" className="play-competition-label">
+        Select competition
+      </div>
+      {gridiron ? (
+        <GridironRoundRoom leaderboard={false} />
+      ) : (
+        <>
+          <PersonalTeam key={props.sport} sport={props.sport} />
+          <CompetitionWorkspace sport={props.sport} />
+        </>
+      )}
     </>
   );
 }

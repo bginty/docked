@@ -13,6 +13,39 @@
   padding-inline: .25rem;
   text-align: center;
 }
+.clubhouse-links:has(+ .play-competition-label) {
+  margin-bottom: .75rem;
+}
+.play-competition-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  margin-bottom: .35rem;
+  color: var(--ui-secondary, #c9def2);
+  font-size: .875rem;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: .035em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.play-competition-label::before,
+.play-competition-label::after {
+  content: "";
+  flex: 1 1 0;
+  max-width: 3.5rem;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--ui-blue, #21bcff) 86%);
+  filter: drop-shadow(0 0 3px #119fff66);
+}
+.play-competition-label::after {
+  transform: scaleX(-1);
+}
+.play-competition-label + .team-builder {
+  margin-top: 0;
+}
 .workspace-location {
   display: none;
 }

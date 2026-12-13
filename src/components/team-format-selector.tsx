@@ -13,7 +13,13 @@ export function TeamFormatSelector({
   label: string;
 }) {
   return (
-    <div className="owned-sports team-format-selector" role="group" aria-label={label} data-core={onCore ? true : undefined}>
+    <div
+      className="owned-sports team-format-selector"
+      role="group"
+      aria-labelledby="play-competition-label"
+      aria-label={label}
+      data-core={onCore ? true : undefined}
+    >
       {onCore && (
         <button
           type="button"
