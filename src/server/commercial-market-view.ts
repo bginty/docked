@@ -14,6 +14,7 @@ import {
   marketQuery,
   type MarketplaceView,
   type SwapChoice,
+  type SwapInventory,
 } from "../core/marketplace";
 import type { CommercialLedger } from "./commercial-ledger";
 
@@ -27,7 +28,9 @@ export class CommercialMarketView {
     private versions: { terms: string; privacy: string },
     private tradingGate = false,
   ) {}
-  async read(input: unknown): Promise<MarketplaceView> {
+  async read(input: unknown): Promise<MarketplaceView>;
+  async read(input: unknown, view: "swap-cards"): Promise<SwapInventory>;
+  async read(input: unknown, view?: "swap-cards"): Promise<MarketplaceView | SwapInventory> {
     const q = marketQuery.parse(input);
     if (
       !commercialSports.includes(q.sport as (typeof commercialSports)[number])
@@ -73,34 +76,55 @@ export class CommercialMarketView {
           trading && hasSwaps
             ? await sql`select listings,purchases,swaps from commercial_billing.market_modes where singleton`
             : [];
-        const [notice] = hasSwaps
-          ? await sql`select reference, kind, created_at from commercial_billing.market_outbox where recipient=${this.member} order by created_at desc, reference desc limit 1`
-          : [];
         const choice = (r: Record<string, any>): SwapChoice => {
           const { name, team, position, colour, accentColour, verifiedJerseyNumber } = commercialCardSnapshot.parse(r.snapshot);
           return { id: r.id, name, team, position, colour, accentColour, verifiedJerseyNumber,
             rarity: r.rarity, sport: r.sport, serial: integer(r.serial), max_supply: r.lifetime_cap ?? 0 };
         };
         const choicePageSize = 12;
-        const [incoming] = hasSwaps
-          ? await sql`select count(*)::int total from commercial_billing.card_swaps
-              where taker=${this.member} and state='OPEN' and expires>now()`
-          : [];
-        const choices =
-          trading &&
-          modes?.swaps && period.is_open &&
-          (q.tab === "swaps" || q.listing || q.sell || q.give || q.swapPage !== undefined)
-            ? await sql`select c.id,d.snapshot,d.rarity,d.sport,d.lifetime_cap,c.serial
+        const offersEnabled = trading && modes?.swaps === true && period.is_open === true;
+        const eligible = sql`select c.id,d.snapshot,d.rarity,d.sport,d.lifetime_cap,c.serial
           from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack join commercial_billing.definitions d on d.id=c.definition
           where c.owner_id=${this.member} and not c.locked and d.sport in ('afl','nfl','nrl') and ${eligibleMarketPack(sql, this.ledger.environment)}
           ${q.swapSport ? sql`and d.sport=${q.swapSport}` : sql``}
           and (d.rarity<>'CORE' or ${period.revision>0})
           and not exists(select 1 from commercial_billing.listings l where l.card=c.id and l.state='OPEN')
           and not exists(select 1 from commercial_billing.card_swaps s where s.offered=c.id and s.state='OPEN' and s.expires>clock_timestamp())
-          and (${q.sell || ""} = '' or c.id::text=${q.sell || ""})
-          order by (c.id::text=${q.give || ""}) desc,d.snapshot->>'name',c.id
-          limit ${choicePageSize + 1} offset ${(q.swapPage ?? 0) * choicePageSize}`
-            : [];
+          and (${q.sell || ""} = '' or c.id::text=${q.sell || ""})`;
+        const search = q.swapSearch ?? "";
+        const serial = /^#?\s*\d+$/.test(search) ? search.replace(/^#?\s*0*(?=\d)/, "") : "";
+        const matches = sql`where true
+          ${q.swapRarity ? sql`and rarity=${q.swapRarity}` : sql``}
+          ${q.swapPosition ? sql`and snapshot->>'position'=${q.swapPosition}` : sql``}
+          ${serial ? sql`and serial::text=${serial}` : search ? sql`and (
+            strpos(lower(snapshot->>'name'),lower(${search}))>0 or
+            strpos(lower(snapshot->>'team'),lower(${search}))>0)` : sql``}
+          order by (id::text=${q.give || ""}) desc,snapshot->>'name',id
+          limit ${choicePageSize + 1} offset ${(q.swapPage ?? 0) * choicePageSize}`;
+        // Only project the member's eligible cards while typing. Facets cover
+        // the chosen sport before filtering, even on an empty results page.
+        if (view === "swap-cards") {
+          const [inventory] = offersEnabled ? await sql`
+            with eligible as (${eligible})
+            select array(select distinct snapshot->>'position' from eligible order by 1) positions,
+              (select json_agg(page) from (select * from eligible ${matches}) page) cards` : [];
+          const rows = inventory?.cards ?? [];
+          return {
+            member: this.member, offersEnabled,
+            swapPositions: inventory?.positions ?? [],
+            swapCards: rows.slice(0, choicePageSize).map(choice),
+            moreSwapCards: rows.length > choicePageSize,
+          };
+        }
+        const choices = offersEnabled && (q.tab === "swaps" || q.listing || q.sell || q.give || q.swapPage !== undefined)
+          ? await sql`select * from (${eligible}) available ${matches}` : [];
+        const [notice] = hasSwaps
+          ? await sql`select reference, kind, created_at from commercial_billing.market_outbox where recipient=${this.member} order by created_at desc, reference desc limit 1`
+          : [];
+        const [incoming] = hasSwaps
+          ? await sql`select count(*)::int total from commercial_billing.card_swaps
+              where taker=${this.member} and state='OPEN' and expires>now()`
+          : [];
         const swaps =
           q.tab === "swaps" && hasSwaps
             ? await sql`select s.id,s.taker=${this.member} incoming,s.parent is not null as counter,s.fee,s.expires,
@@ -268,7 +292,7 @@ export class CommercialMarketView {
           purchaseRequired,
           tradingEnabled: trading && modes?.listings === true,
           purchaseEnabled: trading && modes?.purchases === true,
-          offersEnabled: trading && modes?.swaps === true && period.is_open,
+          offersEnabled,
           swapFee: period.revision ? 0 : 50,
           seasonalSwaps: period.revision > 0,
           freePeriodEnd: period.revision && period.is_open ? period.last_day : null,

@@ -958,9 +958,32 @@ test(
             const eligible = [...firstPage.swapCards!, ...secondPage.swapCards!];
             assert.equal(new Set(eligible.map(c => c.id)).size, eligible.length);
             assert(!eligible.some(c => c.id === aCore[2].id));
+            const pick = (filters: object) => view(outsider).read(
+              { sport: "nfl", swapPage: 0, ...filters }, "swap-cards",
+            );
+            const later = secondPage.swapCards![0];
+            const exact = await pick({
+              swapSport: later.sport, swapSearch: "#00" + later.serial,
+              swapRarity: later.rarity, swapPosition: later.position,
+            });
+            assert.ok(exact.swapCards.some(c => c.id === later.id));
+            assert.ok(exact.swapCards.every(c => c.serial === later.serial &&
+              c.rarity === later.rarity && c.position === later.position && c.sport === later.sport));
+            assert.ok(exact.swapPositions.includes(later.position));
+            assert.equal("wallet" in exact, false);
+            for (const term of [later.team, later.name]) {
+              const match = await pick({ swapSearch: term.toUpperCase() });
+              const expected = eligible.filter(c => [c.name, c.team].some(v => v.toLowerCase().includes(term.toLowerCase())));
+              assert.deepEqual(match.swapCards, expected.slice(0, 12));
+              assert.equal(match.moreSwapCards, expected.length > 12);
+            }
+            assert.deepEqual((await pick({swapSearch: "%_"})).swapCards, []);
+            assert.deepEqual((await pick({swapPage: 1})).swapCards, secondPage.swapCards);
+            await assert.rejects(pick({swapRarity: "OTHER"}));
             if (process.env.DOCKED_CORE_SWAP_BROWSER === "true")
               await commercialMarketBrowser(ledger,a,outsider,access,version,visualCards[2].id,aCore[2].id,true,false,bCard);
             await schedule(4, false);
+            assert.deepEqual((await pick({})).swapCards, []);
             assert.equal((await view(buyer).read({sport:"nfl"})).tradingEnabled,true);
             assert.equal((await view(buyer).read({sport:"nfl"})).offersEnabled,false);
           });

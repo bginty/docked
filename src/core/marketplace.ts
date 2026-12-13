@@ -23,6 +23,9 @@ export const marketQuery = z
     give: z.string().uuid().optional(),
     swapPage: z.coerce.number().int().min(0).max(100000).optional(),
     swapSport: z.enum(["afl", "nrl", "nfl"]).optional(),
+    swapSearch: z.string().trim().max(100).regex(/^[^\u0000]*$/).optional(),
+    swapRarity: z.enum(rarities).optional(),
+    swapPosition: z.string().trim().min(1).max(40).regex(/^[^\u0000]*$/).optional(),
     tab: z.enum(["browse", "listings", "activity", "swaps"]).default("browse"),
     q: z.string().max(100).default(""),
     listingType: z.enum(["all", "sale", "swap"]).default("all"),
@@ -499,6 +502,13 @@ export type SwapChoice = {
   accentColour?: string;
   verifiedJerseyNumber: number | null;
   max_supply: number;
+};
+export type SwapInventory = {
+  member: string;
+  offersEnabled: boolean;
+  swapCards: SwapChoice[];
+  moreSwapCards: boolean;
+  swapPositions: string[];
 };
 export type MemberSwap = {
   id: string;

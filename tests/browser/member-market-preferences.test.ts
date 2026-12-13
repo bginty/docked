@@ -20,12 +20,17 @@ test("mobile swap picker defaults to the listing sport, supports cross-sport sel
     }
     if (url.pathname === "/api/marketplace") {
       const sport = url.searchParams.get("swapSport") ?? "all";
+      const q = url.searchParams;
+      if(q.get("view") !== "swap-cards") { response.writeHead(400); response.end(); return; }
       requests.push(sport);
       const cards = (sport === "all" ? ["afl","nfl","nrl"] : [sport]).map(s=>({
         id:s,name:"Player " + s,team:"Test club",sport:s,rarity:"CORE",serial:1,position:"FWD",
       }));
       response.writeHead(200, { "Content-Type": "application/json" });
-      response.end(JSON.stringify({state:{member:"fixture",offersEnabled:true,swapCards:cards,moreSwapCards:false}}));
+      const matches = cards.filter(c => (!q.get("swapPosition") || c.position === q.get("swapPosition"))
+        && (!q.get("swapRarity") || c.rarity === q.get("swapRarity"))
+        && c.name.includes(q.get("swapSearch") ?? ""));
+      response.end(JSON.stringify({state:{member:"fixture",offersEnabled:true,swapCards:matches,swapPositions:["MID","FWD"],moreSwapCards:false}}));
       return;
     }
     const light = /(?:^|;\s*)docked_appearance=light(?:;|$)/.test(request.headers.cookie ?? "");
@@ -50,6 +55,28 @@ test("mobile swap picker defaults to the listing sport, supports cross-sport sel
     await page.getByRole("combobox",{name:"Sport",exact:true}).selectOption("all");
     await expect(page.locator(".swap-card-option")).toHaveCount(3);
     expect(requests).toEqual(["afl","nrl","all"]);
+    const search = page.getByRole("searchbox", {name: "Search your cards"});
+    const rarity = page.getByRole("combobox", {name: "Rarity"});
+    const position = page.getByRole("combobox", {name: "Position"});
+    const send = page.getByRole("button", {name:"Send swap offer"});
+    await page.getByRole("button",{name:/Player nfl,/}).click();
+    await search.fill("Player nrl");
+    await expect(send).toBeDisabled();
+    await expect(page.locator(".swap-card-option")).toHaveCount(1);
+    await rarity.selectOption("RARE");
+    await expect(page.getByText("No available cards match these filters.")).toBeVisible();
+    await rarity.selectOption("CORE");
+    await position.selectOption("MID");
+    await expect(page.getByText("No available cards match these filters.")).toBeVisible();
+    await position.selectOption("FWD");
+    await page.getByRole("button",{name:/Player nrl,/}).click();
+    await expect(send).toBeEnabled();
+    await page.getByRole("button", {name:"Clear filters"}).click();
+    await expect(send).toBeDisabled();
+    await expect(search).toHaveValue("");
+    await expect(position).toHaveValue("");
+    await expect(rarity).toHaveValue("");
+    await expect(page.getByRole("combobox",{name:"Sport",exact:true})).toHaveValue("afl");
     await expect(page.locator('[aria-label="Rugby jersey"] svg clipPath path').first()).toHaveAttribute("d",/^M57 16L29 27L5 61/);
     await expect(page.locator('[aria-label="Aussie Rules guernsey"] svg[data-uniform="guernsey"]')).toHaveAttribute("data-afl-template","GWS");
     await page.getByRole("button",{name:"Light",exact:true}).click();
@@ -59,6 +86,12 @@ test("mobile swap picker defaults to the listing sport, supports cross-sport sel
     await expect(page.getByRole("button",{name:"Light",exact:true})).toHaveAttribute("aria-pressed","true");
     await page.getByRole("button",{name:"Dark",exact:true}).click();
     await expect(page.locator("html")).toHaveAttribute("data-appearance","dark");
+    await page.goto(new URL("/?counter", page.url()).href);
+    await page.getByRole("button",{name:"Make counteroffer"}).click();
+    await search.fill("Player afl");
+    await page.getByRole("button",{name:/Player afl,/}).click();
+    await page.getByRole("button",{name:"Send counteroffer"}).click();
+    await expect(page.locator("#sent")).toContainText('"parent":"offer-1"');
   } finally {
     server.closeAllConnections();
     await new Promise<void>(resolve => server.close(() => resolve()));

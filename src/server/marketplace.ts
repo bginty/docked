@@ -20,6 +20,8 @@ export async function memberMarketplace(
       input === undefined ? "read" : "mutation",
     );
     const result = input === undefined ? null : await customer.market(input);
+    if (input === undefined && query.swapPage !== undefined && params.get("view") === "swap-cards")
+      return { state: await customer.marketView.read(query, "swap-cards"), result };
     return { state: await customer.marketView.read(query), result };
   }
   const { s, hidden, trading, member, result, sql, who, fixtureSports } =
