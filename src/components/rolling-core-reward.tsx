@@ -144,7 +144,7 @@ export function RollingCoreReward({
     return () => clearTimeout(timer);
   }, [claimState]);
   const starter = claimState?.starterAvailable && claimState.member === member
-    ? <CoreStarter member={member} sport={sport} /> : null;
+    ? <CoreStarter member={member} sport={sport} onClaimed={onClaimed} /> : null;
   if (!claimState?.enabled || claimState.member !== member) {
     if (starter) return starter;
     if (!error && !claimFeedback) return null;

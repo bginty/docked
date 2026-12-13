@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sameOrigin } from "@/server/auth";
 import { publicPhoneCommand } from "@/server/public-phone";
+import { scheduleCoreStarter } from "@/server/core-starter";
 import { referralProgramEnabled } from "@/core/referral-rewards";
 import { boundedCommunityBody } from "@/core/community-social";
 import {
@@ -19,6 +20,7 @@ export async function POST(request: Request) {
       await boundedCommunityBody(request, 1024),
     );
     const result = await publicPhoneCommand(JSON.parse(text));
+    if (result.verified) scheduleCoreStarter();
     if (result.verified && referralProgramEnabled()) {
       // A later panel read retries from authoritative verification records.
       // A reward service failure must never invalidate a completed Auth challenge.

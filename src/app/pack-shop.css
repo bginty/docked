@@ -1055,5 +1055,4 @@ a.pack-control {
 }
 .core-starter p { margin: 0; color: var(--ui-secondary, #d0e1f6); line-height: 1.4; font-size: .94rem; }
 .core-starter-heading .foil-pack-art { width: 100%; aspect-ratio: 303/480; transform: rotate(5deg); }
-.core-starter select { min-width: 0; min-height: 44px; width: 100%; }
 .core-starter .pack-control { display: flex; justify-content: center; align-items: center; min-height: 46px; }

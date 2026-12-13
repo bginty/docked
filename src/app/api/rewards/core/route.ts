@@ -103,8 +103,10 @@ export async function POST(req: Request) {
     if ("kind" in body) {
       const result = await member.rewardSession(async (tx, id) => {
         const [receipt] =
-          await tx`select commercial_billing.claim_core_starter(${id}::uuid,${body.sport}) sport`;
-        return { member: id, sport: receipt.sport };
+          await tx`select commercial_billing.claim_core_starter(${id}::uuid,'all') scope`;
+        // The shop sport is only the destination when viewing the bundle.
+        const allSports = receipt.scope === "all";
+        return { member: id, sport: allSports ? body.sport : receipt.scope, allSports };
       });
       return respond(result);
     }

@@ -1,37 +1,34 @@
 "use client";
 
-import { useState } from "react";
-import {
-  customerSports,
-  isCustomerSport,
-  sportDisplayName,
-} from "@/core/customer-sports";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { isCustomerSport, sportDisplayName } from "@/core/customer-sports";
 import { packShopHref } from "@/core/pack-presentation";
 import { PackArtwork } from "./pack-artwork";
 
+// Normally issued during account setup. The shop only mounts this fallback
+// for a verified member with an outstanding starter entitlement.
 export function CoreStarter({
   member,
   sport,
+  onClaimed,
 }: {
   member: string;
   sport: string;
+  onClaimed?: () => Promise<unknown>;
 }) {
-  const [choice, setChoice] = useState(sport);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [issued, setIssued] = useState("");
+  const attempted = useRef(false);
+  const [error, setError] = useState(false);
+  const [issued, setIssued] = useState<{ sport: string; allSports: boolean }>();
 
-  async function claim() {
-    if (busy || issued || !isCustomerSport(choice)) return;
-    setBusy(true);
-    setError("");
+  const recover = useCallback(async () => {
+    setError(false);
     try {
-      const response = await fetch("/api/rewards/core?sport=" + choice, {
+      const response = await fetch("/api/rewards/core?sport=" + sport, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kind: "starter",
-          sport: choice,
+          sport,
           expectedMember: member,
         }),
       });
@@ -39,15 +36,18 @@ export function CoreStarter({
       const result = await response.json();
       if (result.member !== member || !isCustomerSport(result.sport))
         throw Error();
-      setIssued(result.sport);
+      setIssued({ sport: result.sport, allSports: result.allSports === true });
+      void onClaimed?.().catch(() => undefined);
     } catch {
-      setError(
-        "We couldn’t confirm your starter packs. Check My Packs or try again.",
-      );
-    } finally {
-      setBusy(false);
+      setError(true);
     }
-  }
+  }, [member, sport, onClaimed]);
+
+  useEffect(() => {
+    if (attempted.current) return;
+    attempted.current = true;
+    void recover();
+  }, [recover]);
 
   return (
     <section className="core-starter" aria-label="Core starter packs">
@@ -55,53 +55,37 @@ export function CoreStarter({
         <div>
           <h3>Core starter packs</h3>
           <p role="status">
-            {issued
-              ? `Your three ${sportDisplayName(issued)} packs are in My Packs.`
-              : "Choose one sport for 3 free packs of 9 Core cards. One choice per account."}
+            {error
+              ? "We couldn’t confirm your packs. Check My Packs or try again."
+              : issued?.allSports
+                ? "15 free packs are in My Packs. Open 5 in each sport."
+                : issued
+                  ? `Check My Packs for your ${sportDisplayName(issued.sport)} starter packs.`
+                  : "Getting 5 free Core 9-card packs for each sport…"}
           </p>
         </div>
         <div aria-hidden="true">
           <PackArtwork
             name="Core starter"
-            sport={issued || choice}
+            sport={issued?.sport ?? sport}
             count={9}
             core
             compact
           />
         </div>
       </div>
-      {issued ? (
-        <a className="pack-control primary" href={packShopHref(issued, "mine")}>
+      {error && (
+        <button type="button" className="pack-control" onClick={recover}>
+          Try again
+        </button>
+      )}
+      {(issued || error) && (
+        <a
+          className="pack-control primary"
+          href={packShopHref(issued?.sport ?? sport, "mine")}
+        >
           Open My Packs
         </a>
-      ) : (
-        <>
-          <select
-            aria-label="Starter sport"
-            value={choice}
-            disabled={busy}
-            onChange={(e) => setChoice(e.target.value)}
-          >
-            {customerSports.map((s) => (
-              <option key={s} value={s}>
-                {sportDisplayName(s)}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            className="pack-control primary"
-            disabled={busy}
-            onClick={claim}
-          >
-            {busy ? "Getting packs…" : "Get 3 free packs"}
-          </button>
-          {error && (
-            <p role="alert">
-              {error} <a href={packShopHref(choice, "mine")}>My Packs</a>
-            </p>
-          )}
-        </>
       )}
     </section>
   );

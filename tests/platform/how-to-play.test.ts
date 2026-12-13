@@ -24,7 +24,7 @@ for (const sport of customerSports) {
     assert.ok(html.includes(`$${config.salaryCap.toLocaleString("en-AU")}`));
     assert.ok(html.includes(`${config.slots.length} positions.`));
     assert.match(html, /24-hour timer/);
-    assert.match(html, /choose one sport for 27 free cards/);
+    assert.match(html, /5 free Core 9-card packs in each sport after verification/);
     assert.match(html, /different eligible copy in each team/);
     assert.match(
       html,

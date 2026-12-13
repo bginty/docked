@@ -11,6 +11,7 @@ import { processAccountDeletion } from "@/server/account-deletion";
 import { currentConsentVersions } from "@/core/auth-readiness";
 import { exportCommunityData } from "@/server/community-social";
 import { saveAppOnboarding } from "@/server/app-onboarding";
+import { scheduleCoreStarter } from "@/server/core-starter";
 import { requireOnboardingIdentity } from "@/server/onboarding-identity";
 import { boundedCommunityBody } from "@/core/community-social";
 import { exportPreviewFixtureData } from "@/server/preview-export";
@@ -77,7 +78,10 @@ export async function POST(request: Request) {
       const who = await requireOnboardingIdentity();
       if (!(await rateLimit(`member:${who.user.id}`, 30)))
         return NextResponse.json({ error: "Rate limit" }, { status: 429 });
-      return NextResponse.json(await saveAppOnboarding(body));
+      const result = await saveAppOnboarding(body);
+      if (!who.profile?.onboarding_completed_at && result.redirect === "/fantasy/play")
+        scheduleCoreStarter();
+      return NextResponse.json(result);
     }
     const who = await (body.action === "delete"
         ? requireAccountIdentity()
