@@ -1,4 +1,4 @@
-import { dynastyDeckPreview, productName, productUpper } from "../brand/customer-brand";
+import { dynastyDeckBrand, productName, productUpper } from "../brand/customer-brand";
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { appearanceCookie, customerAppearance } from "@/core/customer-appearance";
@@ -90,7 +90,7 @@ export default async function Layout({
   const [environment, preferences] = await Promise.all([environmentPresentation(), cookies()]);
   return (
     <html lang="en" data-scroll-behavior="smooth" data-appearance={customerAppearance(preferences.get(appearanceCookie)?.value)}>
-      <body className="fantasy-mode" data-brand-preview={dynastyDeckPreview ? "dynasty-deck" : undefined}>
+      <body className="fantasy-mode" data-brand-preview={dynastyDeckBrand ? "dynasty-deck" : undefined}>
         {process.env.DOCKED_ISOLATED_GOOGLE_TEST === "true" && (
           <aside
             aria-label="Isolated acceptance notice"

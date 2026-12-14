@@ -1,13 +1,11 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { dynastyDeckPreview, productName } from "../brand/customer-brand";
+import { productName } from "../brand/customer-brand";
 import { fantasyAssets } from "../brand/fantasy-assets";
 
 export const alt = `${productName} fantasy cards`;
-export const size = dynastyDeckPreview
-  ? { width: 512, height: 512 }
-  : { width: 1200, height: 630 };
-export const contentType = dynastyDeckPreview ? "image/png" : "image/jpeg";
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/jpeg";
 
 export default async function Image() {
   const image = await readFile(

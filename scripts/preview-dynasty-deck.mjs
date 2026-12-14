@@ -6,15 +6,31 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { authEmailBody } from "../supabase/functions/docked-auth-email/presentation.mjs";
-import { invitationMessage } from "../supabase/functions/docked-auth-email/friend-invitation.mjs";
+import { pathToFileURL } from "node:url";
+import { stage } from "./stage-dynasty-deck.mjs";
+
+// Render the exact staged modules. Never transform a delivered message.
+const candidates = stage();
+const stagedMail = (file) =>
+  import(
+    pathToFileURL(
+      join(
+        candidates,
+        "email",
+        "b",
+        "supabase/functions/docked-auth-email",
+        file,
+      ),
+    ).href
+  );
+const { messagesFor } = await stagedMail("mail.mjs");
+const { invitationMessage } = await stagedMail("friend-invitation.mjs");
 
 const directory = "tmp/dynasty-deck-preview";
 mkdirSync(directory, { recursive: true });
 const read = (file) => readFileSync(file, "utf8");
 const write = (name, value) => writeFileSync(join(directory, name), value);
 const name = "Dynasty Deck";
-const upper = name.toUpperCase();
 const icon = readFileSync(
   "public/brand/docked/icons/docked-icon-192.png",
 ).toString("base64");
@@ -23,12 +39,11 @@ function sample(id, body) {
   // Disable all links and inline the icon so even opening a proof is offline.
   const html = body
     .replace(/ href="[^"]*"/g, ' aria-disabled="true"')
+    .replace(/>https:\/\/[^<]+<\/a>/g, ">Example link disabled</a>")
     .replaceAll(
       "https://docked.com.au/brand/docked/icons/docked-icon-192.png",
       "data:image/png;base64," + icon,
-    )
-    .replace(/\bDOCKED\b/g, upper)
-    .replace(/\bDocked\b/g, name);
+    );
   assert.doesNotMatch(html, /(?:href|src)="(?:mailto:|https?:)|[a-f0-9]{64}/);
   assert.match(html, /Dynasty Deck|DYNASTY DECK/);
   assert.ok(html.includes("support@docked.com.au"));
@@ -52,18 +67,32 @@ function sample(id, body) {
   );
 }
 
-const subjects = {
-  signup: "Verify your Dynasty Deck email",
-  recovery: "Reset your Dynasty Deck password",
-  magiclink: "Sign in to Dynasty Deck",
-  email_change: "Confirm your Dynasty Deck email change",
-  invite: "Your Dynasty Deck invitation",
-};
-for (const [action, subject] of Object.entries(subjects)) {
-  sample(
-    action,
-    authEmailBody(action, subject, "https://preview.invalid/example").content,
+for (const action of [
+  "signup",
+  "recovery",
+  "magiclink",
+  "email_change",
+  "invite",
+]) {
+  const messages = messagesFor(
+    {
+      user: {
+        email: "recipient@example.invalid",
+        new_email: "second@example.invalid",
+      },
+      email_data: {
+        email_action_type: action,
+        site_url: "https://docked.com.au",
+        redirect_to: "https://docked.com.au/auth/callback",
+        token_hash: "a".repeat(64),
+        token_hash_new: "b".repeat(64),
+      },
+    },
+    { allowInvites: true },
   );
+  const { body, subject } = messages[0];
+  assert.ok(subject.includes(name));
+  sample(action, body.content);
 }
 for (const customerOnly of [false, true]) {
   const invitation = invitationMessage({
@@ -80,42 +109,13 @@ for (const customerOnly of [false, true]) {
   );
 }
 
-// Propose only display strings. A source change fails loudly for review.
-function proof(source, output, edits) {
-  const original = read(source);
-  let text = original;
-  for (const [from, to] of edits) {
-    assert.equal(
-      text.split(from).length,
-      2,
-      "Review changed label in " + source,
-    );
-    text = text.replace(from, to);
-  }
-  assert.equal(text.replaceAll(name, "Docked"), original);
-  write(output, text);
-}
-proof("ios/App/App/Info.plist", "Info.plist.preview", [
-  ["<string>Docked</string>", "<string>Dynasty Deck</string>"],
-  ["for a Docked profile", "for a Dynasty Deck profile"],
-  ["in your Docked profile", "in your Dynasty Deck profile"],
-]);
-proof(
-  "android/app/src/main/res/values/strings.xml",
-  "strings.xml.preview",
-  ["app_name", "title_activity_main"].map((key) => [
-    'name="' + key + '">Docked</string>',
-    'name="' + key + '">Dynasty Deck</string>',
-  ]),
-);
-proof(
-  "capacitor.config.ts",
-  "capacitor.config.ts.preview",
-  ["", " Beta", " Preview"].map((suffix) => [
-    '"Docked' + suffix + '"',
-    '"' + name + suffix + '"',
-  ]),
-);
+for (const [source, output] of [
+  ["ios/App/App/Info.plist", "Info.plist.preview"],
+  ["android/app/src/main/res/values/strings.xml", "strings.xml.preview"],
+  ["capacitor.config.ts", "capacitor.config.ts.preview"],
+])
+  write(output, read(join(candidates, "mobile", "b", source)));
+console.log("Checked forward and reverse changes in", candidates);
 write(
   "store-copy.json",
   JSON.stringify(

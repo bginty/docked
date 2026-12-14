@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "@/brand/customer-brand";
 
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -123,7 +124,7 @@ export default function PullImagePreview({
             const { uri } = await NativePullImage.prepareShare(payload);
             await Share.share({
               files: [uri],
-              dialogTitle: "Share your Docked pull",
+              dialogTitle: `Share your ${productName} pull`,
             });
             setMessage("Share sheet closed. Nothing is posted automatically.");
           }
@@ -230,7 +231,7 @@ export default function PullImagePreview({
           {image && !native && !canShareFile(image.file) && (
             <p>
               {nativePlatform
-                ? "Image sharing requires a newer Docked app build. You can save this image for now."
+                ? `Image sharing requires a newer ${productName} app build. You can save this image for now.`
                 : "Save the image to share it in your preferred app."}
             </p>
           )}

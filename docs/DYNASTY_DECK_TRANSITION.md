@@ -1,33 +1,53 @@
 # Dynasty Deck transition
 
-Working draft · 14 December 2026 · Customer brand only
+14 December 2026 · Appearance approved by both owners · Release pending
 
 ## What is ready
 
-The existing customer experience can render as Dynasty Deck. Set `NEXT_PUBLIC_DYNASTY_DECK_PREVIEW=true` **only for a local or isolated preview build**. Leave it unset or false on ordinary builds. Rebuild after changing this setting. It has no authority over routing, email delivery, registration, payments or access. The draft opts out of indexing through `publicSearchEnabled`. Keep any hosted preview private.
+The new customer design builds separately from domain, store, sender and operator changes. Set `NEXT_PUBLIC_DYNASTY_DECK_PREVIEW=true` **only for a local or isolated preview build**. Leave both brand settings unset for the existing Docked build. Rebuild after changing this setting. It has no authority over routing, email delivery, registration, payments or access. The draft opts out of indexing through `publicSearchEnabled`. Keep any hosted preview private.
 
-- `src/brand/customer-brand.ts` selects display names and a temporary silver and blue nameplate. The D app icon and existing colour system stay in place.
+- `src/brand/customer-brand.ts` selects display names and a approved silver and blue nameplate. The D app icon and existing colour system stay in place.
 - The home, signup, account, Play, card, pack, trading, social, referral and help surfaces use shared display strings. The website and PWA keep their current installation identifiers. Existing store links still open the current listings.
-- The foil pack preview uses a removable label. Source artwork remains intact. Replace the label with approved print artwork once available. The illustrated homepage phone, historical share images, launch art, cached offline screens, social image and store screenshots need a final artwork pass. The square D icon stands in for the new social banner.
+- The foil pack preview uses a removable label. Source artwork remains intact. Replace the label with approved print artwork once available. A dedicated 1200 × 630 link preview uses the approved nameplate and three existing collectible faces. Keep the established D icon. Review the embedded homepage phone image, splash art and store screenshots before release. Do not rewrite historic shares.
 - This draft keeps existing product names such as Docked Credits, support addresses, invoices, published policy documents, previous notices and stored account names. No customer data was rewritten. The owner dashboard, CRM, staff host and privileges stay separate.
 - Email and app-store copy are **offline review material only**. The generated native label files are not installed or signed. The live email worker still uses its existing templates.
+
+## Quickest safe sequence
+
+1. Keep both branding settings unset on live infrastructure while company setup finishes. Prepare the business disclosures, contact and store changes together. Check the latest customer release against this branch before merging so parallel fixes are retained.
+2. After approval, a rebuild with `NEXT_PUBLIC_CUSTOMER_BRAND=dynasty-deck` and the preview switch off can display the new artwork on the existing host. This preserves original origin checks and avoids preview noindex behaviour. The setting alone never changes email, legal operator, payment identity, site URL or native clients. Remove the setting and rebuild to revert the web branding.
+3. Independently review and schedule the mobile, email and browser changes below. Replace any pending legal text only following confirmation. Keep the existing app links and sender working through rollout. Retain both domains while previously issued links and installed clients depend on the old one.
+4. Prepare a separate, reviewed production host binding for the new website. Do not set `SITE_URL` to the new domain alone. The existing production guard intentionally rejects it. Verify new and legacy origins separately in an isolated environment. Permit the exact new callbacks only after domain ownership, TLS, mail, cross-origin checks and operator approval. Never copy the entire local Auth configuration to a live project. Its historic site URL and signup defaults are not a statement of live settings.
+5. Move the main website to the .com address and enable the .com.au and www redirects only after successful acceptance checks. Expect some returning web users to sign in on the new origin. Avoid a blanket redirect from the old site. Roll back only the affected component if needed.
+
+## Offline preparation
+
+`node scripts/dynasty-deck-handover.mjs` creates a new ignored review folder on every run. The manifest identifies the source commit and fingerprints. The mobile, browser and email patches are checked for forward and reverse application. They cover visible names, offline documents, push titles and customer email wording. They preserve identifiers, sender, addresses and callbacks. The scripts never apply the patches to the checkout or publish them.
+
+The folder includes a blank company template. Supply only confirmed public details in a local copy and pass that file as an argument to regenerate the operator review. Keep the effective date in YYYY-MM-DD format. The format checks do not verify a registration. Review each document and sponsor separately. No text in accepted agreements, receipts or previous campaigns is automatically changed.
+
+The callback plan lists the four supported paths on each host. The future-host fixture is for tests only. It models one isolated origin at a time and is excluded from the patches. Tests use synthetic recipients, verify both email-change links, open original and new links, submit confirmation forms to a simulated verifier and reject mismatched origins. They do not exercise real accounts, Graph delivery, DNS, hosted login, wallets, native store builds or purchases.
 
 ## Reproduce the review
 
 From the repository root with dependencies installed, run the following in PowerShell. The second step needs local Edge and Playwright WebKit. The browser fixture uses local presentation components and a projection of the existing public product catalogue. External requests are blocked. No member account, API credentials or live site are needed.
 
 ```powershell
+node scripts/dynasty-deck-handover.mjs
 node scripts/preview-dynasty-deck.mjs
 node --import tsx scripts/capture-dynasty-deck.ts
 node --import tsx scripts/build-dynasty-phone-review.ts
 node --import tsx --test tests/platform/dynasty-deck-domains.test.ts
-node --import tsx --test tests/platform/customer-brand.test.ts
+node --import tsx --test tests/platform/customer-brand.test.ts tests/platform/dynasty-deck-handover.test.ts
 $env:NEXT_PUBLIC_DYNASTY_DECK_PREVIEW = "true"
 node --import tsx --test tests/platform/customer-brand.test.ts
 Remove-Item Env:NEXT_PUBLIC_DYNASTY_DECK_PREVIEW
+$env:NEXT_PUBLIC_CUSTOMER_BRAND = "dynasty-deck"
+node --import tsx --test tests/platform/customer-brand.test.ts tests/platform/dynasty-deck-handover.test.ts
+Remove-Item Env:NEXT_PUBLIC_CUSTOMER_BRAND
 ```
 
-Review the output in `tmp/dynasty-deck-preview`. The seven sample emails use synthetic inputs and have links disabled. The new native display strings round-trip back to the existing source byte for byte when the product name is reversed. The store draft includes a transition message for members.
+Review the output in `tmp/dynasty-deck-preview`. The seven sample emails use the staged worker with synthetic inputs and disabled links. Review the captured link-preview.jpg before copying it to public/brand/dynasty-deck. The new native display strings round-trip back to the existing source byte for byte when the product name is reversed. The store draft includes a transition message for members.
 
 ## Phone walkthrough
 
@@ -37,7 +57,7 @@ The build emits six static pages in `tmp/dynasty-phone` and an exact file manife
 
 1. Confirm the exact registered name, ABN, ACN if applicable, effective date, business contact details and whether the operator is changing or only the trading name. Confirm which entity is responsible for existing accounts, credits, withdrawals and prize obligations.
 2. The owner selected `dynastydeck.com` as the main address for the international brand. The new host rules send `dynastydeck.com.au` and both www names to HTTPS on `dynastydeck.com`, retaining the path and query. Activate only with the customer launch once the main address is serving the approved build. The old Docked domains remain independent.
-3. Confirm the preferred support and sending addresses, credit display name and final logo. Keep old inboxes monitored during the switch. No addresses on either new domain are advertised yet.
+3. Confirm the preferred support and sending addresses, credit display name and any refinements to existing artwork. Keep old inboxes monitored during the switch. No addresses on either new domain are advertised yet.
 
 ## Domain observations
 

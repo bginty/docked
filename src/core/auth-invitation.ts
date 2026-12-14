@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import { signupLinkBrand, signupLinkDesign } from "./signup-link-design";
 import { boundedCommunityBody } from "./community-social";
 import { assertHostedBeta } from "./hosted-beta.mjs";
@@ -21,7 +22,7 @@ type Dependencies = {
 };
 const html = (message: string, status: number, token?: string) =>
   new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Docked invitation</title><style>${signupLinkDesign}</style></head><body>${signupLinkBrand}<main><h1>Docked invitation</h1><p>${message}</p>${token ? `<form method="post" action="/auth/invite"><input type="hidden" name="type" value="invite"><input type="hidden" name="token_hash" value="${token}"><button type="submit">Confirm my invitation</button></form>` : ""}<p>Support: support@docked.com.au</p></main></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${productName} invitation</title><style>${signupLinkDesign}</style></head><body>${signupLinkBrand}<main><h1>${productName} invitation</h1><p>${message}</p>${token ? `<form method="post" action="/auth/invite"><input type="hidden" name="type" value="invite"><input type="hidden" name="token_hash" value="${token}"><button type="submit">Confirm my invitation</button></form>` : ""}<p>Support: support@docked.com.au</p></main></body></html>`,
     {
       status,
       headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },
@@ -35,7 +36,7 @@ export async function invitationRequest(request: Request, deps: Dependencies) {
   const url = new URL(request.url);
   if (url.origin !== new URL(deps.siteUrl).origin)
     return html(
-      "This invitation must be opened on the configured Docked site.",
+      `This invitation must be opened on the configured ${productName} site.`,
       403,
     );
   if (request.method === "GET") {

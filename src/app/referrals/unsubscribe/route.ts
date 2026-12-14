@@ -1,3 +1,4 @@
+import { productUpper } from "@/brand/customer-brand";
 import { db } from "@/server/db";
 const tokenPattern = /^[a-f0-9]{64}$/;
 const headers = {
@@ -9,7 +10,7 @@ const headers = {
 };
 function page(body: string, status = 200) {
   return new Response(
-    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DOCKED referral invitations</title><main><h1>DOCKED referral invitations</h1>' +
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${productUpper} referral invitations</title><main><h1>${productUpper} referral invitations</h1>` +
       body +
       "</main></html>",
     { status, headers },
@@ -20,7 +21,7 @@ export function GET(req: Request) {
   if (!tokenPattern.test(token))
     return page("<p>This link is invalid.</p>", 400);
   return page(
-    '<form method="post"><p>Stop future DOCKED referral invitations to this address.</p><button>Unsubscribe</button></form>',
+    `<form method="post"><p>Stop future ${productUpper} referral invitations to this address.</p><button>Unsubscribe</button></form>`,
   );
 }
 export async function POST(req: Request) {

@@ -1,4 +1,4 @@
-import { dynastyDeckPreview, productName } from "../brand/customer-brand";
+import { dynastyDeckBrand, productName } from "../brand/customer-brand";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { AdminIcon } from "./admin-icon";
@@ -18,7 +18,7 @@ function SignupFrame({ children, welcome }: { children: ReactNode; welcome: bool
       <p className="signup-tagline">Fantasy sports collectibles</p>
       {welcome && (
         <header className="signup-intro">
-          <h1>{dynastyDeckPreview ? <>Join <em>{productName}</em></> : <>Create your <em>{productName}</em> account</>}</h1>
+          <h1>{dynastyDeckBrand ? <>Join <em>{productName}</em></> : <>Create your <em>{productName}</em> account</>}</h1>
           <ul aria-label={`What you can do on ${productName}`}>
             <li><AdminIcon name="cards" /><span>Collect<br />digital cards</span></li>
             <li><AdminIcon name="users" /><span>Build<br />your teams</span></li>

@@ -7,7 +7,7 @@ const out = path.resolve("tmp/dynasty-deck-preview");
 mkdirSync(out, { recursive: true });
 // No credentials or remote site are needed for the local fixture.
 async function main() {
-  const {code, css} = await dynastyFixture();
+  const { code, css } = await dynastyFixture();
   const base = path.resolve("public");
   for (const engine of [chromium, webkit]) {
     const browser = await engine.launch(
@@ -101,6 +101,45 @@ async function main() {
         });
       }
       if (engine === chromium) {
+        // Render the website's own hero into the large link preview. Use the
+        // card fan without a phone screen so a cached collection isn't shown.
+        await page.setViewportSize({ width: 1200, height: 630 });
+        await page.goto("https://draft.invalid/", { waitUntil: "load" });
+        await page.locator(".dh-card").first().waitFor();
+        await page.addStyleTag({
+          content: `
+          .dh-header,.dh-phone,.dh-copy > :is(.dh-button,nav),.dh-body {display:none!important}
+          .docked-home .dh-hero-inner {height:630px;width:1070px;padding:0;grid-template-columns:1fr 1fr}
+          .docked-home .dh-copy h1 {font-size:92px;margin:38px 0 26px}
+          .docked-home .dh-copy > p {font-size:23px;line-height:1.35;font-weight:600;max-width:24ch;margin:0;color:#cbe6ff}
+          .docked-home .dh-copy > img {width:365px;height:auto;display:block}
+          .docked-home .dh-product {width:520px;aspect-ratio:1}
+          .docked-home .dh-card {width:56%;left:42%;bottom:6%;transform:rotate(5deg)}
+          .docked-home .dh-card:nth-child(2) {left:22%;bottom:8%;transform:rotate(-6deg) scale(.95)}
+          .docked-home .dh-card:first-child {left:2%;bottom:8%;transform:rotate(-16deg) scale(.89)}
+          .dh-product::before {background:radial-gradient(ellipse,#106cc879,transparent 70%);inset:-10%}
+        `,
+        });
+        await page.evaluate(async () => {
+          document
+            .querySelector(".dh-copy")!
+            .prepend(document.querySelector(".dh-brand img")!.cloneNode());
+          await document.fonts.ready;
+          await Promise.all(
+            [
+              ...document.querySelectorAll<HTMLImageElement>(
+                ".dh-copy img, .dh-fan img",
+              ),
+            ].map((i) => i.decode()),
+          );
+        });
+        assert.equal(await page.locator(".dh-card").count(), 3);
+        assert.deepEqual(errors, []);
+        await page.screenshot({
+          path: path.join(out, "link-preview.jpg"),
+          type: "jpeg",
+          quality: 93,
+        });
         await page.setViewportSize({ width: 650, height: 880 });
         for (const proof of ["signup", "member-referral"]) {
           await page.setContent(

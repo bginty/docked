@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import { boundedCommunityBody } from "./community-social";
 
 export type RecoveryResult =
@@ -17,7 +18,7 @@ function page(message: string, status: number, token?: string) {
     ? `<form method="post" action="/auth/recovery"><input type="hidden" name="type" value="recovery"><input type="hidden" name="token_hash" value="${token}"><button type="submit">Continue to password reset</button></form>`
     : '<p><a href="/app/forgot-password">Request another reset email</a></p>';
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reset your Docked password</title><style>body{font:18px system-ui;background:#0b1020;color:#f5f7fb;margin:0;padding:24px}main{max-width:560px;margin:10vh auto}button{font:inherit;padding:13px 20px;cursor:pointer;color:white;border:1px solid #258fff;border-radius:12px;background:linear-gradient(150deg,#149fff,#0060ed)}a{color:#9bdcff}p{line-height:1.6}</style></head><body><main><h1>Reset your Docked password</h1><p>${message}</p>${action}<p>Support: support@docked.com.au</p></main></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reset your ${productName} password</title><style>body{font:18px system-ui;background:#0b1020;color:#f5f7fb;margin:0;padding:24px}main{max-width:560px;margin:10vh auto}button{font:inherit;padding:13px 20px;cursor:pointer;color:white;border:1px solid #258fff;border-radius:12px;background:linear-gradient(150deg,#149fff,#0060ed)}a{color:#9bdcff}p{line-height:1.6}</style></head><body><main><h1>Reset your ${productName} password</h1><p>${message}</p>${action}<p>Support: support@docked.com.au</p></main></body></html>`,
     {
       status,
       headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },
@@ -39,7 +40,7 @@ export async function recoveryRequest(
   const url = new URL(request.url);
   const origin = new URL(deps.siteUrl).origin;
   if (url.origin !== origin)
-    return page("Open this link on the Docked website.", 403);
+    return page(`Open this link on the ${productName} website.`, 403);
   let fields: URLSearchParams;
   if (request.method === "GET" || request.method === "HEAD")
     fields = url.searchParams;
@@ -50,7 +51,7 @@ export async function recoveryRequest(
         "application/x-www-form-urlencoded"
     )
       return page(
-        "Reopen your original Docked recovery email and try again.",
+        `Reopen your original ${productName} recovery email and try again.`,
         403,
       );
     try {
@@ -97,5 +98,5 @@ export async function recoveryRequest(
       "This reset link has expired or was already used. Open your newest reset email or request a fresh link.",
       400,
     );
-  return page("Docked could not confirm this reset. Try again shortly.", 503);
+  return page(`${productName} could not confirm this reset. Try again shortly.`, 503);
 }

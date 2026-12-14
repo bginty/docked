@@ -1,6 +1,7 @@
+import { productName } from "@/brand/customer-brand";
 import Link from "next/link";
 export const metadata = {
-  title: "Roster sources | Docked",
+  title: `Roster sources | ${productName}`,
   robots: { index: false, follow: false },
 };
 export default function RosterSources() {
@@ -10,7 +11,7 @@ export default function RosterSources() {
       <section id="season-averages">
         <h2>2026 American Football averages through Week 11</h2>
         <p>
-          Docked calculates full-PPR base points per regular-season appearance
+          {productName} calculates full-PPR base points per regular-season appearance
           for quarterbacks, running backs, wide receivers and tight ends.
           Scoreless appearances count. Playoff games and card rarity multipliers
           are excluded. An unavailable average means we have no verified figure
@@ -29,7 +30,7 @@ export default function RosterSources() {
           <a href="https://nflreadr.nflverse.com/reference/load_snap_counts.html">
             Pro Football Reference snap counts via nflverse
           </a>
-          . Docked combined the data and calculated the season averages.
+          . {productName} combined the data and calculated the season averages.
           Download the{" "}
           <a href="/data/season-averages/nfl-2026.csv">2026 averages</a>. The{" "}
           <a href="/data/season-averages/nfl-2025.csv">2025 adaptation</a>{" "}
@@ -46,7 +47,7 @@ export default function RosterSources() {
           Aussie Rules card averages use AFL Fantasy Classic scoring. A kick earns 3
           points, a handball 2, a mark 3, a tackle 4 and a goal 6. A behind,
           hitout or free kick for earns 1 point. A free kick against costs 3.
-          Docked divides the home-and-away total by the player’s appearances,
+          {productName} divides the home-and-away total by the player’s appearances,
           excluding all 11 finals, and rounds to two decimal places. Card rarity
           does not affect this average.{" "}
           <a href="https://afltables.com/afl/stats/2026a.html">AFL Tables player totals</a>
@@ -88,7 +89,7 @@ export default function RosterSources() {
         <a href="https://creativecommons.org/licenses/by-sa/4.0/">
           Creative Commons Attribution–ShareAlike 4.0
         </a>
-        . Docked has selected facts, normalised club aliases and mapped
+        . {productName} has selected facts, normalised club aliases and mapped
         supported positions. The adapted dataset is available under the same
         licence, with source links, revisions and verification timestamps for
         every player.
@@ -122,7 +123,7 @@ export default function RosterSources() {
         are not treated as current membership.
       </p>
       <p>
-        Card frames and generic uniform illustrations are Docked designs. No
+        Card frames and generic uniform illustrations are {productName} designs. No
         Wikipedia images, team logos or player photographs are used. Neither the
         leagues nor Wikipedia endorse this beta.
       </p>

@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import { signupLinkBrand, signupLinkDesign } from "./signup-link-design";
 import { boundedCommunityBody } from "./community-social";
 type Result = "confirmed" | "invalid" | "unavailable";
@@ -18,7 +19,7 @@ export async function customerVerification(
   };
   const page = (message: string, status: number, token?: string) =>
     new Response(
-      `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verify Docked email</title><style>${signupLinkDesign}</style>${signupLinkBrand}<main><h1>Welcome to Docked</h1><p>${message}</p>${token ? `<form method="post" action="/auth/verify"><input type="hidden" name="token_hash" value="${token}"><input type="hidden" name="type" value="signup"><button>Verify my email</button></form>` : ""}<p><a href="/app/login">Return to sign in</a></p></main></html>`,
+      `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verify ${productName} email</title><style>${signupLinkDesign}</style>${signupLinkBrand}<main><h1>Welcome to ${productName}</h1><p>${message}</p>${token ? `<form method="post" action="/auth/verify"><input type="hidden" name="token_hash" value="${token}"><input type="hidden" name="type" value="signup"><button>Verify my email</button></form>` : ""}<p><a href="/app/login">Return to sign in</a></p></main></html>`,
       {
         status,
         headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },
@@ -40,7 +41,7 @@ export async function customerVerification(
     return failure("unavailable", "Email verification is temporarily unavailable.", 503);
   const url = new URL(request.url);
   if (url.origin !== deps.origin)
-    return page("Open your link on the Docked website.", 403);
+    return page(`Open your link on the ${productName} website.`, 403);
   let input: URLSearchParams;
   if (request.method === "GET") input = url.searchParams;
   else if (request.method === "POST") {
@@ -72,7 +73,7 @@ export async function customerVerification(
     );
   if (request.method === "GET")
     return page(
-      "Select Verify my email to confirm your email address and continue to Docked.",
+      `Select Verify my email to confirm your email address and continue to ${productName}.`,
       200,
       token,
     );

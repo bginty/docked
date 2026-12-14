@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -17,8 +18,13 @@ import {
 } from "../../src/server/public-search";
 
 test("customer presentation is opt-in and does not move existing installations or product links", () => {
-  const draft = process.env.NEXT_PUBLIC_DYNASTY_DECK_PREVIEW === "true";
-  assert.equal(dynastyDeckPreview, draft);
+  const draft =
+    dynastyDeckPreview ||
+    process.env.NEXT_PUBLIC_CUSTOMER_BRAND === "dynasty-deck";
+  assert.equal(
+    dynastyDeckPreview,
+    process.env.NEXT_PUBLIC_DYNASTY_DECK_PREVIEW === "true",
+  );
   assert.equal(productName, draft ? "Dynasty Deck" : "Docked");
   assert.equal(productTitle, draft ? "Dynasty Deck" : "Docked Fantasy");
   const pwa = manifest();
@@ -41,7 +47,7 @@ test("customer presentation is opt-in and does not move existing installations o
   assert.ok(home.includes("details?id=docked.fantasy"));
   assert.equal(
     publicOrigin,
-    draft || process.env.SITE_URL === "https://dynastydeck.com"
+    dynastyDeckPreview || process.env.SITE_URL === "https://dynastydeck.com"
       ? "https://dynastydeck.com"
       : "https://docked.com.au",
   );
@@ -61,11 +67,16 @@ test("pack identity stays stable across sport and display name", () => {
   }
 });
 
-test("the draft identity disables search indexing", async () => {
+test("the draft blocks indexing and the active brand has a dedicated share image", async () => {
   if (dynastyDeckPreview) assert.equal(await publicSearchEnabled(), false);
-  else
-    assert.equal(
-      fantasyAssets.social,
-      "/brand/docked/social/docked-open-graph-1200x630.jpg",
-    );
+  assert.equal(
+    fantasyAssets.social,
+    productName === "Docked"
+      ? "/brand/docked/social/docked-open-graph-1200x630.jpg"
+      : "/brand/dynasty-deck/link-preview.jpg",
+  );
+  assert.equal(
+    readFileSync("public" + fantasyAssets.social).readUInt16BE(0),
+    0xffd8,
+  );
 });

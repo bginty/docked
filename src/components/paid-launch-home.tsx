@@ -1,4 +1,4 @@
-import { dynastyDeckPreview, productName, productTitle } from "../brand/customer-brand";
+import { dynastyDeckBrand, productName, productTitle } from "../brand/customer-brand";
 import { FoilPackFace } from "./foil-pack-face";
 import { finishedFoilPack } from "../core/foil-pack-artwork";
 import { customerSportNames } from "../core/customer-sports";
@@ -13,7 +13,7 @@ import { AppIcon, type AppIconName } from "./app-icon";
 import { AdminIcon } from "./admin-icon";
 import { CollectibleFace } from "./collectible-face";
 
-const actions: readonly [string, string, AppIconName][] = dynastyDeckPreview ? [
+const actions: readonly [string, string, AppIconName][] = dynastyDeckBrand ? [
   ["Discover", "New players", "search"],
   ["Collect", "Player cards", "save"],
   ["Build", "Your lineup", "lineup"],
@@ -75,7 +75,7 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
         <div className="dh-wrap dh-hero-inner">
           <div className="dh-copy">
             <h1 id="home-title">
-              {dynastyDeckPreview
+              {dynastyDeckBrand
                 ? <><span>Build</span> <span>your</span> <em>dynasty</em></>
                 : <><span>Collect</span> <span>Build</span> <span>Exchange</span> <em>Dominate</em></>}
             </h1>
