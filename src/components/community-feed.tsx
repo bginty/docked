@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import Link from "next/link";
 import { MemberAvatar } from "./member-avatar";
 import type { ReactNode } from "react";
@@ -116,7 +117,7 @@ export function FeedContent({
           }
         >
           {feed.status === "ready"
-            ? "No visible posts match this view. Explore sports or start a conversation; Docked does not create activity to fill a feed."
+            ? `No visible posts match this view. Explore sports or start a conversation; ${productName} does not create activity to fill a feed.`
             : feed.message}
         </CommunityEmpty>
       )}

@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import Link from "next/link";
 import type { PostgameView } from "@/server/postgame-results";
 const points = (n: number | null) =>
@@ -124,7 +125,7 @@ export function PostgameResults({ records }: { records: PostgameView[] }) {
       <p>
         Data: <a href="https://github.com/nflverse/nflverse-data">nflverse</a>,{" "}
         <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-        Selected statistics are normalised and scored using Docked rules. Docked
+        Selected statistics are normalised and scored using {productName} rules. {productName}
         is not endorsed by the source.
       </p>
     </section>

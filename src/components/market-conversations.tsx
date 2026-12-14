@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { ChatAvatar } from "./chat-avatar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
@@ -145,7 +146,7 @@ export function MarketConversations({ member, target, initialRoom, initialFocus,
         return;
       }
       if (command.kind === "report")
-        setNotice(result.recorded ? "Report sent to Docked moderation." : "You have already reported this member. Docked has your original report.");
+        setNotice(result.recorded ? `Report sent to ${productName} moderation.` : `You have already reported this member. ${productName} has your original report.`);
       setBody("");
       setPrice("");
       setBefore(undefined);
@@ -315,7 +316,7 @@ export function MarketConversations({ member, target, initialRoom, initialFocus,
                           })
                         }
                       >
-                        Report to Docked
+                        Report to {productName}
                       </button>
                       <button
                         className="button"

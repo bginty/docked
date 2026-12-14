@@ -1,7 +1,8 @@
+import { productName } from "../../brand/customer-brand";
 import { MemberProfile } from "@/components/member-profile";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "My Docked",
+  title: `My ${productName}`,
   robots: { index: false, follow: false },
 };
 export default async function Profile({

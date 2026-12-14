@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useEffect, useState } from "react";
 export function OwnerViewSwitch({ customer = false }: { customer?: boolean }) {
   return (
@@ -42,7 +43,7 @@ export function LogoutControls({
       busy ||
       (global &&
         !window.confirm(
-          "Log out of Docked on every device, including this one?",
+          `Log out of ${productName} on every device, including this one?`,
         ))
     )
       return;

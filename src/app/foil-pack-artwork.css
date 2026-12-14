@@ -164,6 +164,25 @@
   container-type: inline-size;
 }
 .foil-pack-face > img { display: block; width: 100%; height: auto; }
+/* Preview only. Preserve the original package artwork and printed tier. */
+.foil-preview-nameplate {
+  position: absolute;
+  inset: 30% 12% auto;
+  height: 10.7%;
+  background: #051833 center / 94% auto no-repeat;
+  border-radius: 1.4cqw;
+  box-shadow: inset 0 1px #90c4ff73, inset 0 -1px #65acff7a;
+  pointer-events: none;
+}
+.foil-pack-face[data-tier="PREMIUM"] .foil-preview-nameplate {
+  background-color: #0a0b10;
+  box-shadow: inset 0 1px #ebcc9970, inset 0 -1px #ebcc9960;
+}
+.foil-pack-face[data-tier="CORE"] .foil-preview-nameplate {
+  inset: 35.5% 9% auto 15%;
+  height: 10%;
+  background-color: #080d16;
+}
 .foil-sport-name {
   position: absolute;
   left: 20%;

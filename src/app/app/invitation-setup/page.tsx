@@ -1,3 +1,4 @@
+import { productName } from "../../../brand/customer-brand";
 import { customerOnboardingEnabled } from "@/core/customer-onboarding.mjs";
 import { AppAuthForm } from "@/components/app-auth-forms";
 import { productionInvitationsEnabled } from "@/core/auth-invitation";
@@ -14,13 +15,13 @@ export default async function InvitationSetup() {
     );
   return (
     <>
-      <h1>Finish your Docked account</h1>
+      <h1>Finish your {productName} account</h1>
       <p>
         Confirm your details and policy choices before entering the invited
         beta. Marketing is optional.
       </p>
       <p className="app-auth-switch">
-        Already have a Docked account?{" "}
+        Already have a {productName} account?{" "}
         <Link href="/app/login">Log in to an existing account</Link>
       </p>
       <AppAuthForm

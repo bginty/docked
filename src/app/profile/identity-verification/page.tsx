@@ -1,3 +1,4 @@
+import { productName } from "../../../brand/customer-brand";
 import { AppShell } from "@/components/app-shell";
 import { IdentityVerification } from "@/components/identity-verification";
 import { requireIdentity } from "@/server/auth";
@@ -36,7 +37,7 @@ export default async function Page({
             <h1>Withdrawal verification</h1>
             <p>
               We couldn’t load your case. Reload this page or contact{" "}
-              <a href="mailto:support@docked.com.au">Docked Support</a> with
+              <a href="mailto:support@docked.com.au">{productName} Support</a> with
               your case reference.
             </p>
           </section>
@@ -97,7 +98,7 @@ export default async function Page({
                   <summary>Withdraw this submission</summary>
                   <form action={withdrawSubmission}>
                     <p>
-                      Barry will stop reviewing this case. Docked removes the
+                      Barry will stop reviewing this case. {productName} removes the
                       working images after {data.days} days unless a hold
                       applies.
                     </p>
@@ -126,7 +127,7 @@ export default async function Page({
             ) : (
               <p>
                 Document submissions are currently closed. Contact{" "}
-                <a href="mailto:support@docked.com.au">Docked Support</a> about
+                <a href="mailto:support@docked.com.au">{productName} Support</a> about
                 an existing request.
               </p>
             ))}

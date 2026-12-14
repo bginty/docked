@@ -1,3 +1,4 @@
+import { productName } from "../../../../brand/customer-brand";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { identity } from "@/server/auth";
@@ -49,7 +50,7 @@ export default async function ExistingMemberPublicSetup() {
           zero beta assets. Historical testing records remain protected.
         </p>
         <Link href="/fantasy/play" className="button">
-          Return to Docked
+          Return to {productName}
         </Link>
       </>
     );

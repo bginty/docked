@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import { useId, useState } from "react";
 import Link from "next/link";
@@ -449,7 +450,7 @@ function StatisticsInformation({
             >
               CC BY 4.0
             </a>
-            . Fantasy points calculated by Docked.
+            . Fantasy points calculated by {productName}.
           </p>
         )}
       </details>

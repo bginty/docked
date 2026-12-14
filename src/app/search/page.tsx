@@ -1,3 +1,4 @@
+import { productName } from "../../brand/customer-brand";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { AppHeading, CommunityEmpty } from "@/components/community-basics";
@@ -7,7 +8,7 @@ import { communitySearch } from "@/server/community-social";
 import { sports } from "@/content/sports";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Search Docked",
+  title: `Search ${productName}`,
   robots: { index: false, follow: false },
 };
 export default async function Search({
@@ -29,7 +30,7 @@ export default async function Search({
       </AppHeading>
       <form className="app-form" method="get">
         <label>
-          Search Docked
+          Search {productName}
           <input
             name="q"
             type="search"

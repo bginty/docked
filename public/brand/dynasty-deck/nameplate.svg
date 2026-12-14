@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="126" viewBox="0 0 800 126" role="img" aria-labelledby="title">
+  <title id="title">Dynasty Deck</title>
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".46" stop-color="#f6faff"/>
+      <stop offset=".66" stop-color="#c5d9ff"/><stop offset="1" stop-color="#f1f6ff"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".2" y2="1">
+      <stop stop-color="#91f8ff"/><stop offset=".5" stop-color="#41cfff"/><stop offset="1" stop-color="#489aff"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(28 0) skewX(-12)" font-family="Arial,Helvetica,sans-serif" font-size="123" font-weight="900" letter-spacing="-2.5" stroke-width="5" stroke-linejoin="round">
+    <text x="0" y="106" textLength="463" lengthAdjust="spacingAndGlyphs" fill="url(#ice)" stroke="url(#ice)">DYNASTY</text>
+    <text x="485" y="106" textLength="286" lengthAdjust="spacingAndGlyphs" fill="url(#blue)" stroke="url(#blue)">DECK</text>
+  </g>
+</svg>

@@ -1,3 +1,4 @@
+import { productName } from "../../../brand/customer-brand";
 import Link from "next/link";
 export default function AppPasswordUpdated() {
   return (
@@ -5,7 +6,7 @@ export default function AppPasswordUpdated() {
       <h1>Password updated</h1>
       <p>Use your new password the next time you sign in.</p>
       <Link className="button" href="/app">
-        Continue to Docked
+        Continue to {productName}
       </Link>
     </div>
   );

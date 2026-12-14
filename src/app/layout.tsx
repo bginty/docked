@@ -1,3 +1,4 @@
+import { dynastyDeckPreview, productName, productUpper } from "../brand/customer-brand";
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { appearanceCookie, customerAppearance } from "@/core/customer-appearance";
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
         ? reviewOrigin(process.env)
         : (process.env.SITE_URL ?? "http://localhost:3000"),
   ),
-  title: { default: "Docked — " + fantasyTagline, template: "%s | Docked" },
+  title: { default: `${productName} — ` + fantasyTagline, template: `%s | ${productName}` },
   description:
     "Permanent American Football, Aussie Rules and Rugby League collectible cards. Standard and Premium packs, lifetime rarity limits and secure saved collections. Australian customers aged 18 or older.",
   manifest: "/manifest.webmanifest",
@@ -62,16 +63,16 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Docked",
+    title: productName,
   },
   icons: { icon: fantasyAssets.favicon, apple: fantasyAssets.apple },
   openGraph: {
-    title: "Docked — " + fantasyTagline,
+    title: `${productName} — ` + fantasyTagline,
     images: [fantasyAssets.social],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Docked — " + fantasyTagline,
+    title: `${productName} — ` + fantasyTagline,
     images: [fantasyAssets.social],
   },
 };
@@ -89,7 +90,7 @@ export default async function Layout({
   const [environment, preferences] = await Promise.all([environmentPresentation(), cookies()]);
   return (
     <html lang="en" data-scroll-behavior="smooth" data-appearance={customerAppearance(preferences.get(appearanceCookie)?.value)}>
-      <body className="fantasy-mode">
+      <body className="fantasy-mode" data-brand-preview={dynastyDeckPreview ? "dynasty-deck" : undefined}>
         {process.env.DOCKED_ISOLATED_GOOGLE_TEST === "true" && (
           <aside
             aria-label="Isolated acceptance notice"
@@ -109,7 +110,7 @@ export default async function Layout({
                 role="region"
                 aria-label="Beta participation notice"
               >
-                <span>DOCKED BETA · Invited members only</span>
+                <span>{productUpper} BETA · Invited members only</span>
                 <span>
                   18+ · Experimental gameplay and rankings · No cash value
                 </span>

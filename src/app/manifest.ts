@@ -1,11 +1,12 @@
+import { productName } from "../brand/customer-brand";
 import type { MetadataRoute } from "next";
 import { fantasyAssets } from "@/brand/fantasy-assets";
 import { brand } from "@/brand/brand";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/home",
-    name: `Docked — ${brand.tagline}`,
-    short_name: "Docked",
+    name: `${productName} — ${brand.tagline}`,
+    short_name: productName,
     description: "Fantasy sports cards. Closed Preview.",
     start_url: "/app",
     scope: "/",

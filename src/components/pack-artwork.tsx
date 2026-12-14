@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import { sportDisplayName, sportDisplayText, packSportId } from "@/core/customer-sports";
 import { fantasyAssets } from "@/brand/fantasy-assets";
 import { finishedFoilPack, type FoilPackProps } from "@/core/foil-pack-artwork";
@@ -38,7 +39,7 @@ function ClassicPackArtwork({
         src={fantasyAssets.compactLarge}
         width="800"
         height="200"
-        alt="Docked"
+        alt={productName}
       />
       <strong>{core ? "Starter" : premium ? "Premium" : "Standard"}</strong>
       <span className="pack-art-sport">{sportLabel}</span>

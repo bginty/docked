@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useEffect, useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import { readPushCapabilities, type PushCapabilities } from "@/core/push-capabilities";
@@ -43,8 +44,8 @@ export function WebPushSettings({
       setChecking(false);
       setMessage(
         lounge
-          ? "For phone alerts, open the Docked app or use a browser that supports notifications."
-          : "Push is not supported in this browser. On iPhone or iPad, add Docked to your Home Screen and open it there. In-app notifications remain available.",
+          ? `For phone alerts, open the ${productName} app or use a browser that supports notifications.`
+          : `Push is not supported in this browser. On iPhone or iPad, add ${productName} to your Home Screen and open it there. In-app notifications remain available.`,
       );
       return;
     }
@@ -68,7 +69,7 @@ export function WebPushSettings({
         if (android) {
           if (c.available)
             setMessage(
-              "Set up alerts once in your phone browser. Sign in there with the same Docked account.",
+              `Set up alerts once in your phone browser. Sign in there with the same ${productName} account.`,
             );
           return;
         }
@@ -117,7 +118,7 @@ export function WebPushSettings({
           );
         if (Notification.permission === "denied")
           throw Error(
-            "Allow notifications for Docked in your browser’s site settings.",
+            `Allow notifications for ${productName} in your browser’s site settings.`,
           );
         if (
           Notification.permission !== "granted" &&
@@ -128,7 +129,7 @@ export function WebPushSettings({
       const registration = await navigator.serviceWorker.getRegistration();
       if (!registration?.active)
         throw Error(
-          "Docked is preparing offline support. Reload, then try again.",
+          `${productName} is preparing offline support. Reload, then try again.`,
         );
       let subscription = await registration.pushManager.getSubscription();
       if (turnOff) {
@@ -213,7 +214,7 @@ export function WebPushSettings({
               });
             } catch {
               setMessage(
-                "Open Docked in Chrome and choose Lounge → Preferences to enable alerts.",
+                `Open ${productName} in Chrome and choose Lounge → Preferences to enable alerts.`,
               );
             }
           }}
@@ -237,7 +238,7 @@ export function WebPushSettings({
       )}
       <p className="small-note">
         {lounge
-          ? "Lounge alerts show a generic notice. Open Docked to read the message."
+          ? `Lounge alerts show a generic notice. Open ${productName} to read the message.`
           : "Device alerts may show the card and sale amount on your lock screen. Detailed receipts require sign-in."}
       </p>
     </section>

@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -194,7 +195,7 @@ export function SportScoringHistory({ sport }: { sport: CustomerSport }) {
       <section className="sport-scoring-panel" aria-busy={loading}>
         <h2>Player statistics by round</h2>
         <p className="form-help">
-          You can view a player’s published match statistics even when no Docked
+          You can view a player’s published match statistics even when no {productName}
           competition is running.
         </p>
         <p className="form-help">

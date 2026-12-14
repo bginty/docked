@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -56,7 +57,7 @@ function History({ sport }: { sport: string }) {
     <section className="historical-matches">
       <header>
         <h1>{sportDisplayName(sport)} · 2026 results</h1>
-        <p>Real league matches · Separate from Docked fantasy rounds.</p>
+        <p>Real league matches · Separate from {productName} fantasy rounds.</p>
       </header>
       <Link href={`/fantasy/play?sport=${sport}`}>Back to Play</Link>
       {error && (

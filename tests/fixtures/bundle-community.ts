@@ -17,7 +17,12 @@ export async function bundleCommunityFixture(
     platform: "browser",
     format: "iife",
     jsx: "automatic",
-    define: { "process.env.NODE_ENV": '"production"' },
+    define: {
+      "process.env.NODE_ENV": '"production"',
+      "process.env.NEXT_PUBLIC_DYNASTY_DECK_PREVIEW": JSON.stringify(
+        process.env.NEXT_PUBLIC_DYNASTY_DECK_PREVIEW ?? "false",
+      ),
+    },
     plugins: [
       {
         name: "isolated-mobile-ui",

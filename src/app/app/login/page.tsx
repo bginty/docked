@@ -1,3 +1,4 @@
+import { productName } from "../../../brand/customer-brand";
 import Link from "next/link";
 import { AppAuthForm } from "@/components/app-auth-forms";
 import { memberReturnPath } from "@/core/member-access-recovery";
@@ -18,7 +19,7 @@ export default async function AppLogin({
       )}
       <AppAuthForm mode="login" next={next} />
       <p className="app-auth-switch">
-        New to Docked? <Link href="/app/signup">Create account</Link>
+        New to {productName}? <Link href="/app/signup">Create account</Link>
       </p>
     </>
   );

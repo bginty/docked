@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { dockedChatProfile } from "@/core/chat-avatar";
 import { ChatWallpaper } from "./chat-wallpaper";
 import { ChatAvatar } from "./chat-avatar";
@@ -475,13 +476,13 @@ export function LockerRoom({
         </Link>
         <div className={styles.roomTitle}>
           <h1>{channels[channel]}</h1>
-          {personalName && <small className={styles.typingIdentity}> · as {asDocked ? "Docked" : personalName}</small>}
+          {personalName && <small className={styles.typingIdentity}> · as {asDocked ? productName : personalName}</small>}
         </div>
         {personalName && <label className={styles.identity}>
           <span className={styles.srOnly}>Post and react as</span>
           <select title="Post and react as" value={asDocked ? "docked" : "personal"} disabled={pending}
             onChange={(e) => { setAsDocked(e.target.value === "docked"); clearDraftKey(); }}>
-            <option value="personal">{personalName}</option><option value="docked">Docked</option>
+            <option value="personal">{personalName}</option><option value="docked">{productName}</option>
           </select>
         </label>}
         <button className={styles.doneTyping} type="button" onMouseDown={(event) => event.preventDefault()}
@@ -571,7 +572,7 @@ export function LockerRoom({
           >
             <p>
               Respect other members. Report harassment, spam, scams or offers to
-              transact outside Docked. Share only your own Docked cards.
+              transact outside {productName}. Share only your own {productName} cards.
             </p>
             <label>
               <input
@@ -611,7 +612,7 @@ export function LockerRoom({
             <label>
               <input type="checkbox" checked={giveawayChange ?? prefs?.giveaways ?? false}
                 onChange={(e) => setGiveawayChange(e.target.checked)} />
-              Notify me about giveaways and promotional offers from Docked by push notification
+              Notify me about giveaways and promotional offers from {productName} by push notification
             </label>
             {error && <p role="alert">{error}</p>}
             <button className={styles.join} disabled={pending || !agreed}>{joined ? "Save preferences" : "Join the Lounge"}</button>
@@ -972,7 +973,7 @@ export function LockerRoom({
               clearDraftKey();
             }}
           >
-            Selected Docked card ×
+            Selected {productName} card ×
           </button>
         )}
         <Link

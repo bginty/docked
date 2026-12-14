@@ -1,3 +1,4 @@
+import { productName, productUpper } from "../brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import { competitionName } from "@/core/competition-display";
 import { memberLockedLineups } from "@/server/lineup-privacy";
@@ -59,7 +60,7 @@ export async function MemberProfile({
       ) : !p ? (
         <>
           <AppHeading
-            eyebrow="MY DOCKED"
+            eyebrow={`MY ${productUpper}`}
             title={handle ? "Profile unavailable" : "Make yourself known."}
           />
           {!handle && data.status === "ready" ? (
@@ -92,7 +93,7 @@ export async function MemberProfile({
               <ProfileActions profile={p} />
               <NativeShare
                 path={`/profile/${p.handle}`}
-                title="Docked member profile"
+                title={`${productName} member profile`}
               />
             </div>
             <p className="profile-bio">{p.bio}</p>

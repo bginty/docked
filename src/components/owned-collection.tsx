@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { CustomerLightIcon } from "./app-icon";
 import {
   lazy,
@@ -548,7 +549,7 @@ function CollectionInventory({
             <details className="owned-disclosure">
               <summary>About beta inventory</summary>
               <p>
-                Beta cards are non-permanent testing inventory. Docked test
+                Beta cards are non-permanent testing inventory. {productName} test
                 credits have no cash value.
               </p>
             </details>

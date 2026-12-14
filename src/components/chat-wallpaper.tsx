@@ -1,9 +1,10 @@
 import { useId } from "react";
+import { fantasyAssets } from "../brand/fantasy-assets";
 import styles from "./locker-room.module.css";
 
 export function ChatWallpaper() {
   const pattern = useId();
-  const logo = "/brand/docked/logos/docked-wordmark-compact-400w.webp";
+  const logo = fantasyAssets.compact;
   return (
     <svg className={styles.wallpaper} aria-hidden="true" focusable="false">
       <defs>

@@ -1,3 +1,4 @@
+import { productUpper } from "../brand/customer-brand";
 import Link from "next/link";
 
 export function AccountSettingsSignIn({ configured }: { configured: boolean }) {
@@ -14,7 +15,7 @@ export function AccountSettingsSignIn({ configured }: { configured: boolean }) {
           </Link>
         </>
       ) : (
-        <p>Try again later or contact DOCKED Support for help with your account.</p>
+        <p>Try again later or contact {productUpper} Support for help with your account.</p>
       )}
       <p>
         <Link href="/account-deletion">Account deletion information</Link>

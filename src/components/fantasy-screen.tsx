@@ -1,4 +1,5 @@
 "use client";
+import { productName, productUpper } from "../brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import { packShopHref } from "@/core/pack-presentation";
 import { competitionLabel } from "@/core/competition-display";
@@ -141,7 +142,7 @@ export function FantasyScreen({
         setRefreshError(
           error instanceof Error
             ? error.message
-            : "Docked could not refresh. Please retry.",
+            : `${productName} could not refresh. Please retry.`,
         );
       } finally {
         refreshing.current = false;
@@ -278,7 +279,7 @@ export function FantasyScreen({
     cards: "Cards",
     market: "Find your next first-team player.",
     social: "The game is better together.",
-    profile: "Your Docked record.",
+    profile: `Your ${productName} record.`,
     admin: production ? "Free-play administration." : "Preview control room.",
   };
   const rewardsPanel = data.rewards ? (
@@ -598,7 +599,7 @@ export function FantasyScreen({
                 )
                 .map((p) => (
                   <article className="pack-tile" key={p.id}>
-                    <span>DOCKED</span>
+                    <span>{productUpper}</span>
                     <h3>{p.name}</h3>
                     <p>
                       {p.slots.length} cards ·{" "}

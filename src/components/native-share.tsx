@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useState } from "react";
 import { safeSharePath } from "@/core/native-navigation";
 import { isDockedNative } from "./native-bridge";
@@ -17,7 +18,7 @@ export async function lightNativeFeedback(optIn?: boolean) {
 }
 export function NativeShare({
   path,
-  title = "Docked record",
+  title = `${productName} record`,
 }: {
   path: string;
   title?: string;
@@ -35,12 +36,12 @@ export function NativeShare({
         if (!(await Share.canShare()).value) throw new Error("unavailable");
         await Share.share({
           title,
-          text: "Docked preview link. Access controls apply; estimates are not guaranteed profit.",
+          text: `${productName} preview link. Access controls apply; estimates are not guaranteed profit.`,
           url: `docked://${route.slice(1)}`,
-          dialogTitle: "Share Docked link",
+          dialogTitle: `Share ${productName} link`,
         });
         setMessage(
-          "Share sheet closed. Docked has not posted anything automatically.",
+          `Share sheet closed. ${productName} has not posted anything automatically.`,
         );
         await lightNativeFeedback();
       } else {

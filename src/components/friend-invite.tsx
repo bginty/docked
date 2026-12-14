@@ -1,4 +1,5 @@
 "use client";
+import { productUpper } from "../brand/customer-brand";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { friendPackVersion } from "@/core/referral-rewards";
@@ -209,7 +210,7 @@ export function FriendInvite({
           />
           <label className="friend-permission">
             <input required type="checkbox" name="permission" />
-            My friend asked me to send them this DOCKED invitation by email.
+            My friend asked me to send them this {productUpper} invitation by email.
           </label>
           <button disabled={busy}>
             {busy ? "Sending…" : "Send Invitation"}

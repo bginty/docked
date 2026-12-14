@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import { redirect } from "next/navigation";
 import { requireAccountIdentity } from "@/server/auth";
 import { rateLimit } from "@/server/db";
@@ -42,7 +43,7 @@ export async function NativeOpenPreference({
     <section className="app-panel" id="app-opens">
       <h2>App usage sharing</h2>
       <p>
-        Include my signed-in mobile app opens in Docked’s total. The count
+        Include my signed-in mobile app opens in {productName}’s total. The count
         stores the day of each open without my account or device ID.
       </p>
       {enabled === null ? (

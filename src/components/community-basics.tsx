@@ -1,3 +1,4 @@
+import { productName, productUpper } from "../brand/customer-brand";
 import { customerSportNames } from "@/core/customer-sports";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -34,7 +35,7 @@ export function AccessGate({
       <p>
         {configured
           ? "Your account and region permissions are checked before community records or private controls are shown."
-          : "Account service is NOT_CONFIGURED. Community records and private controls are unavailable until the dedicated Docked environment is connected."}
+          : `Account service is NOT_CONFIGURED. Community records and private controls are unavailable until the dedicated ${productName} environment is connected.`}
       </p>
       <div className="actions">
         <Link className="button" href="/login">
@@ -66,7 +67,7 @@ export function OfficialBadge() {
   return (
     <span className="official-badge">
       <AppIcon name="shield" size={15} />
-      DOCKED · OFFICIAL
+      {productUpper} · OFFICIAL
     </span>
   );
 }

@@ -1,4 +1,5 @@
 // Verification and invitation links render without scripts or external resources.
+import { productUpper } from "../brand/customer-brand";
 export const signupLinkDesign = `
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
@@ -18,4 +19,4 @@ export const signupLinkDesign = `
   a { display: inline-block; padding-block: 10px; color: #74edff; text-underline-offset: .2em; }
   :focus-visible { outline: 3px solid #89f3ff; outline-offset: 3px; }
 `;
-export const signupLinkBrand = '<header><strong>DOCKED</strong><small>Fantasy sports collectibles</small></header>';
+export const signupLinkBrand = `<header><strong>${productUpper}</strong><small>Fantasy sports collectibles</small></header>`;

@@ -1,10 +1,12 @@
 import { headers } from "next/headers";
+import { dynastyDeckPreview } from "../brand/customer-brand";
 
 export const publicOrigin = "https://docked.com.au";
 
 // Production builds also have staging URLs. Only the customer domain is indexed.
 export async function publicSearchEnabled() {
   if (
+    dynastyDeckPreview ||
     process.env.APP_ENV !== "production" ||
     process.env.SITE_URL !== publicOrigin
   )

@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useId, useState, type InputHTMLAttributes } from "react";
 import { passwordHint } from "@/core/member-password";
 
@@ -22,7 +23,7 @@ export function MemberPasswordField({ label, ...input }: InputHTMLAttributes<HTM
           aria-controls={id} onClick={() => setVisible(!visible)}>{visible ? "Hide" : "Show"}</button>
       </div>
       {choosing && <small id={id + "-hint"}>{passwordHint}</small>}
-      {choosing && <small id={id + "-help"} hidden={!help}>Choose a unique password. Docked also checks for passwords known to be easy to guess or exposed in a data breach.</small>}
+      {choosing && <small id={id + "-help"} hidden={!help}>Choose a unique password. {productName} also checks for passwords known to be easy to guess or exposed in a data breach.</small>}
     </div>
   );
 }

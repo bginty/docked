@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useEffect, useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import { normalizedPhone } from "@/core/public-phone";
@@ -112,7 +113,7 @@ export function PublicPhoneVerification() {
       <details className="signup-privacy">
         <summary>How we use your mobile number</summary>
         <p>
-          Your number is private on Docked. Docked does not use it for marketing.
+          Your number is private on {productName}. {productName} does not use it for marketing.
           Message records may remain after the code expires. Read our <a href="/privacy">Privacy policy</a> for provider retention and deletion details.
         </p>
         <p>If you cannot use your number, contact support. Account-deletion controls remain available without phone verification.</p>

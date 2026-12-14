@@ -1,4 +1,5 @@
 "use client";
+import { productName, productUpper } from "../brand/customer-brand";
 import Link from "next/link";
 import {
   useEffect,
@@ -188,7 +189,7 @@ export function AppAuthForm({
       else setMessage(result.message ?? "Saved.");
     } catch {
       setMessageIsError(true);
-      setMessage("Docked cannot connect right now. Reconnect and try again.");
+      setMessage(`${productName} cannot connect right now. Reconnect and try again.`);
     } finally {
       setBusy(false);
     }
@@ -268,7 +269,7 @@ export function AppAuthForm({
           {referralToken && !skipInvitation && <><small>Register with the address that received this invitation.</small><button type="button" onClick={()=>{setSkipInvitation(true);setInvite("")}}>Remove invitation</button></>}
           {invite.trim() && checked.code===invite.trim().toUpperCase() && <small role="status">{checked.message}</small>}
           {mobileBrowser && !skipInvitation && referralCode && checked.code===invite.trim().toUpperCase() && invite===referralCode &&
-            <a href={"docked://app/signup?"+(referralToken ? new URLSearchParams({invite:referralToken}) : new URLSearchParams({ref:referralCode,campaign:friendPackVersion,sport:referralSport}))}>Continue in the DOCKED app</a>}
+            <a href={"docked://app/signup?"+(referralToken ? new URLSearchParams({invite:referralToken}) : new URLSearchParams({ref:referralCode,campaign:friendPackVersion,sport:referralSport}))}>Continue in the {productUpper} app</a>}
           {invite.trim() && <label className="app-auth-field">
             <span>Sport for your free pack</span>
             <select name="referralSport" defaultValue={referralSport}>
@@ -429,7 +430,7 @@ export function AppAuthForm({
           </Consent>
           {!customerSetup && (
             <Consent name="marketing">
-              Send me Docked marketing updates (optional). I can unsubscribe at any time.
+              Send me {productName} marketing updates (optional). I can unsubscribe at any time.
             </Consent>
           )}
           {!environment.production && environment.invitationAllowed && (
@@ -491,10 +492,10 @@ export function AppAuthForm({
         </Link>
       )}
       {message && mode === "complete" && (
-        <a href="mailto:support@docked.com.au">Contact Docked support</a>
+        <a href="mailto:support@docked.com.au">Contact {productName} support</a>
       )}
       <noscript>
-        Enable JavaScript to securely use your Docked account.
+        Enable JavaScript to securely use your {productName} account.
       </noscript>
     </form>
   );
@@ -825,7 +826,7 @@ export function AppOnboardingForm({
           </button>
         )}
         <button className="button" disabled={!ready || busy}>
-          {busy ? "Saving…" : step === lastStep ? "Enter Docked" : "Continue"}
+          {busy ? "Saving…" : step === lastStep ? `Enter ${productName}` : "Continue"}
         </button>
       </div>
       {step > 0 && step < 3 && (

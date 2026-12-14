@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { customerSportNames, sportDisplayName } from "@/core/customer-sports";
 import { CollectibleViewer, type ViewerCard } from "./collectible-viewer";
 import { useEffect, useState, type FormEvent } from "react";
@@ -131,7 +132,7 @@ function ProfileActionControls({ profile }: { profile: SocialProfile }) {
                   disabled={!ready || busy}
                   onChange={(e) => act("follow", true, e.target.checked)}
                 />
-                Notify me in Docked
+                Notify me in {productName}
               </label>
             )}
           </div>
@@ -348,7 +349,7 @@ export function SocialCard({
     const url = `${window.location.origin}/community/posts/${post.id}`;
     try {
       if (navigator.share)
-        await navigator.share({ title: "Docked community discussion", url });
+        await navigator.share({ title: `${productName} community discussion`, url });
       else {
         await navigator.clipboard.writeText(url);
         setMessage("Link copied.");
@@ -598,7 +599,7 @@ export function ProfileEditor({ profile }: { profile: SocialProfile | null }) {
         {!profile && (
           <label className="check">
             <input type="checkbox" name="collectionDisclosure" defaultChecked />
-            Show my collectible cards to admitted Docked members. I can hide my
+            Show my collectible cards to admitted {productName} members. I can hide my
             collection or individual cards later. This does not share my fantasy
             lineup or enable sales.
           </label>

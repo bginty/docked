@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { sportDisplayText } from "@/core/customer-sports";
 import { useSport, useSportDraftGuard } from "./sport-context";
 import { CollectibleFace } from "./collectible-face";
@@ -351,7 +352,7 @@ function LegacyFantasyPlay({
                     data.members.find((m) => m.id === data.user_id)?.name !==
                       "You"
                       ? `${data.members.find((m) => m.id === data.user_id)?.name}’s team`
-                      : "Your Docked team")}
+                      : `Your ${productName} team`)}
                 </h2>
                 {data.nfl_beta && !data.team_name && (
                   <details open={!data.team_name}>

@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import { fantasyAssets } from "@/brand/fantasy-assets";
 
 /** Use supplied image assets, including the wordmark. */
@@ -17,7 +18,7 @@ export function BrandLogo({
     <span
       className={`brand-logo brand-logo--${variant} canonical-logo canonical-logo--${surface} ${className}`.trim()}
       role={decorative ? undefined : "img"}
-      aria-label={decorative ? undefined : "Docked"}
+      aria-label={decorative ? undefined : productName}
       aria-hidden={decorative || undefined}
     >
       <img

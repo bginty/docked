@@ -1,3 +1,4 @@
+import { dynastyDeckPreview, productName, productTitle } from "../brand/customer-brand";
 import { FoilPackFace } from "./foil-pack-face";
 import { finishedFoilPack } from "../core/foil-pack-artwork";
 import { customerSportNames } from "../core/customer-sports";
@@ -12,7 +13,14 @@ import { AppIcon, type AppIconName } from "./app-icon";
 import { AdminIcon } from "./admin-icon";
 import { CollectibleFace } from "./collectible-face";
 
-const actions: readonly [string, string, AppIconName][] = [
+const actions: readonly [string, string, AppIconName][] = dynastyDeckPreview ? [
+  ["Discover", "New players", "search"],
+  ["Collect", "Player cards", "save"],
+  ["Build", "Your lineup", "lineup"],
+  ["Compete", "Each round", "trophy"],
+  ["Trade", "Sell & swap", "swap"],
+  ["Keep", "Season to season", "shield"],
+] : [
   ["Discover", "New players", "search"],
   ["Own", "Your collection", "save"],
   ["Collect", "Rare editions", "points"],
@@ -53,8 +61,8 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
   return (
     <div className="docked-home" data-customer-ui="">
       <header className="dh-header">
-        <Link href="/" aria-label="Docked Fantasy home" className="dh-brand">
-          <img src={fantasyAssets.compact} width="400" height="63" alt="Docked" />
+        <Link href="/" aria-label={`${productTitle} home`} className="dh-brand">
+          <img src={fantasyAssets.compact} width="400" height="63" alt={productName} />
         </Link>
         <nav aria-label="Main navigation">
           <a className="dh-desktop-link" href="#collect">Collect</a>
@@ -66,17 +74,21 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
       <section className="dh-hero" aria-labelledby="home-title">
         <div className="dh-wrap dh-hero-inner">
           <div className="dh-copy">
-            <h1 id="home-title"><span>Collect</span> <span>Build</span> <span>Exchange</span> <em>Dominate</em></h1>
+            <h1 id="home-title">
+              {dynastyDeckPreview
+                ? <><span>Build</span> <span>your</span> <em>dynasty</em></>
+                : <><span>Collect</span> <span>Build</span> <span>Exchange</span> <em>Dominate</em></>}
+            </h1>
             <p>The fantasy sports card game for Australia.</p>
             {canRegister
               ? <Link className="dh-button" href="/app/signup">Create your account <AppIcon name="arrow" size={18} /></Link>
               : <p role="status">Australian public registration is not open yet.</p>}
-            <nav className="dh-stores" id="get-app" aria-label="Download Docked Fantasy">
+            <nav className="dh-stores" id="get-app" aria-label={`Download ${productTitle}`}>
               <a href="https://apps.apple.com/au/app/docked-fantasy/id6838915065"><img src="/brand/docked/home/app-store.svg" width="120" height="40" alt="Download on the App Store" /></a>
               <a href="https://play.google.com/store/apps/details?id=docked.fantasy&amp;gl=AU"><img src="/brand/docked/home/google-play.webp" width="135" height="40" alt="Get it on Google Play" /></a>
             </nav>
           </div>
-          <div className="dh-product" role="img" aria-label="Docked’s My Collection screen and three example player cards, with Isaac Heeney in Legendary gold">
+          <div className="dh-product" role="img" aria-label={`${productName}’s My Collection screen and three example player cards, with Isaac Heeney in Legendary gold`}>
             <div className="dh-phone" aria-hidden="true"><div className="dh-phone-screen"><img className="dh-phone-logo" src={fantasyAssets.compact} width="400" height="63" alt="" /><div className="dh-phone-tabs">{Object.entries(customerSportNames).map(([id, label]) => <span key={id} data-selected={id === "afl"}>{label}</span>)}</div><img src="/brand/docked/home/footy-collection.webp" width="390" height="534" alt="" fetchPriority="high" /></div></div>
             <div className="dh-fan" aria-hidden="true">{showcase.map(([name, team, tier]) => (
               <div className="dh-card" key={name}><CollectibleFace showNumber={false} card={{ name, team, sport: "afl", position: "MID", tier, serial: 1, max_supply: rarityRule(tier).lifetimeCap ?? undefined }} /></div>
@@ -85,7 +97,7 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
         </div>
       </section>
       <div className="dh-wrap dh-body">
-        <ul id="collect" className="dh-steps" aria-label="What you can do in Docked">
+        <ul id="collect" className="dh-steps" aria-label={`What you can do in ${productName}`}>
           {actions.map(([name, detail, icon]) => <li key={name}><AppIcon name={icon} size={28} /><strong>{name}</strong><small>{detail}</small></li>)}
         </ul>
         <section className="dh-packs" id="packs" aria-labelledby="pack-title">
@@ -143,7 +155,7 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
         </section>
         <footer className="dh-footer">
           <nav aria-label="Help and policies"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refund-policy">Purchases and refunds</Link><a href="mailto:support@docked.com.au">Support</a></nav>
-          <p>Australia · 18+ · Docked is independent and does not claim endorsement by a league, club or player.</p>
+          <p>Australia · 18+ · {productName} is independent and does not claim endorsement by a league, club or player.</p>
         </footer>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { productName, productTitle } from "../brand/customer-brand";
 import "./docked-home.css";
 import { headers } from "next/headers";
 import { environmentPresentation } from "@/server/presentation";
@@ -8,9 +9,9 @@ import { fantasyAssets } from "@/brand/fantasy-assets";
 import { publicOrigin, publicSearchEnabled } from "@/server/public-search";
 
 export const dynamic = "force-dynamic";
-const title = "Docked Fantasy – Aussie Rules, Rugby League and American Football collectible cards";
+const title = `${productTitle} – Aussie Rules, Rugby League and American Football collectible cards`;
 const description =
-  "Collect Aussie Rules, Rugby League and American Football player cards, build your fantasy team and trade eligible cards with other members. Play Docked Fantasy on the web, iPhone and Android.";
+  `Collect Aussie Rules, Rugby League and American Football player cards, build your fantasy team and trade eligible cards with other members. Play ${productTitle} on the web, iPhone and Android.`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const index = await publicSearchEnabled();
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: { index, follow: index },
     openGraph: {
       type: "website",
-      siteName: "Docked Fantasy",
+      siteName: productTitle,
       title,
       description,
       url: publicOrigin,
@@ -56,8 +57,8 @@ export default async function Home() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "WebSite",
-            name: "Docked Fantasy",
-            alternateName: "Docked",
+            name: productTitle,
+            alternateName: productName,
             url: publicOrigin + "/",
           }),
         }}

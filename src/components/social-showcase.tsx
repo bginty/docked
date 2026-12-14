@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import Link from "next/link";
 import { brand } from "@/brand/brand";
 import type { AwardedCard } from "@/core/pack-opening";
@@ -15,7 +16,7 @@ export function SocialShowcase({ cards }: { cards: AwardedCard[] }) {
   return (
     <div
       className="social-card-stage"
-      aria-label={selected.length ? "From your collection" : "Docked community"}
+      aria-label={selected.length ? "From your collection" : `${productName} community`}
     >
       {selected.length ? (
         selected.map((card) => (

@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { PushNotifications } from "@capacitor/push-notifications";
@@ -20,7 +21,7 @@ async function device(action: "enable" | "status" | "disable", token: string, to
       subscription: { provider: provider(), token },
     }),
   });
-  if (!res.ok) throw Error("Docked could not update phone alerts. Try again.");
+  if (!res.ok) throw Error(`${productName} could not update phone alerts. Try again.`);
   return (await res.json()).enabled === true;
 }
 let registering: Promise<string> | undefined;
@@ -61,7 +62,7 @@ function register() {
 export async function enableNativeLoungeAlerts(ensureCategories?: () => Promise<void>, topic: Topic = "lounge") {
   const saved = savedFor(topic);
   if (!Capacitor.isPluginAvailable("PushNotifications"))
-    throw Error("Update Docked to enable phone alerts.");
+    throw Error(`Update ${productName} to enable phone alerts.`);
   const response = await boundedFetch(apiFor(topic));
   if (!response.ok || (await response.json())[provider()] !== true)
     throw Error("Phone alerts are currently unavailable.");
@@ -69,7 +70,7 @@ export async function enableNativeLoungeAlerts(ensureCategories?: () => Promise<
   if (receive === "prompt" || receive === "prompt-with-rationale")
     ({ receive } = await PushNotifications.requestPermissions());
   if (receive !== "granted")
-    throw Error("Notifications are off on this phone. You can allow Docked notifications in your phone settings.");
+    throw Error(`Notifications are off on this phone. You can allow ${productName} notifications in your phone settings.`);
   const token = await register();
   await ensureCategories?.();
   if (!(await device("enable", token, topic)))
@@ -117,7 +118,7 @@ export function NativeLoungeAlerts({ hasCategories, ensureCategories, revision, 
       if (changing.current) return;
       const checkId = ++sequence.current;
       if (!Capacitor.isPluginAvailable("PushNotifications"))
-        throw Error("Update Docked to enable phone alerts.");
+        throw Error(`Update ${productName} to enable phone alerts.`);
       const config = await (readCapabilities ? readCapabilities() : readPushCapabilities(apiFor(topic)));
       const permitted = (await PushNotifications.checkPermissions()).receive === "granted";
       const cached = localStorage.getItem(saved);

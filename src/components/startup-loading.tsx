@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import {
   createContext,
   useCallback,
@@ -21,7 +22,7 @@ export function LightSweep({
   recoveryHref,
   recoveryLabel,
   compact = false,
-  label = "Getting Docked ready…",
+  label = `Getting ${productName} ready…`,
 }: {
   failed?: boolean;
   onRetry?: () => void;
@@ -41,7 +42,7 @@ export function LightSweep({
     <section
       className={`light-sweep${compact ? " light-sweep-compact" : ""}${failed ? " light-sweep-failed" : ""}`}
       aria-busy={!failed}
-      aria-label={failed ? "Docked unavailable" : "Loading Docked"}
+      aria-label={failed ? `${productName} unavailable` : `Loading ${productName}`}
     >
       <div className="loading-card" aria-hidden="true">
         <div className="loading-card-inner">
@@ -58,7 +59,7 @@ export function LightSweep({
           ? (failureMessage ??
             (authRequired
               ? "Please sign in again."
-              : "Docked couldn’t load. Please try again."))
+              : `${productName} couldn’t load. Please try again.`))
           : late
             ? "Taking longer than usual…"
             : label}

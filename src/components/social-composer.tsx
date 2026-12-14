@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import type { SocialProfile } from "@/core/community-social";
 import { MemberAvatar } from "./member-avatar";
 import {
@@ -267,7 +268,7 @@ export function SocialComposer({
           onSubmit={post}
         >
           <label>
-            Post to Docked
+            Post to {productName}
             <textarea
               required
               maxLength={4000}

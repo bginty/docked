@@ -1,9 +1,10 @@
+import { productName } from "../../../brand/customer-brand";
 import Link from "next/link";
 import { AppAuthShell } from "@/components/app-auth-shell";
 import { SignupPanel } from "@/components/signup-panel";
 
 export const metadata = {
-  title: "Email verification | Docked",
+  title: `Email verification | ${productName}`,
   robots: { index: false, follow: false },
 };
 
@@ -14,10 +15,10 @@ export default async function EmailLinkStatus({
 }) {
   const { reason } = await searchParams;
   const message = reason === "unavailable"
-    ? "Docked could not confirm your email right now. Open your original verification email and try again later."
+    ? `${productName} could not confirm your email right now. Open your original verification email and try again later.`
     : reason === "expired"
       ? "This link has expired or has already been used. If you already verified your email, sign in to continue."
-      : "This link is incomplete or invalid. Open the verification link in your most recent Docked signup email.";
+      : `This link is incomplete or invalid. Open the verification link in your most recent ${productName} signup email.`;
   return (
     <AppAuthShell customer>
       <SignupPanel>

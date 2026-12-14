@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useEffect, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import {
@@ -11,7 +12,7 @@ import {
 const format = new Intl.NumberFormat("en-AU", { maximumFractionDigits: 2 });
 const scoreLabels: Record<SummarySport, string> = {
   afl: "Classic fantasy points per game",
-  nfl: "Docked base points per game",
+  nfl: `${productName} base points per game`,
   nrl: "Fantasy points per game",
 };
 export function SeasonAverageBack({

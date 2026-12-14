@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { SignupFeedback } from "./signup-feedback";
@@ -73,7 +74,7 @@ export function CustomerSignup() {
   return (
     <>
       <p className="app-auth-hint">
-        Welcome to Docked. Use your invited email and choose your own password.
+        Welcome to {productName}. Use your invited email and choose your own password.
         We’ll verify your email before you choose your username and open
         your free American Football pack.
       </p>

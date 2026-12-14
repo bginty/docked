@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import "../app/pack-cinematic.css";
 import "../app/pack-cinema-v2.css";
 import { sportDisplayText } from "@/core/customer-sports";
@@ -519,7 +520,7 @@ export default function PackOpening(props: PackOpeningProps) {
       >
         <section
           className={`pack-opening ${motionOff ? "pack-simple" : ""}`}
-          aria-label="Docked pack opening"
+          aria-label={`${productName} pack opening`}
           hidden={exitRequested}
         >
           <div className="pack-tools">

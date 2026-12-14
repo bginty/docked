@@ -1,9 +1,10 @@
+import { productName } from "../../brand/customer-brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { OperatorDetails } from "@/components/operator-details";
 import { config } from "@/server/config";
 export const metadata: Metadata = {
-  title: "Delete your Docked account",
+  title: `Delete your ${productName} account`,
   robots: { index: false, follow: false },
 };
 export default function AccountDeletionInformation() {

@@ -1,3 +1,4 @@
+import { productName } from "../../brand/customer-brand";
 import Link from "next/link";
 import { CopySupportAddress } from "@/components/copy-support-address";
 
@@ -20,9 +21,9 @@ export default function HelpPage() {
       </section>
       <section className="app-panel" id="refunds">
         <h2>Refund Requests</h2>
-        <p>Request help from Docked or open the refund process for your store.</p>
+        <p>Request help from {productName} or open the refund process for your store.</p>
         <div className="actions">
-          <a className="pack-control primary" href="/refund-help">Email Docked about a refund</a>
+          <a className="pack-control primary" href="/refund-help">Email {productName} about a refund</a>
           <a href="https://support.google.com/googleplay/answer/15574897?hl=en-au">Google Play refunds</a>
           <a href="https://reportaproblem.apple.com/">App Store refunds</a>
         </div>

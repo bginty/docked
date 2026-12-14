@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import type { ReactNode } from "react";
 import { config } from "@/server/config";
 import { FantasyLogo } from "./fantasy-brand";
@@ -7,7 +8,7 @@ export function AppAuthShell({ children, customer = false }: { children: ReactNo
   const settings = config();
   const beta = process.env.DOCKED_RELEASE_CHANNEL === "beta";
   return (
-    <section className="app-auth-surface" data-customer-ui={customer ? "" : undefined} aria-label="Docked account">
+    <section className="app-auth-surface" data-customer-ui={customer ? "" : undefined} aria-label={`${productName} account`}>
       <StartupReady />
       <header className="app-auth-brand">
         <FantasyLogo />

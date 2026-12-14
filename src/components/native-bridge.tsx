@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import Link from "next/link";
@@ -100,7 +101,7 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
         setMessage(
           url.protocol === "mailto:"
             ? "Use the support address shown on the page in your email app."
-            : "This link type is not supported in Docked.",
+            : `This link type is not supported in ${productName}.`,
         );
         return;
       }
@@ -166,7 +167,7 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
             if (callback) window.location.assign(callback);
             else
               setMessage(
-                "This link cannot be opened in Docked. No session or price was imported.",
+                `This link cannot be opened in ${productName}. No session or price was imported.`,
               );
           }
         }

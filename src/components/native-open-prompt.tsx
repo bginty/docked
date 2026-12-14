@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useRef, useState } from "react";
 import { FantasySheet } from "./fantasy-sheet";
 import { newOpenId } from "./count-native-open";
@@ -55,7 +56,7 @@ export function NativeOpenPrompt({
       }}
     >
       <p>
-        Help Docked see how often members open the app. The count records the
+        Help {productName} see how often members open the app. The count records the
         day without your name or device ID.
       </p>
       <p>

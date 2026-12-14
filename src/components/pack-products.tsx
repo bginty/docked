@@ -1,9 +1,10 @@
+import { productName } from "../brand/customer-brand";
 import { competitionNames } from "@/core/competition-display";
 import Link from "next/link";
 export function PackProducts() {
   return (
-    <section className="fantasy-section" aria-label="Docked packs">
-      <h2>Docked packs</h2>
+    <section className="fantasy-section" aria-label={`${productName} packs`}>
+      <h2>{productName} packs</h2>
       <p>
         Standard and Premium test packs each contain nine American Football cards. Purchases
         use Docked Credits only.

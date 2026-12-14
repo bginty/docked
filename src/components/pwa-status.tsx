@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { isDockedNative } from "./native-bridge";
@@ -95,7 +96,7 @@ export function PwaStatus({
       )}
       {update && (
         <p>
-          A new Docked version is ready. Finish any draft before updating.{" "}
+          A new {productName} version is ready. Finish any draft before updating.{" "}
           <button
             onClick={() => {
               navigator.serviceWorker.addEventListener(
@@ -123,7 +124,7 @@ export function PwaStatus({
               setInstall(null);
             }}
           >
-            Install Docked
+            Install {productName}
           </button>,
           installSlot,
         )}

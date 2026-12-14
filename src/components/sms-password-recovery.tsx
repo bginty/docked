@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AppAuthField, AppAuthForm } from "./app-auth-forms";
@@ -25,7 +26,7 @@ export function SmsPasswordRecovery() {
       if (action === "verify") { router.replace("/app/reset-password"); router.refresh(); return; }
       setCode(""); setSent(true);
       setMessage("If the details match your account, a six-digit code will arrive by text. It expires in five minutes.");
-    } catch { setMessage("Docked couldn’t connect. Try again or use email."); }
+    } catch { setMessage(`${productName} couldn’t connect. Try again or use email.`); }
     finally { pending.current = false; setBusy(false); }
   }
   function submit(e: FormEvent) { e.preventDefault(); void send(sent ? "verify" : "send"); }

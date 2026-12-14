@@ -13,6 +13,11 @@
 .dh-header { display: flex; justify-content: space-between; align-items: center; min-height: 76px; gap: 12px; }
 .dh-brand { display: inline-flex; }
 .dh-brand img { width: clamp(100px, 14vw, 174px); height: auto; }
+[data-brand-preview="dynasty-deck"] .dh-brand img { width: clamp(100px, 33vw, 198px); }
+[data-brand-preview="dynasty-deck"] .dh-copy h1 { line-height: 1; }
+@media (max-width: 550px) {
+  [data-brand-preview="dynasty-deck"] .docked-home .dh-copy h1 { font-size: 7.8vw; }
+}
 .dh-header nav,.dh-footer nav { display:flex; align-items:center; gap:clamp(14px, 3vw, 36px); }
 .dh-header nav { font-size: .92rem; font-weight:650; }
 .dh-header nav a:not(.dh-button):hover,.dh-footer a:hover,.dh-guide-terms a { text-decoration:underline; text-underline-offset:4px; }

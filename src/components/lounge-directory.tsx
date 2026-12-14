@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useState, type ReactNode } from "react";
@@ -139,7 +140,7 @@ export function LoungeDirectory({ data, member, tradeChats, showChats, initialPe
       </div>
       {tab === "Lounge" && <PresenceList presence={presence} />}
       {tab === "Lounge" && <Link prefetch={false} className={styles.notice} href="/fantasy/social?channel=announcements">
-        <AppIcon name="bell" /><span><strong>Company announcements</strong><span>{data.announcement?.body ?? "Updates from Docked"}</span></span><b aria-hidden="true">›</b>
+        <AppIcon name="bell" /><span><strong>Company announcements</strong><span>{data.announcement?.body ?? `Updates from ${productName}`}</span></span><b aria-hidden="true">›</b>
       </Link>}
       {tab === "My chats" ? (
         <>

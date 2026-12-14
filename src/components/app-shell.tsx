@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { CustomerViewBanner } from "./account-navigation";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -195,7 +196,7 @@ export function AppShell({
           <Link
             className="brand"
             href={sportHref("/fantasy/play")}
-            aria-label="Docked home"
+            aria-label={`${productName} home`}
           >
             <FantasyLogo />
           </Link>
@@ -219,7 +220,7 @@ export function AppShell({
               <AppIcon name="plus" /> Create a post
             </Link>
             <Link href="/search">
-              <AppIcon name="search" /> Search Docked
+              <AppIcon name="search" /> Search {productName}
             </Link>
 
             <Link href="/dashboard">Settings & privacy</Link>
@@ -244,7 +245,7 @@ export function AppShell({
               <Link
                 className="brand"
                 href={sportHref("/fantasy/play")}
-                aria-label="Docked home"
+                aria-label={`${productName} home`}
               >
                 <FantasyLogo />
               </Link>
@@ -267,7 +268,7 @@ export function AppShell({
                 >
                   <WorkspacePageTitle
                     fallback={
-                      nav.find((n) => n.href === destination)?.label ?? "Docked"
+                      nav.find((n) => n.href === destination)?.label ?? productName
                     }
                   />
                 </Suspense>
@@ -284,7 +285,7 @@ export function AppShell({
               <Link
                 className="app-desktop-search"
                 href="/search"
-                aria-label="Search Docked"
+                aria-label={`Search ${productName}`}
               >
                 <AppIcon name="search" />
               </Link>

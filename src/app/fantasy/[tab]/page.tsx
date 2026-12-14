@@ -1,3 +1,4 @@
+import { productName } from "../../../brand/customer-brand";
 import { FantasyLoadError } from "@/components/fantasy-load-error";
 import { memberAccessFailure } from "@/core/member-access-recovery";
 import { StartupReady } from "@/components/startup-loading";
@@ -67,7 +68,7 @@ export const metadata = {
   robots: { index: false, follow: false },
 
   openGraph: {
-    title: `Docked | ${fantasyTagline}`,
+    title: `${productName} | ${fantasyTagline}`,
 
     description: "Fantasy Cards Preview",
 
@@ -75,7 +76,7 @@ export const metadata = {
   },
 
   twitter: {
-    title: `Docked | ${fantasyTagline}`,
+    title: `${productName} | ${fantasyTagline}`,
 
     images: [fantasyAssets.social],
   },
@@ -203,7 +204,7 @@ export default async function FantasyPage({
         </Link>
 
         <p>
-          <Link href="/">Docked home</Link>
+          <Link href="/">{productName} home</Link>
         </p>
       </div>
     );

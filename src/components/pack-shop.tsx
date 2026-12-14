@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { sportDisplayName, sportDisplayText } from "@/core/customer-sports";
 import { useEffect, useRef, useState } from "react";
 import { NavigationShortcut } from "./navigation-shortcut";
@@ -297,7 +298,7 @@ export function PackShop({
   const unopened = historyPacks.filter((p) => p.status === "SEALED");
   const credits = (n: number) => n.toLocaleString("en-AU");
   return (
-    <section className="pack-shop" id="packs" aria-label="Docked packs">
+    <section className="pack-shop" id="packs" aria-label={`${productName} packs`}>
       <header className="pack-shop-heading">
         <div>
           <p className="eyebrow">CARDS / PACKS</p>

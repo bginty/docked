@@ -1,3 +1,4 @@
+import { productName, productUpper } from "../brand/customer-brand";
 import Link from "next/link";
 import type { PublishedAnnouncement } from "@/server/member-announcements";
 const labels: Record<string, string> = {
@@ -21,14 +22,14 @@ export function OfficialAnnouncement({
     return (
       <article
         className="official-announcement compact-announcement"
-        aria-label="Official Docked announcement"
+        aria-label={`Official ${productName} announcement`}
       >
         <span className="official-badge">✓ Official</span>
         <div>
           <h2>
             <Link href={`/fantasy/announcements/${item.id}`}>{item.title}</Link>
           </h2>
-          <small>Latest from Docked</small>
+          <small>Latest from {productName}</small>
         </div>
         <Link
           className="pack-control secondary"
@@ -42,11 +43,11 @@ export function OfficialAnnouncement({
   return (
     <article
       className={`official-announcement${compact ? " compact-announcement" : ""}`}
-      aria-label="Official Docked announcement"
+      aria-label={`Official ${productName} announcement`}
     >
       <header>
         <span>
-          DOCKED ANNOUNCEMENTS <b>✓ Official</b>
+          {productUpper} ANNOUNCEMENTS <b>✓ Official</b>
         </span>
         {!archive && (
           <Link
@@ -63,7 +64,7 @@ export function OfficialAnnouncement({
       {!compact && <p className="social-body">{item.body}</p>}
       <footer>
         <span>
-          Posted by Docked ·{" "}
+          Posted by {productName} ·{" "}
           <time dateTime={item.published_at}>
             Published{" "}
             {new Intl.DateTimeFormat("en-AU", {

@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useCallback, useEffect, useState } from "react";
 import { FantasySheet } from "./fantasy-player-sheet";
 import { SocialComposer } from "./social-composer";
@@ -75,7 +76,7 @@ export function AcquisitionShare({
             initialCardIds={[card.id]}
             onPublished={close}
             onCancel={close}
-            initialBody={`Added ${card.name}${card.tier ? ` (${card.tier.replaceAll("_", " ")})` : ""} to my Docked collection.`}
+            initialBody={`Added ${card.name}${card.tier ? ` (${card.tier.replaceAll("_", " ")})` : ""} to my ${productName} collection.`}
           />
         </FantasySheet>
       )}

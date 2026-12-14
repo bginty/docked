@@ -1,3 +1,4 @@
+import { productName } from "../../../../brand/customer-brand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -7,7 +8,7 @@ import { memberAnnouncements } from "@/server/member-announcements";
 import { FantasyLoadError } from "@/components/fantasy-load-error";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Docked announcement",
+  title: `${productName} announcement`,
   robots: { index: false, follow: false },
 };
 export default async function Announcement({

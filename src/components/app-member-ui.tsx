@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { SocialProfile, CommunityFeed } from "@/core/community-social";
@@ -286,7 +287,7 @@ export function FollowingContent({
                 </div>
                 <p className="small-note">
                   Newest visible posts from followed people, plus eligible
-                  official Docked posts. Muted accounts are excluded.
+                  official {productName} posts. Muted accounts are excluded.
                 </p>
                 {sport && (
                   <Link className="text-link" href="/following">

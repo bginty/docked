@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { PackPullShare } from "./pack-pull-share";
 import { MarketListingDialog } from "./market-listing-dialog";
 import { useEffect, useId, useRef, useState } from "react";
@@ -206,7 +207,7 @@ export function FlippableCard({
                 src={fantasyAssets.compact}
                 width="100"
                 height="28"
-                alt="Docked"
+                alt={productName}
               />
             </span>
           </div>

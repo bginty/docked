@@ -1,3 +1,4 @@
+import { productName } from "../../brand/customer-brand";
 import { competitionNames } from "@/core/competition-display";
 import { brand } from "@/brand/brand";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { AppAuthShell } from "@/components/app-auth-shell";
 import { MfaForm } from "@/components/mfa-form";
 import { publicCustomersEnabled } from "@/core/public-customer";
 export const metadata = {
-  title: "Docked account and support",
+  title: `${productName} account and support`,
   robots: { index: false, follow: false },
 };
 export default async function Page({
@@ -39,7 +40,7 @@ export default async function Page({
           Sign in first. Privileged operations require a verified MFA session.
         </p>
         <MfaForm next={query.next} />
-        <Link href="/app">Continue to Docked</Link>
+        <Link href="/app">Continue to {productName}</Link>
       </AppAuthShell>
     );
   if (section === "unsubscribe")
@@ -62,15 +63,15 @@ export default async function Page({
   if (!["about", "contact", "legacy-support"].includes(section)) notFound();
   return (
     <AppAuthShell customer>
-      <h1>{section === "about" ? brand.tagline : "Docked support"}</h1>
+      <h1>{section === "about" ? brand.tagline : `${productName} support`}</h1>
       <p>
-        Docked is a fantasy sports card platform. Collect limited cards, build
+        {productName} is a fantasy sports card platform. Collect limited cards, build
         teams and compete in {competitionNames.SALARY_CAP} or{" "}
         {competitionNames.OPEN}. Available sports depend on your approved
         account eligibility and the current release configuration.
       </p>
       <p>
-        American Football, Aussie Rules and Rugby League share one Docked account. Free Core players support
+        American Football, Aussie Rules and Rugby League share one {productName} account. Free Core players support
         eligible free competitions. Optional Standard and Premium packs and
         credit sales are available only where enabled. Scoring follows each
         competition’s saved rules. Clearly labelled practice fixtures and test
@@ -89,7 +90,7 @@ export default async function Page({
       <p>
         <a href="mailto:support@docked.com.au">support@docked.com.au</a>
       </p>
-      <Link href="/">Docked home</Link>
+      <Link href="/">{productName} home</Link>
     </AppAuthShell>
   );
 }

@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import Link from "next/link";
 import { StartupReady } from "@/components/startup-loading";
 export default function NotFound() {
@@ -11,7 +12,7 @@ export default function NotFound() {
         rules.
       </p>
       <Link className="button" href="/">
-        Back to Docked
+        Back to {productName}
       </Link>
     </div>
   );

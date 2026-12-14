@@ -1,3 +1,4 @@
+import { dynastyDeckPreview, productName } from "../brand/customer-brand";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { AdminIcon } from "./admin-icon";
@@ -17,8 +18,8 @@ function SignupFrame({ children, welcome }: { children: ReactNode; welcome: bool
       <p className="signup-tagline">Fantasy sports collectibles</p>
       {welcome && (
         <header className="signup-intro">
-          <h1>Create your <em>Docked</em> account</h1>
-          <ul aria-label="What you can do on Docked">
+          <h1>{dynastyDeckPreview ? <>Join <em>{productName}</em></> : <>Create your <em>{productName}</em> account</>}</h1>
+          <ul aria-label={`What you can do on ${productName}`}>
             <li><AdminIcon name="cards" /><span>Collect<br />digital cards</span></li>
             <li><AdminIcon name="users" /><span>Build<br />your teams</span></li>
             <li><AdminIcon name="trophy" /><span>Compete in<br />fantasy sports</span></li>
@@ -29,7 +30,7 @@ function SignupFrame({ children, welcome }: { children: ReactNode; welcome: bool
         {children}
         {welcome && (
           <footer className="signup-footer">
-            <a href="mailto:support@docked.com.au"><AdminIcon name="message" />Contact Docked support</a>
+            <a href="mailto:support@docked.com.au"><AdminIcon name="message" />Contact {productName} support</a>
             <p>Already a member? <Link href="/app/login">Log in</Link></p>
           </footer>
         )}

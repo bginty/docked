@@ -693,7 +693,8 @@
 .fixed-market .market-banner h1 { margin:0; font-size:clamp(1.65rem,5vw,2.4rem); line-height:1.1; }
 .fixed-market .market-banner p { max-width:min(62%, 30ch); margin:.35rem 0 0; line-height:1.35; }
 .market-card-fan { pointer-events:none; position:absolute; right:3%; bottom:10%; width:min(32%,136px); height:78%; }
-.market-card-fan i { --foil:#48c7ff; position:absolute; inset:16% auto 4% 6%; width:37%; border:1px solid var(--foil); border-radius:5px; transform:rotate(-14deg); background: url("/brand/docked/logos/docked-wordmark-compact-400w.webp") center / 83% auto no-repeat,linear-gradient(145deg,#051326 5%,var(--foil) 45%,#0c1d31 62%); box-shadow:0 0 8px var(--foil),inset 0 0 0 2px #112031; }
+.market-card-fan i { --foil:#48c7ff; position:absolute; inset:16% auto 4% 6%; width:37%; border:1px solid var(--foil); border-radius:5px; transform:rotate(-14deg); background: var(--market-nameplate, url("/brand/docked/logos/docked-wordmark-compact-400w.webp")) center / 83% auto no-repeat,linear-gradient(145deg,#051326 5%,var(--foil) 45%,#0c1d31 62%); box-shadow:0 0 8px var(--foil),inset 0 0 0 2px #112031; }
+[data-brand-preview="dynasty-deck"] .market-card-fan { --market-nameplate: url("/brand/dynasty-deck/nameplate.svg"); }
 .market-card-fan i:nth-child(2) { --foil:#efc367; left:33%; z-index:1; top:3%; bottom:2%; transform:rotate(1deg); }
 .market-card-fan i:nth-child(3) { --foil:#ae87ff; left:60%; transform:rotate(15deg); }
 .fixed-market.marketplace { padding-top:.5rem; }

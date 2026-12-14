@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavigationShortcut } from "./navigation-shortcut";
 import { MarketFilters, MarketListings, useMarketLayout } from "./market-browse";
@@ -697,7 +698,7 @@ function MemberMarketplace({ member }: { member: string }) {
       <details className="market-help">
         <summary>Fees & selling</summary>
         <p>
-          {commercialSurface ? "Docked charges 5% when your card sells." : "A 5% selling fee is deducted when your card sells, capped at 2,000 credits per sale."} There’s no minimum fee. {data?.conversationsEnabled ? "Buyers pay the public asking price or the private price both members confirm." : "Buyers pay the listed price."}
+          {commercialSurface ? `${productName} charges 5% when your card sells.` : "A 5% selling fee is deducted when your card sells, capped at 2,000 credits per sale."} There’s no minimum fee. {data?.conversationsEnabled ? "Buyers pay the public asking price or the private price both members confirm." : "Buyers pay the listed price."}
         </p>
         <p>
           Sell a card for 1,000 credits: the fee is 50 credits and you receive
