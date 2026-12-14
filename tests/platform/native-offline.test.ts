@@ -5,6 +5,27 @@ import { readFileSync } from "node:fs";
 import { renderOfflineShell } from "../../scripts/build-mobile-shell.mjs";
 import { resolveAndroidTarget } from "../../scripts/android-preview-config.mjs";
 
+test("Android customer builds use the iPhone reconnect page and retain the production retry address", () => {
+  const previous = process.env.DOCKED_CUSTOMER_SHELL;
+  try {
+    const target = resolveAndroidTarget({
+      DOCKED_STORE_INTERNAL: "true",
+      DOCKED_STORE_PLATFORM: "android",
+    });
+    process.env.DOCKED_CUSTOMER_SHELL = "true";
+    const html = renderOfflineShell(target);
+    assert.equal(html, renderOfflineShell({ ...target, platform: "ios" }));
+    assert.match(html, /https:\/\/docked\.com\.au\/app/);
+    assert.doesNotMatch(html, /test-credit|>PREVIEW</);
+    assert.match(renderOfflineShell(resolveAndroidTarget({})), />PREVIEW</);
+    process.env.DOCKED_CUSTOMER_SHELL = "false";
+    assert.match(renderOfflineShell(target), />PREVIEW</);
+  } finally {
+    if (previous === undefined) delete process.env.DOCKED_CUSTOMER_SHELL;
+    else process.env.DOCKED_CUSTOMER_SHELL = previous;
+  }
+});
+
 test("native offline fallback needs no network subresources and has exact CSP hashes", () => {
   const html = renderOfflineShell(
     resolveAndroidTarget({ CAPACITOR_PREVIEW_MODE: "local" }),

@@ -39,6 +39,11 @@ export function renderPublicOfflineShell() {
     .replace(/\r\n?/g, "\n");
 }
 export function renderOfflineShell(target) {
+  // The public Android package uses the same generic reconnect screen as iOS.
+  // Keep preview and billing test labels on all non-customer Android variants.
+  const customerShell = target.platform === "ios" ||
+    (target.platform === "android" && target.mode === "store-internal" &&
+      process.env.DOCKED_CUSTOMER_SHELL === "true");
   const style = shellStyle();
   const script = readFileSync("mobile/www/offline.js", "utf8")
     .replace(/\r\n?/g, "\n")
@@ -47,14 +52,14 @@ export function renderOfflineShell(target) {
     .replace(
       "__DOCKED_RETRY_STATUS__",
       JSON.stringify(
-        target.platform === "ios"
+        customerShell
           ? "Opening Docked…"
           : "Opening Docked Preview…",
       ),
     );
   const csp = `default-src 'none'; img-src data:; style-src 'sha256-${hash(style)}'; script-src 'sha256-${hash(script)}'; base-uri 'none'; form-action 'none'`;
   const template =
-    target.platform === "ios"
+    customerShell
       ? "ios/App/StoreOffline.template.html"
       : "mobile/offline.template.html";
   return brandShell(readFileSync(template, "utf8"))

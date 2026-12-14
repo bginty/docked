@@ -9,6 +9,7 @@ const env = {
   ...process.env,
   DOCKED_STORE_INTERNAL: "true",
   DOCKED_STORE_PLATFORM: "android",
+  DOCKED_CUSTOMER_SHELL: process.argv.includes("--commercial-candidate") ? "true" : "false",
   CAPACITOR_LIVE_BETA: "false",
   CAPACITOR_PREVIEW_SERVER: "",
   CAPACITOR_PREVIEW_DEBUGGING: "",

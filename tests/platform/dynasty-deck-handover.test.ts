@@ -137,6 +137,18 @@ test("native builds, cached fallback and web notifications keep their original t
   assert.match(android, /name="app_name">Dynasty Deck</);
   assert.ok(android.includes("au.com.docked.app"));
   assert.match(
+    read("mobile", "ios/App/App/SceneDelegate.swift"),
+    /Opening Dynasty Deck…/,
+  );
+  assert.match(
+    read("mobile", "android/app/src/storeInternal/res/values/strings.xml"),
+    /name="app_name">Dynasty Deck</,
+  );
+  assert.match(
+    read("mobile", "android/app/src/debug/res/values/strings.xml"),
+    /name="app_name">Dynasty Deck Preview</,
+  );
+  assert.match(
     read("browser", "public/brand/docked/offline.html"),
     /Offline \| Dynasty Deck/,
   );

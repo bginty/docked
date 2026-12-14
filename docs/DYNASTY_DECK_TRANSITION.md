@@ -28,6 +28,16 @@ The folder includes a blank company template. Supply only confirmed public detai
 
 The callback plan lists the four supported paths on each host. The future-host fixture is for tests only. It models one isolated origin at a time and is excluded from the patches. Tests use synthetic recipients, verify both email-change links, open original and new links, submit confirmation forms to a simulated verifier and reject mismatched origins. They do not exercise real accounts, Graph delivery, DNS, hosted login, wallets, native store builds or purchases.
 
+## Native release rehearsal
+
+The website includes an older iOS configuration with only four credit products. Do not use that checkout to submit an iPhone build. The independent Apple release source is `bginty/docked-ios-build` at `1a51954`. Its six Apple identifiers include the 25,000 and 50,000 credit options. Update the existing app listings only.
+
+Run `node scripts/rehearse-dynasty-mobile.mjs <path-to-clean-apple-release-checkout>` from a clean rebrand checkout with installed packages. The rehearsal copies tracked mobile sources into a new ignored folder, overlays the staged display strings, runs unsigned Apple preparation and Android Capacitor sync, and verifies the embedded name, app identifiers, six credit options, old entry URL and matching offline documents. It does not run Gradle, sign a binary, build in Xcode, make purchases or upload anything. Review `mobile-report.json`, `apple.patch` for the iOS repository and `mobile.patch` for the web/Android repository. The folders ending in `-sync` are disposable source checks only. Never release those folders.
+
+Use the existing commercial Android command for a future production build. Only that Android variant adopts the same customer reconnect page as iOS. The other Android builds retain their preview or test labelling. Select fresh store version numbers at submission. Make a final check against the then-current store sources, signing profiles and listing ownership.
+
+The browser capture also creates a 1024 × 500 Play feature graphic using the approved design. Check the artwork and updated listing copy with the named publisher before submission.
+
 ## Reproduce the review
 
 From the repository root with dependencies installed, run the following in PowerShell. The second step needs local Edge and Playwright WebKit. The browser fixture uses local presentation components and a projection of the existing public product catalogue. External requests are blocked. No member account, API credentials or live site are needed.

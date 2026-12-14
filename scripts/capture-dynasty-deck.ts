@@ -140,6 +140,33 @@ async function main() {
           type: "jpeg",
           quality: 93,
         });
+        // Same live components at the dimensions of the current Play listing.
+        await page.setViewportSize({ width: 1024, height: 500 });
+        await page.addStyleTag({
+          content: `
+          .docked-home .dh-hero-inner {height:500px;width:902px}
+          .docked-home .dh-copy h1 {font-size:73px;margin:26px 0 20px}
+          .docked-home .dh-copy > img {width:310px}
+          .docked-home .dh-copy > p {font-size:20px}
+          .docked-home .dh-product {width:420px}
+        `,
+        });
+        for (const item of await page
+          .locator(".dh-copy > img,.dh-copy h1,.dh-card")
+          .all()) {
+          const box = await item.boundingBox();
+          assert.ok(
+            box &&
+              box.x > 0 &&
+              box.y > 0 &&
+              box.x + box.width < 1024 &&
+              box.y + box.height < 500,
+          );
+        }
+        await page.screenshot({
+          path: path.join(out, "play-feature.png"),
+          type: "png",
+        });
         await page.setViewportSize({ width: 650, height: 880 });
         for (const proof of ["signup", "member-referral"]) {
           await page.setContent(

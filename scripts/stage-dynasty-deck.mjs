@@ -15,6 +15,14 @@ const tag = ["<strong>DOCKED</strong>", "<strong>DYNASTY DECK</strong>"];
 const offline = ["Offline | Docked", "Offline | Dynasty Deck"];
 const mobileLabels = [
   [
+    "ios/App/App/SceneDelegate.swift",
+    [
+      "Open Docked’s website",
+      "Opening Docked…",
+      "Docked couldn’t verify this installation",
+    ].map((s) => [s, s.replace("Docked", brand)]),
+  ],
+  [
     "ios/App/App/Info.plist",
     [
       ["<string>Docked</string>", "<string>Dynasty Deck</string>"],
@@ -22,13 +30,19 @@ const mobileLabels = [
       ["in your Docked profile", "in your Dynasty Deck profile"],
     ],
   ],
-  [
-    "android/app/src/main/res/values/strings.xml",
+  ...Object.entries({
+    main: "",
+    storeInternal: "",
+    beta: " Beta",
+    preview: " Preview",
+    debug: " Preview",
+  }).map(([variant, suffix]) => [
+    "android/app/src/" + variant + "/res/values/strings.xml",
     ["app_name", "title_activity_main"].map((key) => [
-      'name="' + key + '">Docked</string>',
-      'name="' + key + '">Dynasty Deck</string>',
+      'name="' + key + '">Docked' + suffix + "</string>",
+      'name="' + key + '">Dynasty Deck' + suffix + "</string>",
     ]),
-  ],
+  ]),
   [
     "capacitor.config.ts",
     ["", " Beta", " Preview"].map((suffix) => [
@@ -135,20 +149,31 @@ function write(path, text) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
 }
-export function stage() {
+export function stage(appleSource) {
   const base = "tmp/dynasty-deck-preview";
   mkdirSync(base, { recursive: true });
   const dir = mkdtempSync(resolve(base, "review-"));
   const source = git(["rev-parse", "HEAD"], process.cwd()).trim();
   const changes = {};
+  // The store app has a separate repository. It includes a bundled startup
+  // document and Apple products that are absent from the web checkout.
+  const appleFiles = mobileLabels.filter(
+    ([path]) => !path.startsWith("android/"),
+  );
+  appleFiles.push([
+    "ios/App/AppStart.html",
+    [["Reopen Docked", "Reopen Dynasty Deck", 2]],
+  ]);
   for (const [name, files] of Object.entries({
     mobile: mobileLabels,
+    ...(appleSource ? { apple: appleFiles } : {}),
     browser,
     email: emailLabels,
   })) {
     const cwd = join(dir, name);
+    const checkout = name === "apple" ? appleSource : process.cwd();
     for (const [path, edits] of files) {
-      const before = read(path);
+      const before = read(join(checkout, path));
       let text = before;
       for (const [from, to, expected = 1] of edits) {
         assert.equal(
@@ -188,7 +213,7 @@ export function stage() {
     const file = join(dir, name + ".patch");
     write(file, patch);
     // Confirm clean application to this checkout and rollback on staged copies.
-    git(["apply", "--check", file], process.cwd());
+    git(["apply", "--check", file], checkout);
     const rollbackRoot = relative(process.cwd(), join(cwd, "b")).replaceAll(
       "\\",
       "/",
@@ -198,6 +223,7 @@ export function stage() {
       process.cwd(),
     );
     changes[name] = {
+      revision: git(["rev-parse", "HEAD"], checkout).trim(),
       files: files.map(([path]) => path),
       sha256: createHash("sha256").update(patch).digest("hex"),
     };
