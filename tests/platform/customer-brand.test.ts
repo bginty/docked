@@ -39,7 +39,12 @@ test("customer presentation is opt-in and does not move existing installations o
   assert.equal(home.includes("foil-preview-nameplate"), draft);
   assert.ok(home.includes("docked-fantasy/id6838915065"));
   assert.ok(home.includes("details?id=docked.fantasy"));
-  assert.equal(publicOrigin, "https://docked.com.au");
+  assert.equal(
+    publicOrigin,
+    draft || process.env.SITE_URL === "https://dynastydeck.com"
+      ? "https://dynastydeck.com"
+      : "https://docked.com.au",
+  );
   assert.doesNotMatch(home, /https?:\/\/dynastydeck\./i);
 });
 

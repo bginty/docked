@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import dynastyDomains from "./config/dynasty-deck-domains.json";
 const retired = [
   "/shipping-returns.html",
   "/warranty.html",
@@ -17,10 +18,18 @@ const config: NextConfig = {
     "/*": ["./certs/supabase-prod-ca-2021.crt"],
     "/opengraph-image": [
       "./public/brand/docked/social/docked-open-graph-1200x630.jpg",
+      "./public/brand/docked/icons/docked-icon-512.png",
     ],
   },
   async redirects() {
     return [
+      // Only the new brand's exact aliases. Old app callbacks keep their host.
+      ...dynastyDomains.aliases.map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host.replaceAll(".", "\\.") }],
+        destination: `https://${dynastyDomains.primary}/:path*`,
+        permanent: true,
+      })),
       ...retired.map((source) => ({
         source,
         destination: "/legacy-support",

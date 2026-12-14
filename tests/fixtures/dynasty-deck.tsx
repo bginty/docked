@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { Review } from "./dynasty-phone-review";
 import { AppAuthForm } from "../../src/components/app-auth-forms";
 import { FantasyLogo } from "../../src/components/fantasy-brand";
 import { PaidLaunchHome } from "../../src/components/paid-launch-home";
@@ -31,9 +32,13 @@ function Registration() {
           <FantasyLogo />
         </header>
         <div className="app-auth-content">
-          <WelcomeSignupPanel>
-            <AppAuthForm mode="signup" friendPacks />
-          </WelcomeSignupPanel>
+          {location.pathname === "/login" ? (
+            <AppAuthForm mode="login" />
+          ) : (
+            <WelcomeSignupPanel>
+              <AppAuthForm mode="signup" friendPacks />
+            </WelcomeSignupPanel>
+          )}
         </div>
       </section>
     </EnvironmentProvider>
@@ -78,7 +83,9 @@ function PackSheet() {
 }
 
 createRoot(document.getElementById("root")!).render(
-  location.pathname === "/signup" ? (
+  location.search === "?phone" ? (
+    <Review account={<Registration />} />
+  ) : location.pathname === "/signup" ? (
     <Registration />
   ) : location.pathname === "/packs" ? (
     <PackSheet />

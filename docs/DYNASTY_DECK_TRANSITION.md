@@ -19,6 +19,8 @@ From the repository root with dependencies installed, run the following in Power
 ```powershell
 node scripts/preview-dynasty-deck.mjs
 node --import tsx scripts/capture-dynasty-deck.ts
+node --import tsx scripts/build-dynasty-phone-review.ts
+node --import tsx --test tests/platform/dynasty-deck-domains.test.ts
 node --import tsx --test tests/platform/customer-brand.test.ts
 $env:NEXT_PUBLIC_DYNASTY_DECK_PREVIEW = "true"
 node --import tsx --test tests/platform/customer-brand.test.ts
@@ -27,10 +29,14 @@ Remove-Item Env:NEXT_PUBLIC_DYNASTY_DECK_PREVIEW
 
 Review the output in `tmp/dynasty-deck-preview`. The seven sample emails use synthetic inputs and have links disabled. The new native display strings round-trip back to the existing source byte for byte when the product name is reversed. The store draft includes a transition message for members.
 
+## Phone walkthrough
+
+The build emits six static pages in `tmp/dynasty-phone` and an exact file manifest in `tmp/dynasty-files.json`. Only upload the manifest files to a protected Preview deployment. This output has no scripts or active forms. Browser checks use the exported pages in Chromium and WebKit at four viewport widths. Real accounts, receipts, raw project files, email workers and credentials are excluded. The sample emails contain review-only links and the existing operator footer.
+
 ## Decisions for the owner
 
 1. Confirm the exact registered name, ABN, ACN if applicable, effective date, business contact details and whether the operator is changing or only the trading name. Confirm which entity is responsible for existing accounts, credits, withdrawals and prize obligations.
-2. Confirm the main address. The working proposal is `dynastydeck.com.au` for the Australian service, with `dynastydeck.com` and both www addresses as aliases for public pages. Both domains can still be swapped in this plan.
+2. The owner selected `dynastydeck.com` as the main address for the international brand. The new host rules send `dynastydeck.com.au` and both www names to HTTPS on `dynastydeck.com`, retaining the path and query. Activate only with the customer launch once the main address is serving the approved build. The old Docked domains remain independent.
 3. Confirm the preferred support and sending addresses, credit display name and final logo. Keep old inboxes monitored during the switch. No addresses on either new domain are advertised yet.
 
 ## Domain observations

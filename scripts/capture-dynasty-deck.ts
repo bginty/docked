@@ -1,34 +1,13 @@
 import { chromium, webkit } from "@playwright/test";
-import { bundleCommunityFixture } from "../tests/fixtures/bundle-community";
+import { dynastyFixture } from "./dynasty-fixture";
 import { readFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
 const out = path.resolve("tmp/dynasty-deck-preview");
 mkdirSync(out, { recursive: true });
-process.env.NEXT_PUBLIC_DYNASTY_DECK_PREVIEW = "true";
+// No credentials or remote site are needed for the local fixture.
 async function main() {
-  const { commercialProducts } = await import("../src/core/commercial-billing");
-  const code = await bundleCommunityFixture("tests/fixtures/dynasty-deck.tsx", {
-    [path.resolve("src/core/commercial-billing.ts")]:
-      "export const commercialProducts=" +
-      JSON.stringify(
-        commercialProducts.map(({ id, credits, audCents }) => ({
-          id,
-          credits,
-          audCents,
-        })),
-      ) +
-      ";",
-  });
-  const css = [
-    ...readFileSync("src/app/layout.tsx", "utf8").matchAll(
-      /import "\.\/([^"\n]+\.css)"/g,
-    ),
-  ]
-    .map((m) => "src/app/" + m[1])
-    .concat("src/app/docked-home.css", "src/components/signup-panel.css")
-    .map((f) => readFileSync(f, "utf8"))
-    .join("\n");
+  const {code, css} = await dynastyFixture();
   const base = path.resolve("public");
   for (const engine of [chromium, webkit]) {
     const browser = await engine.launch(
