@@ -1,5 +1,8 @@
 // Verification and invitation links render without scripts or external resources.
 import { productUpper } from "../brand/customer-brand";
+export const signupActionDesign = `color: white; border: 1px solid #4db8ff;
+  background: #0751e5 linear-gradient(165deg,#087bdc,#0751e5); border-radius: 12px;
+  box-shadow: inset 0 1px 0 #a3eaff44; font-weight: 700;`;
 export const signupLinkDesign = `
   * { box-sizing: border-box; }
   html { color-scheme: dark; }
@@ -14,8 +17,7 @@ export const signupLinkDesign = `
   h1 { font-size: clamp(1.65rem,5vw,2.25rem); line-height: 1.15; letter-spacing: -.035em; margin: 0; }
   p { color: #d2dfed; overflow-wrap: anywhere; }
   p:last-child { margin-bottom: 0; }
-  button { cursor: pointer; width: 100%; min-height: 48px; color: white; border: 1px solid #4db8ff;
-    background: linear-gradient(160deg,#087bdc,#0751e5); border-radius: 12px; font: inherit; font-weight: 700; }
+  button { cursor: pointer; width: 100%; min-height: 48px; font: inherit; ${signupActionDesign} }
   a { display: inline-block; padding-block: 10px; color: #74edff; text-underline-offset: .2em; }
   :focus-visible { outline: 3px solid #89f3ff; outline-offset: 3px; }
 `;

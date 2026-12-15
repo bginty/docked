@@ -14,6 +14,14 @@ import { authenticationLink } from "../../supabase/functions/docked-auth-email/p
 import { invitationMessage } from "../../supabase/functions/docked-auth-email/friend-invitation.mjs";
 
 const candidate = stage();
+function checkSignupButton(html: string) {
+  const css = readFileSync("src/components/signup-panel.css", "utf8");
+  const gradient = css.match(/\.signup-panel \.button\s*\{[^}]*background:\s*(linear-gradient\([^)]+\))/)?.[1];
+  assert.ok(gradient);
+  assert.ok(html.includes("background-image:" + gradient));
+  assert.ok(html.includes("background-color:#0751e5;"));
+  assert.doesNotMatch(html, /#1a2aff/i);
+}
 const email = (file: string) =>
   import(
     pathToFileURL(
@@ -64,6 +72,7 @@ test("future operator proof changes public contact and referral origin but prese
     assert.equal(draft.length, original.length);
     for (const [i, message] of original.entries()) {
       const updated = draft[i];
+      checkSignupButton(updated.body.content);
       assert.deepEqual(updated.toRecipients, message.toRecipients);
       assert.equal(
         proof.authenticationLink(updated.body).href,
@@ -90,6 +99,7 @@ test("future operator proof changes public contact and referral origin but prese
       };
       const before = invitationMessage(job);
       const after = friends.invitationMessage(job);
+      checkSignupButton(after.body.content);
       assert.deepEqual(after.toRecipients, before.toRecipients);
       assert.ok(after.body.content.includes(job.code));
       const links = (s: string) =>

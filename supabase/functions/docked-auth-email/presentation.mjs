@@ -1,6 +1,12 @@
 // Presentation only. Callers validate the recipient, action and destination first.
 const brandOrigin = "https://docked.com.au";
 const support = "support@docked.com.au";
+// Match the signup action inline. Some mail clients only render the solid blue.
+export const actionBlue = "#0751e5";
+export const emailActionStyle =
+  "display:inline-block;padding:12px 22px;border:1px solid #4db8ff;border-radius:12px;" +
+  "background-color:" + actionBlue + ";background-image:linear-gradient(165deg,#087bdc,#0751e5);" +
+  "box-shadow:inset 0 1px 0 #a3eaff44;color:#ffffff;font-size:16px;font-weight:700;line-height:24px;text-decoration:none;";
 const copy = {
   signup: {
     introduction:
@@ -71,8 +77,8 @@ export function authEmailBody(action, subject, url) {
         <tr><td class="content" style="padding:36px 32px;">
           <h1 style="margin:0 0 18px;font-size:28px;line-height:36px;font-weight:700;color:#0b0f1a;">${safeSubject}</h1>
           <p style="margin:0 0 26px;font-size:16px;line-height:26px;color:#475569;">${escapeHtml(introduction)}</p>
-          <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate;"><tr><td bgcolor="#1a2aff" style="background-color:#1a2aff;border-radius:8px;text-align:center;">
-            <a data-docked-auth-link="true" href="${safeUrl}" style="display:inline-block;padding:14px 22px;border:1px solid #1a2aff;border-radius:8px;color:#ffffff;font-size:16px;font-weight:700;line-height:24px;text-decoration:none;">${escapeHtml(button)}</a>
+          <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate;"><tr><td bgcolor="${actionBlue}" style="background-color:${actionBlue};border-radius:12px;text-align:center;">
+            <a data-docked-auth-link="true" href="${safeUrl}" style="${emailActionStyle}">${escapeHtml(button)}</a>
           </td></tr></table>
           <p style="margin:28px 0 8px;font-size:13px;line-height:21px;color:#475569;">If the button does not work, copy and paste this one-time link into your browser:</p>
           <p style="margin:0 0 24px;font-size:13px;line-height:21px;word-break:break-all;overflow-wrap:anywhere;"><a href="${safeUrl}" style="color:#1749c7;text-decoration:underline;word-break:break-all;overflow-wrap:anywhere;">${safeUrl}</a></p>
