@@ -6,15 +6,22 @@ import { assertDeploymentEnvironment } from "@/core/deployment-environment";
 import { reviewOrigin } from "@/core/hosted-review.mjs";
 import { betaOrigin } from "@/core/hosted-beta.mjs";
 import { assertIsolatedPublicPreview } from "@/core/isolated-public-preview.mjs";
+import { customerRequestOrigin } from "@/core/customer-origin";
+
+// Use only the validated site and fixed customer host. Login emails and native
+// apps keep their current delivery URL during the two-domain transition.
+export function requestSiteUrl(request: Request) {
+  return customerRequestOrigin(config().siteUrl, request.headers.get("host"), process.env);
+}
 export function sameApplicationOrigin(
   origin: string | null,
   env: Record<string, string | undefined> = process.env,
+  host: string | null = null,
 ) {
   if (!origin) return false;
   try {
-    // Use the same validated origin as redirects. Never trust request Host or
-    // forwarded headers, and refuse malformed/unapproved deployment settings.
-    return origin === new URL(config(env).siteUrl).origin;
+    const siteUrl = config(env).siteUrl;
+    return origin === new URL(customerRequestOrigin(siteUrl, host, env)).origin;
   } catch {
     return false;
   }

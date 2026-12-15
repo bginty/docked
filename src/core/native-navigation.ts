@@ -78,6 +78,7 @@ export function nativeDeepLink(
     url.origin === previewOrigin &&
     url.hostname !== "docked.com.au" &&
     !url.hostname.endsWith(".docked.com.au") &&
+    !/(^|\.)dynastydeck\.com(\.au)?$/.test(url.hostname) &&
     !url.port
   )
     route = url.pathname;

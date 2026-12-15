@@ -1,3 +1,4 @@
+import { dynastyOperator, operatorDetails } from "@/brand/operator";
 import { productName, supportAddress, supportMailto } from "../../../brand/customer-brand";
 import Link from "next/link";
 import { publicReferralCampaign, roundOneOpening } from "@/server/public-referral-status";
@@ -21,7 +22,7 @@ export default async function RoundOneRules() {
     <h2>Getting your pack</h2>
     <p>{productName} places the unopened pack in My Packs in your referral sport and emails your verified account address. Your referral sport is the sport shown in Profile when your friend signs up with your code. You can open the pack whenever you like. The optional spin reveals your stored award. Earned prizes survive the ordinary close. Delivery or email failures are investigated against the original award.</p>
     <p>Winners are notified individually. There is no public winners list, elimination round, jackpot or redraw for an unopened pack. {productName} uses the account link and a protected mobile-number fingerprint to prevent duplicate awards. Your friend’s contact details are private.</p>
-    <p>Promoted by Ginty United Investments Pty Ltd, ABN 78 606 187 106. For prize or delivery enquiries email <a href={supportMailto}>{supportAddress}</a>. Apple is not a sponsor and has no involvement in the promotion.</p>
+    <p>Promoted by Ginty United Investments Pty Ltd, ABN 78 606 187 106. For prize or delivery enquiries email <a href={supportMailto}>{supportAddress}</a>. {dynastyOperator && <>Current operator from 15 December 2026 — {operatorDetails}. </>}Apple is not a sponsor and has no involvement in the promotion.</p>
     <Link href="/privacy">Privacy notice</Link>
   </article>;
 }

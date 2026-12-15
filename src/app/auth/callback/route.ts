@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { authClient } from "@/server/auth";
-import { config } from "@/server/config";
+import { requestSiteUrl } from "@/server/config";
 import { scheduleOnboarding } from "@/server/onboarding";
 import { recordAnalytics } from "@/server/analytics";
 import {
@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   if (isPendingEmailChange(url.searchParams))
     return NextResponse.redirect(
-      new URL("/app/email-change-pending", config().siteUrl),
+      new URL("/app/email-change-pending", requestSiteUrl(request)),
     );
   const c = await authClient();
   const code = url.searchParams.get("code");
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
       return NextResponse.redirect(
         new URL(
           appAuthCallbackDestination(url.searchParams.get("next")),
-          config().siteUrl,
+          requestSiteUrl(request),
         ),
       );
     }
@@ -39,7 +39,7 @@ export async function GET(request: Request) {
       url.searchParams.get("next")?.startsWith("/app/")
         ? "/app/link-expired"
         : "/login?error=verification",
-      config().siteUrl,
+      requestSiteUrl(request),
     ),
   );
 }

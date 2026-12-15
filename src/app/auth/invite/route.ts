@@ -4,7 +4,7 @@ import {
 } from "@/core/auth-invitation";
 import { isEmailOwnershipVerified } from "@/core/auth-policy";
 import { authClient } from "@/server/auth";
-import { config } from "@/server/config";
+import { requestSiteUrl } from "@/server/config";
 import { rateLimit } from "@/server/db";
 import { hash } from "@/core/canonical-hash";
 import { assertPrivatePreview } from "@/core/private-preview.mjs";
@@ -16,7 +16,7 @@ async function handle(request: Request) {
   const ownerSetup = assertPrivatePreview(process.env);
   const enabled = ownerSetup || productionInvitationsEnabled(process.env);
   // Validate the full deployment binding before any configured Auth access.
-  const siteUrl = enabled ? config().siteUrl : "https://docked.com.au";
+  const siteUrl = enabled ? requestSiteUrl(request) : "https://docked.com.au";
   return invitationRequest(request, {
     enabled,
     siteUrl,

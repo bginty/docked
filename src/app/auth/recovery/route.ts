@@ -1,7 +1,7 @@
 import { customerEmailEnabled } from "@/core/customer-email-readiness";
 import { recoveryRequest } from "@/core/auth-recovery";
 import { authClient } from "@/server/auth";
-import { config } from "@/server/config";
+import { requestSiteUrl } from "@/server/config";
 import { rateLimit } from "@/server/db";
 import { hash } from "@/core/canonical-hash";
 
@@ -12,7 +12,7 @@ async function handle(request: Request) {
   const enabled = customerEmailEnabled(process.env);
   return recoveryRequest(request, {
     enabled,
-    siteUrl: enabled ? config().siteUrl : "https://docked.com.au",
+    siteUrl: enabled ? requestSiteUrl(request) : "https://docked.com.au",
     verify: async (token) => {
       if (!(await rateLimit(`auth-recovery:${hash(token)}`, 6, 300)))
         return "limited";

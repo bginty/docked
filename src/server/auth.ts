@@ -180,5 +180,5 @@ async function checkRole(who: NonNullable<Awaited<ReturnType<typeof identity>>>,
   return { ...who, role: rows[0].role as string };
 }
 export function sameOrigin(request: Request) {
-  return sameApplicationOrigin(request.headers.get("origin"));
+  return sameApplicationOrigin(request.headers.get("origin"), process.env, request.headers.get("host"));
 }

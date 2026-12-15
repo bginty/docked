@@ -18,6 +18,7 @@ const config: NextConfig = {
     "/*": ["./certs/supabase-prod-ca-2021.crt"],
     "/opengraph-image": [
       "./public/brand/docked/social/docked-open-graph-1200x630.jpg",
+      "./public/brand/dynasty-deck/link-preview.jpg",
       "./public/brand/docked/icons/docked-icon-512.png",
     ],
   },

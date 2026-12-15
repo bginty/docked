@@ -1,10 +1,10 @@
 import { headers } from "next/headers";
 import { dynastyDeckPreview } from "../brand/customer-brand";
-import dynastyDomains from "../../config/dynasty-deck-domains.json";
+import { dynastyWebsiteEnabled, primaryWebOrigin as dynastyOrigin } from "@/core/customer-origin";
 
-const dynastyOrigin = `https://${dynastyDomains.primary}`;
+const primaryEnabled = dynastyWebsiteEnabled(process.env) && process.env.DYNASTY_PRIMARY === "true";
 export const publicOrigin =
-  dynastyDeckPreview || process.env.SITE_URL === dynastyOrigin
+  dynastyDeckPreview || primaryEnabled || process.env.SITE_URL === dynastyOrigin
     ? dynastyOrigin
     : "https://docked.com.au";
 
@@ -13,7 +13,7 @@ export async function publicSearchEnabled() {
   if (
     dynastyDeckPreview ||
     process.env.APP_ENV !== "production" ||
-    process.env.SITE_URL !== publicOrigin
+    (!primaryEnabled && process.env.SITE_URL !== publicOrigin)
   )
     return false;
   return (await headers()).get("host")?.toLowerCase() === new URL(publicOrigin).host;

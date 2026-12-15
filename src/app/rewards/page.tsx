@@ -1,3 +1,4 @@
+import { dynastyOperator, operatorDetails } from "@/brand/operator";
 import { productName, productUpper, supportAddress, supportMailto } from "../../brand/customer-brand";
 import Link from "next/link";
 import { referralPackSizes, referralPeriod, referralWheelSlots } from "@/core/referral-rewards";
@@ -16,7 +17,7 @@ export default async function FreeRewards() {
     <p>Open to eligible customers aged 18 or older in NSW, Victoria, Queensland and Tasmania. Approved owners may invite customers. Staff cannot earn rewards. Restricted accounts and self-referrals are ineligible. Each new account and verified mobile can qualify once. No purchase is required.</p>
     <p>We link the two accounts and use a protected fingerprint of the verified mobile to prevent repeat awards. Your friend’s contact details stay private.</p>
     <p><Link href="/profile/referrals">Find my referral code</Link> · <Link href="/rewards/round-one-2027">Earlier Round 1 promotion</Link></p>
-    <p>Ginty United Investments Pty Ltd · ABN 78 606 187 106. Apple has no involvement. <a href={supportMailto}>Contact {productName} support</a></p>
+    <p>{dynastyOperator ? operatorDetails : "Ginty United Investments Pty Ltd · ABN 78 606 187 106"}. Apple has no involvement. <a href={supportMailto}>Contact {productName} support</a></p>
   </article>;
   return (
     <article className="page narrow">
@@ -40,7 +41,7 @@ export default async function FreeRewards() {
       <p>Earned rewards survive ordinary closing. These rewards carry no cash alternative. Existing account eligibility, recovery holds and Marketplace rules apply.</p>
       <h2>Referral privacy</h2>
       <p>Using a referral code is optional. {productName} links the new account to the referring account and stores a keyed fingerprint of the verified mobile number to prevent repeat claims. The referrer sees their spin and pack result. Their rewards screen does not show their friend’s phone number or email address. {productName} retains reward and card ownership records so it can resolve missing packs and duplicate claims.</p>
-      <p>Ginty United Investments Pty Ltd · ABN 78 606 187 106 sponsors this promotion. Apple has no involvement in the promotion. For help with a referral or pack, email <a href={supportMailto}>{supportAddress}</a>.</p>
+      <p>Ginty United Investments Pty Ltd · ABN 78 606 187 106 sponsors this promotion. Apple has no involvement in the promotion. {dynastyOperator && <>Current operator from 15 December 2026 — {operatorDetails}. </>} For help with a referral or pack, email <a href={supportMailto}>{supportAddress}</a>.</p>
       <nav aria-label="Reward policies"><Link href="/privacy">Privacy notice</Link> · <Link href="/refund-policy">Pack contents and purchases</Link></nav>
     </article>
   );
