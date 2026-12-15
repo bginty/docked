@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { dynastyDeckBrand, productName } from "@/brand/customer-brand";
 
 export function MfaForm({ next = "/app" }: { next?: string }) {
   const router = useRouter();
@@ -70,7 +71,7 @@ export function MfaForm({ next = "/app" }: { next?: string }) {
       {mode === "enroll" && (
         <>
           <p>
-            Add Docked to your authenticator app. This setup is only needed
+            Add {productName} to your authenticator app. This setup is only needed
             once.
           </p>
           <button
@@ -88,7 +89,7 @@ export function MfaForm({ next = "/app" }: { next?: string }) {
           {/* Provider QR is rendered as an image, never injected as HTML. */}
           <img
             src={setup.qrCode}
-            alt="Scan to add Docked to your authenticator"
+            alt={`Scan to add ${productName} to your authenticator`}
             width="220"
             height="220"
             className="mfa-qr"
@@ -96,8 +97,8 @@ export function MfaForm({ next = "/app" }: { next?: string }) {
           <details>
             <summary>Can’t scan? Use the manual setup key</summary>
             <p>
-              Enter this key once when adding Docked to your authenticator. It
-              is not your sign-in code.
+              Use this key once to add {productName} to your authenticator.
+              For sign-in, use the six-digit code it generates.
             </p>
             <code className="mfa-setup-key">{setup.setupKey}</code>
           </details>
@@ -107,7 +108,9 @@ export function MfaForm({ next = "/app" }: { next?: string }) {
         <form onSubmit={verify} className="app-auth-form">
           <p>
             {mode === "challenge"
-              ? "Open your existing authenticator and enter Docked’s current six-digit code."
+              ? dynastyDeckBrand
+                ? "Enter the six-digit code from your authenticator. Your existing entry may still say Docked."
+                : "Open your existing authenticator and enter Docked’s current six-digit code."
               : "Enter the six-digit code to finish setup."}
           </p>
           <label className="app-auth-field">

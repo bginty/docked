@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { evidenceRoot } from "./evidence";
+import { productName } from "../../src/brand/customer-brand";
 
 const output = path.join(evidenceRoot, "app-auth");
 test.beforeAll(async () => {
@@ -54,7 +55,7 @@ for (const width of [320, 412, 1366])
     expect(errors).toEqual([]);
     await page.goto("/app/signup");
     await expect(
-      page.getByRole("checkbox", { name: /Docked marketing updates/ }),
+      page.getByRole("checkbox", { name: `${productName} marketing updates` }),
     ).not.toBeChecked();
     await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute(
       "autocomplete",
@@ -72,7 +73,7 @@ for (const width of [320, 412, 1366])
     await page.goto("/login");
     await expect(page).toHaveURL(/\/app\/login$/);
     await expect(
-      page.getByRole("region", { name: "Docked account" }),
+      page.getByRole("region", { name: `${productName} account`, exact: true }),
     ).toBeVisible();
   });
 
@@ -96,7 +97,7 @@ test("app signup checks confirmation locally and transmits separate opt-in conse
   await page
     .getByLabel("Password", { exact: true })
     .fill("Fictional-form-input-123");
-  await page.getByLabel("Confirm password").fill("Fictional-mismatch-456");
+  await page.getByLabel("Confirm password", { exact: true }).fill("Fictional-mismatch-456");
   await page.getByLabel("Country").fill("AU");
   await page.getByLabel("State").fill("VIC");
   await page.getByRole("checkbox", { name: /I am 18/ }).check();
@@ -107,7 +108,7 @@ test("app signup checks confirmation locally and transmits separate opt-in conse
     .click();
   await expect(page.getByRole("status")).toHaveText("Passwords do not match.");
   expect(requests).toHaveLength(0);
-  await page.getByLabel("Confirm password").fill("Fictional-form-input-123");
+  await page.getByLabel("Confirm password", { exact: true }).fill("Fictional-form-input-123");
   await page
     .getByRole("button", { name: "Create account", exact: true })
     .click();
@@ -132,6 +133,7 @@ test("app login and recovery handle service interruption without claiming succes
 }) => {
   await page.route("**/api/auth", (route) => route.abort("failed"));
   await page.goto("/app/login");
+  await expect(page.locator("form[data-api-ready=true]")).toBeVisible();
   await page
     .getByLabel("Email", { exact: true })
     .fill("docked-preview-ui@example.invalid");
@@ -142,6 +144,7 @@ test("app login and recovery handle service interruption without claiming succes
   await expect(page.getByRole("status")).toContainText("cannot connect");
   await expect(page).toHaveURL(/\/app\/login$/);
   await page.goto("/app/forgot-password");
+  await expect(page.locator("form[data-api-ready=true]")).toBeVisible();
   await page
     .getByLabel("Email", { exact: true })
     .fill("docked-preview-ui@example.invalid");

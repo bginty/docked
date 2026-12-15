@@ -107,7 +107,7 @@ test("podium and table share structured quantity and product labels; historical 
           productVersion: prizePackProduct(mode),
           description: "obsolete duplicate",
         }),
-        `${amount} × ${mode === "OPEN" ? "Premium" : "Standard"} 9 Pack NFL`,
+        `${amount} × ${mode === "OPEN" ? "Premium" : "Standard"} 9 Pack American Football`,
       );
   assert.equal(
     prizeRewardLabel({

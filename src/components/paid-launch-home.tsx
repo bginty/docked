@@ -79,10 +79,17 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
                 ? <><span>Build</span> <span>your</span> <em>dynasty</em></>
                 : <><span>Collect</span> <span>Build</span> <span>Exchange</span> <em>Dominate</em></>}
             </h1>
-            <p>The fantasy sports card game for Australia.</p>
+            <p>{dynastyDeckBrand && canRegister
+              ? "Collect player cards and build your fantasy team. Eligible Australians aged 18+ get free Core packs after verification."
+              : "The fantasy sports card game for Australia."}</p>
             {canRegister
               ? <Link className="dh-button" href="/app/signup">Create your account <AppIcon name="arrow" size={18} /></Link>
               : <p role="status">Australian public registration is not open yet.</p>}
+            {dynastyDeckBrand && (
+              <div className="dh-returning">
+                Played Docked Fantasy? <Link href="/app/login">Log in as usual</Link>
+              </div>
+            )}
             <nav className="dh-stores" id="get-app" aria-label={`Download ${productTitle}`}>
               <a href="https://apps.apple.com/au/app/docked-fantasy/id6838915065"><img src="/brand/docked/home/app-store.svg" width="120" height="40" alt="Download on the App Store" /></a>
               <a href="https://play.google.com/store/apps/details?id=docked.fantasy&amp;gl=AU"><img src="/brand/docked/home/google-play.webp" width="135" height="40" alt="Get it on Google Play" /></a>
@@ -102,10 +109,10 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
         </ul>
         <section className="dh-packs" id="packs" aria-labelledby="pack-title">
           <div className="dh-pack-art" aria-hidden="true">
-            {packTiers.map(({ artwork }) => artwork && <FoilPackFace key={artwork.key} asset={artwork} sizes="140px" loading="lazy" decorative />)}
+            {packTiers.map(({ artwork }) => artwork && <FoilPackFace key={artwork.key} asset={artwork} sizes="(max-width: 670px) 83px, 129px" loading="lazy" decorative />)}
           </div>
           <div><h2 id="pack-title">Open packs</h2><p>Standard or Premium</p>
-            <Link className="dh-button" href={packShopHref()}>View packs <AppIcon name="arrow" size={17} /></Link>
+            <Link className="dh-button" href={packShopHref()} prefetch={false}>View packs <AppIcon name="arrow" size={17} /></Link>
           </div>
         </section>
         <ul className="dh-sports" aria-label="Available sports">
@@ -149,7 +156,7 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
             <AppIcon name="shield" />
             <div>
               <p>For Australian residents aged 18 or older. Verify your email and an Australian mobile number. Beta credits, cards and packs do not transfer into commercial participation.</p>
-              <p>After identity and bank verification, you can <Link href="/profile/withdrawals">request a withdrawal</Link> from eligible completed card sales and funded cash prizes.</p>
+              <p>After identity and bank verification, you can <Link href="/profile/withdrawals" prefetch={false}>request a withdrawal</Link> from eligible completed card sales and funded cash prizes.</p>
             </div>
           </div>
         </section>

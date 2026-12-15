@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PaidLaunchHome } from "../../src/components/paid-launch-home";
+import { dynastyDeckBrand, dynastyDeckPreview } from "../../src/brand/customer-brand";
 
 test("closed launch landing offers no registration or beta-advantage promises", () => {
   const html = renderToStaticMarkup(
     createElement(PaidLaunchHome, { canRegister: false }),
   );
   assert(!html.includes('href="/app/signup"'));
+  assert(!html.includes("get free Core packs"));
   assert.match(html, /registration is not open yet/);
   assert(
     !/free Starter|earn daily|Trade with fellow|invitation-only beta|fictional player/i.test(
@@ -24,6 +26,11 @@ test("paid launch landing preserves product/pack prices and clear exclusions", (
     createElement(PaidLaunchHome, { canRegister: true }),
   );
   assert.match(html, /href="\/app\/signup"/);
+  assert.match(html, /sizes="\(max-width: 670px\) 83px, 129px"/);
+  if (dynastyDeckBrand) {
+    assert.match(html, /free Core packs after verification/);
+    assert.match(html, /Played Docked Fantasy\? <a href="\/app\/login">Log in as usual<\/a>/);
+  }
   for (const text of [
     "Aussie Rules",
     "Rugby League",
@@ -55,7 +62,9 @@ test("paid launch landing preserves product/pack prices and clear exclusions", (
     "/profile/withdrawals",
     "/refund-policy",
     "/privacy",
-    "mailto:support@docked.com.au",
+    dynastyDeckBrand && (dynastyDeckPreview || process.env.NEXT_PUBLIC_DYNASTY_SUPPORT === "true")
+      ? "mailto:support@dynastydeck.com"
+      : "mailto:support@docked.com.au",
   ])
     assert(html.includes(`href="${href}"`));
 });
