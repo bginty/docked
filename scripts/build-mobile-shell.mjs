@@ -21,7 +21,7 @@ function shellStyle() {
 function brandShell(template) {
   if (liveBeta)
     template = template
-      .replaceAll("Docked Preview", "Docked Beta")
+      .replaceAll("Dynasty Deck Preview", "Dynasty Deck Beta")
       .replaceAll("test-credit balances", "gameplay points")
       .replaceAll("test-credit balance", "gameplay points")
       .replaceAll("Test credits only.", "Invited beta. No cash value.");
@@ -53,8 +53,8 @@ export function renderOfflineShell(target) {
       "__DOCKED_RETRY_STATUS__",
       JSON.stringify(
         customerShell
-          ? "Opening Docked…"
-          : "Opening Docked Preview…",
+          ? "Opening Dynasty Deck…"
+          : "Opening Dynasty Deck Preview…",
       ),
     );
   const csp = `default-src 'none'; img-src data:; style-src 'sha256-${hash(style)}'; script-src 'sha256-${hash(script)}'; base-uri 'none'; form-action 'none'`;
@@ -71,8 +71,8 @@ export function renderOfflineShell(target) {
       target.mode === "local"
         ? "Retry local preview"
         : target.mode === "beta"
-          ? "Retry Docked Beta"
-          : "Retry Docked Preview",
+          ? "Retry Dynasty Deck Beta"
+          : "Retry Dynasty Deck Preview",
     )
     .replace("{{RETRY_DISABLED}}", target.entryUrl ? "" : "disabled")
     .replace(

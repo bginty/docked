@@ -201,6 +201,13 @@ export function stage(appleSource, { futureOperator = false } = {}) {
     const checkout = name === "apple" ? appleSource : process.cwd();
     for (const [path, edits] of files) {
       const before = read(join(checkout, path));
+      // A released shell is already branded. Only skip a fully matching file.
+      if (name !== "email" && edits.length && edits.every(([from, to, expected = 1]) =>
+          !before.includes(from) && before.split(to).length - 1 === expected)) {
+        write(join(cwd, "a", path), before);
+        write(join(cwd, "b", path), before);
+        continue;
+      }
       let text = before;
       for (const [from, to, expected = 1] of edits) {
         assert.equal(
@@ -231,6 +238,15 @@ export function stage(appleSource, { futureOperator = false } = {}) {
       );
       write(join(cwd, "a", path), before);
       write(join(cwd, "b", path), text);
+    }
+    if (name !== "email" && files.every(([path]) =>
+        read(join(cwd, "a", path)) === read(join(cwd, "b", path)))) {
+      changes[name] = {
+        revision: git(["rev-parse", "HEAD"], checkout).trim(),
+        files: files.map(([path]) => path),
+        alreadyApplied: true,
+      };
+      continue;
     }
     const patch = git(
       [

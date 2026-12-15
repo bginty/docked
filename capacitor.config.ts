@@ -12,10 +12,10 @@ const config: CapacitorConfig = {
       : "au.com.docked.app",
   appName:
     target.mode === "store-internal"
-      ? "Docked"
+      ? "Dynasty Deck"
       : target.mode === "beta"
-        ? "Docked Beta"
-        : "Docked Preview",
+        ? "Dynasty Deck Beta"
+        : "Dynasty Deck Preview",
   webDir: target.webDir,
   loggingBehavior: "none",
   backgroundColor: brand.colors.navy,

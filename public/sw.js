@@ -1,6 +1,6 @@
-/* Docked web app v1. Only the public offline shell is cached. Never cache pages,
+/* Dynasty Deck web app v1. Only the public offline shell is cached. Never cache pages,
    API responses, authenticated RSC payloads, cards or member media. */
-const CACHE = "docked-public-offline-account-neutral-v3";
+const CACHE = "docked-public-offline-account-neutral-v4";
 const OFFLINE = "/brand/docked/offline.html";
 self.addEventListener("install", (event) =>
   event.waitUntil(caches.open(CACHE).then((cache) => cache.add(OFFLINE))),
@@ -88,7 +88,7 @@ self.addEventListener("push", (event) => {
         if (!uuid.test(data.id) || !uuid.test(data.room)) return;
         const tag = "docked-offer-" + data.id;
         if (!(await rememberPush(tag))) return;
-        await self.registration.showNotification(data.kind === "market-chat" ? "New Docked trade message" : "New Docked card offer", {
+        await self.registration.showNotification(data.kind === "market-chat" ? "New Dynasty Deck trade message" : "New Dynasty Deck card offer", {
           body: data.kind === "market-chat" ? "Open My chats to read your message." : "Open My chats to review the offer.", tag, renotify: false,
           data: { href: "/app/open-trade?offerRoom=" + data.room + "&focus=" + data.id },
         });
@@ -111,7 +111,7 @@ self.addEventListener("push", (event) => {
           data.message;
         const giveaway = data.giveaway === true;
         const company = data.category === "community";
-        await self.registration.showNotification(giveaway ? "Docked giveaways & offers" : company ? "Docked company announcement" : "The Locker Room", {
+        await self.registration.showNotification(giveaway ? "Dynasty Deck giveaways & offers" : company ? "Dynasty Deck company announcement" : "The Locker Room", {
           body: giveaway ? "Open the Main Lounge to see the latest offer." : company ? "Read the update in Company announcements." : data.category === "mention" ? "You were mentioned in the Lounge." : "You have a Lounge update.",
           tag: "lounge-" + data.id,
           data: { href },

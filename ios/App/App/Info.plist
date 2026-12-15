@@ -9,13 +9,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-        <string>Docked</string>
+        <string>Dynasty Deck</string>
     <key>CFBundleURLTypes</key>
     <array><dict><key>CFBundleURLSchemes</key><array><string>docked</string></array></dict></array>
     <key>NSCameraUsageDescription</key>
-    <string>Choose to take a photo for a Docked profile or community post.</string>
+    <string>Choose to take a photo for a Dynasty Deck profile or community post.</string>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>Choose an image to share in your Docked profile or community post.</string>
+    <string>Choose an image to share in your Dynasty Deck profile or community post.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

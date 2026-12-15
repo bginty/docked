@@ -56,7 +56,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         status.textColor = .white
         retry.setTitle("Check App Store connection again", for: .normal)
         retry.addTarget(self, action: #selector(retryTapped), for: .touchUpInside)
-        website.setTitle("Open Docked’s website", for: .normal)
+        website.setTitle("Open Dynasty Deck’s website", for: .normal)
         website.addTarget(self, action: #selector(openWebsite), for: .touchUpInside)
         let stack = UIStackView(arrangedSubviews: [status, retry, website])
         stack.axis = .vertical
@@ -75,7 +75,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         retry.isHidden = true
         website.isHidden = true
         checking = true
-        status.text = "Opening Docked…"
+        status.text = "Opening Dynasty Deck…"
         Task {
             defer { self.checking = false }
             do {
@@ -83,7 +83,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 self.onReady?(target)
                 self.onReady = nil
             } catch {
-                self.status.text = "Docked couldn’t verify this installation with the App Store. Check your connection, or continue on the website."
+                self.status.text = "Dynasty Deck couldn’t verify this installation with the App Store. Check your connection, or continue on the website."
                 self.retry.isHidden = false
                 self.website.isHidden = false
             }
