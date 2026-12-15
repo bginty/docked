@@ -1,4 +1,5 @@
 import { isCustomerSport } from "./customer-sports";
+import { legacyAccountLink } from "./legacy-account-link";
 import { friendCodePattern, friendPackVersion } from "./referral-rewards";
 const id =
   "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
@@ -168,11 +169,11 @@ export function nativeAuthCallback(value: string): string | null {
   return `/auth/callback?${query}`;
 }
 /** Presentation context only. This mapping never accepts a caller's next URL or credentials. */
-export function nativeAppRoute(pathname: string): string | null {
+export function nativeAppRoute(pathname: string, search = ""): string | null {
+  if (pathname === "/join") return legacyAccountLink("join", new URLSearchParams(search));
   const routes: Record<string, string> = {
     "/": "/app",
     "/login": "/app/login",
-    "/join": "/app/signup",
     "/recover": "/app/forgot-password",
     "/forgot-password": "/app/forgot-password",
     "/reset-password": "/app/reset-password",

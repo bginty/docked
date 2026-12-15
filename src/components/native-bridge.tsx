@@ -89,7 +89,7 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
             .catch(() => router.push("/refund-help"));
           return;
         }
-        const appRoute = nativeAppRoute(url.pathname);
+        const appRoute = nativeAppRoute(url.pathname, url.search);
         if (appRoute) {
           event.preventDefault();
           router.push(appRoute);
@@ -258,7 +258,7 @@ export function NativeBridge({ countOpens = false }: { countOpens?: boolean }) {
   }, [router, countOpens, checkOpen]);
   useEffect(() => {
     if (!isDockedNative()) return;
-    const mapped = nativeAppRoute(pathname);
+    const mapped = nativeAppRoute(pathname, location.search);
     if (mapped) {
       router.replace(mapped);
       return;

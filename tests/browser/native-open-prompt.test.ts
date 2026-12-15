@@ -19,7 +19,12 @@ test.beforeAll(async () => {
     bundle: true,
     write: false,
     platform: "browser",
-    define: { "process.env.NODE_ENV": '"production"' },
+    define: {
+      "process.env.NODE_ENV": '"production"',
+      "process.env.NEXT_PUBLIC_CUSTOMER_BRAND": '"dynasty-deck"',
+      "process.env.NEXT_PUBLIC_DYNASTY_DECK_PREVIEW": '"false"',
+      "process.env.NEXT_PUBLIC_DYNASTY_SUPPORT": '"true"',
+    },
     plugins: [
       {
         name: "device-fixture",
