@@ -1,4 +1,4 @@
-import { productName } from "../brand/customer-brand";
+import { productName, supportAddress } from "../brand/customer-brand";
 import { boundedCommunityBody } from "./community-social";
 
 export type RecoveryResult =
@@ -18,7 +18,7 @@ function page(message: string, status: number, token?: string) {
     ? `<form method="post" action="/auth/recovery"><input type="hidden" name="type" value="recovery"><input type="hidden" name="token_hash" value="${token}"><button type="submit">Continue to password reset</button></form>`
     : '<p><a href="/app/forgot-password">Request another reset email</a></p>';
   return new Response(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reset your ${productName} password</title><style>body{font:18px system-ui;background:#0b1020;color:#f5f7fb;margin:0;padding:24px}main{max-width:560px;margin:10vh auto}button{font:inherit;padding:13px 20px;cursor:pointer;color:white;border:1px solid #258fff;border-radius:12px;background:linear-gradient(150deg,#149fff,#0060ed)}a{color:#9bdcff}p{line-height:1.6}</style></head><body><main><h1>Reset your ${productName} password</h1><p>${message}</p>${action}<p>Support: support@docked.com.au</p></main></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reset your ${productName} password</title><style>body{font:18px system-ui;background:#0b1020;color:#f5f7fb;margin:0;padding:24px}main{max-width:560px;margin:10vh auto}button{font:inherit;padding:13px 20px;cursor:pointer;color:white;border:1px solid #258fff;border-radius:12px;background:linear-gradient(150deg,#149fff,#0060ed)}a{color:#9bdcff}p{line-height:1.6}</style></head><body><main><h1>Reset your ${productName} password</h1><p>${message}</p>${action}<p>Support: ${supportAddress}</p></main></body></html>`,
     {
       status,
       headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },

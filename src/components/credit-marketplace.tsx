@@ -1,5 +1,5 @@
 "use client";
-import { productName } from "../brand/customer-brand";
+import { creditName, productName } from "../brand/customer-brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavigationShortcut } from "./navigation-shortcut";
 import { MarketFilters, MarketListings, useMarketLayout } from "./market-browse";
@@ -324,13 +324,13 @@ function MemberMarketplace({ member }: { member: string }) {
         {tab !== "swaps" && <p>
           {commercialSurface
             ? data?.offersEnabled
-              ? "Buy, sell and swap cards using Docked Credits."
-              : "Buy and sell cards using Docked Credits."
-            : "Docked Credits · Test credits have no cash value."}
+              ? `Buy, sell and swap cards using ${creditName}.`
+              : `Buy and sell cards using ${creditName}.`
+            : `${creditName} · Test credits have no cash value.`}
         </p>}
       </header>
       {response?.state.conversationsEnabled && <DealAlertSettings />}
-      {data?.purchaseRequired && <p role="status">To sell or trade cards, first buy Docked Credits in the app. Both members need a verified purchase.</p>}
+      {data?.purchaseRequired && <p role="status">To sell or trade cards, first buy {creditName} in the app. Both members need a verified purchase.</p>}
       <nav
         className="period-tabs market-tabs"
         aria-label="Marketplace sections"
@@ -422,7 +422,7 @@ function MemberMarketplace({ member }: { member: string }) {
             <p>Waiting for the other member to accept. Both cards stay with their current owners until then.</p>
           ) : <>
           {receipt.price !== undefined && (
-            <p>{Number(receipt.price).toLocaleString()} Docked Credits</p>
+            <p>{Number(receipt.price).toLocaleString()} {creditName}</p>
           )}
           <NavigationShortcut
             compact
@@ -755,7 +755,7 @@ function MemberMarketplace({ member }: { member: string }) {
             } })}>Make a lower offer</button>
           )}
           {commercialSurface && (selected.price === 0 || selected.card.tier === "CORE") ? <p>Swap only</p> : <><strong className="market-price">
-            {(review?.price ?? selected.price).toLocaleString()} Docked Credits
+            {(review?.price ?? selected.price).toLocaleString()} {creditName}
           </strong>
           <p>No buyer commission.</p>
           {selected.averageScore != null && selected.price > 0 && (

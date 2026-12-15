@@ -1,5 +1,6 @@
 import { sportDisplayName } from "@/core/customer-sports";
 import { fantasyAssets } from "@/brand/fantasy-assets";
+import { cardShareDomain, dynastyDeckBrand } from "@/brand/customer-brand";
 import { rarityLabel } from "@/core/card-rarity";
 import {
   collectiblePresentation,
@@ -41,7 +42,7 @@ export function pullImageDetails(card: AwardedCard) {
     sport,
     position: card.position,
     filename:
-      "docked-" +
+      (dynastyDeckBrand ? "dynasty-deck-" : "docked-") +
       card.sport.toLowerCase() +
       "-" +
       tier.toLowerCase().replaceAll("_", "-") +
@@ -301,7 +302,7 @@ export async function drawPackPullImage(
   ctx.moveTo(440, 1630);
   ctx.lineTo(640, 1630);
   ctx.stroke();
-  text(ctx, "docked.com.au", centre, 1710, 39, "#f0f4ff");
+  text(ctx, cardShareDomain(window.location.hostname), centre, 1710, 39, "#f0f4ff");
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(

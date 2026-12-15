@@ -38,6 +38,76 @@ const payload = (action: string) => ({
   },
 });
 
+test("future operator proof changes public contact and referral origin but preserves private auth data", async () => {
+  const dir = stage(undefined, { futureOperator: true });
+  const loadProof = (file: string) =>
+    import(
+      pathToFileURL(
+        join(dir, "email", "b", "supabase/functions/docked-auth-email", file),
+      ).href
+    );
+  const future = await loadProof("mail.mjs");
+  const proof = await loadProof("presentation.mjs");
+  for (const action of [
+    "signup",
+    "recovery",
+    "invite",
+    "magiclink",
+    "email_change",
+  ]) {
+    const input = payload(action);
+    if (action === "recovery")
+      input.email_data.redirect_to =
+        origin + "/auth/callback?next=/app/reset-password";
+    const original = messagesFor(input, { allowInvites: true });
+    const draft = future.messagesFor(input, { allowInvites: true });
+    assert.equal(draft.length, original.length);
+    for (const [i, message] of original.entries()) {
+      const updated = draft[i];
+      assert.deepEqual(updated.toRecipients, message.toRecipients);
+      assert.equal(
+        proof.authenticationLink(updated.body).href,
+        authenticationLink(message.body).href,
+      );
+      assert.match(
+        updated.body.content,
+        /Dynasty Deck Pty Ltd · ABN 74 705 005 830/,
+      );
+      assert.match(updated.body.content, /mailto:support@dynastydeck\.com/);
+      assert.match(updated.body.content, />dynastydeck\.com<\/a>/);
+    }
+  }
+  const friends = await loadProof("friend-invitation.mjs");
+  for (const sport of ["afl", "nrl", "nfl"]) {
+    for (const customerOnly of [true, false]) {
+      const job = {
+        sport,
+        customerOnly,
+        email: "friend@example.invalid",
+        token: "c".repeat(64),
+        stop: "d".repeat(64),
+        code: "DOCKED-2026",
+      };
+      const before = invitationMessage(job);
+      const after = friends.invitationMessage(job);
+      assert.deepEqual(after.toRecipients, before.toRecipients);
+      assert.ok(after.body.content.includes(job.code));
+      const links = (s: string) =>
+        Array.from(s.matchAll(/href="([^"]+)"/g), (m) => m[1]);
+      assert.deepEqual(
+        links(after.body.content),
+        links(before.body.content).map((x) =>
+          x.replace("docked.com.au", "dynastydeck.com"),
+        ),
+      );
+      assert.ok(after.body.content.includes("/app/signup?invite=" + job.token));
+      assert.ok(
+        after.body.content.includes("/referrals/unsubscribe?token=" + job.stop),
+      );
+    }
+  }
+});
+
 test("each customer authentication message keeps every recipient and exact link, including both email change confirmations", async () => {
   const staged = await email("mail.mjs");
   const presentation = await email("presentation.mjs");

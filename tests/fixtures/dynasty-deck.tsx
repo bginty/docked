@@ -8,9 +8,49 @@ import { EnvironmentProvider } from "../../src/components/environment-context";
 import { FoilPackFace } from "../../src/components/foil-pack-face";
 import { finishedFoilPack } from "../../src/core/foil-pack-artwork";
 import { dynastyDeckPreview } from "../../src/brand/customer-brand";
+import { PackShop } from "../../src/components/pack-shop";
+import type { PackShopState } from "../../src/core/pack-shop-state";
 
 if (!dynastyDeckPreview)
   throw Error("Enable the Dynasty Deck preview flag for this fixture.");
+
+function ShopProof() {
+  const fixture = (window as Window & { shopProof?: PackShopState }).shopProof;
+  if (!fixture) throw Error("Requires an offline pack fixture.");
+  return (
+    <main
+      data-customer-ui=""
+      style={{ padding: "16px", maxWidth: 480, margin: "auto" }}
+    >
+      <header
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 14,
+          textAlign: "right",
+          marginBottom: 20,
+        }}
+      >
+        <FantasyLogo />
+        <small>Sample balance</small>
+      </header>
+      <PackShop
+        state={fixture}
+        busy={false}
+        recovery={false}
+        creditStore={null}
+        refresh={async () => fixture}
+        purchase={async () => {
+          throw Error("Offline proof");
+        }}
+        open={() => {
+          throw Error("Offline proof");
+        }}
+      />
+    </main>
+  );
+}
 
 function Registration() {
   return (
@@ -85,6 +125,8 @@ function PackSheet() {
 createRoot(document.getElementById("root")!).render(
   location.search === "?phone" ? (
     <Review account={<Registration />} />
+  ) : location.pathname === "/shop" ? (
+    <ShopProof />
   ) : location.pathname === "/signup" ? (
     <Registration />
   ) : location.pathname === "/packs" ? (

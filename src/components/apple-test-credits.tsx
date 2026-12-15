@@ -1,4 +1,5 @@
 "use client";
+import { creditName } from "../brand/customer-brand";
 import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { useEffect, useRef, useState } from "react";
 import { displayAudStorePrice, quotedCreditTopUpPlan } from "@/core/credit-top-up";
@@ -168,7 +169,7 @@ function AppleCredits({
     if (surface === "test") return null;
     return (
       <section className="panel">
-        <h2>Add Docked Credits</h2>
+        <h2>Add {creditName}</h2>
         <p role="status">
           {loaded
             ? "App Store purchases are unavailable for this account."
@@ -261,7 +262,7 @@ function AppleCredits({
   return (
     <section className="panel" aria-labelledby="apple-credits-title">
       <h2 id="apple-credits-title">
-        {sandbox ? "Apple sandbox purchases" : "Add Docked Credits"}
+        {sandbox ? "Apple sandbox purchases" : `Add ${creditName}`}
       </h2>
       {sandbox && typeof session.sandboxBalance === "number" && (
         <p>
@@ -300,7 +301,7 @@ function AppleCredits({
           >
             <span>
               {item.credits.toLocaleString("en-AU")}{" "}
-              {sandbox ? "test credits" : "Docked Credits"}
+              {sandbox ? "test credits" : creditName}
             </span>{" "}
             <strong>{displayAudStorePrice(item.price)}</strong>
             {plan?.amounts[0] === item.credits

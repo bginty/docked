@@ -1,5 +1,5 @@
 "use client";
-import { productName } from "../brand/customer-brand";
+import { creditName, productName } from "../brand/customer-brand";
 import { PackPullShare } from "./pack-pull-share";
 import { MarketListingDialog } from "./market-listing-dialog";
 import { useEffect, useId, useRef, useState } from "react";
@@ -284,7 +284,7 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
         );
         const reason =
           state.purchaseRequired
-              ? "Buy Docked Credits in the app to unlock member trading."
+              ? `Buy ${creditName} in the app to unlock member trading.`
             : !own
               ? "This copy is unavailable for trading on your account."
               : state.outgoingSwap

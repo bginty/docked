@@ -1,4 +1,4 @@
-import { dynastyDeckBrand, productName } from "../brand/customer-brand";
+import { dynastyDeckBrand, productName, supportMailto } from "../brand/customer-brand";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { AdminIcon } from "./admin-icon";
@@ -30,7 +30,7 @@ function SignupFrame({ children, welcome }: { children: ReactNode; welcome: bool
         {children}
         {welcome && (
           <footer className="signup-footer">
-            <a href="mailto:support@docked.com.au"><AdminIcon name="message" />Contact {productName} support</a>
+            <a href={supportMailto}><AdminIcon name="message" />Contact {productName} support</a>
             <p>Already a member? <Link href="/app/login">Log in</Link></p>
           </footer>
         )}

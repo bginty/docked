@@ -1,4 +1,4 @@
-import { productName } from "../../../../brand/customer-brand";
+import { productName, supportAddress, supportMailto } from "../../../../brand/customer-brand";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { identity } from "@/server/auth";
@@ -33,7 +33,7 @@ export default async function ExistingMemberPublicSetup() {
         <h1>Account setup unavailable</h1>
         <p>
           Your existing account has not been changed. Please retry or contact
-          support@docked.com.au.
+          {supportAddress}.
         </p>
         <Link href="/app/onboarding/public" className="button">
           Retry setup
@@ -60,7 +60,7 @@ export default async function ExistingMemberPublicSetup() {
         <h1>Account setup pending</h1>
         <p>
           Your existing account has not been changed. Contact{" "}
-          <a href="mailto:support@docked.com.au">support@docked.com.au</a> for
+          <a href={supportMailto}>{supportAddress}</a> for
           help completing public account setup.
         </p>
       </>

@@ -1,3 +1,4 @@
+import { creditName } from "../../../../brand/customer-brand";
 import { usesAustralianRarity } from "@/core/additional-sport-statistics";
 import { sportDisplayName, sportDisplayText } from "@/core/customer-sports";
 import { competitionNames } from "@/core/competition-display";
@@ -102,7 +103,7 @@ export default async function RulesPage({
           </h2>
           <p>
             {dollars
-              ? "Fantasy salary dollars are separate from your Docked Credits."
+              ? `Fantasy salary dollars are separate from your ${creditName}.`
               : "Historical test salary units. These saved rules have not been converted to fantasy dollars."}
           </p>
           <table>

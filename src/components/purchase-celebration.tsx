@@ -1,4 +1,5 @@
 "use client";
+import { creditName } from "../brand/customer-brand";
 import Link from "next/link";
 import { FantasySheet } from "./fantasy-sheet";
 import { FantasyCardArtwork } from "./fantasy-card-artwork";
@@ -45,7 +46,7 @@ export function PurchaseCelebration({
           <strong>{card.name}</strong> is now in your collection.
           <br />
           {rarityLabel(card.tier)} · Paid {receipt.price.toLocaleString()}{" "}
-          Docked Credits
+          {creditName}
         </p>
         <div className="purchase-actions">
           <Link

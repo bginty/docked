@@ -1,3 +1,4 @@
+import { creditName, productName } from "../brand/customer-brand";
 import { eligibleMarketLot, eligibleMarketPack, unreservedCredits } from "./market-funding";
 import type { Sql } from "postgres";
 import { publishedAverages } from "./published-player-averages";
@@ -215,7 +216,7 @@ export class CommercialMarketView {
             averageScore: averages[r.player_id] ?? null,
             revision: r.revision,
             own: r.seller === this.member,
-            seller: r.seller_handle ? `@${r.seller_handle}` : "Docked member",
+            seller: r.seller_handle ? `@${r.seller_handle}` : `${productName} member`,
             price: integer(r.price),
             preference: integer(r.price) === 0 ? "swap" : "sell",
             status: r.state,
@@ -331,7 +332,7 @@ export class CommercialMarketView {
             total: amount,
             heldAvailable: balance.held ? amount : 0,
             spendable: balance.held ? 0 : amount,
-            label: "Docked Credits available to spend",
+            label: `${creditName} available to spend`,
             withdrawableIsSubset: true,
             restricted: amount,
           },

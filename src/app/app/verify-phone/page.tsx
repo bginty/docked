@@ -1,3 +1,4 @@
+import { supportMailto } from "../../../brand/customer-brand";
 import Link from "next/link";
 import { identity } from "@/server/auth";
 import { redirect } from "next/navigation";
@@ -23,7 +24,7 @@ export default async function VerifyPhone() {
         <p>
           Account verification is not available yet. Your account is unchanged.
         </p>
-        <a href="mailto:support@docked.com.au">Contact support</a>
+        <a href={supportMailto}>Contact support</a>
       </section>
     );
   return (

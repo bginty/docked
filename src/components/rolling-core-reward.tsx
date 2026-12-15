@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "../brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import { useState, useEffect, useRef } from "react";
 import { CoreStarter } from "./core-starter";
@@ -196,7 +197,7 @@ export function RollingCoreReward({
         } else if ([403, 409, 429].includes(response.status)) {
           setClaimFeedback({
             previous: claimState.packId,
-            message: details?.error || "Docked could not accept this claim.",
+            message: details?.error || `${productName} could not accept this claim.`,
             uncertain: false,
           });
         } else throw Error();

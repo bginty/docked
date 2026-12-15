@@ -1,4 +1,5 @@
 "use client";
+import { supportAddress } from "../brand/customer-brand";
 import { useState } from "react";
 
 export function CopySupportAddress() {
@@ -7,7 +8,7 @@ export function CopySupportAddress() {
     <>
       <button className="pack-control primary" type="button" onClick={async () => {
         try {
-          await navigator.clipboard.writeText("support@docked.com.au");
+          await navigator.clipboard.writeText(supportAddress);
           setStatus("Email address copied.");
         } catch {
           setStatus("Select and copy the email address above.");

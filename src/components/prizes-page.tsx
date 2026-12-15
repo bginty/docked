@@ -1,4 +1,5 @@
 "use client";
+import { creditName } from "../brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -209,7 +210,7 @@ export function PrizesPage({
           <h2>Upcoming weekly prizes</h2>
           <p>
             Approved {sportDisplayName(sport)} {competitionName(mode)} schedule ·
-            Test Docked Credits have no cash value.
+            Test {creditName} have no cash value.
           </p>
           <p>
             Preview only. Prize-bearing rounds and a tied-place policy must be

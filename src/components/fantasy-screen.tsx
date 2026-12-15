@@ -124,7 +124,7 @@ export function FantasyScreen({
           )
             setAccessFailure(failure.kind);
           throw Error(
-            failure.error || "Docked could not refresh. Please retry.",
+            failure.error || `${productName} could not refresh. Please retry.`,
           );
         }
         const next = await r.json();

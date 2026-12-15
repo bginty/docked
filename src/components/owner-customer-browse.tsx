@@ -1,4 +1,5 @@
 "use client";
+import { creditName } from "../brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -19,7 +20,7 @@ export function OwnerCustomerBrowse() {
     query.get("packs") !== "mine";
   const titles: Record<string, string> = {
     "/fantasy/cards": query.get("packs") === "mine" ? "My packs" : "My Cards",
-    "/fantasy/test-wallet": "Docked Credits",
+    "/fantasy/test-wallet": creditName,
     "/fantasy/profile": "Your profile",
     "/fantasy/social": "Social",
     "/fantasy/market": "Market",

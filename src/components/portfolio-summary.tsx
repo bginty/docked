@@ -1,3 +1,4 @@
+import { creditName } from "../brand/customer-brand";
 import {
   portfolioValuationPolicy,
   type PortfolioValuation,
@@ -41,7 +42,7 @@ export function PortfolioSummary({
         <p>
           Unvalued cards are excluded, not worth zero. Asking prices and
           non-sale transfers are excluded. Estimates are before selling fees and
-          are not guaranteed sale prices. Test Docked Credits have no cash
+          are not guaranteed sale prices. Test {creditName} have no cash
           value.
         </p>
         {value && (

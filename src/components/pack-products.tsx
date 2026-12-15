@@ -1,4 +1,4 @@
-import { productName } from "../brand/customer-brand";
+import { creditName, productName } from "../brand/customer-brand";
 import { competitionNames } from "@/core/competition-display";
 import Link from "next/link";
 export function PackProducts() {
@@ -7,7 +7,7 @@ export function PackProducts() {
       <h2>{productName} packs</h2>
       <p>
         Standard and Premium test packs each contain nine American Football cards. Purchases
-        use Docked Credits only.
+        use {creditName} only.
       </p>
       <p>
         Real-money purchases are unavailable. Free starter packs and existing

@@ -1,5 +1,5 @@
 "use client";
-import { productName, productUpper } from "../brand/customer-brand";
+import { productName, productUpper, supportMailto } from "../brand/customer-brand";
 import Link from "next/link";
 import {
   useEffect,
@@ -492,7 +492,7 @@ export function AppAuthForm({
         </Link>
       )}
       {message && mode === "complete" && (
-        <a href="mailto:support@docked.com.au">Contact {productName} support</a>
+        <a href={supportMailto}>Contact {productName} support</a>
       )}
       <noscript>
         Enable JavaScript to securely use your {productName} account.

@@ -1,4 +1,4 @@
-import { productName } from "../../brand/customer-brand";
+import { productName, supportAddress, supportMailto } from "../../brand/customer-brand";
 import Link from "next/link";
 import { CopySupportAddress } from "@/components/copy-support-address";
 
@@ -11,7 +11,7 @@ export default function HelpPage() {
       <h1>Help &amp; Support</h1>
       <section className="app-panel">
         <h2>Contact Support</h2>
-        <p>Send your question to <a href="mailto:support@docked.com.au">support@docked.com.au</a>.</p>
+        <p>Send your question to <a href={supportMailto}>{supportAddress}</a>.</p>
         <CopySupportAddress />
       </section>
       <section className="app-panel">

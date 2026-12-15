@@ -1,4 +1,4 @@
-import { productName } from "../../brand/customer-brand";
+import { productName, supportAddress, supportMailto } from "../../brand/customer-brand";
 import { competitionNames } from "@/core/competition-display";
 import { brand } from "@/brand/brand";
 import Link from "next/link";
@@ -88,7 +88,7 @@ export default async function Page({
         </p>
       )}
       <p>
-        <a href="mailto:support@docked.com.au">support@docked.com.au</a>
+        <a href={supportMailto}>{supportAddress}</a>
       </p>
       <Link href="/">{productName} home</Link>
     </AppAuthShell>

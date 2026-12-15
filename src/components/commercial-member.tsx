@@ -1,4 +1,5 @@
 "use client";
+import { creditName, supportAddress } from "../brand/customer-brand";
 import { sportDisplayText } from "@/core/customer-sports";
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
@@ -274,7 +275,7 @@ export function CommercialMember({
     <div className="test-wallet pack-wallet">
       {error && (
         <div role="alert">
-          <p>{error}</p>
+          <p>{error === "Insufficient Docked Credits" ? `Insufficient ${creditName}` : error}</p>
           <button
             onClick={() => {
               setError("");
@@ -309,7 +310,7 @@ export function CommercialMember({
       {surface === "wallet" && (
         <>
           <section className="wallet-balance wallet-heading" aria-label="Credits balance">
-            <h1>Docked Credits</h1>
+            <h1>{creditName}</h1>
             {wallet ? (
               <>
                 <strong className="wallet-spendable">
@@ -321,7 +322,7 @@ export function CommercialMember({
                     {wallet.held > 0
                       ? ` ${wallet.held.toLocaleString("en-AU")} credits are held.`
                       : ""}{" "}
-                    Contact support@docked.com.au.
+                    Contact {supportAddress}.
                   </p>
                 )}
               </>
@@ -385,7 +386,7 @@ export function CommercialMember({
                   {new Date(h.at).toLocaleDateString("en-AU")}
                 </time>{" "}
                 · {sportDisplayText(h.label)} · {h.change > 0 ? "+" : ""}
-                {h.change.toLocaleString("en-AU")} Docked Credits
+                {h.change.toLocaleString("en-AU")} {creditName}
               </p>
             ))}
           </section>

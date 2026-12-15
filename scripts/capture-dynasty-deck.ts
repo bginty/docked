@@ -3,6 +3,36 @@ import { dynastyFixture } from "./dynasty-fixture";
 import { readFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
+import {
+  packFixture,
+  packMember,
+  packNow,
+} from "../tests/fixtures/pack-economy";
+import { memberTestView } from "../src/core/member-test-wallet";
+import { paidPackCatalogueUpgrade } from "../src/core/card-economy";
+import { commercialPackOffers } from "../src/core/paid-pack-catalogue";
+import type { PackShopState } from "../src/core/pack-shop-state";
+
+function previewShop(): PackShopState {
+  const state = packFixture("nfl");
+  paidPackCatalogueUpgrade(state.economy!, packNow);
+  const view = memberTestView(state, packMember.id, [], false, packNow);
+  const products = view.products.map((p) => {
+    const offer = commercialPackOffers.find(
+      (item) => item.type === p.tier && item.cards === p.cards,
+    );
+    assert.ok(offer);
+    return { ...p, price: offer.priceCredits };
+  });
+  return {
+    member: view.member,
+    economyEnabled: true,
+    environment: "commercial",
+    wallet: { spendable: 4900 },
+    products,
+    packs: [],
+  };
+}
 const out = path.resolve("tmp/dynasty-deck-preview");
 mkdirSync(out, { recursive: true });
 // No credentials or remote site are needed for the local fixture.
@@ -26,6 +56,10 @@ async function main() {
         serviceWorkers: "block",
       });
       const errors: string[] = [];
+      await page.addInitScript(
+        (shopProof) => Object.assign(window, { shopProof }),
+        previewShop(),
+      );
       page.on("pageerror", (e) => errors.push(e.message));
       await page.route("**/*", async (route) => {
         const url = new URL(route.request().url());
@@ -34,7 +68,9 @@ async function main() {
           route.request().method() !== "GET"
         )
           return route.abort();
-        if (["/", "/signup", "/packs"].includes(url.pathname))
+        if (url.pathname === "/api/rewards/core")
+          return route.fulfill({ json: { enabled: false } });
+        if (["/", "/signup", "/packs", "/shop"].includes(url.pathname))
           return route.fulfill({
             contentType: "text/html",
             body:
@@ -59,6 +95,8 @@ async function main() {
         ["slim", "/signup", 320, 740],
         ["desktop", "/", 1366, 850],
         ["packs", "/packs", 800, 514],
+        ["shop", "/shop", 390, 844],
+        ["shop-narrow", "/shop", 320, 740],
       ] as const) {
         await page.setViewportSize({ width, height });
         await page.goto("https://draft.invalid" + url, { waitUntil: "load" });
@@ -87,6 +125,11 @@ async function main() {
         assert(m.width <= width + 1);
         assert.equal(m.old, null);
         assert.deepEqual(errors, []);
+        if (url === "/shop") {
+          const store = await page.locator("body").innerText();
+          assert.match(store, /Dynasty Credits/i);
+          assert.match(store, /4,900/);
+        }
         if (url === "/signup") assert.match(m.title ?? "", /Join Dynasty Deck/);
         if (name === "packs")
           assert.equal(
@@ -170,7 +213,16 @@ async function main() {
         await page.setViewportSize({ width: 650, height: 880 });
         for (const proof of ["signup", "member-referral"]) {
           await page.setContent(
-            readFileSync(path.join(out, proof + ".html"), "utf8"),
+            readFileSync(
+              path.join(
+                out,
+                process.argv.includes("--future-operator")
+                  ? "future-operator"
+                  : ".",
+                proof + ".html",
+              ),
+              "utf8",
+            ),
           );
           assert.equal(await page.locator("a[href]").count(), 0);
           await page.screenshot({

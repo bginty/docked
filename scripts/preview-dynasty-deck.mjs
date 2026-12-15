@@ -10,7 +10,8 @@ import { pathToFileURL } from "node:url";
 import { stage } from "./stage-dynasty-deck.mjs";
 
 // Render the exact staged modules. Never transform a delivered message.
-const candidates = stage();
+const futureOperator = process.argv.includes("--future-operator");
+const candidates = stage(undefined, { futureOperator });
 const stagedMail = (file) =>
   import(
     pathToFileURL(
@@ -26,7 +27,9 @@ const stagedMail = (file) =>
 const { messagesFor } = await stagedMail("mail.mjs");
 const { invitationMessage } = await stagedMail("friend-invitation.mjs");
 
-const directory = "tmp/dynasty-deck-preview";
+const directory = futureOperator
+  ? "tmp/dynasty-deck-preview/future-operator"
+  : "tmp/dynasty-deck-preview";
 mkdirSync(directory, { recursive: true });
 const read = (file) => readFileSync(file, "utf8");
 const write = (name, value) => writeFileSync(join(directory, name), value);
@@ -41,17 +44,31 @@ function sample(id, body) {
     .replace(/ href="[^"]*"/g, ' aria-disabled="true"')
     .replace(/>https:\/\/[^<]+<\/a>/g, ">Example link disabled</a>")
     .replaceAll(
-      "https://docked.com.au/brand/docked/icons/docked-icon-192.png",
+      (futureOperator ? "https://dynastydeck.com" : "https://docked.com.au") +
+        "/brand/docked/icons/docked-icon-192.png",
       "data:image/png;base64," + icon,
     );
   assert.doesNotMatch(html, /(?:href|src)="(?:mailto:|https?:)|[a-f0-9]{64}/);
   assert.match(html, /Dynasty Deck|DYNASTY DECK/);
-  assert.ok(html.includes("support@docked.com.au"));
-  assert.ok(html.includes("Ginty United Investments Pty Ltd"));
+  assert.ok(
+    html.includes(
+      futureOperator ? "support@dynastydeck.com" : "support@docked.com.au",
+    ),
+  );
+  assert.ok(
+    html.includes(
+      futureOperator
+        ? "Dynasty Deck Pty Ltd · ABN 74 705 005 830"
+        : "Ginty United Investments Pty Ltd",
+    ),
+  );
+  if (futureOperator)
+    assert.doesNotMatch(html, /docked\.com\.au|Ginty United|78 606 187 106/);
   const policy =
     "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'\">";
-  const banner =
-    '<div style="background:#e6f4ff;color:#123453;padding:12px;text-align:center;font:14px Arial,sans-serif">Working preview · Links disabled · Existing operator and contact details retained</div>';
+  const banner = futureOperator
+    ? '<div style="background:#e6f4ff;color:#123453;padding:12px;text-align:center;font:14px Arial,sans-serif">Private draft · Future operator · Links disabled</div>'
+    : '<div style="background:#e6f4ff;color:#123453;padding:12px;text-align:center;font:14px Arial,sans-serif">Working preview · Links disabled · Existing operator and contact details retained</div>';
   write(
     id + ".html",
     html.includes("<head>")
@@ -128,7 +145,7 @@ write(
       description:
         "Play Aussie Rules, Rugby League and American Football in Dynasty Deck. Open packs, build a team for each sport and follow your round and season results. Trade eligible cards in the Marketplace and talk sport in the Lounge.",
       transition:
-        "Docked Fantasy is becoming Dynasty Deck. Keep using your existing account. Your cards, teams and credit balance stay with you.",
+        "Docked Fantasy is becoming Dynasty Deck. Docked Credits will be called Dynasty Credits. Keep using your existing account. Your cards, teams and credit balance stay with you.",
     },
     null,
     2,

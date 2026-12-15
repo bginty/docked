@@ -1,4 +1,5 @@
 "use client";
+import { creditName } from "../brand/customer-brand";
 import { sellerQuote } from "@/core/credits-policy";
 import { sevenTransferNotice } from "@/core/nfl-seven";
 import { useEffect, useRef, useState } from "react";
@@ -107,7 +108,7 @@ export function CreditsSandboxReview() {
         }}
       />
       <p className="eyebrow">DOCKED · FINANCIAL SANDBOX</p>
-      <h1>Docked Credits</h1>
+      <h1>{creditName}</h1>
       <p>
         No real money, identity documents or friends-beta accounts. These
         fictional wallets use PostgreSQL. Product-policy examples are not
@@ -133,7 +134,7 @@ export function CreditsSandboxReview() {
           <article key={k}>
             <span>{k}</span>
             <strong>{w[k].toLocaleString()}</strong>
-            <small>Docked Credits · sandbox</small>
+            <small>{creditName} · sandbox</small>
           </article>
         ))}
       </section>
@@ -183,7 +184,7 @@ export function CreditsSandboxReview() {
               onClick={() => {
                 if (
                   window.confirm(
-                    `Spend ${n.toLocaleString()} sandbox Docked Credits?`,
+                    `Spend ${n.toLocaleString()} sandbox ${creditName}?`,
                   )
                 )
                   void send("buy-pack", {
@@ -228,7 +229,7 @@ export function CreditsSandboxReview() {
               fee = sellerQuote(price).fee;
             if (
               window.confirm(
-                `List for ${price} Docked Credits? Seller fee ${fee}; net ${price - fee}.`,
+                `List for ${price} ${creditName}? Seller fee ${fee}; net ${price - fee}.`,
               )
             )
               void send("list", {
@@ -251,7 +252,7 @@ export function CreditsSandboxReview() {
             </select>
           </label>
           <label>
-            Price in Docked Credits{" "}
+            Price in {creditName}{" "}
             <input
               name="price"
               type="number"
@@ -276,7 +277,7 @@ export function CreditsSandboxReview() {
                 onClick={() => {
                   if (
                     window.confirm(
-                      `Buy for ${l.price} sandbox Docked Credits? Seller receives ${l.net}.`,
+                      `Buy for ${l.price} sandbox ${creditName}? Seller receives ${l.net}.`,
                     )
                   )
                     void send("buy", {
@@ -294,7 +295,7 @@ export function CreditsSandboxReview() {
       <section>
         <h2>Pure card swaps</h2>
         <p>
-          50 Docked Credits each, 100 total, only when both transfers succeed.
+          50 {creditName} each, 100 total, only when both transfers succeed.
           No fee for rejected, cancelled or expired offers. Ownership and funds
           are rechecked at acceptance. In this proposed sandbox policy,
           exchanging a restricted bonus or promotional card restricts resale
@@ -422,7 +423,7 @@ export function CreditsSandboxReview() {
           }}
         >
           <label>
-            Eligible Docked Credits{" "}
+            Eligible {creditName}{" "}
             <input
               name="withdrawal"
               type="number"
@@ -438,7 +439,7 @@ export function CreditsSandboxReview() {
           .filter((w) => w.member === member)
           .map((w) => (
             <p key={w.id}>
-              {w.amount} Docked Credits · {w.status}
+              {w.amount} {creditName} · {w.status}
             </p>
           ))}
       </section>
@@ -464,7 +465,7 @@ export function CreditsSandboxReview() {
             Recipient <input readOnly value={member} />
           </label>
           <label>
-            Docked Credits{" "}
+            {creditName}{" "}
             <input
               name="amount"
               type="number"

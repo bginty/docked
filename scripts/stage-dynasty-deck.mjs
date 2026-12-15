@@ -149,7 +149,32 @@ function write(path, text) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
 }
-export function stage(appleSource) {
+// Future operator and website proof. Keep senders, delivery allowlists and auth routing intact.
+const newFooter = [
+  "Ginty United Investments Pty Ltd · ABN 78 606 187 106",
+  "Dynasty Deck Pty Ltd · ABN 74 705 005 830",
+];
+const help = ["support@docked.com.au", "support@dynastydeck.com"];
+const website = ["https://docked.com.au", "https://dynastydeck.com"];
+const handoverEdits = new Map([
+  [
+    mail + "presentation.mjs",
+    [newFooter, help, website, [">docked.com.au</a>", ">dynastydeck.com</a>"]],
+  ],
+  [mail + "friend-invitation.mjs", [newFooter, [...help, 2], [...website, 3]]],
+  [mail + "referral.mjs", [help, website]],
+  [
+    mail + "router.mjs",
+    [
+      [
+        "Docked — Ginty United Investments Pty Ltd\\nABN 78 606 187 106",
+        "Dynasty Deck — Dynasty Deck Pty Ltd\\nABN 74 705 005 830",
+      ],
+    ],
+  ],
+]);
+
+export function stage(appleSource, { futureOperator = false } = {}) {
   const base = "tmp/dynasty-deck-preview";
   mkdirSync(base, { recursive: true });
   const dir = mkdtempSync(resolve(base, "review-"));
@@ -168,7 +193,9 @@ export function stage(appleSource) {
     mobile: mobileLabels,
     ...(appleSource ? { apple: appleFiles } : {}),
     browser,
-    email: emailLabels,
+    email: futureOperator
+      ? [...emailLabels, [mail + "router.mjs", []]]
+      : emailLabels,
   })) {
     const cwd = join(dir, name);
     const checkout = name === "apple" ? appleSource : process.cwd();
@@ -183,8 +210,20 @@ export function stage(appleSource) {
         );
         text = text.replaceAll(from, to);
       }
+      const branded = text;
+      if (futureOperator && name === "email") {
+        const extra = handoverEdits.get(path) ?? [];
+        for (const [from, to, count = 1] of extra) {
+          assert.equal(text.split(from).length - 1, count, path);
+          text = text.replaceAll(from, to);
+        }
+        const reversed = [...extra]
+          .reverse()
+          .reduce((result, [from, to]) => result.replaceAll(to, from), text);
+        assert.equal(reversed, branded);
+      }
       assert.equal(
-        text
+        branded
           .replaceAll("Dynasty Deck", "Docked")
           .replaceAll("DYNASTY DECK", "DOCKED"),
         before,
@@ -232,8 +271,9 @@ export function stage(appleSource) {
     join(dir, "manifest.json"),
     JSON.stringify(
       {
-        status:
-          "Review only. Existing operator, support, credits and service addresses retained.",
+        status: futureOperator
+          ? "Future operator and website proof. Sender and auth routing unchanged. Pending new domain, effective date and approval."
+          : "Brand proof only. Existing operator and service addresses retained.",
         source,
         changes,
       },

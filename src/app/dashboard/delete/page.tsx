@@ -1,3 +1,4 @@
+import { productName } from "../../../brand/customer-brand";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { AccountSettingsSignIn } from "@/components/account-settings-sign-in";
@@ -27,7 +28,7 @@ export default async function DeleteAccount() {
               your account signs you out on every device.
             </p>
             <p>
-              Docked retains the ownership, competition, consent and audit
+              {productName} retains the ownership, competition, consent and audit
               records described in the{" "}
               <Link href="/retention">data retention notice</Link>.{" "}
               <Link href="/account-deletion">

@@ -1,3 +1,5 @@
+import domains from "../../config/dynasty-deck-domains.json";
+
 /**
  * Presentation only. Keep hostnames, sender addresses, native IDs, store
  * products, consent records and the registered operator independent of this.
@@ -18,3 +20,22 @@ export const productUpper = dynastyDeckBrand ? "DYNASTY DECK" : "DOCKED";
 export const productNameplate = dynastyDeckBrand
   ? "/brand/dynasty-deck/nameplate.svg"
   : undefined;
+
+// Only display labels change. Existing receipts and platform product IDs stay intact.
+export const creditName = dynastyDeckBrand ? "Dynasty Credits" : "Docked Credits";
+export const profileCreditName = dynastyDeckBrand ? creditName : "DOCKED Credits";
+
+// The help mailbox can go live separately from the brand and the email sender.
+export const supportAddress =
+  dynastyDeckBrand &&
+  (dynastyDeckPreview || process.env.NEXT_PUBLIC_DYNASTY_SUPPORT === "true")
+    ? "support@dynastydeck.com"
+    : "support@docked.com.au";
+export const supportMailto = "mailto:" + supportAddress;
+
+// Never print an unverified host, staging URL or query string on a shared card.
+export function cardShareDomain(hostname: string) {
+  return dynastyDeckPreview || (dynastyDeckBrand && hostname === domains.primary)
+    ? domains.primary
+    : "docked.com.au";
+}

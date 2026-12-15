@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 export const passwordMinimum = 6;
 export const passwordHint = "Use at least 6 characters, including a letter and a number.";
 export const passwordPattern = "(?=.*[A-Za-z])(?=.*[0-9]).*";
@@ -20,5 +21,5 @@ export function signupFailure(error: PasswordError | null) {
     return { status: 429, error: "Too many attempts. Wait a few minutes before trying again." };
   if (error?.code === "email_address_invalid")
     return { status: 400, error: "Check your email address and try again." };
-  return { status: 503, error: "Docked couldn’t confirm signup. Try again shortly or contact Docked support." };
+  return { status: 503, error: `${productName} couldn’t confirm signup. Try again shortly or contact ${productName} support.` };
 }

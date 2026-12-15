@@ -1,4 +1,5 @@
 "use client";
+import { productName, supportMailto } from "../brand/customer-brand";
 import { useState } from "react";
 import { NavigationShortcut } from "./navigation-shortcut";
 import { useSport } from "./sport-context";
@@ -46,7 +47,7 @@ export function TestWalletOverview({ state: s }: { state: MemberTestView }) {
           <p className="wallet-disclaimer" role="status">
             {amount(s.wallet.heldAvailable)} test credits are on hold while an
             account review is open. These credits cannot be spent. For help,
-            contact <a href="mailto:support@docked.com.au">Docked support</a>.
+            contact <a href={supportMailto}>{productName} support</a>.
           </p>
         )}
         <details className="wallet-breakdown">

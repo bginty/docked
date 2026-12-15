@@ -1,4 +1,5 @@
 "use client";
+import { creditName } from "../brand/customer-brand";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { RedemptionView } from "@/core/redemption-view";
@@ -266,7 +267,7 @@ export function Withdrawals({ admin = false }: { admin?: boolean }) {
         </header>
         <section className="redemption-panel">
           <h2>Credit redemption is not available during beta</h2>
-          <p>Test Docked Credits have no cash value and are not redeemable.</p>
+          <p>Test {creditName} have no cash value and are not redeemable.</p>
           {data && (
             <dl className="redemption-stats">
               <div>
@@ -1041,7 +1042,7 @@ export function Withdrawals({ admin = false }: { admin?: boolean }) {
                 Redeem {count(credits)} credits for {formatAud(credits)}
               </h2>
               <p>
-                You are redeeming {count(credits)} Docked Credits for{" "}
+                You are redeeming {count(credits)} {creditName} for{" "}
                 {formatAud(credits)}. These credits will be reserved immediately
                 and cannot be spent while your request is pending.
               </p>

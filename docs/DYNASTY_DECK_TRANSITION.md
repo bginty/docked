@@ -6,19 +6,38 @@
 
 The new customer design builds separately from domain, store, sender and operator changes. Set `NEXT_PUBLIC_DYNASTY_DECK_PREVIEW=true` **only for a local or isolated preview build**. Leave both brand settings unset for the existing Docked build. Rebuild after changing this setting. It has no authority over routing, email delivery, registration, payments or access. The draft opts out of indexing through `publicSearchEnabled`. Keep any hosted preview private.
 
-- `src/brand/customer-brand.ts` selects display names and a approved silver and blue nameplate. The D app icon and existing colour system stay in place.
+- `src/brand/customer-brand.ts` selects display names and an approved silver and blue nameplate. The D app icon and existing colour system stay in place.
 - The home, signup, account, Play, card, pack, trading, social, referral and help surfaces use shared display strings. The website and PWA keep their current installation identifiers. Existing store links still open the current listings.
 - The foil pack preview uses a removable label. Source artwork remains intact. Replace the label with approved print artwork once available. A dedicated 1200 × 630 link preview uses the approved nameplate and three existing collectible faces. Keep the established D icon. Review the embedded homepage phone image, splash art and store screenshots before release. Do not rewrite historic shares.
-- This draft keeps existing product names such as Docked Credits, support addresses, invoices, published policy documents, previous notices and stored account names. No customer data was rewritten. The owner dashboard, CRM, staff host and privileges stay separate.
+- The new customer build displays Dynasty Credits. The current build keeps Docked Credits. Product IDs, values, source ledger entries, historical messages and receipts stay intact. The public support address is independent of the automated sender and of all owner and staff identities.
 - Email and app-store copy are **offline review material only**. The generated native label files are not installed or signed. The live email worker still uses its existing templates.
 
 ## Quickest safe sequence
 
-1. Keep both branding settings unset on live infrastructure while company setup finishes. Prepare the business disclosures, contact and store changes together. Check the latest customer release against this branch before merging so parallel fixes are retained.
+1. Keep all three customer presentation switches unset on live infrastructure until approval. Review the effective date, disclosures, contacts and store changes. Recheck the latest customer release and merge only the reviewed changes.
 2. After approval, a rebuild with `NEXT_PUBLIC_CUSTOMER_BRAND=dynasty-deck` and the preview switch off can display the new artwork on the existing host. This preserves original origin checks and avoids preview noindex behaviour. The setting alone never changes email, legal operator, payment identity, site URL or native clients. Remove the setting and rebuild to revert the web branding.
 3. Independently review and schedule the mobile, email and browser changes below. Replace any pending legal text only following confirmation. Keep the existing app links and sender working through rollout. Retain both domains while previously issued links and installed clients depend on the old one.
 4. Prepare a separate, reviewed production host binding for the new website. Do not set `SITE_URL` to the new domain alone. The existing production guard intentionally rejects it. Verify new and legacy origins separately in an isolated environment. Permit the exact new callbacks only after domain ownership, TLS, mail, cross-origin checks and operator approval. Never copy the entire local Auth configuration to a live project. Its historic site URL and signup defaults are not a statement of live settings.
 5. Move the main website to the .com address and enable the .com.au and www redirects only after successful acceptance checks. Expect some returning web users to sign in on the new origin. Avoid a blanket redirect from the old site. Roll back only the affected component if needed.
+
+## Customer labels and private handover rehearsal
+
+Keep NEXT_PUBLIC_DYNASTY_DECK_PREVIEW=true for isolated previews. NEXT_PUBLIC_CUSTOMER_BRAND=dynasty-deck selects the new brand for a later approved build. Set NEXT_PUBLIC_DYNASTY_SUPPORT=true only after the public mailbox is ready. The public contact alone never selects a brand. Existing price offers use their original protocol text. Only canonical structured offers receive the new display label.
+
+The following commands operate on local copies. Supply an owner-reviewed company-details.json as the argument to the preparation script. No command deploys, signs a release, sends mail or edits stored consent.
+
+    node scripts/preview-dynasty-deck.mjs --future-operator
+    node scripts/rehearse-dynasty-origin.mjs
+    $env:NEXT_PUBLIC_DYNASTY_DECK_PREVIEW="true"
+    node --import tsx scripts/prepare-dynasty-credits.ts <company-details.json>
+    node --import tsx scripts/capture-dynasty-deck.ts --future-operator
+    node --import tsx --test tests/platform/dynasty-credits.test.ts tests/platform/customer-brand.test.ts tests/platform/dynasty-deck-domains.test.ts tests/platform/dynasty-deck-handover.test.ts
+
+Run the label tests in a fresh process with each combination of current brand, preview, new brand only and new brand with public support. No environment variables need to be saved. The generated files in tmp/dynasty-deck-preview/future-operator are private proofs. The website and company variant assumes the new website, new contact and operator are all approved. The default brand-only patch keeps the current operator. Pick one variant for review. Do not stack them.
+
+The origin rehearsal generates isolated copies of the web guard, iOS routing and invitation logic, with no secrets or approval manifest. It confirms that the proposed application accepts only the exact new primary host in live mode and that the existing host still has its original binding. Review the separate copies before planning deployment. They do not provide a dual-host implementation.
+
+Review the supplementary site notices, active promotion terms, consent versions, withdrawal forms and processor arrangements separately. Preserve previous approvals, previous invoices, account logins, billing IDs, sender authorisations and provider callback registrations. A fresh sign-in can be needed on the new web domain. Never forward verification tokens to unrelated hosts or redirect the entire old site.
 
 ## Offline preparation
 
@@ -65,9 +84,9 @@ The build emits six static pages in `tmp/dynasty-phone` and an exact file manife
 
 ## Decisions for the owner
 
-1. Confirm the exact registered name, ABN, ACN if applicable, effective date, business contact details and whether the operator is changing or only the trading name. Confirm which entity is responsible for existing accounts, credits, withdrawals and prize obligations.
+1. The owner confirmed Dynasty Deck Pty Ltd, ACN 705 005 830, ABN 74 705 005 830, as the intended operator and sponsor. Confirm an effective date, exact provider contacts and the handover of existing obligations. Keep historical sponsorship records. The company registration date does not establish the cutover date.
 2. The owner selected `dynastydeck.com` as the main address for the international brand. The new host rules send `dynastydeck.com.au` and both www names to HTTPS on `dynastydeck.com`, retaining the path and query. Activate only with the customer launch once the main address is serving the approved build. The old Docked domains remain independent.
-3. Confirm the preferred support and sending addresses, credit display name and any refinements to existing artwork. Keep old inboxes monitored during the switch. No addresses on either new domain are advertised yet.
+3. The owner approved Dynasty Credits and confirmed inbound delivery to support@dynastydeck.com. Install the signature in the correct mailbox. Check replies, outbound authentication and the separate application sending permission. Keep both inboxes monitored.
 
 ## Domain observations
 

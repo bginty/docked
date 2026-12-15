@@ -1,3 +1,4 @@
+import { creditName } from "../brand/customer-brand";
 import { sportDisplayName, sportDisplayText } from "./customer-sports";
 import { z } from "zod";
 import { paidPackOffers } from "./paid-pack-catalogue";
@@ -56,7 +57,7 @@ export function australianPrizePack(version?: string) {
 }
 export function prizeRewardLabel(item: PrizeItem) {
   if (item.type === "credits")
-    return `${item.amount.toLocaleString("en-AU")} Docked Credits`;
+    return `${item.amount.toLocaleString("en-AU")} ${creditName}`;
   const sportProduct = item.type === "pack" && australianPrizePack(item.productVersion);
   if (sportProduct)
     return `${item.amount} × ${sportProduct.premium ? "Premium" : "Standard"} ${sportProduct.count} Pack ${sportDisplayName(sportProduct.sport)}`;

@@ -1,5 +1,5 @@
 "use client";
-import { productName } from "../brand/customer-brand";
+import { creditName, productName } from "../brand/customer-brand";
 import { sportDisplayName, sportDisplayText } from "@/core/customer-sports";
 import { useEffect, useRef, useState } from "react";
 import { NavigationShortcut } from "./navigation-shortcut";
@@ -123,7 +123,7 @@ export function PackShop({
   repeatStatus?: (busy: boolean, error: string) => void;
 }) {
   const commercial = s.environment === "commercial";
-  const creditLabel = commercial ? "Docked Credits" : "test credits";
+  const creditLabel = commercial ? creditName : "test credits";
   const search = useSearchParams().toString();
   const [tab, setTab] = useState<PackTab>("buy"),
     [review, setReview] = useState<Product | null>(null);
@@ -310,7 +310,7 @@ export function PackShop({
         </div>
         <p className="pack-shop-balance">
           <strong>{credits(s.wallet.spendable)}</strong>
-          <span>{commercial ? "Docked Credits" : "test Docked Credits"}</span>
+          <span>{commercial ? creditName : `test ${creditName}`}</span>
         </p>
       </header>
       <nav className="pack-tabs" aria-label="Pack navigation">
@@ -684,7 +684,7 @@ export function PackShop({
           )}
         </section>
       )}
-      {!commercial && <p className="pack-no-cash">Test Docked Credits · No cash value</p>}
+      {!commercial && <p className="pack-no-cash">Test {creditName} · No cash value</p>}
       <NavigationShortcut
         compact
         icon="save"

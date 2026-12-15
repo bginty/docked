@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import { z } from "zod";
 import { directAlertHref } from "./direct-chat-link";
 import { tradeAlertLink } from "./trade-alert-link";
@@ -27,12 +28,12 @@ export type ReplyTarget = z.infer<typeof replyTarget>;
 export function loungePushCopy(category: string) {
   switch (category) {
     case "lounge-direct": return { title: "New direct message", body: "Open My chats to read it.", kind: "lounge-direct" };
-    case "market-chat": return { title: "New Docked trade message", body: "Open My chats to read your message.", kind: "market-chat" };
-    case "market-offer": return { title: "New Docked card offer", body: "Open My chats to review the offer.", kind: "market-offer" };
-    case "giveaway": return { title: "Docked giveaways & offers", body: "Open the Main Lounge to see the latest offer.", kind: "lounge-giveaway" };
-    case "community": return { title: "Docked company announcement", body: "Read the update in Company announcements.", kind: "lounge-community" };
-    case "mention": return { title: "Docked Locker Room", body: "You were mentioned in the Lounge.", kind: "lounge-mention" };
-    default: return { title: "Docked Locker Room", body: "Someone replied to your message.", kind: "lounge-reply" };
+    case "market-chat": return { title: `New ${productName} trade message`, body: "Open My chats to read your message.", kind: "market-chat" };
+    case "market-offer": return { title: `New ${productName} card offer`, body: "Open My chats to review the offer.", kind: "market-offer" };
+    case "giveaway": return { title: `${productName} giveaways & offers`, body: "Open the Main Lounge to see the latest offer.", kind: "lounge-giveaway" };
+    case "community": return { title: `${productName} company announcement`, body: "Read the update in Company announcements.", kind: "lounge-community" };
+    case "mention": return { title: `${productName} Locker Room`, body: "You were mentioned in the Lounge.", kind: "lounge-mention" };
+    default: return { title: `${productName} Locker Room`, body: "Someone replied to your message.", kind: "lounge-reply" };
   }
 }
 export function nativeReplyHref(data: unknown) {

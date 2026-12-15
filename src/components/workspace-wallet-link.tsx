@@ -1,4 +1,5 @@
 "use client";
+import { creditName } from "../brand/customer-brand";
 import Link from "next/link";
 import { useWorkspaceWallet } from "./use-workspace-wallet";
 export function WorkspaceWalletLink() {
@@ -8,12 +9,12 @@ export function WorkspaceWalletLink() {
       className="workspace-balance"
       href="/fantasy/test-wallet"
       aria-label={wallet.value?.commercial
-        ? `${wallet.value.balance.toLocaleString("en-AU")} Docked Credits. Open wallet and add credits.`
+        ? `${wallet.value.balance.toLocaleString("en-AU")} ${creditName}. Open wallet and add credits.`
         : undefined}
       title={
         wallet.value?.commercial === false
-          ? "Available test Docked Credits · no cash value"
-          : "View your balance and add Docked Credits"
+          ? `Available test ${creditName} · no cash value`
+          : `View your balance and add ${creditName}`
       }
     >
       <svg
@@ -36,7 +37,7 @@ export function WorkspaceWalletLink() {
               ? `Last checked · ${wallet.status}`
               : wallet.value.commercial
                 ? "Add Credits"
-                : "test Docked Credits"}
+                : `test ${creditName}`}
           </span>
         </>
       ) : (

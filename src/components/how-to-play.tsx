@@ -1,3 +1,4 @@
+import { creditName } from "../brand/customer-brand";
 import Link from "next/link";
 import { approvedAustralianLineup } from "@/core/approved-australian-rules";
 import { nflSeven } from "@/core/nfl-seven";
@@ -166,7 +167,7 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
               <strong>Traditional</strong> gives you a $
               {lineup.salaryCap.toLocaleString("en-AU")} fantasy salary cap.{" "}
               <strong>All Star</strong> has no cap. {!gridiron && <><strong>Core</strong> accepts Core cards at 1.0× with no salary cap. </>}Picking players costs no
-              Docked Credits.
+              {creditName}.
             </p>
           </div>
         </li>

@@ -23,7 +23,7 @@ export async function dynastyFixture() {
     ),
   ]
     .map((m) => "src/app/" + m[1])
-    .concat("src/app/docked-home.css", "src/components/signup-panel.css")
+    .concat("src/app/docked-home.css", "src/components/signup-panel.css", "src/app/test-wallet.css")
     .map((f) => readFileSync(f, "utf8"))
     .join("\n");
   return { code, css };

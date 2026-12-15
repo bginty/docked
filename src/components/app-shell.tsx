@@ -1,5 +1,5 @@
 "use client";
-import { productName } from "../brand/customer-brand";
+import { creditName, productName } from "../brand/customer-brand";
 import { CustomerViewBanner } from "./account-navigation";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -277,7 +277,7 @@ export function AppShell({
             <nav aria-label="App utilities">
               <span id="workspace-wallet-slot">
                 {browseOnly ? (
-                  <Link href="/fantasy/test-wallet">Docked Credits</Link>
+                  <Link href="/fantasy/test-wallet">{creditName}</Link>
                 ) : (
                   <WorkspaceWalletLink />
                 )}

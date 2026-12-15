@@ -1,4 +1,5 @@
 "use client";
+import { profileCreditName } from "../brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -134,7 +135,7 @@ export function ProfileOverview({
       >
         <h2 id="profile-wallet-title">
           {commercialSurface || publicCustomer
-            ? "DOCKED Credits"
+            ? profileCreditName
             : "Test wallet"}
         </h2>
         {(commercialSurface || publicCustomer) && (

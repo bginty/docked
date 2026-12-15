@@ -1,5 +1,5 @@
 "use client";
-import { productName } from "../brand/customer-brand";
+import { productName, supportMailto } from "../brand/customer-brand";
 import { useEffect, useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import { normalizedPhone } from "@/core/public-phone";
@@ -203,7 +203,7 @@ export function PublicPhoneVerification() {
       <p>
         <a href="/privacy">Privacy policy</a> ·{" "}
         <a href="/dashboard#account-controls">Account controls</a> ·{" "}
-        <a href="mailto:support@docked.com.au">Contact support</a>
+        <a href={supportMailto}>Contact support</a>
       </p>
     </form>
   );

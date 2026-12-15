@@ -1,4 +1,5 @@
 "use client";
+import { creditName } from "../brand/customer-brand";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useEnvironmentPresentation } from "./environment-context";
@@ -369,7 +370,7 @@ function ListingForm({
     );
   return (
     <>
-      <p>{swapListing ? "Show this card in the Marketplace for other members to offer a card in return. You choose which offer to accept." : "Sell for Docked Credits"}</p>
+      <p>{swapListing ? "Show this card in the Marketplace for other members to offer a card in return. You choose which offer to accept." : `Sell for ${creditName}`}</p>
       <div className={listing ? "market-manage-card" : "market-confirm-card"}>
         <div className="market-listing-artwork">
           <FantasyCardArtwork card={card} faceOnly />

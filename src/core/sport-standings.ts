@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import type { SandboxState } from "./sport-sandbox";
 import type { StandingRound } from "./standings";
 import { usesAustralianRarity } from "./additional-sport-statistics";
@@ -53,7 +54,7 @@ export function sportStandingRounds(state: SandboxState): StandingRound[] {
             const row = score?.rows.find((r) => r.user_id === e.user_id);
             return {
               key: e.user_id,
-              name: state.public_play ? (e.username ? "@" + e.username : "Docked member") :
+              name: state.public_play ? (e.username ? "@" + e.username : `${productName} member`) :
                 row?.name ??
                 (e.user_id === state.user_id
                   ? (state.team_name ?? "Your team")

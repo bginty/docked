@@ -1,4 +1,5 @@
 "use client";
+import { creditName, productUpper } from "../brand/customer-brand";
 import { sportDisplayText } from "@/core/customer-sports";
 import { creditTopUpPlan, displayAudStorePrice, selectedCreditPack } from "@/core/credit-top-up";
 import originalOffers from "../../config/store-credit-package-drafts.json";
@@ -182,7 +183,7 @@ function GoogleCredits({
                     : result.state === "PURCHASED"
                       ? mode === "test"
                         ? "Test purchase verified."
-                        : "Purchase verified. Docked Credits added."
+                        : `Purchase verified. ${creditName} added.`
                       : result.state === "REVIEW"
                         ? "Purchase requires review. Contact support; no additional purchase is needed."
                         : "Purchase cancelled or refunded.",
@@ -299,11 +300,11 @@ function GoogleCredits({
     if (mode === "test") return null;
     return (
       <section className="panel">
-        <h2>Add Docked Credits</h2>
+        <h2>Add {creditName}</h2>
         {storeState === "web" ? (
           <>
-            <p>Open the DOCKED app on your phone to add credits through your app store.</p>
-            <nav className="credit-store-links" aria-label="Get the DOCKED app">
+            <p>Open the {productUpper} app on your phone to add credits through your app store.</p>
+            <nav className="credit-store-links" aria-label={`Get the ${productUpper} app`}>
               <a href="https://play.google.com/store/apps/details?id=docked.fantasy&amp;gl=AU">Google Play</a>
               <a href="https://apps.apple.com/au/app/docked-fantasy/id6838915065">App Store</a>
             </nav>
@@ -384,7 +385,7 @@ function GoogleCredits({
   return (
     <section className="panel" aria-labelledby="google-test-title">
       <h2 id="google-test-title">
-        {mode === "test" ? "Google Play test purchases" : "Add Docked Credits"}
+        {mode === "test" ? "Google Play test purchases" : `Add ${creditName}`}
       </h2>
       <p>
         Prices in AUD.{" "}
@@ -425,7 +426,7 @@ function GoogleCredits({
               disabled={busy || needsCheck}
               onClick={() => void buy(item)}
             >
-              <span>{item.credits.toLocaleString("en-AU")}{" "}{mode === "test" ? "test credits" : "Docked Credits"}</span>{" "}
+              <span>{item.credits.toLocaleString("en-AU")}{" "}{mode === "test" ? "test credits" : creditName}</span>{" "}
               <strong>{displayAudStorePrice(item.offers[0].price)}</strong>
               {plan?.amounts[0] === item.credits
                 ? " · Suggested for your pack"

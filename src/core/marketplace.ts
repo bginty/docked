@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import {
   contextualCompetitionName,
   type CompetitionDisplayContext,
@@ -277,7 +278,7 @@ export function marketplaceView(
             : listingCard,
         revision: l.revision ?? 0,
         own: l.member === member,
-        seller: labels.find((p) => p.id === l.member)?.label ?? "Docked member",
+        seller: labels.find((p) => p.id === l.member)?.label ?? `${productName} member`,
         price: l.price,
         preference: l.preference ?? "sell",
         status: l.status,

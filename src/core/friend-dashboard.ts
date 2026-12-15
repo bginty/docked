@@ -1,3 +1,4 @@
+import { supportMailto } from "../brand/customer-brand";
 export const referralHelp = {
   staff: [
     "Staff accounts are excluded from this promotion.",
@@ -32,7 +33,7 @@ export const referralHelp = {
   restricted: [
     "This account is currently ineligible for referral rewards.",
     "Contact support",
-    "mailto:support@docked.com.au",
+    supportMailto,
   ],
   closed: [
     "The referral promotion is currently closed.",

@@ -1,4 +1,4 @@
-import { dynastyDeckBrand, productName, productTitle } from "../brand/customer-brand";
+import { dynastyDeckBrand, productName, productTitle, supportMailto } from "../brand/customer-brand";
 import { FoilPackFace } from "./foil-pack-face";
 import { finishedFoilPack } from "../core/foil-pack-artwork";
 import { customerSportNames } from "../core/customer-sports";
@@ -154,7 +154,7 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
           </div>
         </section>
         <footer className="dh-footer">
-          <nav aria-label="Help and policies"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refund-policy">Purchases and refunds</Link><a href="mailto:support@docked.com.au">Support</a></nav>
+          <nav aria-label="Help and policies"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refund-policy">Purchases and refunds</Link><a href={supportMailto}>Support</a></nav>
           <p>Australia · 18+ · {productName} is independent and does not claim endorsement by a league, club or player.</p>
         </footer>
       </div>

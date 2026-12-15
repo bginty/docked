@@ -1,5 +1,5 @@
 "use client";
-import { productName } from "../brand/customer-brand";
+import { creditName, productName } from "../brand/customer-brand";
 import { ChatAvatar } from "./chat-avatar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
@@ -9,6 +9,7 @@ import type {
 } from "@/core/market-conversation";
 import { commercialSaleFeePolicy, sellerQuote } from "@/core/credits-policy";
 import { FantasySheet } from "./fantasy-sheet";
+import { displayOffer } from "../brand/display-offer";
 import { priceSuggestionText } from "@/core/market-conversation";
 import { AppIcon } from "./app-icon";
 
@@ -261,7 +262,7 @@ export function MarketConversations({ member, target, initialRoom, initialFocus,
                   </small>
                   {m.kind === "message" ? (
                     <>
-                      <p>{m.body}</p>
+                      <p>{displayOffer(m.body, m.suggestedPrice)}</p>
                       {!before && !view?.focusedHistory && !m.mine && conversation.open && conversation.selling && m.suggestedPrice != null &&
                         m.suggestedPrice < asking && m.id === view?.messages.at(-1)?.id && (
                         <div className="market-deal-actions">
@@ -357,7 +358,7 @@ export function MarketConversations({ member, target, initialRoom, initialFocus,
                     }, true);
                   }}>
                     <label>
-                      Your offer in Docked Credits
+                      Your offer in {creditName}
                       <input type="number" inputMode="numeric" min={1} max={asking - 1} step={1}
                         value={suggestion} onChange={(event) => setSuggestion(event.target.value)} />
                     </label>

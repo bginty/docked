@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import "server-only";
 import { assertCreditSalesOnly } from "@/core/credit-sales-only";
 import { z } from "zod";
@@ -240,7 +241,7 @@ export async function privateOffers(
       counterparty: String(
         profiles.find(
           (p) => p.user_id === (o.seller === who.user.id ? o.buyer : o.seller),
-        )?.display_name ?? "Docked member",
+        )?.display_name ?? `${productName} member`,
       ),
       card: testCard(state, o.card),
       offeredCards: (o.offeredCards ?? []).map((c) => testCard(state, c.id)),

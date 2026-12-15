@@ -1,3 +1,4 @@
+import { supportAddress, supportMailto } from "../../../brand/customer-brand";
 import Link from "next/link";
 import { identity } from "@/server/auth";
 import { redirect } from "next/navigation";
@@ -37,7 +38,7 @@ export default async function AppOnboarding(props: {
         </p>
         <p>
           For help, contact{" "}
-          <a href="mailto:support@docked.com.au">support@docked.com.au</a>.
+          <a href={supportMailto}>{supportAddress}</a>.
         </p>
       </>
     );
