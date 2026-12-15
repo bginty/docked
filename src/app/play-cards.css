@@ -1608,3 +1608,7 @@
   width: 100%;
   min-width: 0;
 }
+.team-starter { font-size:.9rem; margin-bottom:.65rem; line-height:1.45; border-block:1px solid currentColor; border-color:color-mix(in srgb,currentColor 18%,transparent); }
+.team-starter summary { cursor:pointer; padding:12px 0; font-weight:700; }
+.team-starter p { margin:0; }
+.team-starter a { display:inline-flex; align-items:center; min-height:44px; margin-right:12px; text-decoration:underline; }

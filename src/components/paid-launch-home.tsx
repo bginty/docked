@@ -36,10 +36,10 @@ const showcase: readonly [string, string, Rarity][] = [
 ];
 
 const sports = [
-  [customerSportNames.afl, "/brand/docked/prizes/afl-stadium.webp"],
-  [customerSportNames.nrl, "/brand/docked/prizes/nrl-stadium.webp"],
-  [customerSportNames.nfl, "/brand/docked/admin/sidebar-football.webp"],
-];
+  ["afl", "/brand/docked/prizes/afl-stadium.webp"],
+  ["nrl", "/brand/docked/prizes/nrl-stadium.webp"],
+  ["nfl", "/brand/docked/admin/sidebar-football.webp"],
+] as const;
 
 const packTiers = (["STANDARD", "PREMIUM"] as const).map(tier => ({
   tier,
@@ -119,7 +119,9 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
           </div>
         </section>
         <ul className="dh-sports" aria-label="Available sports">
-          {sports.map(([league, art]) => <li key={league}><img src={art} alt="" loading="lazy" /><strong>{league}</strong></li>)}
+          {sports.map(([id, art]) => <li key={id}><img src={art} alt="" loading="lazy" />
+            <Link href={"/sports/" + id} prefetch={false}><strong>{customerSportNames[id]}</strong></Link>
+          </li>)}
         </ul>
         <section className="dh-guide" aria-labelledby="pack-guide">
           <h2 id="pack-guide">Pack prices &amp; how to play</h2>

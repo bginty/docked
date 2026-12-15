@@ -2,7 +2,7 @@
 import { productName } from "../brand/customer-brand";
 import "../app/pack-cinematic.css";
 import "../app/pack-cinema-v2.css";
-import { sportDisplayText } from "@/core/customer-sports";
+import { isCustomerSport, sportDisplayText } from "@/core/customer-sports";
 import { rarityStyle } from "@/core/rarity-theme";
 import { brand } from "@/brand/brand";
 import { PackOpeningError } from "@/core/pack-opening-error";
@@ -1133,10 +1133,11 @@ export default function PackOpening(props: PackOpeningProps) {
                   <NavigationShortcut
                     compact
                     icon="trophy"
-                    href={props.teamHref ?? "/fantasy/play"}
+                    href={props.teamHref ?? (isCustomerSport(receipt.cards[0]?.sport)
+                      ? "/fantasy/play?sport=" + receipt.cards[0].sport : "/fantasy/play")}
                     onClick={props.onClose}
                   >
-                    Build team
+                    Build My Team
                   </NavigationShortcut>
                 )}
                 <NavigationShortcut

@@ -477,7 +477,7 @@ export function CommercialMember({
           cardCount={selected.cardCount ?? undefined}
           packType={selected.type}
           ownedIds={[]}
-          teamHref={null}
+          teamHref={`/fantasy/play?sport=${selected.sport}`}
           openPack={async () => {
             const current = generation.current;
             const timing = purchaseTiming("commercial-credit", "open");

@@ -7,6 +7,10 @@ import { packShopHref } from "./pack-presentation";
 export function expiredSessionReturnPath(path: string, query: URLSearchParams) {
   if (path === "/app/login") return memberReturnPath(query.get("next"));
   if (path === "/app/open-trade") return memberReturnPath(path + "?" + query);
+  if (path === "/fantasy/play" || (path === "/fantasy/cards" && query.get("tab") !== "packs")) {
+    const sport = query.get("sport");
+    if (isCustomerSport(sport)) return path + "?sport=" + sport;
+  }
   if (path === "/fantasy/cards" && query.get("tab") === "packs") {
     const sport = query.get("sport");
     const tab = query.get("packs");

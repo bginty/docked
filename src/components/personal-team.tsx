@@ -15,6 +15,9 @@ import { rarityRule } from "@/core/card-rarity";
 import type { PublicSport } from "@/core/public-customer";
 import { boundedFetch } from "@/core/bounded-request";
 import { autoSelect } from "@/core/lineup-auto-select";
+import { lineupGaps } from "@/core/lineup-gaps";
+import { packShopHref } from "@/core/pack-presentation";
+import Link from "next/link";
 import {
   fitsSlot,
   sevenIssues,
@@ -136,6 +139,9 @@ export function TeamEditor({
       : card);
   }, [inventory, rolling, serverTime]);
   const cardsById = useMemo(() => new Map(cards.map(card => [card.id, card])), [cards]);
+  const guidance = useMemo(() => team && !team.lockedSlots?.length && picks.length < team.configuration.slots.length
+    ? lineupGaps(cards, picks, mode, team.configuration)
+    : null, [cards, picks, mode, team]);
   if (!team)
     return message ? (
       <p role="alert">
@@ -295,12 +301,18 @@ export function TeamEditor({
             Use previous lineup
           </button>
         )}
-        {!cards.length && (
-          <p className="team-format-note">
-            {mode === "CORE_ONLY"
-              ? `Open a daily ${sportDisplayName(sport)} pack to collect Core cards.`
-              : `Open a pack to add eligible ${sportDisplayName(sport)} cards to your team.`}
-          </p>
+        {guidance && !check.errors.length && !occupiedCopies.length && (
+          <details className="team-starter" open={picks.length === 0}>
+            <summary>{guidance.total ? "Position gaps · " + guidance.summary : "All positions covered · Try Auto Fill"}</summary>
+            <p>{guidance.fit > 0
+              ? "Auto Fill below the field saves available picks and keeps your selections."
+              : "Choose another eligible player for each empty position."}
+              {" "}One card per player.{mode === "CORE_ONLY" && " Core cards only."}
+              {mode === "SALARY_CAP" && " Position counts exclude the salary cap. Salary uses no credits."}
+            </p>
+            <Link prefetch={false} href={"/fantasy/cards?sport=" + sport}>My {sportDisplayName(sport)} cards</Link>
+            {!!guidance.total && <Link prefetch={false} href={packShopHref(sport)}>Check daily Core pack →</Link>}
+          </details>
         )}
         <div className="lineup-pitch personal-pitch">
           <div className="field-toolbar">

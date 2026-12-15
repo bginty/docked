@@ -42,7 +42,8 @@ test("expired sessions keep the chosen pack shelf and existing trade routing", (
   assert.equal(resume("/fantasy/cards", "tab=packs&packs=mine&sport=afl&token=discard"),
     "/fantasy/cards?tab=packs&sport=afl&packs=mine");
   assert.equal(resume("/fantasy/cards", "tab=packs&packs=other&sport=hidden"), "/fantasy/cards?tab=packs");
-  assert.equal(resume("/fantasy/cards", "sport=afl"), "/fantasy/cards");
+  assert.equal(resume("/fantasy/cards", "sport=afl&token=discard"), "/fantasy/cards?sport=afl");
+  assert.equal(resume("/fantasy/cards", "sport=hidden&token=discard"), "/fantasy/cards");
   assert.equal(resume("/app/login", "next=%2Ffantasy%2Fplay"), "/fantasy/play");
   const room = "10000000-0000-4000-8000-000000000001";
   assert.equal(resume("/app/open-trade", "offerRoom=" + room + "&extra=skip"), "/app/open-trade?offerRoom=" + room);
