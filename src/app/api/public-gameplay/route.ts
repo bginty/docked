@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     return Response.json(await publicGameplay(sport, input), { headers });
   } catch (error) {
     if (error instanceof Error && error.message === "Docked team name reserved")
-      return Response.json({ error: "That name is reserved for Docked. Choose another team name." }, { status: 409, headers });
+      return Response.json({ error: "That name is reserved. Choose another team name." }, { status: 409, headers });
     return Response.json(
       {
         error:

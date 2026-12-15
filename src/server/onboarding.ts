@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import { authUsersRelation } from "@/core/auth-relations";
 import { db } from "./db";
 export async function scheduleOnboarding(userId: string) {
@@ -11,8 +12,8 @@ export async function scheduleOnboarding(userId: string) {
         key: "welcome",
         kind: "service",
         days: 0,
-        title: "Welcome to Docked",
-        text: "Your account is verified. Docked is a fantasy sports card platform: collect, build and compete. Gameplay access depends on your invitation. Manage your account at /dashboard. Optional communications remain under your control.",
+        title: `Welcome to ${productName}`,
+        text: `Your account is verified. ${productName} is a fantasy sports card platform: collect, build and compete. Gameplay access depends on your invitation. Manage your account at /dashboard. Optional communications remain under your control.`,
       },
     ];
     for (const i of items)

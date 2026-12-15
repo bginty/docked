@@ -1,3 +1,4 @@
+import { productName } from "@/brand/customer-brand";
 import { z } from "zod";
 import { usernameSearch } from "@/core/direct-chats";
 import { directInbox, directThread, findChatMembers, markDirectSeen, sendDirectMessage } from "@/server/direct-chats";
@@ -31,7 +32,7 @@ function failure(error: unknown) {
   if (message === "Mention up to five members per message")
     return reply({ error: message }, 400);
   if (message === "Docked identity unavailable")
-    return reply({ error: "Your account cannot post or react as Docked." }, 403);
+    return reply({ error: `Your account cannot post or react as ${productName}.` }, 403);
   if (message === "Lounge closed")
     return reply({ error: "Lounge unavailable." }, 404);
   if (kind === "authentication") return reply({ error: "Sign in again." }, 401);

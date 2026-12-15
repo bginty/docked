@@ -22,7 +22,7 @@ export async function GET() {
               ? "Verify your identity to continue."
               : kind === "permission"
                 ? "You don’t have access to this page."
-                : "Docked could not refresh. Please retry.",
+                : "Unable to refresh. Please try again.",
       },
       {
         status:

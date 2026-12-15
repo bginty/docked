@@ -1,3 +1,4 @@
+import { productName } from "@/brand/customer-brand";
 import { customerOnboardingEnabled } from "@/core/customer-onboarding.mjs";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
@@ -21,7 +22,7 @@ const headers = { "Cache-Control": "private, no-store" };
 export async function POST(request: Request) {
   if (!sameOrigin(request) || !customerOnboardingEnabled())
     return NextResponse.json(
-      { error: "Invite required. Docked is open to invited friends only." },
+      { error: `Invite required. ${productName} is open to invited friends only.` },
       { status: 403, headers },
     );
   config();

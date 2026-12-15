@@ -1,3 +1,4 @@
+import { productName } from "../brand/customer-brand";
 import { createHmac } from "node:crypto";
 import { Webhook } from "svix";
 import { z } from "zod";
@@ -59,7 +60,7 @@ export async function deliverBudgetedSms(
   if (decision === "accepted") return;
   if (decision !== "send") throw Error("SMS unavailable");
   // ASCII-only, one GSM segment; never interpolate names or arbitrary text.
-  const body = `Your Docked verification code is ${input.sms.otp}. It expires in 5 minutes. Do not share this code.`;
+  const body = `Your ${productName} verification code is ${input.sms.otp}. It expires in 5 minutes. Do not share this code.`;
   let accepted = false;
   try {
     // Auth allows five seconds for the whole hook. A slow reservation must not

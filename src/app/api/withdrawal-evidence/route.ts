@@ -1,3 +1,4 @@
+import { productName } from "@/brand/customer-brand";
 import { z } from "zod";
 import { sameOrigin, requireIdentity } from "@/server/auth";
 import { rateLimit } from "@/server/db";
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
       });
     // Only fixed messages below enter the document. Never echo form values.
     return new Response(
-      `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Document upload · Docked</title><style>html{color-scheme:dark;background:#0b1120;color:#eef5ff;font:1.1rem/1.55 system-ui}main{max-width:34rem;padding:2rem 1rem;margin:auto}a{color:#8bdbff}h1{line-height:1.15}</style></head><body><main><h1>Check your document submission</h1><p>${body.error}</p><p><a href="/profile/identity-verification">Return to withdrawal verification</a></p></main></body></html>`,
+      `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Document upload · ${productName}</title><style>html{color-scheme:dark;background:#0b1120;color:#eef5ff;font:1.1rem/1.55 system-ui}main{max-width:34rem;padding:2rem 1rem;margin:auto}a{color:#8bdbff}h1{line-height:1.15}</style></head><body><main><h1>Check your document submission</h1><p>${body.error}</p><p><a href="/profile/identity-verification">Return to withdrawal verification</a></p></main></body></html>`,
       {
         status,
         headers: {
@@ -41,7 +42,7 @@ export async function POST(req: Request) {
     );
   }
   if (!sameOrigin(req))
-    return reply({ error: "Please reopen the form in Docked." }, 403);
+    return reply({ error: `Please reopen the form in ${productName}.` }, 403);
   const who = await requireIdentity().catch(() => null);
   if (!who) return reply({ error: "Please sign in again." }, 401);
   const status = await withdrawalIntakeStatus(who).catch(() => null);
@@ -60,7 +61,7 @@ export async function POST(req: Request) {
   ).catch(() => null);
   if (allowed === null)
     return reply(
-      { error: "Docked couldn’t start the upload. Please try again shortly." },
+      { error: "Couldn’t start the upload. Please try again shortly." },
       503,
     );
   if (!allowed)

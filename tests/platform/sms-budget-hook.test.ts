@@ -1,3 +1,4 @@
+import { productName } from "../../src/brand/customer-brand";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Webhook } from "svix";
@@ -53,6 +54,7 @@ function fixture() {
     const body = options?.body as URLSearchParams;
     assert.equal(body.get("MessagingServiceSid"), config.service);
     const text = body.get("Body")!;
+    assert(text.startsWith("Your " + productName + " verification code is "));
     assert(text.length < 160);
     assert.match(text, /^[\x20-\x7e]+$/);
     assert.equal(options?.redirect, "error");

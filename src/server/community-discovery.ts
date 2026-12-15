@@ -138,7 +138,7 @@ export async function mostFollowedMembers() {
           ),
           nextCursor: null,
           message:
-            "Ordered by recorded followers. Popularity is separate from performance and never changes Top Docked rank.",
+            "Ordered by recorded followers. Popularity is separate from performance and never changes your competition rank.",
         };
       },
     );
