@@ -60,7 +60,7 @@ test("optional disposable members: login, social consent, privacy, export and re
   let postId: string | undefined;
   const phase: string[] = [];
   const record = (name: string) => phase.push(name);
-  async function profile(target: typeof page, a: Account, label: string) {
+  async function profile(target: typeof page, a: Account, _label: string) {
     const current = await api(target.request, "/api/community?view=profile"),
       currentBody = await current.json();
     check(

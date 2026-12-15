@@ -25,7 +25,9 @@ test("owner login help uses the eligible member address and never returns a link
       audits.push(params);
     },
     {
-      begin: async (work: Function) =>
+      begin: async (work: (
+        tx: (query: TemplateStringsArray, ...values: unknown[]) => Promise<{ address: string }[]>,
+      ) => Promise<unknown>) =>
         work(async (s: TemplateStringsArray, ...values: unknown[]) => {
           if (!s.join("").includes("private.crm_reveal_email")) return [];
           return values[0] === member && values[1] === verified
