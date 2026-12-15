@@ -11,7 +11,7 @@ import { retiredProductPath } from "@/core/retired-product";
 import { isolatedV30Transport } from "@/server/isolated-v30-transport";
 import { rejectedSessionCookies } from "@/core/rejected-session-cookies";
 import { documentScriptPolicy } from "@/core/document-script-policy";
-import { memberReturnPath } from "@/core/member-access-recovery";
+import { expiredSessionReturnPath } from "@/core/member-access-recovery";
 import {
   appleReviewOrigin,
   appleReviewProject,
@@ -186,10 +186,7 @@ async function handleRequest(request: NextRequest, forward: () => NextResponse) 
     ) {
       const login = new URL("/app/login", request.url);
       login.searchParams.set("reason", "session-expired");
-      const next = memberReturnPath(
-        path === "/app/login" ? request.nextUrl.searchParams.get("next")
-          : path === "/app/open-trade" ? path + request.nextUrl.search : path,
-      );
+      const next = expiredSessionReturnPath(path, request.nextUrl.searchParams);
       if (next) login.searchParams.set("next", next);
       response = NextResponse.redirect(login);
     } else response = forward();

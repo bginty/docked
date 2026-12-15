@@ -1,5 +1,6 @@
 import { productName, supportAddress, supportMailto } from "../../brand/customer-brand";
 import { competitionNames } from "@/core/competition-display";
+import { legacyAccountLink } from "@/core/legacy-account-link";
 import { brand } from "@/brand/brand";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -16,13 +17,20 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ section: string }>;
-  searchParams: Promise<Record<string, string | undefined>>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { section } = await params;
   const query = await searchParams;
+  if (section === "login" || section === "join") {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (typeof value === "string") params.append(key, value);
+      else if (Array.isArray(value)) for (const part of value) params.append(key, part);
+    }
+    const destination = legacyAccountLink(section, params);
+    if (destination) redirect(destination);
+  }
   const redirects: Record<string, string> = {
-    login: "/app/login",
-    join: "/app/signup",
     recover: "/app/forgot-password",
     "reset-password": "/app/reset-password",
     terms: publicCustomersEnabled()
@@ -31,7 +39,7 @@ export default async function Page({
     privacy: "/beta-policies#privacy",
     "safer-gambling": "/beta-policies#responsible-gambling",
   };
-  if (redirects[section]) redirect(redirects[section]);
+  if (Object.hasOwn(redirects, section)) redirect(redirects[section]);
   if (section === "mfa")
     return (
       <AppAuthShell customer>
@@ -39,7 +47,7 @@ export default async function Page({
         <p>
           Sign in first. Privileged operations require a verified MFA session.
         </p>
-        <MfaForm next={query.next} />
+        <MfaForm next={typeof query.next === "string" ? query.next : undefined} />
         <Link href="/app">Continue to {productName}</Link>
       </AppAuthShell>
     );
@@ -49,7 +57,7 @@ export default async function Page({
         <h1>Pause optional messages</h1>
         <ApiForm
           endpoint={
-            "/api/unsubscribe?token=" + encodeURIComponent(query.token ?? "")
+            "/api/unsubscribe?token=" + encodeURIComponent(typeof query.token === "string" ? query.token : "")
           }
           action="unsubscribe"
           submit="Pause all optional messages"
@@ -65,10 +73,9 @@ export default async function Page({
     <AppAuthShell customer>
       <h1>{section === "about" ? brand.tagline : `${productName} support`}</h1>
       <p>
-        {productName} is a fantasy sports card platform. Collect limited cards, build
-        teams and compete in {competitionNames.SALARY_CAP} or{" "}
-        {competitionNames.OPEN}. Available sports depend on your approved
-        account eligibility and the current release configuration.
+        Collect player cards and build fantasy teams on {productName}. Choose
+        from {competitionNames.CORE_ONLY}, {competitionNames.SALARY_CAP} and{" "}
+        {competitionNames.OPEN} where available.
       </p>
       <p>
         American Football, Aussie Rules and Rugby League share one {productName} account. Free Core players support

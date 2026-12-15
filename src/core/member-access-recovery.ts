@@ -1,5 +1,23 @@
 import { directAlertHref } from "./direct-chat-link";
 import { tradeAlertLink } from "./trade-alert-link";
+import { isCustomerSport } from "./customer-sports";
+import { packShopHref } from "./pack-presentation";
+
+/** Expired cookies should not send a pack shopper back to the collection. */
+export function expiredSessionReturnPath(path: string, query: URLSearchParams) {
+  if (path === "/app/login") return memberReturnPath(query.get("next"));
+  if (path === "/app/open-trade") return memberReturnPath(path + "?" + query);
+  if (path === "/fantasy/cards" && query.get("tab") === "packs") {
+    const sport = query.get("sport");
+    const tab = query.get("packs");
+    return packShopHref(
+      isCustomerSport(sport) ? sport : undefined,
+      tab === "mine" || tab === "history" ? tab : "buy",
+    );
+  }
+  return memberReturnPath(path);
+}
+
 /** Presentation/routing only. Identity and MFA must still pass server checks. */
 export function memberReturnPath(value?: string | null): string | null {
   if (!value || value.length > 1500 || /[\\\x00-\x20]/.test(value)) return null;
