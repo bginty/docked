@@ -4,6 +4,7 @@ import {
   packAcceptancePathAllowed,
 } from "@/core/pack-hosted-acceptance.mjs";
 import { NextResponse, type NextRequest } from "next/server";
+import { legacyWebsiteRedirect } from "@/core/customer-origin";
 import { authCookieOptions } from "@/core/auth-cookies";
 import { assertDeploymentEnvironment } from "@/core/deployment-environment";
 import { retiredProductPath } from "@/core/retired-product";
@@ -56,6 +57,11 @@ async function handleRequest(request: NextRequest, forward: () => NextResponse) 
   )
     return forward();
   assertDeploymentEnvironment(process.env);
+  const website = legacyWebsiteRedirect(request, process.env);
+  if (website) return NextResponse.redirect(website, {
+    status: 308,
+    headers: { "Cache-Control": "private, no-store" },
+  });
   if (
     (request.method === "GET" || request.method === "HEAD") &&
     [

@@ -9,8 +9,20 @@
       <stop stop-color="#91f8ff"/><stop offset=".5" stop-color="#41cfff"/><stop offset="1" stop-color="#489aff"/>
     </linearGradient>
   </defs>
-  <g transform="translate(28 0) skewX(-12)" font-family="Arial,Helvetica,sans-serif" font-size="123" font-weight="900" letter-spacing="-2.5" stroke-width="5" stroke-linejoin="round">
-    <text x="0" y="106" textLength="463" lengthAdjust="spacingAndGlyphs" fill="url(#ice)" stroke="url(#ice)">DYNASTY</text>
-    <text x="485" y="106" textLength="286" lengthAdjust="spacingAndGlyphs" fill="url(#blue)" stroke="url(#blue)">DECK</text>
+  <!-- Fixed outlines keep the same spacing in WebKit, Android and SVG backgrounds. -->
+  <g transform="translate(29 17) skewX(-12)" fill-rule="evenodd">
+    <path fill="url(#ice)" d="
+      M0 0H30Q63 0 63 40V52Q63 92 30 92H0Z M20 19V73H29Q43 73 43 52V40Q43 19 29 19Z
+      M61 0H84L96 34L109 0H131L106 55V92H86V55Z
+      M133 92V0H153L178 49V0H197V92H177L152 44V92Z
+      M200 92L224 0H249L273 92H252L248 74H224L220 92Z M228 56H244L236 22Z
+      M337 27H317Q316 16 305 16Q295 16 295 24C295 38 338 31 338 63Q338 94 305 94Q273 94 272 63H293Q294 76 306 76Q317 76 317 67C317 51 274 60 274 26Q274 -2 306 -2Q336 -2 337 27Z
+      M339 0H399V19H379V92H359V19H339Z
+      M401 0H423L436 34L449 0H471L446 55V92H426V55Z"/>
+    <path fill="url(#blue)" d="
+      M494 0H524Q557 0 557 40V52Q557 92 524 92H494Z M514 19V73H523Q537 73 537 52V40Q537 19 523 19Z
+      M563 0H620V18H583V36H616V54H583V74H621V92H563Z
+      M691 34H670Q669 17 658 17Q645 17 645 41V51Q645 75 658 75Q669 75 670 57H691Q689 94 657 94Q624 94 624 49V43Q624 -2 658 -2Q689 -2 691 34Z
+      M696 0H716V36L740 0H764L736 40L765 92H741L722 56L716 65V92H696Z"/>
   </g>
 </svg>
