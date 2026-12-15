@@ -103,6 +103,37 @@ test.beforeEach(async ({ page }) => {
     });
   });
 });
+test("device referral share is optional, scoped to the selected sport and cancellable", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  let posts = 0;
+  page.on("request", (r) => {
+    if (r.method() === "POST" && r.url().includes("/api/referrals/")) posts++;
+  });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", {
+      value: async (data: ShareData) => {
+        document.documentElement.dataset.shared = JSON.stringify(data);
+        throw new DOMException("Dismissed", "AbortError");
+      },
+    });
+  });
+  await page.goto(origin + "/profile/referrals?theme=dark&secret=ignore");
+  await page.getByLabel("Invite sport").selectOption("afl");
+  const action = page.getByRole("button", { name: "Share referral link", exact: true });
+  await expect(action).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-shared");
+  await action.click();
+  const share = JSON.parse((await page.locator("html").getAttribute("data-shared"))!);
+  const link = new URL(share.url);
+  expect(link.pathname).toBe("/app/signup");
+  expect(Object.fromEntries(link.searchParams)).toEqual({
+    ref: "RIVER_BIRD-2026", campaign: "friend-standard-nine", sport: "afl",
+  });
+  expect(share.text).toContain("Aussie Rules");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.getByText(/Sharing unavailable/)).toHaveCount(0);
+  expect(posts).toBe(0);
+});
 for (const theme of ["light", "dark"])
   test(
     "referral page " +

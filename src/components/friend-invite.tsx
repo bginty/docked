@@ -1,5 +1,6 @@
 "use client";
-import { productUpper } from "../brand/customer-brand";
+import { dynastyDeckBrand, productName, productUpper } from "../brand/customer-brand";
+import domains from "../../config/dynasty-deck-domains.json";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { friendPackVersion } from "@/core/referral-rewards";
@@ -24,15 +25,18 @@ export function FriendInvite({
   const [sent, setSent] = useState(dashboard.sent);
   const [pending, setPending] = useState(dashboard.pending);
   const [origin, setOrigin] = useState("");
-  useEffect(
-    () =>
-      setOrigin(
-        /^https?:$/.test(window.location.protocol)
-          ? window.location.origin
-          : "https://docked.com.au",
-      ),
-    [],
-  );
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => {
+    const { protocol, origin, hostname } = window.location;
+    const installed = !/^https?:$/.test(protocol);
+    const legacy = hostname === "docked.com.au" || hostname === "www.docked.com.au";
+    setOrigin(
+      dynastyDeckBrand && (legacy || installed)
+        ? "https://" + domains.primary
+        : installed ? "https://docked.com.au" : origin,
+    );
+    setCanShare(typeof navigator.share === "function");
+  }, []);
   useEffect(() => {
     if (!receipt) return;
     let active = true,
@@ -94,6 +98,20 @@ export function FriendInvite({
     referralHelp[
       dashboard.reason === "eligible" ? "unavailable" : dashboard.reason
     ];
+  async function shareInvite() {
+    if (!link || !eligible) return;
+    setCopied("");
+    try {
+      await navigator.share({
+        title: "Join " + productName,
+        text: "Join me for " + sportDisplayName(selected) + " on " + productName + ".",
+        url: link,
+      });
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      setCopied("Sharing unavailable. Use Copy Referral Link instead.");
+    }
+  }
   async function copy(value: string, name: string) {
     try {
       await navigator.clipboard.writeText(value);
@@ -186,6 +204,11 @@ export function FriendInvite({
                 Copy Referral Link
               </button>
             </div>
+            {canShare && link && (
+              <button type="button" onClick={shareInvite} className="friend-share">
+                Share referral link
+              </button>
+            )}
             <span role="status">{copied}</span>
           </>
         ) : (

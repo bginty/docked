@@ -90,6 +90,10 @@
   overflow-wrap: anywhere;
   color: var(--ui-deep, #85caff);
 }
+.friend-panel .friend-share {
+  width: 100%;
+  margin-top: 0.5rem;
+}
 .friend-actions,
 .friend-counts {
   display: flex;
