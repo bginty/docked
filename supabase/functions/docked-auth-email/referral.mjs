@@ -23,9 +23,10 @@ export async function deliverReferralNotice(env, fetcher = fetch, send = sendGra
     if (!["afl","nfl","nrl"].includes(award.sport) || !["1","3","9"].includes(award.qty) ||
         !productionRecipientAllowed(award.email, env)) throw Error("Invalid reward notice");
     const label = award.qty + "-card " + award.sport.toUpperCase() + " Standard pack";
-    await send([{ subject: "Your Docked referral pack is ready", body: {
-      contentType:"Text", content: "You won a free " + label + " in Docked’s Round 1 referral promotion. Your unopened pack is in My Packs. You can open it whenever you like.\n\nhttps://docked.com.au/fantasy/cards?tab=packs&sport=" + award.sport + "&packs=mine\n\nFor help, contact support@docked.com.au."
-    }, toRecipients:[{emailAddress:{address:award.email}}] }], env, fetcher);
+    await send([{ subject: "Your Dynasty Deck referral pack is ready", body: {
+      contentType:"Text", content: "You won a free " + label + " in Dynasty Deck’s Round 1 referral promotion. Your unopened pack is in My Packs. You can open it whenever you like.\n\nhttps://docked.com.au/fantasy/cards?tab=packs&sport=" + award.sport + "&packs=mine\n\nFor help, contact support@dynastydeck.com."
+    }, replyTo: [{ emailAddress: { address: "support@dynastydeck.com" } }],
+      toRecipients:[{emailAddress:{address:award.email}}] }], env, fetcher);
   } catch {
     await rpc("review");
     throw Error("Referral notice needs review");

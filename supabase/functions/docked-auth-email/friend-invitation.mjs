@@ -12,18 +12,18 @@ export function invitationMessage(job) {
   const join = "https://docked.com.au/app/signup?invite=" + job.token;
   const stop = "https://docked.com.au/referrals/unsubscribe?token=" + job.stop;
   return {
-    subject: "Your friend invited you to DOCKED",
+    subject: "Your friend invited you to DYNASTY DECK",
     body: {
       contentType: "HTML",
       content:
         '<div style="font:16px/1.5 Arial,sans-serif;max-width:520px;margin:auto;color:#102840">' +
-        '<div style="padding:20px;background:#081c35;color:white;font-size:24px"><strong>DOCKED</strong></div>' +
+        '<div style="padding:20px;background:#081c35;color:white;font-size:24px"><strong>DYNASTY DECK</strong></div>' +
         (job.customerOnly
-          ? "<h1>A pack for you.</h1><p>A DOCKED owner invited you. Sign up with this email and verify your Australian mobile. If you qualify, you receive one Standard 9-card pack.</p>"
-          : "<h1>Give a pack. Get a pack.</h1><p>Your friend asked DOCKED to send you this invitation. Sign up with this email and verify your Australian mobile. If you both qualify, you each receive a Standard 9-card pack.</p>") +
+          ? "<h1>A pack for you.</h1><p>A DYNASTY DECK owner invited you. Sign up with this email and verify your Australian mobile. If you qualify, you receive one Standard 9-card pack.</p>"
+          : "<h1>Give a pack. Get a pack.</h1><p>Your friend asked DYNASTY DECK to send you this invitation. Sign up with this email and verify your Australian mobile. If you both qualify, you each receive a Standard 9-card pack.</p>") +
         '<p><a style="' + emailActionStyle + '" href="' +
         join +
-        '">Join DOCKED</a></p>' +
+        '">Join DYNASTY DECK</a></p>' +
         "<p>Or enter <strong>" +
         job.code +
         "</strong> at signup. Your friend’s chosen sport is " +
@@ -34,9 +34,10 @@ export function invitationMessage(job) {
         '<p><a href="https://docked.com.au/rewards">Eligibility</a> · <a href="' +
         stop +
         '">Unsubscribe from referral invitations</a></p>' +
-        '<p>DOCKED · Ginty United Investments Pty Ltd · ABN 78 606 187 106<br><a href="mailto:support@docked.com.au">support@docked.com.au</a></p></div>',
+        '<p>DYNASTY DECK · Dynasty Deck Pty Ltd · ABN 74 705 005 830<br><a href="mailto:support@dynastydeck.com">support@dynastydeck.com</a></p></div>',
     },
-    toRecipients: [{ emailAddress: { address: job.email } }],
+    replyTo: [{ emailAddress: { address: "support@dynastydeck.com" } }],
+      toRecipients: [{ emailAddress: { address: job.email } }],
   };
 }
 

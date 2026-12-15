@@ -189,11 +189,11 @@ export function messagesFor(
   )
     throw Error("Invitation origin must match Auth site origin");
   const subjects = {
-    signup: "Verify your Docked email",
-    recovery: "Reset your Docked password",
-    magiclink: "Sign in to Docked",
-    email_change: "Confirm your Docked email change",
-    ...(allowInvites ? { invite: "Your Docked invitation" } : {}),
+    signup: "Verify your Dynasty Deck email",
+    recovery: "Reset your Dynasty Deck password",
+    magiclink: "Sign in to Dynasty Deck",
+    email_change: "Confirm your Dynasty Deck email change",
+    ...(allowInvites ? { invite: "Your Dynasty Deck invitation" } : {}),
   };
   if (typeof action !== "string" || !Object.hasOwn(subjects, action))
     throw Error("Unsupported Auth email action");
@@ -226,6 +226,7 @@ export function messagesFor(
     return {
       subject: subjects[action],
       body: authEmailBody(action, subjects[action], url.href),
+      replyTo: [{ emailAddress: { address: "support@dynastydeck.com" } }],
       toRecipients: [{ emailAddress: { address } }],
     };
   });

@@ -84,51 +84,10 @@ const browser = [
     ].map((s) => [s, s.replace("Docked", brand)]),
   ],
 ];
-const emailLabels = [
-  [
-    mail + "presentation.mjs",
-    [
-      ["your Docked account.", "your Dynasty Deck account.", 3],
-      ["Sign in to Docked", "Sign in to Dynasty Deck"],
-      ["your Docked sign-in email", "your Dynasty Deck sign-in email"],
-      ["invited to Docked.", "invited to Dynasty Deck."],
-      ['alt="Docked logo"', 'alt="Dynasty Deck logo"'],
-      [">DOCKED</td>", ">DYNASTY DECK</td>"],
-      ["The Docked team", "The Dynasty Deck team"],
-      ["Docked is operated by", "Dynasty Deck is operated by"],
-    ],
-  ],
-  [
-    mail + "mail.mjs",
-    [
-      "Verify your Docked email",
-      "Reset your Docked password",
-      "Sign in to Docked",
-      "Confirm your Docked email change",
-      "Your Docked invitation",
-    ].map((s) => [s, s.replace("Docked", brand)]),
-  ],
-  [
-    mail + "friend-invitation.mjs",
-    [
-      tag,
-      ...[
-        "invited you to DOCKED",
-        "A DOCKED owner",
-        "friend asked DOCKED",
-        "Join DOCKED",
-        "DOCKED · Ginty",
-      ].map((s) => [s, s.replace("DOCKED", brand.toUpperCase())]),
-    ],
-  ],
-  [
-    mail + "referral.mjs",
-    [
-      ["Your Docked referral pack", "Your Dynasty Deck referral pack"],
-      ["in Docked’s Round 1", "in Dynasty Deck’s Round 1"],
-    ],
-  ],
-];
+// v60 already carries the new operator and contact details. Rehearse the
+// separate public-domain change without rewriting verification destinations.
+const emailLabels = ["presentation", "mail", "friend-invitation", "referral", "router"]
+  .map((name) => [mail + name + ".mjs", []]);
 
 function git(args, cwd, expected = 0) {
   const result = spawnSync("git", args, {
@@ -149,29 +108,11 @@ function write(path, text) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
 }
-// Future operator and website proof. Keep senders, delivery allowlists and auth routing intact.
-const newFooter = [
-  "Ginty United Investments Pty Ltd · ABN 78 606 187 106",
-  "Dynasty Deck Pty Ltd · ABN 74 705 005 830",
-];
-const help = ["support@docked.com.au", "support@dynastydeck.com"];
 const website = ["https://docked.com.au", "https://dynastydeck.com"];
 const handoverEdits = new Map([
-  [
-    mail + "presentation.mjs",
-    [newFooter, help, website, [">docked.com.au</a>", ">dynastydeck.com</a>"]],
-  ],
-  [mail + "friend-invitation.mjs", [newFooter, [...help, 2], [...website, 3]]],
-  [mail + "referral.mjs", [help, website]],
-  [
-    mail + "router.mjs",
-    [
-      [
-        "Docked — Ginty United Investments Pty Ltd\\nABN 78 606 187 106",
-        "Dynasty Deck — Dynasty Deck Pty Ltd\\nABN 74 705 005 830",
-      ],
-    ],
-  ],
+  [mail + "presentation.mjs", [website]],
+  [mail + "friend-invitation.mjs", [[...website, 3]]],
+  [mail + "referral.mjs", [website]],
 ]);
 
 export function stage(appleSource, { futureOperator = false } = {}) {
@@ -193,9 +134,7 @@ export function stage(appleSource, { futureOperator = false } = {}) {
     mobile: mobileLabels,
     ...(appleSource ? { apple: appleFiles } : {}),
     browser,
-    email: futureOperator
-      ? [...emailLabels, [mail + "router.mjs", []]]
-      : emailLabels,
+    email: emailLabels,
   })) {
     const cwd = join(dir, name);
     const checkout = name === "apple" ? appleSource : process.cwd();
@@ -230,7 +169,7 @@ export function stage(appleSource, { futureOperator = false } = {}) {
         assert.equal(reversed, branded);
       }
       assert.equal(
-        branded
+        name === "email" ? branded : branded
           .replaceAll("Dynasty Deck", "Docked")
           .replaceAll("DYNASTY DECK", "DOCKED"),
         before,
@@ -239,7 +178,7 @@ export function stage(appleSource, { futureOperator = false } = {}) {
       write(join(cwd, "a", path), before);
       write(join(cwd, "b", path), text);
     }
-    if (name !== "email" && files.every(([path]) =>
+    if (files.every(([path]) =>
         read(join(cwd, "a", path)) === read(join(cwd, "b", path)))) {
       changes[name] = {
         revision: git(["rev-parse", "HEAD"], checkout).trim(),
@@ -288,8 +227,8 @@ export function stage(appleSource, { futureOperator = false } = {}) {
     JSON.stringify(
       {
         status: futureOperator
-          ? "Future operator and website proof. Sender and auth routing unchanged. Pending new domain, effective date and approval."
-          : "Brand proof only. Existing operator and service addresses retained.",
+          ? "Website proof. Sender and auth routing unchanged. Pending DNS and TLS checks."
+          : "Current brand proof. Existing service addresses retained.",
         source,
         changes,
       },

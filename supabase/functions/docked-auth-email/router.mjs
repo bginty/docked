@@ -82,7 +82,7 @@ export function hookRouter(env, verify, suppliedRpc, fetcher = fetch) {
                 content:
                   "This is the authorized hosted queue delivery check for Docked Production Email.\n\nReference: " +
                   payload.id +
-                  "\n\nNo account action is required. Please confirm Inbox receipt. Public signup and automatic production email remain disabled. This message contains no verification link or attachment.\n\nDocked — Ginty United Investments Pty Ltd\nABN 78 606 187 106",
+                  "\n\nNo account action is required. Please confirm Inbox receipt. Public signup and automatic production email remain disabled. This message contains no verification link or attachment.\n\nDynasty Deck — Dynasty Deck Pty Ltd\nABN 74 705 005 830",
               },
               toRecipients: [
                 { emailAddress: { address: "support@docked.com.au" } },

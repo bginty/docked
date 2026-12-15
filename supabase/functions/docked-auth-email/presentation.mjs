@@ -1,6 +1,6 @@
 // Presentation only. Callers validate the recipient, action and destination first.
 const brandOrigin = "https://docked.com.au";
-const support = "support@docked.com.au";
+const support = "support@dynastydeck.com";
 // Match the signup action inline. Some mail clients only render the solid blue.
 export const actionBlue = "#0751e5";
 export const emailActionStyle =
@@ -10,27 +10,27 @@ export const emailActionStyle =
 const copy = {
   signup: {
     introduction:
-      "Confirm your email address to finish setting up your Docked account.",
+      "Confirm your email address to finish setting up your Dynasty Deck account.",
     button: "Verify email address",
   },
   recovery: {
     introduction:
-      "Use the secure link below to choose a new password for your Docked account.",
+      "Use the secure link below to choose a new password for your Dynasty Deck account.",
     button: "Reset password",
   },
   magiclink: {
     introduction:
-      "Use the secure link below to sign in to your Docked account.",
-    button: "Sign in to Docked",
+      "Use the secure link below to sign in to your Dynasty Deck account.",
+    button: "Sign in to Dynasty Deck",
   },
   email_change: {
     introduction:
-      "Confirm this email address to continue changing your Docked sign-in email. For your security, confirmation is required from both email addresses.",
+      "Confirm this email address to continue changing your Dynasty Deck sign-in email. For your security, confirmation is required from both email addresses.",
     button: "Confirm email change",
   },
   invite: {
     introduction:
-      "You have been invited to Docked. Use the secure link below to accept your invitation.",
+      "You have been invited to Dynasty Deck. Use the secure link below to accept your invitation.",
     button: "Accept invitation",
   },
 };
@@ -70,8 +70,8 @@ export function authEmailBody(action, subject, url) {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;border-collapse:separate;border-spacing:0;background-color:#ffffff;border:1px solid #dbe3ee;border-radius:16px;text-align:left;">
         <tr><td style="padding:24px 32px;background-color:#0b0f1a;border-radius:15px 15px 0 0;">
           <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr>
-            <td width="56" style="vertical-align:middle;"><img src="${brandOrigin}/brand/docked/icons/docked-icon-192.png" width="56" height="56" alt="Docked logo" style="display:block;width:56px;height:56px;border:0;border-radius:12px;"></td>
-            <td style="padding-left:14px;vertical-align:middle;color:#ffffff;font-size:25px;font-weight:700;letter-spacing:3px;line-height:32px;">DOCKED</td>
+            <td width="56" style="vertical-align:middle;"><img src="${brandOrigin}/brand/docked/icons/docked-icon-192.png" width="56" height="56" alt="Dynasty Deck logo" style="display:block;width:56px;height:56px;border:0;border-radius:12px;"></td>
+            <td style="padding-left:14px;vertical-align:middle;color:#ffffff;font-size:25px;font-weight:700;letter-spacing:3px;line-height:32px;">DYNASTY DECK</td>
           </tr></table>
         </td></tr>
         <tr><td class="content" style="padding:36px 32px;">
@@ -84,12 +84,12 @@ export function authEmailBody(action, subject, url) {
           <p style="margin:0 0 24px;font-size:13px;line-height:21px;word-break:break-all;overflow-wrap:anywhere;"><a href="${safeUrl}" style="color:#1749c7;text-decoration:underline;word-break:break-all;overflow-wrap:anywhere;">${safeUrl}</a></p>
           <p style="margin:0 0 28px;font-size:13px;line-height:21px;color:#475569;">If you did not request this, you can ignore this email. Never share this link.</p>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-top:1px solid #dbe3ee;"><tr><td style="padding-top:22px;">
-            <p style="margin:0 0 6px;font-size:16px;font-weight:700;line-height:24px;color:#0b0f1a;">The Docked team</p>
-            <p style="margin:0;font-size:14px;line-height:23px;"><a href="mailto:${support}" style="color:#1749c7;text-decoration:underline;">${support}</a><br><a href="${brandOrigin}" style="color:#1749c7;text-decoration:underline;">docked.com.au</a></p>
+            <p style="margin:0 0 6px;font-size:16px;font-weight:700;line-height:24px;color:#0b0f1a;">The Dynasty Deck team</p>
+            <p style="margin:0;font-size:14px;line-height:23px;"><a href="mailto:${support}" style="color:#1749c7;text-decoration:underline;">${support}</a><br><a href="${brandOrigin}" style="color:#1749c7;text-decoration:underline;">Dynasty Deck</a></p>
           </td></tr></table>
         </td></tr>
         <tr><td style="padding:20px 32px;border-top:1px solid #dbe3ee;background-color:#f8fafc;border-radius:0 0 15px 15px;">
-          <p style="margin:0;font-size:12px;line-height:20px;color:#475569;">Docked is operated by Ginty United Investments Pty Ltd · ABN 78 606 187 106</p>
+          <p style="margin:0;font-size:12px;line-height:20px;color:#475569;">Dynasty Deck is operated by Dynasty Deck Pty Ltd · ABN 74 705 005 830</p>
         </td></tr>
       </table>
       <!--[if mso]></td></tr></table><![endif]-->

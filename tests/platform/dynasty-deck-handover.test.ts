@@ -46,7 +46,7 @@ const payload = (action: string) => ({
   },
 });
 
-test("future operator proof changes public contact and referral origin but preserves private auth data", async () => {
+test("domain proof retains the current operator and changes the referral origin but preserves private auth data", async () => {
   const dir = stage(undefined, { futureOperator: true });
   const loadProof = (file: string) =>
     import(
@@ -83,7 +83,7 @@ test("future operator proof changes public contact and referral origin but prese
         /Dynasty Deck Pty Ltd · ABN 74 705 005 830/,
       );
       assert.match(updated.body.content, /mailto:support@dynastydeck\.com/);
-      assert.match(updated.body.content, />dynastydeck\.com<\/a>/);
+      assert.match(updated.body.content, /href="https:\/\/dynastydeck\.com"[^>]*>Dynasty Deck<\/a>/);
     }
   }
   const friends = await loadProof("friend-invitation.mjs");
@@ -144,7 +144,8 @@ test("each customer authentication message keeps every recipient and exact link,
       );
       assert.match(message.subject, /Dynasty Deck/);
       assert.match(message.body.content, /DYNASTY DECK/);
-      assert.ok(message.body.content.includes("support@docked.com.au"));
+      assert.ok(message.body.content.includes("support@dynastydeck.com"));
+      assert.deepEqual(message.replyTo, [{ emailAddress: { address: "support@dynastydeck.com" } }]);
     }
   }
   const bad = payload("signup");
@@ -169,10 +170,8 @@ test("original and staged invitation messages keep opaque signup and unsubscribe
       assert.match(message.subject, /DYNASTY DECK/);
       assert.ok(message.body.content.includes(job.code));
       assert.deepEqual(message.toRecipients, old.toRecipients);
-      assert.equal(
-        message.body.content.replaceAll("DYNASTY DECK", "DOCKED"),
-        old.body.content,
-      );
+      assert.equal(message.body.content, old.body.content);
+      assert.deepEqual(message.replyTo, [{ emailAddress: { address: "support@dynastydeck.com" } }]);
     }
 });
 
