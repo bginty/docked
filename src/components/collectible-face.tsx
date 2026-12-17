@@ -17,11 +17,12 @@ export type CollectibleIdentity = JerseyMetadata & {
 };
 export type CollectibleVariant =
   "compact" | "standard" | "detailed" | "reveal" | "lineup";
-export function CardPosition({card}: {card: Pick<CollectibleIdentity, "position" | "eligible_positions">}) {
-  const dual = card.eligible_positions?.length === 2;
+export function CardPosition({ card }: { card: Pick<CollectibleIdentity, "position" | "eligible_positions"> }) {
+  const positions = card.eligible_positions;
+  const dual = positions?.length === 2;
   return (
     <span className="collectible-position" data-dual={dual || undefined}>
-      {dual ? card.eligible_positions?.join("/") : card.position || "—"}
+      {dual ? <>{positions[0]}/<wbr />{positions[1]}</> : card.position || "—"}
     </span>
   );
 }

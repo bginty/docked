@@ -102,8 +102,28 @@
   gap: 3%;
   min-width: 0;
 }
+/* Some mobile browsers enlarge small type. Reserve the badge first and let
+   the position wrap only at the slash when both codes cannot fit. */
+.collectible-top:has(> .collectible-position[data-dual]) {
+  inset-inline: 7%;
+  gap: 1.5%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 .collectible-position[data-dual] {
   font-size: 6.1cqi;
+  letter-spacing: -0.02em;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.fantasy-mode .collectible-top .collectible-position[data-dual] + .rarity-badge {
+  flex: none;
+  padding-inline: 0.3em;
+  margin-inline-start: auto;
+}
+.fantasy-mode .collectible-top .collectible-position[data-dual] + .rarity-badge .rarity-badge-name {
   letter-spacing: -0.02em;
 }
 .collectible-position {

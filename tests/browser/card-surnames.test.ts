@@ -90,4 +90,26 @@ test("compact collection centres full surnames and paints the Docked bold font",
     expect(await hasVisibleInk(page, name)).toBe(true);
   }
   await info.attach("Compact collection", { body: await page.locator(".owned-grid").screenshot(), contentType: "image/png" });
+
+  // Model a mobile browser enforcing a minimum text size on narrow cards.
+  await page.addStyleTag({ content: `
+    .collectible-position[data-dual] { font-size: max(8px, 6.1cqi); }
+    .fantasy-mode .collectible-top .rarity-badge { font-size: max(8px, 4.6cqi); }
+  ` });
+  const dual = page.locator(".collectible-position[data-dual]");
+  await expect(dual).toHaveText(["RUC/FWD", "WFB/CTR"]);
+  for (const width of [320, 360, 390, 412]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const position of await dual.all()) {
+      const contained = await position.evaluate(el => {
+        const header = el.parentElement!;
+        const badge = header.querySelector(".rarity-badge")!.getBoundingClientRect();
+        const label = header.querySelector(".rarity-badge-name")!.getBoundingClientRect();
+        return badge.right <= header.getBoundingClientRect().right + 0.5 &&
+          el.getBoundingClientRect().right < badge.left &&
+          label.left >= badge.left && label.right <= badge.right;
+      });
+      expect(contained, "Dual-position badge at " + width + "px").toBe(true);
+    }
+  }
 });
