@@ -78,14 +78,15 @@ export function TeamCardPicker({
         otherCards.push(card);
       }
     }
-    const base = sevenIssues(
+    // Other slots may need repairs after a position update. They contribute to
+    // the budget, but only the full-team save should enforce their validity.
+    const { remaining: budget } = sevenIssues(
       mode,
       otherPicks,
       otherCards,
       false,
       configuration,
     );
-    const budget = base.remaining;
     const rows = cards
       .filter(
         (card) =>
@@ -115,7 +116,7 @@ export function TeamCardPicker({
             false,
             configuration,
           );
-          reasons.push(...base.errors, ...candidate.errors);
+          reasons.push(...candidate.errors);
         }
         return { card, cost, reasons, rule: rarityRule(card.tier) };
       });
@@ -143,9 +144,12 @@ export function TeamCardPicker({
     (row) => row.card.id === highlight && !row.reasons.length,
   );
   const needle = search.trim().toLocaleLowerCase("en-AU");
-  const filtered = rows.filter(({ card, reasons }) =>
-    (!currentId || includeUnavailable || !reasons.length) && card.name.toLocaleLowerCase("en-AU").includes(needle),
+  const matching = rows.filter(({ card }) =>
+    card.name.toLocaleLowerCase("en-AU").includes(needle),
   );
+  const filtered = currentId && !includeUnavailable
+    ? matching.filter(({ reasons }) => !reasons.length)
+    : matching;
   const pages = Math.ceil(filtered.length / pageSize);
   const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
 
@@ -237,9 +241,8 @@ export function TeamCardPicker({
       )}
       {filtered.length === 0 && (
         <p>
-          {search || currentId ? "No matching replacement cards in your collection." : average === "any"
-            ? "You have no cards for this position."
-            : "No owned cards for this position match that average."}
+          {matching.length ? "No eligible replacements. Turn on “Show unavailable cards” to see why."
+            : search || average !== "any" ? "No cards match these filters." : "You have no cards for this position."}
         </p>
       )}
       <div className={list ? "team-picker-list" : "team-picker-grid"}>

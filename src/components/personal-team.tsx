@@ -159,6 +159,11 @@ export function TeamEditor({
     (card) => card.usedInMode && picks.some((pick) => pick.card === card.id),
   );
   const position = configuration.slots.find((slot) => slot.id === activeSlot);
+  const changedSlots = configuration.slots.filter((slot) => {
+    const pick = picks.find((p) => p.slot === slot.id);
+    const card = pick && cardsById.get(pick.card);
+    return card && !fitsSlot(card, slot.positions) && !lockedSlots.includes(slot.id);
+  });
   function changePlayer(id?: string) {
     if (!position) return;
     const otherPicks = picks.filter((pick) => pick.slot !== position.id);
@@ -181,9 +186,7 @@ export function TeamEditor({
       next.some((p) => cardsById.get(p.card)?.usedInMode)
     ) {
       setPicks(next);
-      setMessage(
-        "Changes are not saved yet. Resolve the highlighted selections to save automatically.",
-      );
+      setMessage("Changes not saved yet. Fix the remaining selections to save.");
       return;
     }
     if (!retry && samePicks(next, team.selections)) {
@@ -308,6 +311,18 @@ export function TeamEditor({
           >
             Use previous lineup
           </button>
+        )}
+        {!!changedSlots.length && (
+          <div className="team-starter">
+            <p>Player positions changed. Review these slots to save your team.</p>
+            <div className="picker-controls">
+              {changedSlots.map(({ id }) => (
+                <button key={id} type="button" onClick={() => setActiveSlot(id)}>
+                  Review {id}
+                </button>
+              ))}
+            </div>
+          </div>
         )}
         {guidance && !check.errors.length && !occupiedCopies.length && (
           <details className="team-starter" open={picks.length === 0}>

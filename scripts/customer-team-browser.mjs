@@ -5,7 +5,8 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import { tsImport } from "tsx/esm/api";
-const { approvedAustralianLineup } = await tsImport(
+const { sevenIssues } = await tsImport("../src/core/nfl-seven.ts", import.meta.url);
+const { approvedAustralianLineup, australian2027Lineup } = await tsImport(
   "../src/core/approved-australian-rules.ts",
   import.meta.url,
 );
@@ -470,6 +471,60 @@ try {
       width,
       "owned position picker, cap and replacement, duplicate player, score filters and five sorts, pagination, explicit confirmation and uncapped All-Star",
     );
+    // A 2027 position change elsewhere in the team must not disable MID8.
+    // 21 x $600k + $700k + 3 x $100k upgrades = $13.6m.
+    const afl = australian2027Lineup("afl");
+    const lineup = afl.slots.map(({ id, positions }, i) => ({
+      ...card, id, player_id: id, sport: "afl", team: "West Coast",
+      name: id === "MID8" ? "Harley Reid" : "Starter " + id,
+      tier: id === "MID8" || i < 3 ? "ULTRA_RARE" : "RARE",
+      position: i < 2 ? "FWD" : positions[0],
+    }));
+    const reserve = (id, position, extra = {}) => ({
+      ...lineup[0], id, player_id: id, name: id, position, ...extra,
+    });
+    const replacementCards = [
+      reserve("Dual Player", "FWD", { eligible_positions: ["FWD", "MID"] }),
+      reserve("Other team", "MID", { usedInMode: "OPEN" }),
+      reserve("Duplicate", "MID", { player_id: "MID2" }),
+      reserve("Locked", "MID", { kickoffLocked: true }),
+      reserve("Defender A", "DEF"),
+      reserve("Defender B", "DEF"),
+    ];
+    const fixture = {
+      revision: 7, cards: [...lineup, ...replacementCards], configuration: afl,
+      selections: lineup.map(({ id }) => ({ slot: id, card: id })),
+    };
+    drafts.set("afl:SALARY_CAP", fixture);
+    await page.goto(origin + "/?sport=afl");
+    await marker("MID8").click();
+    await picker.getByText("$900,000", {exact:true}).waitFor({ timeout: 3000 });
+    assert.equal(await picker.locator(".picker-card:enabled").count(), 1);
+    await tileByName("Dual Player").click();
+    assert.match(await marker("MID8").innerText(), /Dual Player/i);
+    assert.equal(drafts.get("afl:SALARY_CAP").revision, 7);
+    await page.getByRole("button", {name: "Review BACK1", exact: true}).click();
+    await tileByName("Defender A").click();
+    assert.equal(drafts.get("afl:SALARY_CAP").revision, 7);
+    await page.getByRole("button", {name: "Review BACK2", exact: true}).click();
+    await tileByName("Defender B").click();
+    await page.getByText("Team saved.").waitFor({ timeout: 3000 });
+    const saved = drafts.get("afl:SALARY_CAP");
+    assert.equal(saved.revision, 8);
+    assert.equal(saved.selections.length, 22);
+    assert.deepEqual(sevenIssues("SALARY_CAP", saved.selections, saved.cards, true, afl).errors, []);
+    await page.reload();
+    await marker("MID8").waitFor();
+    assert.match(await marker("MID8").innerText(), /Dual Player/i);
+    await marker("RUCK1").click();
+    await picker.getByText(/No eligible replacements/).waitFor({ timeout: 3000 });
+    await picker.getByLabel("Show unavailable cards").check();
+    await picker.getByRole("button", { name: "Close panel" }).click();
+    await marker("MID1").click();
+    assert.equal(await tileByName("Duplicate").isDisabled(), true);
+    assert.equal(await tileByName("Other team").isDisabled(), true);
+    assert.equal(await tileByName("Locked").isDisabled(), true);
+    console.log("PASS", width, "MID8 replacement, two position changes, one valid autosave");
     await page.close();
   }
 } finally {
