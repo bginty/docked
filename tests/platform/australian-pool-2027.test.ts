@@ -136,6 +136,50 @@ test("only season-qualified positions reach the collectible face", () => {
   );
 });
 import { prepareDormantBatch } from "../../scripts/australian-pool-2027/dormant";
+import review from "../../scripts/australian-pool-2027/review-20261218.json";
+
+test("reviewed positions stay ordered and the nine holds cannot be bound", () => {
+  const inputs = review.map((r, i) => ({
+    sport: r.sport as "afl" | "nrl",
+    name: r.name,
+    team: r.team,
+    row: r.row,
+    verifiedPositions: r.positions,
+    playerId: manifest.players.find(p => p.sport === r.sport && p.row === r.row)?.playerId ??
+      "00000000-0000-4000-8000-" + String(i).padStart(12, "0"),
+    officialUrl: r.sport === "afl" ? "https://www.afl.com.au/" : "https://www.nrl.com/",
+  }));
+  const eligible = inputs.filter((_, i) => review[i].decision === "stage");
+  assert.equal(inputs.length, 48);
+  assert.equal(eligible.length, 39);
+  for (const x of inputs.filter(x => !eligible.includes(x)))
+    assert.throws(() => preparePool([x]), /Held/);
+  const smith = eligible.find(x => x.name === "Malachi Smith")!;
+  const { prepared } = preparePool(eligible);
+  assert.deepEqual(prepared.find(p => p.id === smith.playerId)?.positions, ["MID", "HOK"]);
+  assert.throws(() => preparePool([{ ...smith, verifiedPositions: ["HOK", "MID"] }]));
+  assert.throws(() => preparePool([smith, smith]));
+  assert.throws(() => preparePool([{ ...smith, team: "Perth Bears" }]));
+});
+
+test("only the reviewed Sydney profile can pass the Max King namesake check", () => {
+  const request = "00000000-0000-4000-8000-000000000123";
+  const row = {
+    sport: "afl" as const, row: 676, team: "Sydney", name: "Max King",
+    playerId: "00000000-0000-4000-8000-000000000002",
+    provider: "afl-public-profile", providerId: "12441",
+    officialUrl: "https://www.sydneyswans.com.au/news/1931489/2025-telstra-afl-draft-pick-49-max-king",
+    checkedAt: "2026-12-17T00:00:00Z", effectiveAt: "2026-12-17T00:00:00Z",
+    sourceHash: "b".repeat(64), license: "fixture",
+    verification: "Only for the isolated fixture", verifiedPositions: ["FWD"],
+  };
+  assert.equal(prepareDormantBatch(request, [row]).confirmed, false);
+  for (const change of [
+    { providerId: "1950" },
+    { playerId: "082f9e73-6441-4ab9-ad88-b195179a3b6e" },
+    { officialUrl: "https://www.afl.com.au/" },
+  ]) assert.throws(() => prepareDormantBatch(request, [{ ...row, ...change }]));
+});
 
 test("candidate intake requires independent evidence and never submits or confirms the batch", () => {
   const p = manifest.players.find((x) => x.name === "Tyson Smoothy")!;

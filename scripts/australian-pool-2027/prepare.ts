@@ -3,6 +3,12 @@ import { z } from "zod";
 import { teamColours } from "../../src/core/sport-team-colours";
 import { officialRosterSource } from "../../src/core/commercial-player-roster";
 import manifest from "./pool.json";
+import review from "./review-20261218.json";
+
+// Keep the original workbook and earlier batches reproducible. A review can
+// refine positions on a pending row, never supply a missing identity.
+const followUp = new Map(review.map((r) => [r.sport + "-" + r.row, r]));
+if (followUp.size !== review.length) throw Error("Duplicate review row");
 
 const links = z.array(
   z
@@ -34,7 +40,7 @@ export function preparePool(input: Binding[] = []) {
   const prepared = [];
   const queue = [];
   for (const entry of manifest.players) {
-    const { sport, row, name, team, positions, action } = entry;
+    const { sport, row, name, team, action } = entry;
     const key = sport + "-" + row;
     const identity = [sport, team, name].join("|");
     if (seen.has(identity)) throw Error("Duplicate roster entry " + identity);
@@ -42,6 +48,13 @@ export function preparePool(input: Binding[] = []) {
     const palette = teamColours(sport, team);
     if (!palette) throw Error("Unrecognised club " + team);
     const binding = pending.get(key);
+    const update = binding && followUp.get(key);
+    if (
+      update &&
+      (update.decision !== "stage" || update.name !== name || update.team !== team)
+    )
+      throw Error("Held or mismatched review row " + key);
+    const positions = update?.positions ?? entry.positions;
     let id = entry.playerId;
     if (binding && (action === "add" || action === "registry")) {
       if (

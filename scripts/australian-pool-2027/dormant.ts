@@ -60,13 +60,25 @@ export function prepareDormantBatch(
     ]);
     if (providers.has(sourceId)) throw Error("Duplicate provider identity");
     providers.add(sourceId);
+    // Same name, different AFL profiles. Keep the older St Kilda identity
+    // protected and require the Sydney profile and draft record together.
+    const sydneyDraftee =
+      r.sport === "afl" &&
+      r.row === 676 &&
+      r.name === "Max King" &&
+      r.team === "Sydney" &&
+      r.provider === "afl-public-profile" &&
+      r.providerId === "12441" &&
+      r.officialUrl === "https://www.sydneyswans.com.au/news/1931489/2025-telstra-afl-draft-pick-49-max-king";
     if (
       manifest.players.some(
         (p) =>
           p.sport === r.sport &&
           p.name === r.name &&
           p.playerId &&
-          p.playerId !== r.playerId,
+          p.playerId !== r.playerId &&
+          !(sydneyDraftee && p.team === "St Kilda" &&
+            p.playerId === "082f9e73-6441-4ab9-ad88-b195179a3b6e"),
       )
     )
       throw Error("Existing name requires separate canonical identity review");
