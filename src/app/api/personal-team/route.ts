@@ -74,11 +74,12 @@ async function team(req: Request, save: boolean) {
       try {
         const ids = result.cards.map((card: { id: string }) => card.id);
         const { ledger } = await commercialRuntime();
-        const art = await ledger.sql`select c.id, d.snapshot->>'team' as team,
-        d.snapshot->>'colour' as colour, d.snapshot->>'accentColour' as "accentColour",
-        d.snapshot->'verifiedJerseyNumber' as "verifiedJerseyNumber", d.lifetime_cap as max_supply
+        const art = await ledger.sql`select c.id, face->>'team' as team,
+        face->>'colour' as colour, face->>'accentColour' as "accentColour",
+        face->'verifiedJerseyNumber' as "verifiedJerseyNumber", d.lifetime_cap as max_supply
         from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition
         join commercial_billing.packs p on p.id=c.pack
+        cross join lateral commercial_billing.season_face(d.sport,d.player_id,d.snapshot) as season(face)
         where c.owner_id=${who.user.id} and d.sport=${params.data.sport}
         and c.id=any(${ids}::uuid[]) and p.opened_at is not null`;
         const artwork = new Map(art.map(({ id, ...face }) => [id, face]));

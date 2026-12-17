@@ -12,6 +12,7 @@ type Design = {
   number?: string;
 };
 export const nrlJerseys: Record<string, Design> = {
+  PER: { body: "#15171c", trim: "#cf1830", panel: "#cf1830", accent: "#f4f4ed", pattern: "angle" },
   BRI: {
     body: "#650d30",
     trim: "#f3be35",

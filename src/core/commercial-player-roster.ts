@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { commercialCardSnapshot } from "./commercial-presentation";
-import { aflConfiguration, nrlConfiguration } from "./sport-configuration";
+import { aflConfiguration, nrl2027Configuration } from "./sport-configuration";
 import nflConfiguration from "../../config/nfl-seven-v1.json";
 
 export const rosterRegistration = z.enum([
@@ -23,7 +23,7 @@ export type RosterSport = "nfl" | "afl" | "nrl";
 const rosterPositions: Record<RosterSport, ReadonlySet<string>> = {
   nfl: new Set(nflConfiguration.slots.flatMap((slot) => slot.positions)),
   afl: new Set(aflConfiguration.slots.flatMap((slot) => slot.positions)),
-  nrl: new Set(nrlConfiguration.slots.flatMap((slot) => slot.positions)),
+  nrl: new Set(nrl2027Configuration.slots.flatMap((slot) => slot.positions)),
 };
 export const ownerRosterQuery = z.object({
   sport: z.enum(["all", "nfl", "afl", "nrl"]).default("all"),
@@ -122,6 +122,7 @@ export const officialRosterHosts: Record<RosterSport, readonly string[]> = {
     "newcastleknights.com.au",
     "cowboys.com.au",
     "parraeels.com.au",
+    "perthbears.com.au",
     "penrithpanthers.com.au",
     "rabbitohs.com.au",
     "dragons.com.au",

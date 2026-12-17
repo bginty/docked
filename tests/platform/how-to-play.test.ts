@@ -47,9 +47,10 @@ for (const sport of customerSports) {
         html.includes(
           sport === "afl"
             ? "6 backs, 8 midfielders, 6 forwards and 2 rucks"
-            : "2 fullbacks or wings, 2 centres, 2 halves, 3 edge forwards, 3 middle forwards and 1 Flex",
+            : "2 fullbacks or wings, 2 centres, 2 halves, 3 middle forwards and 1 Flex",
         ),
       );
+      if (sport === "nrl") assert.match(html, /2 edge forwards and a hooker \(HOK\)/);
       assert.match(html, /Team entry confirmed/);
       assert.match(
         html,

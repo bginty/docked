@@ -75,6 +75,7 @@ export const nflStats = nflOffensiveStats
   .strict();
 export type Part = { statistic: string; quantity: number; centipoints: number };
 export type Rules = {
+  lineupVersion?: string;
   rarityVersion?: string;
   sport: ScoringSport;
   version: string;
@@ -431,9 +432,14 @@ export function lockRarity(rules: Rules, card: LockedCard) {
     rarityVersion: rules.rarityVersion,
   };
 }
+export function usesPositionList(rules: Rules) {
+  return isNbaWeeklyVersion(rules.version) ||
+    (usesAustralianRarity(rules.sport, rules.version) &&
+      rules.lineupVersion === "dynasty-2027-dpp-v1-" + rules.sport);
+}
 export function validateLineup(rules: Rules, cards: LockedCard[]) {
   if (
-    isNbaWeeklyVersion(rules.version) &&
+    usesPositionList(rules) &&
     cards.some(
       (c) =>
         c.eligiblePositions &&
@@ -443,7 +449,7 @@ export function validateLineup(rules: Rules, cards: LockedCard[]) {
           new Set(c.eligiblePositions).size !== c.eligiblePositions.length),
     )
   )
-    throw Error("Invalid verified NBA eligibility");
+    throw Error(isNbaWeeklyVersion(rules.version) ? "Invalid verified NBA eligibility" : "Invalid verified eligibility");
   if (rules.rarityVersion)
     for (const card of cards) {
       const expected = lockRarity(rules, card);
@@ -465,7 +471,7 @@ export function validateLineup(rules: Rules, cards: LockedCard[]) {
       if (
         visited.has(slot) ||
         !(
-          isNbaWeeklyVersion(rules.version)
+          usesPositionList(rules)
             ? (cards[card].eligiblePositions ?? [cards[card].position])
             : [cards[card].position]
         ).some((p) => rules.slots[slot].positions.includes(p))

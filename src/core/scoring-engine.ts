@@ -7,6 +7,7 @@ import { nbaWeek, nbaRulesForVersion } from "./nba-weekly";
 import {
   scorePlayer,
   validateLineup,
+  usesPositionList,
   lockRarity,
   type Rules,
   type LockedCard,
@@ -260,7 +261,7 @@ export function saveTeam(
       cardId: c.cardId,
       playerId: c.playerId,
       position: c.position,
-      ...(isNbaWeeklyVersion(state.period.rules.version) && c.eligiblePositions
+      ...(usesPositionList(state.period.rules) && c.eligiblePositions
         ? { eligiblePositions: [...c.eligiblePositions] }
         : {}),
       ...lockRarity(state.period.rules, c),
@@ -309,7 +310,7 @@ export function lockTeams(
         owned.sport !== state.period.sport ||
         owned.playerId !== c.playerId ||
         owned.position !== c.position ||
-        (isNbaWeeklyVersion(state.period.rules.version) &&
+        (usesPositionList(state.period.rules) &&
           digest(owned.eligiblePositions ?? [owned.position]) !==
             digest(c.eligiblePositions ?? [c.position])) ||
         (state.period.rules.rarityVersion &&

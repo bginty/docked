@@ -1022,7 +1022,7 @@ export class CommercialLedger {
         openedAt: new Date(pack.opened_at).toISOString(),
         product: pack.product,
         cards:
-          await tx`select c.id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition where c.pack=${id} order by c.slot`,
+          await tx`select c.id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,commercial_billing.season_face(d.sport,d.player_id,d.snapshot) as snapshot from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition where c.pack=${id} order by c.slot`,
       };
     });
   }

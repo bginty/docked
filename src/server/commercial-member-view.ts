@@ -208,7 +208,7 @@ export class CommercialMemberView {
           transfers = this.marketEnabled && control.transfers_enabled === true &&
             (await sql`select commercial_billing.market_member_can_trade(${this.member}::uuid) ok`)[0].ok === true;
         } catch {}
-        const commercial = sql`select c.id::text id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot,(select max(e.created_at) from commercial_billing.ownership_events e where e.card=c.id and e.to_member=c.owner_id) acquired_at,null::jsonb preserved,(c.locked or not (${transfers ? eligibleMarketPack(sql, this.ledger.environment) : sql`true`})) locked from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.owner_id=${this.member} and d.sport=${q.sport} and p.opened_at is not null`;
+        const commercial = sql`select c.id::text id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,commercial_billing.season_face(d.sport,d.player_id,d.snapshot) as snapshot,(select max(e.created_at) from commercial_billing.ownership_events e where e.card=c.id and e.to_member=c.owner_id) acquired_at,null::jsonb preserved,(c.locked or not (${transfers ? eligibleMarketPack(sql, this.ledger.environment) : sql`true`})) locked from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.owner_id=${this.member} and d.sport=${q.sport} and p.opened_at is not null`;
         const inventory = this.includePreserved
           ? sql`${commercial} union all select p.id,null::uuid,p.serial,null::uuid,${q.sport}::text,p.rarity,null::integer,p.snapshot,p.acquired_at,p.preserved,true from commercial_billing.preserved_collection_rows(${this.member}::uuid,${q.sport}) p where not exists(select 1 from commercial_billing.cards c where c.id::text=p.id)`
           : commercial;
@@ -228,10 +228,10 @@ export class CommercialMemberView {
               ? sql`average_score is not null`
               : sql`true`;
         // Materialise the member-scoped projection once for all facets and counts.
-        const match = sql`${scoresMatch} and (${q.rarity}='ALL' or rarity=${q.rarity}) and (${q.team}='' or snapshot->>'team'=${q.team}) and (${q.position}='' or snapshot->>'position'=${q.position}) and (${q.search}='' or strpos(lower((snapshot->>'name')||' '||(snapshot->>'team')||' '||serial::text),lower(${q.search}))>0)`;
+        const match = sql`${scoresMatch} and (${q.rarity}='ALL' or rarity=${q.rarity}) and (${q.team}='' or snapshot->>'team'=${q.team}) and (${q.position}='' or snapshot->>'position'=${q.position} or snapshot->'eligible_positions' ? ${q.position}) and (${q.search}='' or strpos(lower((snapshot->>'name')||' '||(snapshot->>'team')||' '||serial::text),lower(${q.search}))>0)`;
         const [summary] = await sql`with owned as materialized (${source})
           select md5(coalesce(string_agg(to_jsonb(owned)::text,',' order by id),'')) revision,
-            array_agg(distinct snapshot->>'team') teams,array_agg(distinct snapshot->>'position') positions,
+            array_agg(distinct snapshot->>'team') teams,array(select distinct pos from owned cross join lateral jsonb_array_elements_text(coalesce(snapshot->'eligible_positions',jsonb_build_array(snapshot->>'position'))) pos order by 1) positions,
             count(*)::int total,count(*) filter(where ${match})::int filtered,
             (select coalesce(jsonb_object_agg(rarity,n),'{}'::jsonb) from
               (select rarity,count(*)::int n from owned group by rarity) tiers) counts from owned`;

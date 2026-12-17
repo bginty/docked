@@ -77,6 +77,7 @@ const rows: Record<TeamColourSport, readonly PaletteRow[]> = {
     ["NEW", "Newcastle Knights", "#0055a4", "#ed1b2f"],
     ["NQL", "North Queensland Cowboys", "#002b5c", "#ffcc00"],
     ["PAR", "Parramatta Eels", "#0055a4", "#ffd200"],
+    ["PER", "Perth Bears", "#15171c", "#cf1830"],
     ["PEN", "Penrith Panthers", "#171717", "#e75ba0"],
     ["SOU", "South Sydney Rabbitohs", "#006b3f", "#ed1b2f"],
     [
@@ -256,6 +257,7 @@ const locations: Partial<Record<TeamColourSport, Record<string, string>>> = {
     NEW: "Newcastle",
     NQL: "North Queensland",
     PAR: "Parramatta",
+    PER: "Perth",
     PEN: "Penrith",
     SOU: "South Sydney",
     SGI: "St George Illawarra",

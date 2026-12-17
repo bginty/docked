@@ -102,6 +102,10 @@
   gap: 3%;
   min-width: 0;
 }
+.collectible-position[data-dual] {
+  font-size: 6.1cqi;
+  letter-spacing: -0.02em;
+}
 .collectible-position {
   font-size: 7.7cqi;
   font-weight: 850;

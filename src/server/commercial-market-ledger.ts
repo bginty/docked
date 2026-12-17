@@ -308,7 +308,7 @@ export class CommercialMarketLedger extends CommercialLedger {
           await access.party(tx, listing.seller);
           await this.noHold(tx, listing.seller);
           const [card] =
-            await tx`select c.id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id=${listing.card} and c.owner_id=${listing.seller} and not c.locked and ${eligibleMarketPack(tx, this.environment)} for update of c`;
+            await tx`select c.id,c.definition,c.serial,d.player_id,d.sport,d.rarity,d.lifetime_cap,commercial_billing.season_face(d.sport,d.player_id,d.snapshot) as snapshot from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id=${listing.card} and c.owner_id=${listing.seller} and not c.locked and ${eligibleMarketPack(tx, this.environment)} for update of c`;
           if (!card || !commercialSports.includes(card.sport))
             throw new CommercialMarketRejected("Card unavailable.");
           if (card.rarity === "CORE")

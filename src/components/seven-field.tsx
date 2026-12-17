@@ -3,6 +3,7 @@ import { type ReactNode } from "react";
 import { nflSeven } from "@/core/nfl-seven";
 import {
   sportConfigurations,
+  nrl2027Configuration,
   nbaWeeklyConfiguration,
 } from "@/core/sport-configuration";
 
@@ -24,7 +25,9 @@ export function SevenField({
   const config =
     sport === "basketball" && slots.some((s) => s.id === "UTIL1")
       ? nbaWeeklyConfiguration
-      : sportConfigurations[sport];
+      : sport === "nrl" && slots.some((s) => s.id === "HOK1")
+        ? nrl2027Configuration
+        : sportConfigurations[sport];
   if (config === nbaWeeklyConfiguration)
     return (
       <section

@@ -10,7 +10,7 @@ import {
 } from "../../src/core/card-presentation";
 
 test("all team palettes resolve by stable identity without alias collisions", () => {
-  const counts = { afl: 18, nrl: 17, basketball: 30, football: 23 };
+  const counts = { afl: 18, nrl: 18, basketball: 30, football: 23 };
   for (const [sport, count] of Object.entries(counts)) {
     assert.equal(
       teamColourCatalogue.filter((t) => t.sport === sport).length,

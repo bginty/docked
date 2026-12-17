@@ -64,8 +64,8 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
   const gridiron = sport === "nfl";
   const lineup = gridiron ? nflSeven : approvedAustralianLineup(sport);
   const positionsText = {
-    afl: "6 backs, 8 midfielders, 6 forwards and 2 rucks.",
-    nrl: "2 fullbacks or wings, 2 centres, 2 halves, 3 edge forwards, 3 middle forwards and 1 Flex. Any of these five position groups can fill Flex.",
+    afl: "6 backs, 8 midfielders, 6 forwards and 2 rucks. A player with two positions can fill either one, once per team.",
+    nrl: "2 fullbacks or wings, 2 centres, 2 halves, 3 middle forwards and 1 Flex. The other 3 spots are 2 edge forwards and a hooker (HOK) in the new format, or 3 edge forwards in earlier rounds. Any position can fill Flex.",
     nfl: "1 quarterback, 2 running backs, 2 wide receivers, 1 tight end and 1 Flex. Use a running back, wide receiver or tight end at Flex.",
   }[sport];
   const questions = [

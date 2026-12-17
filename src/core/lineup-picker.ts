@@ -17,7 +17,7 @@ export function slotPool(
       c.owner_id === owner &&
       c.sport === competition.sport &&
       eligibleInRound(c, competition.id) &&
-      positions.includes(c.position) &&
+      (c.eligible_positions ?? [c.position]).some((p) => positions.includes(p)) &&
       competitionCardEligible(c, competition),
   );
 }
@@ -29,7 +29,7 @@ export function filterSlotPool(
     (c) =>
       (!filters.team || teamFilter(c.team).key === filters.team) &&
       (!filters.tier || c.tier === filters.tier) &&
-      (!filters.position || c.position === filters.position) &&
+      (!filters.position || (c.eligible_positions ?? [c.position]).includes(filters.position)) &&
       c.name
         .toLocaleLowerCase()
         .includes(filters.search.trim().toLocaleLowerCase()),

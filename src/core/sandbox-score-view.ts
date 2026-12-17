@@ -50,7 +50,7 @@ export function sandboxScoreView(
       comp?.sport === "basketball"
         ? nbaRulesForVersion(comp.rules.scoring_version)
         : comp?.sport === "afl" || comp?.sport === "nrl"
-          ? savedSportEventRules(comp.sport, comp.rules.scoring_version)
+          ? savedSportEventRules(comp.sport, comp.rules.scoring_version, comp.rules.lineup_version)
           : null;
     const visible = state.entries.filter((e) => e.competition_id === comp?.id);
     if (

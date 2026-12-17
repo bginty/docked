@@ -1,7 +1,7 @@
 import { coreWeeklyItems } from "./opening-round-prizes";
 import type { CompetitionMode } from "./competition-display";
 import { nflSeven } from "./nfl-seven";
-import { aflConfiguration, nrlConfiguration } from "./sport-configuration";
+import { aflConfiguration, nrlConfiguration, nrl2027Configuration } from "./sport-configuration";
 import type { PrizeItem } from "./prize-schedules";
 
 export const australianRulesVersion = "docked-australian-owner-2026-10-24-v1";
@@ -18,6 +18,14 @@ export function approvedAustralianLineup(sport: "afl" | "nrl") {
     salaryUnit: "fantasy-dollars",
     lockPolicy: "round-wide-v1",
     commerciallyApproved: false,
+  };
+}
+export function australian2027Lineup(sport: "afl" | "nrl") {
+  const previous = approvedAustralianLineup(sport);
+  return {
+    ...previous,
+    version: "dynasty-2027-dpp-v1-" + sport,
+    slots: sport === "nrl" ? nrl2027Configuration.slots : previous.slots,
   };
 }
 export function approvedAustralianPrizes(
@@ -64,6 +72,8 @@ export function approvedAustralianPrizes(
 }
 export function usesApprovedAustralianSalary(config?: { version: string }) {
   return (
+    config?.version === "dynasty-2027-dpp-v1-afl" ||
+    config?.version === "dynasty-2027-dpp-v1-nrl" ||
     config?.version === `${australianRulesVersion}-afl` ||
     config?.version === `${australianRulesVersion}-nrl`
   );

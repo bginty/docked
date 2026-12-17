@@ -24,6 +24,11 @@ export const commercialCardSnapshot = z.object({
   status: z.enum(["active", "inactive", "injured"]),
   synthetic: z.boolean(),
 });
+// Only the trusted season projection supplies this field. Historical
+// snapshots may contain out-of-date eligiblePositions from their source feed.
+export const commercialSeasonCard = commercialCardSnapshot.extend({
+  eligible_positions: z.array(z.string()).min(1).max(2).optional(),
+});
 export function commercialCard(
   row: {
     id: string;
@@ -37,7 +42,7 @@ export function commercialCard(
   },
   transfers = false,
 ): AwardedCard {
-  const s = commercialCardSnapshot.parse(row.snapshot);
+  const s = commercialSeasonCard.parse(row.snapshot);
   const rule = rarityRule(row.rarity);
   return {
     ...s,

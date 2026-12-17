@@ -10,6 +10,7 @@ import { fantasyAssets } from "@/brand/fantasy-assets";
 import type { PlayerHistory } from "@/core/player-card-history";
 import { boundedFetch } from "@/core/bounded-request";
 import { PlayerStatistics } from "./player-statistics";
+import { CardPosition } from "./collectible-face";
 import { CollectibleFrame } from "./collectible-frame";
 import { RarityBadge } from "./rarity-badge";
 import { FantasyCardArtwork } from "./fantasy-card-artwork";
@@ -143,7 +144,7 @@ export function FlippableCard({
             <span className="collectible-watermark" aria-hidden="true" />
             <CollectibleFrame tier={card.tier} />
             <span className="collectible-top">
-              <span className="collectible-position">{card.position}</span>
+              <CardPosition card={card} />
               <RarityBadge
                 tier={card.tier}
                 appliedMultiplier={appliedMultiplier}

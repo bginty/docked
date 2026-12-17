@@ -244,6 +244,7 @@ export const fantasyAction = z
   ])
   .and(z.object({ request_id: uuid }));
 export type FantasyCard = {
+  eligible_positions?: string[];
   /** Only populated by a verified roster projection, never the legacy placeholder. */
   verifiedJerseyNumber?: number | null;
   inventory_source?: string;

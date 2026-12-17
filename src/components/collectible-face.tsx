@@ -10,12 +10,21 @@ import { CollectibleFrame } from "./collectible-frame";
 export type CollectibleIdentity = JerseyMetadata & {
   name: string;
   position: string;
+  eligible_positions?: string[];
   tier: string;
   serial?: number;
   max_supply?: number;
 };
 export type CollectibleVariant =
   "compact" | "standard" | "detailed" | "reveal" | "lineup";
+export function CardPosition({card}: {card: Pick<CollectibleIdentity, "position" | "eligible_positions">}) {
+  const dual = card.eligible_positions?.length === 2;
+  return (
+    <span className="collectible-position" data-dual={dual || undefined}>
+      {dual ? card.eligible_positions?.join("/") : card.position || "—"}
+    </span>
+  );
+}
 /** The entire collectible. Context actions must be siblings, never children of this face. */
 export function CollectibleFace({
   card,
@@ -39,7 +48,7 @@ export function CollectibleFace({
       <span className="collectible-watermark" aria-hidden="true" />
       <CollectibleFrame tier={card.tier} />
       <span className="collectible-top">
-        <span className="collectible-position">{card.position || "—"}</span>
+        <CardPosition card={card} />
         <RarityBadge
           tier={card.tier}
           appliedMultiplier={appliedMultiplier}

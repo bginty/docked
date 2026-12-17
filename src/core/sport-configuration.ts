@@ -93,6 +93,20 @@ export const nrlConfiguration = proposedSport(
   ],
   { FLEX: ["WFB", "CTR", "HLF", "EDG", "MID"] },
 );
+// Retain the 2026 shape for saved rounds. A season is switched only when
+// verified Hookers are available to the starter and commercial pools.
+export const nrl2027Configuration: SportConfiguration = {
+  ...proposedSport("nrl", "Rugby League", "pitch", "round", [
+    group("WFB", "Fullbacks / Wings", 2),
+    group("CTR", "Centres", 2),
+    group("HLF", "Halves", 2),
+    group("EDG", "Edge forwards", 2),
+    group("HOK", "Hooker", 1),
+    group("MID", "Middle forwards", 3),
+    group("FLEX", "Flex", 1),
+  ], { FLEX: ["WFB", "CTR", "HLF", "EDG", "HOK", "MID"] }),
+  formatVersion: "dynasty-2027-nrl-13-v2",
+};
 export const nbaConfiguration = proposedSport(
   "basketball",
   "NBA",

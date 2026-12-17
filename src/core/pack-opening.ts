@@ -9,6 +9,7 @@ export type AwardedCard = Pick<
   | "serial"
   | "name"
   | "position"
+  | "eligible_positions"
   | "tier"
   | "season"
   | "kind"

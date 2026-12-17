@@ -252,6 +252,7 @@ export function TeamCardPicker({
             aria-pressed={currentId ? undefined : card.id === highlight}
             aria-label={[
               card.name,
+              card.eligible_positions?.join(" or ") ?? card.position,
               rule.label,
               "salary " + money.format(cost),
               ...reasons,

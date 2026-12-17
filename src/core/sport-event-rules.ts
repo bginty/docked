@@ -5,7 +5,7 @@ import {
 } from "./additional-sport-statistics";
 import { rarityConfiguration } from "./card-rarity";
 import { aflTwentyTwoRules } from "./afl-twenty-two";
-import { nrlConfiguration, nbaConfiguration } from "./sport-configuration";
+import { nrlConfiguration, nbaConfiguration, nrl2027Configuration, aflConfiguration } from "./sport-configuration";
 import { currentRulesets } from "./scoring-release";
 import type { Rules } from "./scoring-v1";
 
@@ -99,11 +99,18 @@ function baseEventRules(sport: "afl" | "nrl" | "basketball" | "epl"): Rules {
 
 type EventSport = Parameters<typeof baseEventRules>[0];
 
-export function sportEventRules(sport: EventSport): Rules {
+export function sportEventRules(sport: EventSport, lineupVersion?: string): Rules {
   const base = baseEventRules(sport);
   if (sport !== "afl" && sport !== "nrl") return base;
+  const shape = sport === "afl" ? aflConfiguration : nrl2027Configuration;
+  const useNewShape = lineupVersion === "dynasty-2027-dpp-v1-" + sport;
   return {
     ...base,
+    ...(useNewShape ? {
+      lineupVersion,
+      slots: structuredClone(shape.slots),
+      positions: [...new Set(shape.slots.flatMap(s => s.positions))],
+    } : {}),
     version: australianRarityVersions[sport],
     rarityVersion: rarityConfiguration.version,
     policy: [
@@ -117,6 +124,7 @@ export function sportEventRules(sport: EventSport): Rules {
 export function savedSportEventRules(
   sport: EventSport,
   version?: string,
+  lineupVersion?: string,
 ): Rules | null {
   const base = baseEventRules(sport);
   if (version === base.version) return base;
@@ -124,7 +132,7 @@ export function savedSportEventRules(
     (sport === "afl" || sport === "nrl") &&
     version === australianRarityVersions[sport]
   )
-    return sportEventRules(sport);
+    return sportEventRules(sport, lineupVersion);
   return null;
 }
 

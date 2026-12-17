@@ -492,6 +492,7 @@ export function marketplaceView(
   };
 }
 export type SwapChoice = {
+  eligible_positions?: string[];
   id: string;
   name: string;
   rarity: string;

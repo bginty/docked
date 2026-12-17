@@ -29,6 +29,7 @@ type Draft = {
   cards: TeamCard[];
   configuration: LineupConfiguration;
   revision: number;
+  edgeChange?: "flex" | "replace";
   selections: SlotSelection[];
   previousSelections?: SlotSelection[];
   rolling?: boolean;
@@ -274,6 +275,13 @@ export function TeamEditor({
   }
   return (
     <fieldset className="personal-team-editor" disabled={saving}>
+        {team.edgeChange && (
+          <p role="status">
+            {team.edgeChange === "flex"
+              ? "Your third Edge fits in Flex. Choose a Hooker to complete the new formation."
+              : "Hooker replaces the third Edge. Your next edit will leave that Edge card in My Cards."}
+          </p>
+        )}
       <legend>
         {sportDisplayName(sport)} {competitionName(mode)}{" "}
         {week === undefined ? "draft" : `· Round ${week}`}

@@ -4,7 +4,7 @@ import type { Sql } from "postgres";
 import { publishedAverages } from "./published-player-averages";
 import { z } from "zod";
 import { createHash } from "node:crypto";
-import { commercialCard, commercialCardSnapshot } from "../core/commercial-presentation";
+import { commercialCard, commercialSeasonCard } from "../core/commercial-presentation";
 import {
   assertCommercialApproval,
   commercialSports,
@@ -78,13 +78,13 @@ export class CommercialMarketView {
             ? await sql`select listings,purchases,swaps from commercial_billing.market_modes where singleton`
             : [];
         const choice = (r: Record<string, any>): SwapChoice => {
-          const { name, team, position, colour, accentColour, verifiedJerseyNumber } = commercialCardSnapshot.parse(r.snapshot);
-          return { id: r.id, name, team, position, colour, accentColour, verifiedJerseyNumber,
+          const { name, team, position, eligible_positions, colour, accentColour, verifiedJerseyNumber } = commercialSeasonCard.parse(r.snapshot);
+          return { id: r.id, name, team, position, eligible_positions, colour, accentColour, verifiedJerseyNumber,
             rarity: r.rarity, sport: r.sport, serial: integer(r.serial), max_supply: r.lifetime_cap ?? 0 };
         };
         const choicePageSize = 12;
         const offersEnabled = trading && modes?.swaps === true && period.is_open === true;
-        const eligible = sql`select c.id,d.snapshot,d.rarity,d.sport,d.lifetime_cap,c.serial
+        const eligible = sql`select c.id,commercial_billing.season_face(d.sport,d.player_id,d.snapshot) as snapshot,d.rarity,d.sport,d.lifetime_cap,c.serial
           from commercial_billing.cards c join commercial_billing.packs p on p.id=c.pack join commercial_billing.definitions d on d.id=c.definition
           where c.owner_id=${this.member} and not c.locked and d.sport in ('afl','nfl','nrl') and ${eligibleMarketPack(sql, this.ledger.environment)}
           ${q.swapSport ? sql`and d.sport=${q.swapSport}` : sql``}
@@ -96,7 +96,7 @@ export class CommercialMarketView {
         const serial = /^#?\s*\d+$/.test(search) ? search.replace(/^#?\s*0*(?=\d)/, "") : "";
         const matches = sql`where true
           ${q.swapRarity ? sql`and rarity=${q.swapRarity}` : sql``}
-          ${q.swapPosition ? sql`and snapshot->>'position'=${q.swapPosition}` : sql``}
+          ${q.swapPosition ? sql`and (snapshot->>'position'=${q.swapPosition} or snapshot->'eligible_positions' ? ${q.swapPosition})` : sql``}
           ${serial ? sql`and serial::text=${serial}` : search ? sql`and (
             strpos(lower(snapshot->>'name'),lower(${search}))>0 or
             strpos(lower(snapshot->>'team'),lower(${search}))>0)` : sql``}
@@ -107,7 +107,7 @@ export class CommercialMarketView {
         if (view === "swap-cards") {
           const [inventory] = offersEnabled ? await sql`
             with eligible as (${eligible})
-            select array(select distinct snapshot->>'position' from eligible order by 1) positions,
+            select array(select distinct pos from eligible cross join lateral jsonb_array_elements_text(coalesce(snapshot->'eligible_positions',jsonb_build_array(snapshot->>'position'))) pos order by 1) positions,
               (select json_agg(page) from (select * from eligible ${matches}) page) cards` : [];
           const rows = inventory?.cards ?? [];
           return {
@@ -130,14 +130,14 @@ export class CommercialMarketView {
           q.tab === "swaps" && hasSwaps
             ? await sql`select s.id,s.taker=${this.member} incoming,s.parent is not null as counter,s.fee,s.expires,
           case when s.state='OPEN' and s.expires<=clock_timestamp() then 'EXPIRED' else s.state end status,
-          jsonb_build_object('id',a.id,'sport',da.sport,'snapshot',da.snapshot,'rarity',da.rarity,'lifetime_cap',da.lifetime_cap,'serial',a.serial) a,
-          jsonb_build_object('id',b.id,'sport',db.sport,'snapshot',db.snapshot,'rarity',db.rarity,'lifetime_cap',db.lifetime_cap,'serial',b.serial) b
+          jsonb_build_object('id',a.id,'sport',da.sport,'snapshot',commercial_billing.season_face(da.sport,da.player_id,da.snapshot),'rarity',da.rarity,'lifetime_cap',da.lifetime_cap,'serial',a.serial) a,
+          jsonb_build_object('id',b.id,'sport',db.sport,'snapshot',commercial_billing.season_face(db.sport,db.player_id,db.snapshot),'rarity',db.rarity,'lifetime_cap',db.lifetime_cap,'serial',b.serial) b
           from commercial_billing.card_swaps s join commercial_billing.cards a on a.id=s.offered join commercial_billing.cards b on b.id=s.requested
           join commercial_billing.definitions da on da.id=a.definition join commercial_billing.definitions db on db.id=b.definition
           where s.maker=${this.member} or s.taker=${this.member} order by s.created_at desc,s.id limit 100`
             : [];
         const base = sql`select l.id,l.card,l.seller,l.buyer,l.price,l.fee_policy,l.revision,l.state,l.fee,l.net,l.sold_at,
-    c.definition,c.serial,c.owner_id,c.locked,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot,
+    c.definition,c.serial,c.owner_id,c.locked,d.player_id,d.sport,d.rarity,d.lifetime_cap,commercial_billing.season_face(d.sport,d.player_id,d.snapshot) as snapshot,
     coalesce((select min(a.created_at) from commercial_billing.audit a where a.action='market-request' and a.details->'result'->>'listing'=l.id::text and a.details->>'kind'='list'),p.created_at) created_at,
     (select max(a.created_at) from commercial_billing.audit a where a.action='market-request' and a.details->'result'->>'listing'=l.id::text and a.details->>'kind'='cancel-listing') cancelled_at,
     (select a.details->'result'->'receipt' from commercial_billing.audit a where a.action='market-request' and a.details->'result'->>'listing'=l.id::text and a.details->>'kind'='buy' order by a.id limit 1) receipt
@@ -151,7 +151,7 @@ export class CommercialMarketView {
         const filtered = sql`select * from (${base}) r where
     (${q.listing}='' or id::text=${q.listing}) and (${q.sale}='' or id::text=${q.sale})
     and (${q.q}='' or strpos(lower(snapshot->>'name'),lower(${q.q}))>0)
-    and (${q.team}='' or snapshot->>'team'=${q.team}) and (${q.position}='' or snapshot->>'position'=${q.position})
+    and (${q.team}='' or snapshot->>'team'=${q.team}) and (${q.position}='' or snapshot->>'position'=${q.position} or snapshot->'eligible_positions' ? ${q.position})
     and (${q.rarity}='' or rarity=${q.rarity}) and price between ${q.min} and ${q.max}
     and (${q.listingType}='all' or (${q.listingType}='sale' and price>0) or (${q.listingType}='swap' and price=0))
     and (${q.tab}<>'browse' or ${q.own}='include' or (${q.own}='only' and seller=${this.member}) or (${q.own}='exclude' and seller<>${this.member}))
@@ -181,7 +181,7 @@ export class CommercialMarketView {
           await sql`select f.*, commercial_billing.market_listing_seller_handle(f.id) as seller_handle
             from (${ranked}) f order by ${sql.unsafe(order)} limit ${q.limit + 1} offset ${page.offset}`;
         const [facets] =
-          await sql`select coalesce(jsonb_agg(distinct snapshot->>'team'),'[]') teams,coalesce(jsonb_agg(distinct snapshot->>'position'),'[]') positions from (${base}) f`;
+          await sql`select coalesce(jsonb_agg(distinct snapshot->>'team'),'[]') teams,coalesce(jsonb_agg(distinct pos),'[]') positions from (${base}) f cross join lateral jsonb_array_elements_text(coalesce(snapshot->'eligible_positions',jsonb_build_array(snapshot->>'position'))) pos`;
         const [balance] =
           await sql`select coalesce(sum(${unreservedCredits(sql)}),0)::text amount,exists(select 1 from commercial_billing.recovery_cases where member_id=${this.member} and state='OPEN') held from commercial_billing.lots l where member_id=${this.member} and ${eligibleMarketLot(sql, this.ledger.environment)}`;
         const amount = integer(balance.amount);
@@ -243,7 +243,7 @@ export class CommercialMarketView {
             outgoingSwap = offer.pending;
           }
           const [r] =
-            await sql`select c.id,c.definition,c.serial,c.owner_id,c.locked,d.player_id,d.sport,d.rarity,d.lifetime_cap,d.snapshot,(select id from commercial_billing.listings where card=c.id and state='OPEN') listing_id from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id::text=${q.sell} and c.owner_id=${this.member} and d.sport=${q.sport} and ${eligibleMarketPack(sql, this.ledger.environment)}`;
+            await sql`select c.id,c.definition,c.serial,c.owner_id,c.locked,d.player_id,d.sport,d.rarity,d.lifetime_cap,commercial_billing.season_face(d.sport,d.player_id,d.snapshot) as snapshot,(select id from commercial_billing.listings where card=c.id and state='OPEN') listing_id from commercial_billing.cards c join commercial_billing.definitions d on d.id=c.definition join commercial_billing.packs p on p.id=c.pack where c.id::text=${q.sell} and c.owner_id=${this.member} and d.sport=${q.sport} and ${eligibleMarketPack(sql, this.ledger.environment)}`;
           if (r)
             inventory.push({
               ...decorate(r),
