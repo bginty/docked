@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";
@@ -72,7 +72,8 @@ const server = createServer((req, res) => {
 });
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
-const browser = await chromium.launch({
+const engine = process.env.DOCKED_TEST_ENGINE === "webkit" ? webkit : chromium;
+const browser = await engine.launch({
   executablePath: process.env.DOCKED_TEST_BROWSER,
   headless: true,
 });
@@ -518,13 +519,92 @@ try {
     assert.match(await marker("MID8").innerText(), /Dual Player/i);
     await marker("RUCK1").click();
     await picker.getByText(/No eligible replacements/).waitFor({ timeout: 3000 });
-    await picker.getByLabel("Show unavailable cards").check();
+    assert.equal(await tileByName("Starter RUCK2").isDisabled(), true);
     await picker.getByRole("button", { name: "Close panel" }).click();
     await marker("MID1").click();
+    await picker.getByLabel("Show unavailable cards").check();
     assert.equal(await tileByName("Duplicate").isDisabled(), true);
     assert.equal(await tileByName("Other team").isDisabled(), true);
     assert.equal(await tileByName("Locked").isDisabled(), true);
     console.log("PASS", width, "MID8 replacement, two position changes, one valid autosave");
+    // Compare occupied and vacant slots with the same Australian inventory.
+    // A direct replacement should save once, even with the cap fully spent.
+    for (const sport of ["afl", "nrl"]) {
+      const cfg = australian2027Lineup(sport);
+      const target = sport === "afl" ? "MID8" : "HOK1";
+      const primary = sport === "afl" ? "MID" : "HOK";
+      const starters = cfg.slots.map(({ id, positions }, i) => ({
+        ...card, sport, id, player_id: id, position: positions[0],
+        name: "Starter " + id, team: sport === "afl" ? "Adelaide" : "Brisbane",
+        tier: i < (sport === "afl" ? 6 : 4) ? "ULTRA_RARE" : "RARE",
+      }));
+      const selected = starters.find(c => c.id === target);
+      const option = (id, extra = {}) => ({
+        ...selected, id, player_id: id, name: id, ...extra,
+      });
+      const secondary = sport === "afl" ? "FWD" : "MID";
+      const alternate = option("Dual Reserve", {
+        position: secondary, eligible_positions: [secondary, primary], averageScore: 64,
+      });
+      const occupied = starters.find(c => c.id !== target && c.position === primary)
+        ?? starters.find(c => c.id === "FLEX1");
+      const options = [
+        ...starters, alternate,
+        option("Already picked", { player_id: occupied.player_id }),
+        option("Reserved copy", { usedInMode: "OPEN" }),
+        option("Too expensive", { tier: "LEGENDARY" }),
+      ];
+      const picks = starters.map(({ id }) => ({ slot: id, card: id }));
+      const key = sport + ":SALARY_CAP";
+      const fixture = { configuration: cfg, cards: options, revision: 9, selections: picks };
+      assert.equal(sevenIssues("SALARY_CAP", picks, options, true, cfg).remaining, 0);
+      drafts.set(key, { ...fixture, selections: picks.filter(p => p.slot !== target) });
+      await page.goto(origin + "/?sport=" + sport);
+      await marker(target).click();
+      if (await picker.getByRole("button", { name: "Reset filters" }).isVisible())
+        await picker.getByRole("button", { name: "Reset filters" }).click();
+      const enabledNames = () => picker.locator(".picker-card:enabled")
+        .evaluateAll(nodes => nodes.map(n => n.getAttribute("aria-label")));
+      const vacant = await enabledNames();
+      drafts.set(key, fixture);
+      await page.reload();
+      await marker(target).click();
+      assert.deepEqual(await enabledNames(), vacant.filter(n => !n.startsWith(selected.name + ",")));
+      await picker.getByLabel("Show unavailable cards").check();
+      assert.equal(await picker.locator(".picker-card").first().isEnabled(), true);
+      await scoreFilter.selectOption("75");
+      await picker.getByRole("button", { name: "Show all eligible replacements" }).click();
+      assert.equal(await order.inputValue(), "average");
+      assert.equal(await tileByName("Dual Reserve").isEnabled(), true);
+      await tileByName("Dual Reserve").click();
+      await page.getByText("Team saved.").waitFor({ timeout: 3000 });
+      const updated = drafts.get(key);
+      assert.equal(updated.revision, 10);
+      assert.deepEqual(updated.selections, [...picks.filter(p => p.slot !== target), { slot: target, card: alternate.id }]);
+      assert.deepEqual(sevenIssues("SALARY_CAP", updated.selections, options, true, cfg).errors, []);
+      await page.reload();
+      await marker(target).waitFor();
+      assert.match(await marker(target).innerText(), /Dual Reserve/i);
+      await marker(target).click();
+      await picker.getByLabel("Show unavailable cards").uncheck();
+      await picker.getByRole("button", { name: "Close panel" }).click();
+
+      // A collection with no spare must explain the blockers automatically.
+      drafts.set(key, { ...fixture, cards: options.filter(c => c !== alternate) });
+      await page.reload();
+      await marker(target).click();
+      assert.equal(await picker.locator(".picker-card:enabled").count(), 0);
+      assert.doesNotMatch(await picker.innerText(), /My cards \(0\)/);
+      assert.match(await picker.innerText(), /In lineup/);
+      await picker.getByRole("searchbox").fill("Too expensive");
+      assert.equal(await tileByName("Too expensive").isDisabled(), true);
+      assert.match(await tileByName("Too expensive").innerText(), /Over cap by \$200,000/);
+      await picker.getByRole("searchbox").fill("Reserved copy");
+      assert.match(await picker.innerText(), /In All-Star/);
+      assert.equal(await tileByName("Reserved copy").isDisabled(), true);
+      assert.equal(drafts.get(key).revision, 9);
+      console.log("PASS", width, sport, "direct DPP replacement at cap, reload, unavailable reasons");
+    }
     await page.close();
   }
 } finally {

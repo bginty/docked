@@ -57,6 +57,7 @@ export function TeamCardPicker({
   onClose,
 }: Props) {
   const [{ sort, average, search, includeUnavailable, list }, update] = usePlayerPickerPreferences(configuration.sport);
+  const australian = configuration.sport === "afl" || configuration.sport === "nrl";
   const [page, setPage] = useState(0);
   const [highlight, setHighlight] = useState<string | null>(null);
   function changeFilter(changes: Parameters<typeof update>[0]) {
@@ -91,8 +92,7 @@ export function TeamCardPicker({
       .filter(
         (card) =>
           (mode !== "CORE_ONLY" || card.tier === "CORE") &&
-          fitsSlot(card, position.positions) &&
-          matchesAverage(card.averageScore, average),
+          fitsSlot(card, position.positions),
       )
       .map((card) => {
         const cost = salary(card.tier, configuration);
@@ -121,6 +121,10 @@ export function TeamCardPicker({
         return { card, cost, reasons, rule: rarityRule(card.tier) };
       });
     rows.sort((a, b) => {
+      // Keep usable Australian cards on the first page, even with unavailable
+      // copies visible. Respect the chosen sort within each group.
+      if (australian && !!a.reasons.length !== !!b.reasons.length)
+        return a.reasons.length ? 1 : -1;
       let order = 0;
       if (sort === "average")
         order = compareHighestAverage(a.card.averageScore, b.card.averageScore);
@@ -139,17 +143,19 @@ export function TeamCardPicker({
       );
     });
     return { rows, current, currentId, budget };
-  }, [cards, picks, position, configuration, mode, sort, average]);
-  const chosen = rows.find(
-    (row) => row.card.id === highlight && !row.reasons.length,
-  );
+  }, [cards, picks, position, configuration, mode, sort, australian]);
   const needle = search.trim().toLocaleLowerCase("en-AU");
   const matching = rows.filter(({ card }) =>
+    matchesAverage(card.averageScore, average) &&
     card.name.toLocaleLowerCase("en-AU").includes(needle),
   );
-  const filtered = currentId && !includeUnavailable
-    ? matching.filter(({ reasons }) => !reasons.length)
-    : matching;
+  const eligible = matching.filter(({ reasons }) => !reasons.length);
+  const chosen = eligible.find(({ card }) => card.id === highlight);
+  // An occupied slot should never present an empty collection simply because
+  // all matching copies are in use. Keep blocked cards disabled and explain why.
+  const explain = australian && !!currentId && !eligible.length;
+  const hiddenByFilters = explain && rows.some(({ reasons }) => !reasons.length);
+  const filtered = currentId && !includeUnavailable && !explain ? eligible : matching;
   const pages = Math.ceil(filtered.length / pageSize);
   const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
 
@@ -211,9 +217,9 @@ export function TeamCardPicker({
         </details>
       )}
       <div className="picker-tools">
-        <strong>My cards ({filtered.length})</strong>
+        <strong>My cards ({australian ? matching.length : filtered.length})</strong>
         <label>Find player <input type="search" value={search} onChange={e => changeFilter({ search: e.target.value })} /></label>
-        {currentId && <label><input type="checkbox" checked={includeUnavailable} onChange={e => changeFilter({ includeUnavailable: e.target.checked })} /> Show unavailable cards</label>}
+        {currentId && !explain && <label><input type="checkbox" checked={includeUnavailable} onChange={e => changeFilter({ includeUnavailable: e.target.checked })} /> Show unavailable cards</label>}
         <AverageScoreFilter
           value={average}
           onChange={(value) => {
@@ -236,10 +242,22 @@ export function TeamCardPicker({
           </select>
         </label>
       </div>
-      {(search || average !== "any" || sort !== "multiplier" || includeUnavailable) && (
+      {hiddenByFilters ? (
+        <button type="button" onClick={() => changeFilter({ search: "", average: "any" })}>
+          Show all eligible replacements
+        </button>
+      ) : (search || average !== "any" || sort !== "multiplier" || includeUnavailable) && (
         <button type="button" onClick={() => changeFilter({ ...defaultPickerPreferences, list })}>Reset filters</button>
       )}
-      {filtered.length === 0 && (
+      {explain ? (
+        <p role="status">
+          {hiddenByFilters
+            ? "Your filters hide available replacements."
+            : !rows.some(({ card }) => card.id !== currentId)
+              ? "No spare cards for this position."
+              : "No eligible replacements. Check the reasons on each card."}
+        </p>
+      ) : filtered.length === 0 && (
         <p>
           {matching.length ? "No eligible replacements. Turn on “Show unavailable cards” to see why."
             : search || average !== "any" ? "No cards match these filters." : "You have no cards for this position."}
