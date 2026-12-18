@@ -12,6 +12,7 @@ type Status = {
     scored: number;
     selected: number;
     updated: number;
+    awaitingStats?: number;
   };
 };
 const time = (value: string) =>
@@ -24,8 +25,12 @@ const time = (value: string) =>
   }).format(new Date(value));
 function describe(s: Status) {
   const r = s.result;
-  if (s.state === "saved" && r)
-    return `${r.completed} of ${r.total} games completed · ${r.scored} of ${r.selected} selected players scored · ${r.updated} player scores changed.`;
+  if (s.state === "saved" && r) {
+    const waiting = r.awaitingStats
+      ? ` Waiting for player stats from ${r.awaitingStats} completed game${r.awaitingStats === 1 ? "" : "s"}.`
+      : "";
+    return `${r.completed} of ${r.total} games completed · ${r.scored} of ${r.selected} selected players scored · ${r.updated} player scores changed.${waiting}`;
+  }
   if (s.state === "cooldown" && s.retryAt)
     return (
       "Another check was started recently. Next check available " +

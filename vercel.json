@@ -3,6 +3,7 @@
   "framework": "nextjs",
   "regions": ["syd1"],
   "crons": [
+    { "path": "/api/gridiron-scores/scheduled", "schedule": "*/5 * * * *" },
     { "path": "/api/store/google/scheduled", "schedule": "*/5 * * * *" },
     { "path": "/api/store/apple/scheduled", "schedule": "*/5 * * * *" },
     { "path": "/api/locker-room/push-worker", "schedule": "* * * * *" },

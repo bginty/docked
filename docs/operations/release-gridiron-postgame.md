@@ -12,7 +12,17 @@ The owner confirmed permission on 7 December 2026 to collect nflverse postgame s
 
 ## Game day and recovery
 
-On either owner dashboard choose the round and select **Update postgame scores**. The source must have published a completed game result and a matching weekly player line. Every run records who initiated it and when. A five-minute round-wide cooldown limits duplicate requests. **View last check** reads the saved receipt. There is no scoring cron, and visiting Play reads stored scores.
+On either owner dashboard choose the round and select **Update postgame scores**. The source must have published a completed game result and a matching weekly player line. Every run records who initiated it and when. A five-minute round-wide cooldown limits duplicate requests. **View last check** reads the saved receipt. Visiting Play reads stored scores. The optional scheduled job shares the same cooldown and scoring checks.
+
+### Optional automatic postgame checks for 2026 Rounds 15–18
+
+The schedule and weekly player file publish independently. A final with no player rows stays pending. The owner panel shows how many completed games lack player stats. A missing individual line still needs the normal non-participant review. Never infer a zero from a delayed file.
+
+1. Apply `20261218051638_gridiron_postgame_autocheck.sql` to the reviewed target. It retains the existing owner functions, adds a separate scheduler role with login off and limits that role to claiming and finishing scheduled jobs. Scheduled receipts have a null actor. No member credentials are used.
+2. Enable login for `docked_gridiron_scheduler` with a generated secret held in the deployment secret store. Give only the production customer project its TLS database connection in `GRIDIRON_SCHEDULER_DATABASE_URL`. Keep the existing `CRON_SECRET` (at least 16 characters) and use `DOCKED_GRIDIRON_AUTO_REFRESH=true` for activation. No new public environment variables are required. Leave the staff deployment and owner MFA flow alone.
+3. Check that the production schedule calls `GET /api/gridiron-scores/scheduled` every five minutes. It checks one due round per invocation. Collection starts two hours after the opener. Checks run frequently in the 2–18 hour window after kickoffs and hourly in gaps, with a five-minute cooldown shared across manual and automatic runs. If times are missing, check frequently from the opener plus two hours. Catch-up ends 72 hours after the last kickoff, allowing four days from the opener for unconfirmed times. Unpublished or finalised rounds are skipped.
+4. Expect 204 when idle and 200 with the round and pending game count on a successful check. A failed check returns 503 and the next eligible run retries. Confirm in **View last check** that pending coverage clears once the weekly file contains the final game. The provider can take hours after a result to publish its player file.
+5. To pause automatic collection, disable the schedule or set `DOCKED_GRIDIRON_AUTO_REFRESH=false` and redeploy. Existing scores and the owner button remain available. No scheduled checks run in Preview.
 
 Switch off the manual flag to suspend imports. The member build flag or the previous customer deployment restores the earlier Play UI. Previous verified scores remain in the database after a fetch failure. Review the source and rerun after a correction. The dashboard records errors without exposing customer selections. These changes do not issue prizes or change customer balances.
 

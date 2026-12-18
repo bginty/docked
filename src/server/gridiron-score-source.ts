@@ -13,6 +13,9 @@ export type ScoreTarget = {
   provider: string;
 };
 export type ScoreCache = {
+  total?: number;
+  scheduleTag?: string;
+  awaitingStats?: number;
   scope?: string;
   etag?: string;
   scored?: number;
@@ -80,12 +83,20 @@ export function roundGames(csv: string, week: number) {
   }
   return { total: games.length, finals };
 }
-async function readSchedule(fetcher: typeof fetch) {
+async function readSchedule(week: number, previous: ScoreCache, fetcher: typeof fetch) {
+  const cached = previous.scheduleTag && previous.total && previous.finals
+    ? { tag: previous.scheduleTag, total: previous.total, finals: previous.finals }
+    : null;
   const res = await fetcher(scheduleURL, {
+    headers: cached ? { "If-None-Match": cached.tag } : undefined,
     cache: "no-store",
     redirect: "error",
     signal: AbortSignal.timeout(20000),
   });
+  // Game results and player lines are released independently. Even a 304
+  // here must still allow the player file to advance.
+  if (res.status === 304 && cached)
+    return { total: cached.total, finals: new Set(cached.finals), scheduleTag: cached.tag };
   const reader = res.body?.getReader();
   if (!res.ok || !reader) throw Error("Schedule unavailable");
   const chunks: Uint8Array[] = [];
@@ -100,7 +111,10 @@ async function readSchedule(fetcher: typeof fetch) {
     }
     chunks.push(part.value);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  return {
+    ...roundGames(Buffer.concat(chunks).toString("utf8"), week),
+    scheduleTag: res.headers.get("etag") ?? undefined,
+  };
 }
 // Retain only the scoring inputs that contributed to a verified postgame score.
 export async function readRoundScores(
@@ -109,13 +123,13 @@ export async function readRoundScores(
   previous: ScoreCache = {},
   fetcher = fetch,
 ) {
-  const { total, finals } = roundGames(await readSchedule(fetcher), week);
+  const { total, finals, scheduleTag } = await readSchedule(week, previous, fetcher);
   if (previous.finals?.some((game) => !finals.has(game)))
     throw Error("Previously completed game missing in schedule");
   const scope = createHash("sha256")
     .update(
       JSON.stringify([
-        "round-card-breakdown-v1",
+        "round-card-breakdown-v2", week,
         [...finals].sort(),
         targets.map((t) => [t.player, t.provider, t.pos].join("/")).sort(),
       ]),
@@ -123,6 +137,8 @@ export async function readRoundScores(
     .digest("hex");
   const receipt = {
     total,
+    scheduleTag,
+    awaitingStats: 0,
     finals: [...finals].sort(),
     scope,
     scored: 0,
@@ -147,9 +163,17 @@ export async function readRoundScores(
         etag: previous.etag,
         sourceHash: previous.sourceHash ?? null,
         scored: previous.scored ?? 0,
+        awaitingStats: previous.awaitingStats ?? 0,
       },
       points: [] as Point[],
     };
+  }
+  // A completed fixture with no rows yet is distinct from a game in which
+  // no selected player recorded a stat. Neither is evidence for a zero.
+  const waiting = new Set(finals);
+  for (const row of csv.body.rows) {
+    if (row.season === String(gridironSeason) && row.season_type === "REG" && row.week === String(week))
+      waiting.delete(row.game_id);
   }
   const updates = gridironUpdates(
     targets,
@@ -169,6 +193,7 @@ export async function readRoundScores(
     receipt: {
       ...receipt,
       etag: csv.etag,
+      awaitingStats: waiting.size,
       sourceHash: csv.body.sourceSha256,
       scored: points.length,
     },
