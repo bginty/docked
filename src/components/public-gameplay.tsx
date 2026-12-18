@@ -4,7 +4,10 @@ import { PublicClubhouse } from "./public-clubhouse";
 import { OpeningRoundPrizes } from "./opening-round-prizes";
 import { PersonalTeam } from "./personal-team";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { AustralianLeaderboard } from "./australian-round-room";
+import type { Participant } from "@/core/australian-rounds";
+import { sportStandingRounds } from "@/core/sport-standings";
 import { boundedFetch } from "@/core/bounded-request";
 import type { PublicSport } from "@/core/public-customer";
 import type { SandboxState } from "@/core/sport-sandbox";
@@ -40,32 +43,29 @@ function CompetitionWorkspace({ sport }: { sport: PublicSport }) {
       controller.abort();
     };
   }, [apiPath, sport, attempt]);
-  if (error)
-    return (
-      <section className="fantasy-panel">
-        <h1>{sportDisplayName(sport)} Play</h1>
-        <p role="alert">
-          Your competitions could not load. Check your account eligibility and
-          try again.
-        </p>
-        <button onClick={() => setAttempt((n) => n + 1)}>Retry</button>
-      </section>
-    );
-  if (!state)
-    return <p role="status">Loading {sportDisplayName(sport)} competitionsâ€¦</p>;
-  if (!state.competitions.length) return <p>No competition rounds are open.</p>;
+  const published = useMemo(() => state ? sportStandingRounds({
+    ...state,
+    competitions: state.competitions.filter(c => c.fixture_kind === "verified"),
+  }) : [], [state]);
   return (
-    <SportSandbox
-      initial={state}
-      privateBeta
-      publicCustomer
-      apiPath={apiPath}
-    />
+    <>
+      <PersonalTeam sport={sport} rounds={published} />
+      {error ? (
+        <p role="alert">
+          Your competitions could not load. Check your account eligibility and try again.{" "}
+          <button onClick={() => setAttempt((n) => n + 1)}>Retry</button>
+        </p>
+      ) : !state ? <p role="status">Loading {sportDisplayName(sport)} competitions…</p>
+        : state.competitions.length ? (
+          <SportSandbox initial={state} privateBeta publicCustomer apiPath={apiPath} />
+        ) : sport === "nfl" ? <p>No competition rounds are open.</p> : null}
+    </>
   );
 }
 
 function PublicRankings({ sport }: { sport: PublicSport }) {
   const [rounds, setRounds] = useState<StandingRound[] | null>(null);
+  const [participants, setParticipants] = useState<Participant[]>([]);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const endpoint = `/api/public-gameplay?sport=${sport}&view=standings`;
@@ -81,13 +81,30 @@ function PublicRankings({ sport }: { sport: PublicSport }) {
         if (!response.ok) throw Error("Rankings unavailable");
         const data = await response.json();
         if (!Array.isArray(data.rounds)) throw Error("Invalid standings");
-        if (!controller.signal.aborted) setRounds(data.rounds);
+        if (sport !== "nfl" && !Array.isArray(data.participants)) throw Error("Invalid teams");
+        if (!controller.signal.aborted) {
+          setParticipants(data.participants ?? []);
+          setRounds(data.rounds);
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) setFailed(true);
       });
     return () => controller.abort();
-  }, [endpoint, attempt]);
+  }, [endpoint, attempt, sport]);
+  if (sport !== "nfl") return (
+    <>
+      <AustralianLeaderboard sport={sport} rounds={rounds ?? []} participants={participants}
+        busy={!rounds} failed={failed} refresh={() => setAttempt((n) => n + 1)} />
+      {!!rounds?.length && (
+        <details className="fantasy-panel">
+          <summary>Published round details</summary>
+          <CompetitionResults sport={sport} usernames freshWeeklyFrom={endpoint}
+            seasonAggregationEnabled={false} rounds={[]} standings={[]} records={[]} weekly={rounds} />
+        </details>
+      )}
+    </>
+  );
   if (rounds?.length)
     return (
       <CompetitionResults
@@ -143,10 +160,7 @@ export function PublicGameplay(props: {
       {gridiron ? (
         <GridironRoundRoom leaderboard={false} />
       ) : (
-        <>
-          <PersonalTeam key={props.sport} sport={props.sport} />
-          <CompetitionWorkspace sport={props.sport} />
-        </>
+        <CompetitionWorkspace key={props.sport} sport={props.sport} />
       )}
     </>
   );

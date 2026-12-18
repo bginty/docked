@@ -170,6 +170,6 @@ test("all 18 visible sport products preserve approved size, price and per-card p
       description: "Configured reward",
       productVersion: "standard-3-afl-real-roster-beta-v1",
     }),
-    "2 × Standard 3 Pack AFL",
+    "2 × Standard 3 Pack Aussie Rules",
   );
 });

@@ -60,10 +60,19 @@ export async function publicGameplay(
       const [row] =
         await tx`select to_jsonb(public_gameplay.ranked_round_ids(${sport})) ids`;
       const ids = new Set<string>(row.ids as string[]);
-      if (!ids.size) return { rounds: [] };
-      const state = await read();
-      state.competitions = state.competitions.filter((c) => ids.has(c.id));
-      return { rounds: sportStandingRounds(state) };
+      const state = ids.size ? await read() : null;
+      if (state) state.competitions = state.competitions.filter((c) => ids.has(c.id));
+      const rounds = state ? sportStandingRounds(state) : [];
+      if (sport === "nfl") return { rounds };
+      // Keep joins between drafts and official results local to this response.
+      // Never pass member IDs to the Australian leaderboard as row keys.
+      const entrants = new Map<string, number>();
+      for (const r of rounds) for (const row of r.rows) {
+        if (!entrants.has(row.key)) entrants.set(row.key, entrants.size + 1);
+        row.key = "entry-" + entrants.get(row.key);
+      }
+      const [projection] = await tx`select public_gameplay.australian_participants(${sport},${[...entrants.keys()]}::uuid[]) as participants`;
+      return { rounds, participants: projection.participants };
     }
     if (input !== undefined) {
       const name = naming.safeParse(input);

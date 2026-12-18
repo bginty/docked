@@ -1,5 +1,9 @@
 "use client";
-import { competitionName, hasCoreCompetition, type CompetitionMode } from "@/core/competition-display";
+import { competitionName, type CompetitionMode } from "@/core/competition-display";
+import { australianBoard, type AustralianSport } from "@/core/australian-rounds";
+import type { StandingRound } from "@/core/standings";
+import { useAustralianSelection } from "./australian-round-room";
+import { RoundPicker, RoundSummary } from "./round-display";
 import { TeamFormatSelector } from "./team-format-selector";
 import { sportDisplayName } from "@/core/customer-sports";
 
@@ -47,11 +51,46 @@ function samePicks(a: SlotSelection[], b: SlotSelection[]) {
   );
 }
 
-export function PersonalTeam({ sport }: { sport: PublicSport }) {
+function AustralianTeam({ sport, rounds }: { sport: AustralianSport; rounds: StandingRound[] }) {
+  const { mode, week, weeks, selectWeek, changeMode } = useAustralianSelection(sport, rounds);
+  const board = australianBoard(sport, mode, week, rounds);
+  const mine = board.roundRows.find(row => row.mine);
+  const mineSeason = board.seasonRows.find(row => row.mine);
+  return (
+    <section className="gr-room team-builder au-room" aria-label={sportDisplayName(sport) + " team"}>
+      <TeamFormatSelector mode={mode} onChange={changeMode} label="Lineup format" onCore={() => changeMode("CORE_ONLY")} />
+      <h2 className="gr-title">My team</h2>
+      <RoundPicker week={week} weeks={weeks} selectWeek={selectWeek} stateLabel={board.status} />
+      {board.locked ? (
+        <>
+          <RoundSummary mine={mine} mineSeason={mineSeason} filled={mine?.selected ?? 0}
+            capacity={board.current?.slots?.length ?? (sport === "afl" ? 22 : 13)} />
+          <p>Round {week} is closed. {mine ? "See published round details on the leaderboard." : "You have no entry in this round."}</p>
+          <Link href={"/fantasy/results?sport=" + sport}>Leaderboard</Link>
+        </>
+      ) : (
+        <TeamEditor key={sport + mode} sport={sport} mode={mode}
+          renderSummary={(filled, capacity) => (
+            <>
+              <RoundSummary mine={mine} mineSeason={mineSeason} filled={filled} capacity={capacity} />
+              <p className="au-carry">Your saved team carries across upcoming rounds.</p>
+            </>
+          )} />
+      )}
+    </section>
+  );
+}
+
+export function PersonalTeam({ sport, rounds = [] }: { sport: PublicSport; rounds?: StandingRound[] }) {
+  if (sport !== "nfl") return <AustralianTeam sport={sport} rounds={rounds} />;
+  return <DefaultTeam sport={sport} />;
+}
+
+function DefaultTeam({ sport }: { sport: PublicSport }) {
   const [mode, setMode] = useState<CompetitionMode>("SALARY_CAP");
   return (
     <section className="fantasy-panel team-builder" aria-label="Team builder">
-      <TeamFormatSelector mode={mode} onChange={setMode} label="Lineup format" onCore={hasCoreCompetition(sport) ? () => setMode("CORE_ONLY") : undefined} />
+      <TeamFormatSelector mode={mode} onChange={setMode} label="Lineup format" />
       <h2>My team</h2>
       <TeamEditor key={sport + mode} sport={sport} mode={mode} />
     </section>
@@ -66,6 +105,7 @@ export function TeamEditor({
   roundPlayers,
   onInspect,
   onInitialSlotOpened,
+  renderSummary,
 }: {
   sport: PublicSport;
   mode: CompetitionMode;
@@ -74,6 +114,7 @@ export function TeamEditor({
   roundPlayers?: BoardPlayer[];
   onInspect?: (slot: string) => void;
   onInitialSlotOpened?: () => void;
+  renderSummary?: (filled: number, capacity: number) => React.ReactNode;
 }) {
   const url =
     "/api/personal-team?" +
@@ -278,6 +319,11 @@ export function TeamEditor({
   }
   return (
     <fieldset className="personal-team-editor" disabled={saving}>
+      <legend>
+        {sportDisplayName(sport)} {competitionName(mode)}{" "}
+        {week === undefined ? "draft" : `· Round ${week}`}
+      </legend>
+      {renderSummary?.(picks.length, configuration.slots.length)}
         {team.edgeChange && (
           <p role="status">
             {team.edgeChange === "flex"
@@ -285,10 +331,6 @@ export function TeamEditor({
               : "Hooker replaces the third Edge. Your next edit will leave that Edge card in My Cards."}
           </p>
         )}
-      <legend>
-        {sportDisplayName(sport)} {competitionName(mode)}{" "}
-        {week === undefined ? "draft" : `· Round ${week}`}
-      </legend>
       <div role="status">{message && <p>{message}</p>}</div>
       {retryPicks && (
         <button type="button" onClick={() => commitChange(retryPicks, true)}>
@@ -511,7 +553,9 @@ export function TeamEditor({
         </div>
       </fieldset>
       {week === undefined && (
-        <p className="team-format-note">Your team stays private. Empty positions are allowed.</p>
+        <p className="team-format-note">{renderSummary
+          ? "The leaderboard shows your username and number of picks from your first player. Your cards stay private."
+          : "Your team stays private. Empty positions are allowed."}</p>
       )}
     </fieldset>
   );

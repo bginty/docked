@@ -89,7 +89,7 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
       "What if my team is incomplete?",
       gridiron
         ? "From Round 14, each player you select earns points in either format, and each empty position scores zero."
-        : `You can save a private team with empty positions. To use Enter Team in an open round, fill all ${lineup.slots.length} positions first.`,
+        : `Add one player to appear on the upcoming leaderboard. Your picks stay private. To use Enter Team in an open round, fill all ${lineup.slots.length} positions first.`,
     ],
     [
       "Do I need to pick my team again every round?",
@@ -243,8 +243,8 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
                   >
                     Leaderboard
                   </Link>{" "}
-                  shows published {label} rounds. Season standings are currently
-                  available for American Football. Practice earns no prizes.
+                  shows {label} teams by round and format. Season totals include
+                  finalised rounds only. Practice earns no prizes.
                 </>
               )}
             </p>

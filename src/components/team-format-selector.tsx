@@ -6,7 +6,9 @@ export function TeamFormatSelector({
   onChange,
   label,
   onCore,
+  labelledBy = "play-competition-label",
 }: {
+  labelledBy?: string | null;
   onCore?: () => void;
   mode: CompetitionMode;
   onChange: (mode: Exclude<CompetitionMode, "CORE_ONLY">) => void;
@@ -16,7 +18,7 @@ export function TeamFormatSelector({
     <div
       className="owned-sports team-format-selector"
       role="group"
-      aria-labelledby="play-competition-label"
+      aria-labelledby={labelledBy ?? undefined}
       aria-label={label}
       data-core={onCore ? true : undefined}
     >

@@ -56,6 +56,64 @@
   font-size: clamp(1.55rem, 5vw, 2.6rem);
   color: #ffdb75;
 }
+.au-room .gr-banner[data-sport="afl"] { --stadium: url("/brand/docked/prizes/afl-stadium.webp"); }
+.au-room .gr-banner[data-sport="nrl"] { --stadium: url("/brand/docked/prizes/nrl-stadium.webp"); }
+.au-room .gr-banner {
+  background: linear-gradient(95deg,#061627 0%,#072343e8 34%,#08213b38 100%),
+    var(--stadium) center 48% / cover no-repeat, #061627;
+}
+.au-room .au-carry {
+  margin-block: .5rem;
+  color: var(--gr-muted);
+  font-size: .87rem;
+}
+.au-room .gr-picker {
+  position: relative;
+}
+.au-room .gr-picker select {
+  width: 0;
+  appearance: none;
+  padding-inline: 0 .85rem;
+  text-align-last: center;
+  background-color: transparent;
+  -webkit-text-fill-color: currentColor;
+}
+.au-room .gr-picker::after {
+  position: absolute;
+  pointer-events: none;
+  content: "";
+  right: 3rem;
+  top: 41%;
+  width: .36rem;
+  height: .36rem;
+  border: solid #bcd1e6;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.au-room .gr-status { flex-shrink: 0; }
+.au-room .gr-source-note { margin-block: .25rem; }
+.au-room .gr-summary { overflow: hidden; }
+.au-room .personal-pitch .field-toolbar > span { flex-basis: 100%; }
+.au-room .personal-pitch .field-toolbar { row-gap: .35rem; }
+.au-room .gr-table .gr-crest { flex-shrink: 0; }
+.au-room .gr-table thead th { font-size: clamp(.58rem, 2.75vw, .7rem); }
+.au-room .gr-table tbody td:nth-child(3) { white-space: nowrap; }
+.au-room .gr-round:has([aria-label="Season through round"]) .gr-picker select {
+  font-size: clamp(.76rem, 3.3vw, 1rem);
+}
+@media (max-width: 400px) {
+  .au-room .gr-picker::after { right: 2.5rem; }
+  .au-room .gr-progress { padding-inline: .35rem; font-size: .7rem; }
+  .au-room .gr-round { gap: .3rem; }
+  .au-room .gr-picker button { min-width: 36px; }
+}
+@media (max-width: 355px) {
+  .au-room .gr-picker select { font-size: .84rem; padding-inline: 0; }
+  .au-room .gr-picker::after { display: none; }
+  .au-room .gr-team-cell .gr-crest { display: none; }
+  .au-room .gr-status { font-size: .66rem; padding-inline: .32rem; }
+  .au-room .gr-progress svg { display: none; }
+}
 .gr-switch,
 .gr-picker {
   display: flex;
