@@ -129,7 +129,7 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
           <div>
             <AdminIcon name="wallet" />
             <h2>Fast bank withdrawals</h2>
-            <p>Withdraw eligible funds straight to your bank. Approval and transfer times vary.</p>
+            <p>Withdraw eligible funds straight to your bank.</p>
           </div>
         </section>
         <section className="dh-guide" aria-labelledby="play-guide">
