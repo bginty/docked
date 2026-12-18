@@ -10,7 +10,8 @@ test("closed launch landing offers no registration or beta-advantage promises", 
     createElement(PaidLaunchHome, { canRegister: false }),
   );
   assert(!html.includes('href="/app/signup"'));
-  assert(!html.includes("get free Core packs"));
+  assert.doesNotMatch(html, /15 free|Start for free|Play for free|dh-welcome/);
+  assert.match(html, /id="packs"/);
   assert.match(html, /registration is not open yet/);
   assert(
     !/free Starter|earn daily|Trade with fellow|invitation-only beta|fictional player/i.test(
@@ -21,14 +22,22 @@ test("closed launch landing offers no registration or beta-advantage promises", 
   assert.match(html, /Beta credits, cards and packs do not transfer/);
 });
 
-test("paid launch landing preserves product/pack prices and clear exclusions", () => {
+test("open landing promotes free play and links to pricing without a price table", () => {
   const html = renderToStaticMarkup(
     createElement(PaidLaunchHome, { canRegister: true }),
   );
   assert.match(html, /href="\/app\/signup"/);
-  assert.match(html, /sizes="\(max-width: 670px\) 83px, 129px"/);
+  assert.equal(html.match(/data-tier="CORE"/g)?.length, 3);
+  assert.match(html, /15 free<\/em> Core packs/);
+  assert.match(html, /5 packs per sport/);
+  assert.match(html, /9 cards per pack/);
+  assert.match(html, /3 free Core cards in each sport every 24 hours/);
+  assert.match(html, /Core team in Aussie Rules or Rugby League/);
+  assert.match(html, /aim to send funds within <strong>1 business day<\/strong> of approval/);
+  assert.match(html, /Bank processing times vary/);
+  assert.doesNotMatch(html, /Credit top-ups|dh-top-ups|dh-pack-prices|\$\d|\d credits/i);
   if (dynastyDeckBrand) {
-    assert.match(html, /free Core packs after verification/);
+    assert.match(html, /compete for free across three sports/);
     assert.match(html, /Played Docked Fantasy\? <a href="\/app\/login">Log in as usual<\/a>/);
   }
   for (const text of [
@@ -37,26 +46,18 @@ test("paid launch landing preserves product/pack prices and clear exclusions", (
     "American Football",
     "top-ups are for in-app spending only",
     "eligible completed card sales and funded cash prizes",
-    "18 or older",
+    "eligible Australian residents aged 18+",
+    "verify their email",
     "Australian mobile",
     "How to play",
     "does not claim endorsement",
   ])
     assert(html.includes(text), text);
-  for (const [price, credits] of [[7, "700"], [19, "1,900"], [49, "4,900"], [99, "9,900"]]) {
-    assert(html.includes(`<strong>$${price}</strong><span>${credits} <small>credits</small>`));
-  }
   assert.doesNotMatch(html, /GST included|dh-play-note|Use <b>Market<\/b>/);
-  for (const [tier, prices] of [["Standard", ["100", "300", "700"]], ["Premium", ["700", "1,900", "4,900"]]] as const) {
-    const panel = html.split(`aria-label="${tier} pack prices">`)[1]?.split("</section>")[0];
-    assert(panel);
-    ["1 card", "3 cards", "9 cards"].forEach((size, i) => {
-      assert(panel.includes(`<dt>${size}</dt><dd>${prices[i]} credits</dd>`));
-    });
-  }
   assert(!html.includes("NBA"));
   assert(!html.includes("Marketplace trading and swaps are unavailable"));
   for (const href of [
+    "/fantasy/cards?tab=packs",
     "/how-to-play",
     "/refund-policy#pack-prices",
     "/profile/withdrawals",
