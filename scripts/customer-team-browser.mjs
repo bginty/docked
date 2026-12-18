@@ -204,6 +204,8 @@ try {
       assert.equal(await choice.getAttribute("aria-pressed"), "true");
       await add.click();
     }
+    await marker("RB2").waitFor();
+    assert.match(await page.locator("details.team-starter summary").innerText(), /Position gaps/);
     await marker("RB2").click();
     await choose(card.name);
     await page.getByRole("button", { name: "Auto Fill" }).click();
@@ -560,6 +562,9 @@ try {
       assert.equal(sevenIssues("SALARY_CAP", picks, options, true, cfg).remaining, 0);
       drafts.set(key, { ...fixture, selections: picks.filter(p => p.slot !== target) });
       await page.goto(origin + "/?sport=" + sport);
+      await marker(target).waitFor();
+      assert.equal(await page.locator("details.team-starter").count(), 0);
+      assert.ok(await page.getByRole("button", { name: "Auto Fill", exact: true }).isVisible());
       await marker(target).click();
       if (await picker.getByRole("button", { name: "Reset filters" }).isVisible())
         await picker.getByRole("button", { name: "Reset filters" }).click();

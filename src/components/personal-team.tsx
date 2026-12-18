@@ -324,9 +324,9 @@ export function TeamEditor({
             </div>
           </div>
         )}
-        {guidance && !check.errors.length && !occupiedCopies.length && (
+        {guidance && guidance.total > 0 && !check.errors.length && !occupiedCopies.length && (
           <details className="team-starter" open={picks.length === 0}>
-            <summary>{guidance.total ? "Position gaps · " + guidance.summary : "All positions covered · Try Auto Fill"}</summary>
+            <summary>Position gaps · {guidance.summary}</summary>
             <p>{guidance.fit > 0
               ? "Auto Fill below the field saves available picks and keeps your selections."
               : "Choose another eligible player for each empty position."}
@@ -334,7 +334,7 @@ export function TeamEditor({
               {mode === "SALARY_CAP" && " Position counts exclude the salary cap. Salary uses no credits."}
             </p>
             <Link prefetch={false} href={"/fantasy/cards?sport=" + sport}>My {sportDisplayName(sport)} cards</Link>
-            {!!guidance.total && <Link prefetch={false} href={packShopHref(sport)}>Check daily Core pack →</Link>}
+            <Link prefetch={false} href={packShopHref(sport)}>Check daily Core pack →</Link>
           </details>
         )}
         <div className="lineup-pitch personal-pitch">
