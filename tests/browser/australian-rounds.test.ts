@@ -87,6 +87,8 @@ for (const sport of ["afl", "nrl"] as const)
       await expect(page.getByLabel("Next round")).toBeDisabled();
       await page.getByRole("button", { name: "Core", exact: true }).click();
       await expect(page.locator(".gr-progress")).toContainText("0 / 1");
+      await expect(page.getByText(/Position gaps/i)).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Auto Fill", exact: true })).toBeVisible();
       await page.goto("https://fixture.invalid/results?" + sport);
       await expect(selector).toHaveValue(String(max));
       await expect(page.locator(".gr-own")).toContainText("@fixture");

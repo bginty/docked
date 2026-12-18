@@ -105,6 +105,8 @@ test("a first entry may use a private team that has never entered this round", a
   });
   await page.goto("https://fixture.invalid/");
   await expect(page.getByText("0 / 7 positions filled")).toBeVisible();
+  await expect(page.getByText(/Position gaps/i)).toHaveCount(0);
+  await expect(page.getByRole("button", {name:"Auto Fill", exact:true})).toBeVisible();
   expect(writes).toBe(0);
   await page.getByRole("button",{name:"Use previous lineup"}).click();
   await expect(page.getByText("Round 14 team saved.")).toBeVisible();
