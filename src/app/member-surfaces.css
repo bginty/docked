@@ -504,60 +504,172 @@
 .marker-player small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .marker-player small { color: #bad2de; font-size: .62rem; }
 .personal-pitch .seven-list .team-marker, .personal-pitch .sport-slot-list .team-marker { max-width: none; }
-.team-detail-card { width: min(57vw, 225px, 31dvh); margin: 0 auto 1rem; }
-.team-detail-card .collectible-face { width: 100%; }
 .team-actions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px; margin: 10px 0; }
 .team-actions button { min-height: 44px; padding: 5px; }
 
-.fantasy-mode .team-picker {
-  width: min(100%, 680px);
-  color: #edf7ff;
-  border: 1px solid #357396;
-  border-radius: 20px;
-  background: linear-gradient(155deg,#0f2236,#081423 65%);
-}
-.team-picker .picker-position { margin: 0 0 .65rem; color: #b2d2e4; }
-.picker-budget, .picker-tools, .picker-controls, .picker-controls nav { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1rem; }
-.picker-budget { border-block: 1px solid #345064; padding: .6rem 0; font-size: .85rem; }
-.picker-budget strong { color:#8cecf3; }
-.picker-current { margin: .65rem 0; }
-.picker-current summary { padding-block:.5rem; cursor:pointer; }
-.picker-tools { justify-content:space-between; margin: .75rem 0; }
-.picker-tools > strong { border-radius:999px; padding:.4rem .7rem; background:#12323e; color:#89eff5; }
-.picker-tools select, .picker-tools input[type="search"] { min-height:44px; max-width:100%; }
 .team-marker .team-replace-label { color: #aedbff; font-weight: 650; }
-.team-picker-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; align-items:start; }
-.team-picker .team-picker-grid .picker-card:not([aria-pressed="true"]) { background: transparent; border-color: transparent; padding: 1px; }
-.team-picker-list { display:grid; gap:5px; }
-.team-picker .picker-card {
-  display:flex; flex-direction:column; gap:4px; align-items:stretch; color:#f4f9ff;
-  min-width:0; padding:3px; text-align:center; border:1px solid #355670; border-radius:9px; background:#0b1728;
-}
-.team-picker .picker-card .collectible-face { width:100%; min-width:0; max-width:none; margin:0; }
-.team-picker .picker-card[aria-pressed="true"] { outline:2px solid #5deaf4; background:#153745; }
-.team-picker .picker-card:focus-visible { outline:3px solid white; outline-offset:1px; }
-.team-picker .picker-card:disabled { opacity:1; cursor:default; }
-.picker-card:disabled .collectible-face { filter:saturate(.55); }
-.picker-card-info { display:grid; gap:3px; font-size:.8rem; line-height:1.2; padding-block:2px; overflow-wrap:anywhere; }
-.team-picker .picker-card-info small { color:#ffd29d; font-size:.7rem; }
-.team-picker-list .picker-card { flex-direction:row; align-items:center; text-align:left; gap:12px; }
-.team-picker-list .picker-card .collectible-face { width:60px; flex:none; }
-.picker-controls { justify-content:flex-end; margin:.65rem 0; }
-.picker-controls nav { margin-right:auto; }
-.picker-controls button { min-width:44px; min-height:44px; }
-.picker-confirm { position:sticky; bottom:0; padding:6px 0; background:#0a1827; text-align:center; }
-.picker-confirm strong { display:block; margin-bottom:5px; font-size:.85rem; color:#bdeaf2; }
-.team-picker .picker-confirm button { width:100%; min-height:46px; color:#051e2c; background:#61e4f1; font-weight:750; }
-.team-picker .picker-confirm button:disabled { background:#253d50; color:#b5c4d2; }
-@media (max-width:440px) {
-  .team-picker-grid { gap:5px; }
-  .fantasy-mode .team-picker { border-radius:18px 18px 0 0; margin:auto auto 0; }
-}
-@media (max-width:389px) { .team-picker-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media (max-width:330px) { .team-picker-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.picker-controls, .picker-controls nav { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.picker-controls { justify-content: center; margin: .65rem 0; }
+.picker-controls button { min-width: 44px; min-height: 44px; }
 
-.fantasy-mode .team-picker .sheet-inner > header { top: 0; align-items: center; z-index: 3; }
-.team-picker .picker-confirm { z-index: 2; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+/* Lineup player sheet and owned card selection use one dialog. */
+.fantasy-mode .team-picker {
+  --picker-base: var(--ui-surface, #081524);
+  --picker-tile: var(--ui-surface, #0d1e32);
+  --picker-wash: var(--ui-soft, #10273e);
+  --picker-line: var(--ui-line, #35516d);
+  --picker-ink: var(--ui-ink, #f2f8ff);
+  --picker-muted: var(--ui-secondary, #b9cde2);
+  --picker-accent: var(--ui-blue, #59ecfa);
+  --picker-action: var(--ui-primary, linear-gradient(115deg, #3bdbf3, #63f2fa));
+  --picker-on-action: var(--ui-white, #041e2d);
+  width: min(100%, 760px);
+  color: var(--picker-ink);
+  border: 1px solid var(--picker-line);
+  background: var(--picker-base);
+  scrollbar-gutter: auto;
+  font-variant-numeric: tabular-nums;
+}
+.fantasy-mode .team-picker.picker-preview { max-width: min(100%, 470px); border-top-color: var(--ui-line, #4b93b7); }
+.fantasy-mode .team-picker.picker-choices { height: calc(100dvh - env(safe-area-inset-top) - 12px); }
+.fantasy-mode dialog.fantasy-sheet.team-picker .sheet-inner {
+  min-height: 100%;
+  padding: 0 clamp(12px, 3.5vw, 21px) calc(12px + env(safe-area-inset-bottom));
+}
+.fantasy-mode .team-picker .sheet-inner > header {
+  top: 0;
+  align-items: center;
+  gap: .6rem;
+  z-index: 3;
+  padding: .85rem 0 .5rem;
+  background: var(--picker-base);
+}
+.fantasy-mode .team-picker .sheet-inner > header button { padding: 0; height: 44px; }
+.team-picker .picker-title { display: grid; gap: .25rem; font-size: 1.55rem; line-height: 1.12; letter-spacing: -.035em; }
+.team-picker .picker-title small { font-size: .88rem; font-weight: 500; color: var(--picker-muted); letter-spacing: normal; }
+.fantasy-mode .team-picker.picker-choices .sheet-inner > header:has(button svg) { justify-content: start; }
+.fantasy-mode .team-picker.picker-choices .sheet-inner > header button:has(svg) {
+  order: -1; background: transparent; border: 0; color: inherit; box-shadow: none;
+}
+.team-picker .sheet-inner > header button svg { transform: rotate(180deg); }
+.picker-preview .sheet-inner::before {
+  content: ""; display: block; width: 2.5rem; height: 4px; background: var(--ui-control, #5d7791);
+  border-radius: 4px; margin: .6rem auto 0;
+}
+.team-picker .picker-current-label {
+  display: inline-block; border-radius: 2rem; padding: .26rem .66rem; text-transform: uppercase;
+  font-size: .7rem; font-weight: 800; letter-spacing: .04em; background: var(--picker-action); color: var(--picker-on-action);
+}
+.picker-profile {
+  display: grid; grid-template-columns: 51% minmax(0, 1fr);
+  align-items: center; gap: clamp(14px, 6vw, 30px); margin-block: 1.15rem;
+}
+.team-detail-card { width: min(100%, 200px, 37dvh); justify-self: center; }
+.team-detail-card .collectible-face { width: 100%; }
+.picker-profile dl { margin: 0; }
+.picker-profile dl > div + div { margin-top: .85rem; padding-top: .85rem; border-top: 1px solid var(--picker-line); }
+.picker-profile dt, .picker-stats small {
+  display: block; text-transform: uppercase; color: var(--picker-muted); font-size: .76rem; letter-spacing: .04em; font-weight: 550;
+}
+.picker-profile dd { margin: .2rem 0 0; font-size: clamp(1.3rem, 6vw, 1.8rem); font-weight: 750; line-height: 1.15; overflow-wrap: anywhere; letter-spacing: -.025em; }
+.picker-profile dl > div:not(:first-child) dd { font-size: clamp(1rem, 4.6vw, 1.32rem); }
+.fantasy-mode dialog.fantasy-sheet.team-picker .picker-budget {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem; margin: .25rem 0 .8rem;
+  color: var(--picker-ink); font-size: .94rem; background: transparent;
+}
+.fantasy-mode dialog.fantasy-sheet.team-picker.picker-preview .picker-budget {
+  border-radius: .65rem; padding: .8rem; justify-content: space-between;
+  background: var(--picker-tile); border: 1px solid var(--picker-line);
+}
+.picker-budget strong { font-size: 1rem; color: var(--picker-accent); }
+.fantasy-mode .team-picker button.picker-primary {
+  width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: .65rem;
+  border-radius: .8rem; border: 0; color: var(--picker-on-action); background: var(--picker-action); font-size: 1.05rem; font-weight: 750;
+}
+.team-picker .picker-links, .team-picker .picker-results { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.team-picker .picker-links { margin-top: .35rem; }
+.fantasy-mode .team-picker :is(.picker-links, .picker-results) button {
+  border: 0; background: none; color: var(--picker-muted); min-height: 44px; padding: .3rem; box-shadow: none; font-size: .83rem;
+}
+.fantasy-mode .team-picker .picker-links button:last-child { color: var(--ui-danger, #ffaab2); }
+.team-picker .picker-tools, .picker-order { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .55rem; }
+.team-picker .picker-search { min-width: 0; position: relative; display: block; margin: 0; }
+.picker-search svg { position: absolute; top: 50%; transform: translateY(-50%); left: .7rem; color: var(--picker-muted); pointer-events: none; }
+.fantasy-mode .team-picker :is(.picker-tools, .picker-order, .picker-filters) :is(button,select,input[type="search"]), .picker-order > span {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem; width: 100%; min-width: 0; min-height: 44px;
+  border: 1px solid var(--ui-control, #4f6a88); border-radius: .65rem; padding: .4rem .6rem;
+  font-size: .88rem; background-color: var(--picker-tile); color: var(--picker-ink);
+}
+.fantasy-mode .team-picker .picker-tools input[type="search"] { padding-inline-start: 2.35rem; font-size: 1rem; }
+.team-picker .picker-search input::placeholder { color: var(--picker-muted); opacity: 1; }
+.fantasy-mode .team-picker .picker-tools button[aria-expanded="true"] { color: var(--picker-accent); border-color: currentColor; }
+.team-picker .picker-order { grid-template-columns: minmax(3.5rem, auto) minmax(0, 1fr) 44px; margin-top: .6rem; }
+.picker-order > span { background: var(--picker-wash); font-weight: 700; border-color: var(--picker-line); }
+.team-picker .picker-filters {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: .6rem;
+  background: var(--picker-wash); padding: .75rem; border-radius: .75rem; margin-top: .6rem;
+}
+.team-picker .picker-filters label { display: grid; min-width: 0; font-size: .82rem; gap: .25rem; color: var(--picker-ink); }
+.picker-filters a { color: var(--picker-accent); font-size: .78rem; }
+.team-picker .picker-filters .picker-unavailable { display: flex; flex-direction: row; grid-column: 1 / -1; align-items: center; gap: .5rem; min-height: 36px; }
+.picker-filters .picker-unavailable input { width: 20px; height: 20px; }
+.team-picker .picker-results { color: var(--picker-muted); min-height: 44px; font-size: .86rem; }
+.fantasy-mode .team-picker .picker-results button { color: var(--picker-accent); }
+.team-picker-grid, .team-picker-list { display: grid; gap: .65rem; }
+.team-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fantasy-mode .team-picker button.picker-card {
+  display: flex; flex-direction: column; gap: .45rem; align-items: stretch; min-width: 0; width: 100%;
+  padding: clamp(.5rem, 2.5vw, .8rem); border: 1px solid var(--picker-line); border-radius: .9rem;
+  background: var(--picker-tile); color: var(--picker-ink); box-shadow: 0 2px 5px #001a3c13;
+  font-size: .92rem; text-align: left; line-height: 1.22; overflow-wrap: anywhere;
+}
+.fantasy-mode .team-picker .picker-card:is(:focus-visible, [aria-pressed="true"]) { outline: 2px solid var(--picker-accent); outline-offset: 1px; }
+.fantasy-mode .team-picker .picker-card:disabled { cursor: default; opacity: 1; }
+.picker-uniform { display: flex; align-items: flex-start; justify-content: space-between; gap: .2rem; }
+.team-picker .picker-uniform .player-jersey { width: min(47%, 66px); height: auto; flex-shrink: 1; min-width: 0; }
+.team-picker .picker-uniform .rarity-badge { align-items: center; flex: none; white-space: nowrap; }
+.picker-identity { display: grid; gap: .12rem; }
+.picker-identity small { color: var(--picker-muted); font-size: .74rem; font-weight: 500; }
+.picker-stats { display: grid; grid-template-columns: 37% minmax(0, 1fr); margin-top: auto; font-size: .82rem; font-weight: 650; }
+.picker-stats > span + span { padding-left: .45rem; border-left: 1px solid var(--picker-line); }
+.picker-stats small { font-size: .64rem; margin-bottom: .12rem; }
+.picker-blocked { color: var(--ui-warning, #ffce90); font-size: .78rem; }
+.picker-select {
+  box-shadow: inset 0 0 0 1.5px currentColor; color: var(--picker-accent); border-radius: .55rem;
+  display: grid; place-items: center; min-height: 35px; font-weight: 700;
+}
+.picker-card[aria-pressed="true"] .picker-select { background: var(--picker-action); color: var(--picker-on-action); box-shadow: none; }
+.fantasy-mode .team-picker .team-picker-list .picker-card {
+  display: grid; grid-template-columns: minmax(0, 27%) minmax(0, 1fr); gap: .4rem .9rem; align-items: center;
+}
+.team-picker-list .picker-uniform { grid-row: span 3; flex-direction: column; align-items: center; }
+.team-picker-list .picker-uniform .player-jersey { width: min(100%, 70px); }
+.team-picker-list .picker-stats { margin: 0; }
+.team-picker .picker-confirm {
+  position: sticky; bottom: 0; z-index: 2; padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  background: var(--picker-base); text-align: center;
+}
+.picker-confirm strong { display: block; margin-bottom: .3rem; font-size: .85rem; color: var(--picker-ink); }
+.fantasy-mode .team-picker .picker-primary:disabled { background: var(--picker-wash); color: var(--picker-muted); }
+@media (hover: hover) {
+  .fantasy-mode .team-picker .picker-card:enabled:hover { border-color: var(--picker-accent); }
+  .team-picker .picker-links button:hover { text-decoration: underline; }
+}
+@media (min-width: 580px) {
+  .team-picker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .team-picker-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 746px) {
+  .team-picker-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 360px) {
+  .team-picker .picker-uniform .rarity-badge { font-size: .52rem; padding: .25rem; }
+  .team-picker .picker-stats { font-size: .75rem; }
+  .team-picker .picker-filters { grid-template-columns: minmax(0, 1fr); }
+  .team-picker .picker-order { gap: .35rem; }
+  .fantasy-mode .team-picker .picker-order select { font-size: .78rem; padding-inline: .35rem; }
+  .team-picker .picker-links button { font-size: .76rem; }
+}
 :is(.member-help, .app-settings) { overflow-wrap: anywhere; }
 :is(.member-help, .app-settings) .app-panel { margin-block: 1rem; }
 .member-help .actions { flex-wrap: wrap; gap: .75rem 1rem; align-items: center; }

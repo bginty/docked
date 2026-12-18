@@ -5,7 +5,7 @@ import { rarities } from "@/core/card-rarity";
 
 export const pickerSorts = {
   multiplier: "Highest multiplier",
-  average: "Highest average score",
+  average: "Highest average",
   salary: "Lowest salary",
   name: "Player name (A–Z)",
   rarity: "Rarest first",
@@ -20,7 +20,7 @@ type Preferences = {
   list: boolean;
 };
 export const defaultPickerPreferences: Preferences = {
-  search: "", rarity: "", sort: "multiplier", average: "any", includeUnavailable: false, list: false,
+  search: "", rarity: "", sort: "average", average: "any", includeUnavailable: false, list: false,
 };
 const inMemory = new Map<string, string>();
 const eventName = "docked:player-picker-preferences";
@@ -43,7 +43,7 @@ function decode(raw: string): Preferences {
     return {
       search: typeof p.search === "string" ? p.search : "",
       rarity: rarities.includes(p.rarity) ? p.rarity : "",
-      sort: Object.hasOwn(pickerSorts, p.sort) ? p.sort : "multiplier",
+      sort: Object.hasOwn(pickerSorts, p.sort) ? p.sort : defaultPickerPreferences.sort,
       average: averageFilters.includes(p.average) ? p.average : "any",
       includeUnavailable: p.includeUnavailable === true,
       list: p.list === true,

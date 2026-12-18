@@ -1,23 +1,22 @@
 "use client";
-import { sportDisplayName } from "@/core/customer-sports";
+import { collectiblePresentation } from "@/core/card-presentation";
+import { rarityStyle } from "@/core/rarity-theme";
+import { cardStatisticsSeason } from "@/core/season-card-summary";
+import { AppIcon } from "./app-icon";
+import { PlayerJersey } from "./player-jersey";
+import { RarityBadge } from "./rarity-badge";
 
 import { AverageScoreFilter } from "./average-score-filter";
-import { defaultPickerPreferences, pickerSorts, usePlayerPickerPreferences } from "./player-picker-preferences";
 import {
-  compareHighestAverage,
-  matchesAverage,
-  averageLabel,
-} from "@/core/average-score";
-import { useMemo, useState } from "react";
+  defaultPickerPreferences,
+  pickerSorts,
+  usePlayerPickerPreferences,
+} from "./player-picker-preferences";
+import { compareHighestAverage, matchesAverage, averageLabel } from "@/core/average-score";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { competitionName, type CompetitionMode } from "@/core/competition-display";
 import { rarities, rarityRule, type Rarity } from "@/core/card-rarity";
-import {
-  fitsSlot,
-  salary,
-  sevenIssues,
-  type SevenCard,
-  type SlotSelection,
-} from "@/core/nfl-seven";
+import { fitsSlot, salary, sevenIssues, type SevenCard, type SlotSelection } from "@/core/nfl-seven";
 import type { LineupConfiguration } from "@/core/sport-configuration";
 import { CollectibleFace, type CollectibleIdentity } from "./collectible-face";
 import { FantasySheet } from "./fantasy-sheet";
@@ -36,6 +35,7 @@ type Props = {
   position: LineupConfiguration["slots"][number];
   configuration: LineupConfiguration;
   mode: CompetitionMode;
+  remaining: number;
   onChange: (id?: string) => void;
   onClose: () => void;
 };
@@ -47,16 +47,143 @@ const money = new Intl.NumberFormat("en-AU", {
 });
 const pageSize = 8;
 
-export function TeamCardPicker({
+function playerPositions(card: TeamCard) {
+  return card.eligible_positions?.join("/") || card.position;
+}
+
+function score(value: TeamCard["averageScore"]) {
+  return value == null ? "—" : value.toLocaleString("en-AU", { maximumFractionDigits: 2 });
+}
+
+export function TeamCardPicker(props: Props) {
+  const { cards, picks, position, configuration, mode, remaining, onChange, onClose } = props;
+  const currentId = picks.find((pick) => pick.slot === position.id)?.card;
+  const current = currentId ? cards.find((card) => card.id === currentId) : undefined;
+  const [replacing, setReplacing] = useState(false);
+  const preview = !!currentId && !replacing;
+  const name = current?.name ?? "Unavailable card";
+  const cost = current ? salary(current.tier, configuration) : 0;
+  const title = preview ? name : "My Cards";
+  const heading = useRef<HTMLSpanElement>(null);
+
+  // Keep one modal and one history entry. Each step starts at the top even
+  // when returning from the last row of a long collection.
+  useEffect(() => {
+    const dialog = heading.current?.closest("dialog");
+    if (dialog) {
+      dialog.scrollTop = 0;
+      dialog.querySelector<HTMLButtonElement>("header button")?.focus({ preventScroll: true });
+    }
+  }, [preview]);
+
+  function back() {
+    if (replacing) {
+      setReplacing(false);
+      return false;
+    }
+    onClose();
+  }
+
+  return (
+    <FantasySheet
+      title={title}
+      heading={
+        <span ref={heading} className="picker-title">
+          {preview && current && (
+            <small>
+              {[playerPositions(current), collectiblePresentation(current).location]
+                .filter(Boolean)
+                .join(" · ")}
+            </small>
+          )}
+          {title}
+          {!preview && (
+            <small>
+              {currentId ? `Replace ${current?.name ?? "player"}` : `Add player · ${position.id}`}
+            </small>
+          )}
+        </span>
+      }
+      className={`team-picker ${preview ? "picker-preview" : "picker-choices"}`}
+      backLabel={replacing ? "Back to current player" : undefined}
+      historyEntry
+      onClose={back}
+    >
+      {preview ? (
+        <>
+          <span className="picker-current-label">Current player</span>
+          {current && (
+            <div className="picker-profile">
+              <div className="team-detail-card">
+                <CollectibleFace
+                  variant="detailed"
+                  card={{
+                    ...current,
+                    max_supply: current.max_supply ?? rarityRule(current.tier).lifetimeCap ?? undefined,
+                  }}
+                />
+              </div>
+              <dl>
+                <div>
+                  <dt>{cardStatisticsSeason} avg</dt>
+                  <dd>{score(current.averageScore)}</dd>
+                </div>
+                <div>
+                  <dt>Position</dt>
+                  <dd>{playerPositions(current)}</dd>
+                </div>
+                {mode === "SALARY_CAP" && (
+                  <div>
+                    <dt>Salary</dt>
+                    <dd>{money.format(cost)}</dd>
+                  </div>
+                )}
+              </dl>
+            </div>
+          )}
+          <div className="picker-budget">
+            {mode === "SALARY_CAP" ? (
+              <>
+                Remaining cap <strong>{money.format(remaining)}</strong>
+              </>
+            ) : (
+              <strong>{competitionName(mode)} · No salary cap</strong>
+            )}
+          </div>
+          <button className="picker-primary" type="button" onClick={() => setReplacing(true)}>
+            <AppIcon name="swap" /> Replace player
+          </button>
+          <div className="picker-links">
+            <button type="button" onClick={onClose}>
+              Back to lineup
+            </button>
+            <button type="button" onClick={() => onChange()}>
+              Remove from team
+            </button>
+          </div>
+        </>
+      ) : (
+        <CardChoices {...props} currentId={currentId} budget={remaining + cost} />
+      )}
+    </FantasySheet>
+  );
+}
+
+function CardChoices({
   cards,
   picks,
   position,
   configuration,
   mode,
+  currentId,
+  budget,
   onChange,
-  onClose,
-}: Props) {
-  const [{ sort, average, search, includeUnavailable, list }, update] = usePlayerPickerPreferences(configuration.sport);
+}: Omit<Props, "remaining" | "onClose"> & { currentId?: string; budget: number }) {
+  const [{ sort, average, search, includeUnavailable, list, rarity }, update] =
+    usePlayerPickerPreferences(configuration.sport);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [role, setRole] = useState("");
+  const tier = mode === "CORE_ONLY" ? "" : rarity;
   const australian = configuration.sport === "afl" || configuration.sport === "nrl";
   const [page, setPage] = useState(0);
   const [highlight, setHighlight] = useState<string | null>(null);
@@ -65,45 +192,26 @@ export function TeamCardPicker({
     setPage(0);
     setHighlight(null);
   }
-  const { rows, current, currentId, budget } = useMemo(() => {
+  const rows = useMemo(() => {
     const byId = new Map(cards.map((card) => [card.id, card]));
-    const currentId = picks.find((p) => p.slot === position.id)?.card;
-    const current = currentId ? byId.get(currentId) : undefined;
     const otherPicks = picks.filter((p) => p.slot !== position.id);
     const occupied = new Map<string, string>();
-    const otherCards: TeamCard[] = [];
     for (const pick of otherPicks) {
       const card = byId.get(pick.card);
       if (card) {
         occupied.set(card.canonical_player_id ?? card.player_id, pick.slot);
-        otherCards.push(card);
       }
     }
-    // Other slots may need repairs after a position update. They contribute to
-    // the budget, but only the full-team save should enforce their validity.
-    const { remaining: budget } = sevenIssues(
-      mode,
-      otherPicks,
-      otherCards,
-      false,
-      configuration,
-    );
     const rows = cards
       .filter(
-        (card) =>
-          (mode !== "CORE_ONLY" || card.tier === "CORE") &&
-          fitsSlot(card, position.positions),
+        (card) => (mode !== "CORE_ONLY" || card.tier === "CORE") && fitsSlot(card, position.positions),
       )
       .map((card) => {
         const cost = salary(card.tier, configuration);
         const used = occupied.get(card.canonical_player_id ?? card.player_id);
         const reasons: string[] = [];
         if (card.kickoffLocked) reasons.push("Kickoff locked");
-        if (card.usedInMode)
-          reasons.push(
-            "In " +
-              competitionName(card.usedInMode),
-          );
+        if (card.usedInMode) reasons.push("In " + competitionName(card.usedInMode));
         if (card.id === currentId) reasons.push("In this position");
         if (used) reasons.push("In lineup · " + used);
         if (mode === "SALARY_CAP" && cost > budget)
@@ -123,18 +231,13 @@ export function TeamCardPicker({
     rows.sort((a, b) => {
       // Keep usable Australian cards on the first page, even with unavailable
       // copies visible. Respect the chosen sort within each group.
-      if (australian && !!a.reasons.length !== !!b.reasons.length)
-        return a.reasons.length ? 1 : -1;
+      if (australian && !!a.reasons.length !== !!b.reasons.length) return a.reasons.length ? 1 : -1;
       let order = 0;
-      if (sort === "average")
-        order = compareHighestAverage(a.card.averageScore, b.card.averageScore);
+      if (sort === "average") order = compareHighestAverage(a.card.averageScore, b.card.averageScore);
       if (sort === "salary") order = a.cost - b.cost;
-      if (sort === "multiplier")
-        order = b.rule.multiplierTenths - a.rule.multiplierTenths;
+      if (sort === "multiplier") order = b.rule.multiplierTenths - a.rule.multiplierTenths;
       if (sort === "rarity")
-        order =
-          rarities.indexOf(b.card.tier as Rarity) -
-          rarities.indexOf(a.card.tier as Rarity);
+        order = rarities.indexOf(b.card.tier as Rarity) - rarities.indexOf(a.card.tier as Rarity);
       return (
         order ||
         a.card.name.localeCompare(b.card.name, "en-AU") ||
@@ -142,165 +245,218 @@ export function TeamCardPicker({
         a.card.id.localeCompare(b.card.id)
       );
     });
-    return { rows, current, currentId, budget };
-  }, [cards, picks, position, configuration, mode, sort, australian]);
+    return rows;
+  }, [cards, picks, position, configuration, mode, sort, australian, budget, currentId]);
   const needle = search.trim().toLocaleLowerCase("en-AU");
-  const matching = rows.filter(({ card }) =>
-    matchesAverage(card.averageScore, average) &&
-    card.name.toLocaleLowerCase("en-AU").includes(needle),
+  const matching = rows.filter(
+    ({ card }) =>
+      matchesAverage(card.averageScore, average) &&
+      (!tier || tier === card.tier) &&
+      (!role || fitsSlot(card, [role])) &&
+      (!needle || card.name.toLocaleLowerCase("en-AU").includes(needle)),
   );
   const eligible = matching.filter(({ reasons }) => !reasons.length);
   const chosen = eligible.find(({ card }) => card.id === highlight);
-  // An occupied slot should never present an empty collection simply because
-  // all matching copies are in use. Keep blocked cards disabled and explain why.
-  const explain = australian && !!currentId && !eligible.length;
+  const explain = !!currentId && !eligible.length;
   const hiddenByFilters = explain && rows.some(({ reasons }) => !reasons.length);
   const filtered = currentId && !includeUnavailable && !explain ? eligible : matching;
   const pages = Math.ceil(filtered.length / pageSize);
   const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
+  const advanced = !!tier || average !== "any" || (!!currentId && includeUnavailable);
+  const hasFilters = advanced || search || role || sort !== defaultPickerPreferences.sort;
+
+  function resetFilters() {
+    setRole("");
+    changeFilter({
+      ...defaultPickerPreferences,
+      sort: hiddenByFilters ? sort : defaultPickerPreferences.sort,
+      list,
+    });
+  }
 
   return (
-    <FantasySheet
-      title={currentId ? `Replace ${current?.name ?? "player"}` : "Select player"}
-      className="team-picker"
-      historyEntry
-      onClose={onClose}
-    >
-      <p className="picker-position">
-        {sportDisplayName(configuration.sport)} · {position.id} ·{" "}
-        {position.positions.join(" / ")}
-      </p>
+    <>
       <div className="picker-budget">
-        {mode !== "SALARY_CAP" ? (
-          <strong>{competitionName(mode)} · No salary cap</strong>
-        ) : (
+        {mode === "SALARY_CAP" ? (
           <>
-            <span>
-              Remaining cap{" "}
-              <strong>
-                {money.format(
-                  budget - (current ? salary(current.tier, configuration) : 0),
-                )}
-              </strong>
-            </span>
-            {current && (
-              <span>
-                Available for replacement{" "}
-                <strong>{money.format(budget)}</strong>
-              </span>
-            )}
+            Available cap <strong>{money.format(budget)}</strong>
           </>
+        ) : (
+          <strong>{competitionName(mode)} · No salary cap</strong>
         )}
       </div>
-      {currentId && (
-        <details className="picker-current">
-          <summary>
-            {current?.name ?? "Unavailable card"} · Current player
-          </summary>
-          {current && (
-            <div className="team-detail-card">
-              <CollectibleFace
-                variant="detailed"
-                card={{
-                  ...current,
-                  max_supply:
-                    current.max_supply ??
-                    rarityRule(current.tier).lifetimeCap ??
-                    undefined,
-                }}
-              />
-            </div>
-          )}
-          <button type="button" onClick={() => onChange()}>
-            Remove from team
-          </button>
-        </details>
-      )}
       <div className="picker-tools">
-        <strong>My cards ({australian ? matching.length : filtered.length})</strong>
-        <label>Find player <input type="search" value={search} onChange={e => changeFilter({ search: e.target.value })} /></label>
-        {currentId && !explain && <label><input type="checkbox" checked={includeUnavailable} onChange={e => changeFilter({ includeUnavailable: e.target.checked })} /> Show unavailable cards</label>}
-        <AverageScoreFilter
-          value={average}
-          onChange={(value) => {
-            changeFilter({ average: value, ...(value !== "any" ? { sort: "average" } : {}) });
-          }}
-        />
-        <label>
-          Sort{" "}
+        <label className="picker-search">
+          <AppIcon name="search" size={19} />
+          <input
+            type="search"
+            aria-label="Find player"
+            placeholder="Search players"
+            value={search}
+            onChange={(event) => changeFilter({ search: event.target.value })}
+          />
+        </label>
+        <button
+          type="button"
+          className="picker-filter-button"
+          aria-expanded={filtersOpen}
+          onClick={() => setFiltersOpen(!filtersOpen)}
+        >
+          <AppIcon name="settings" size={18} /> Filters{advanced && <span aria-label="active">•</span>}
+        </button>
+      </div>
+      <div className="picker-order">
+        {position.positions.length > 1 ? (
           <select
-            value={sort}
-            onChange={(e) => {
-              changeFilter({ sort: e.target.value as keyof typeof pickerSorts });
+            aria-label="Position"
+            value={role}
+            onChange={(event) => {
+              setRole(event.target.value);
+              setHighlight(null);
+              setPage(0);
             }}
           >
-            {Object.entries(pickerSorts).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
+            <option value="">{position.id}</option>
+            {position.positions.map((p) => (
+              <option key={p}>{p}</option>
             ))}
           </select>
-        </label>
+        ) : (
+          <span>{position.positions[0]}</span>
+        )}
+        <select
+          aria-label="Sort"
+          value={sort}
+          onChange={(event) => changeFilter({ sort: event.target.value as keyof typeof pickerSorts })}
+        >
+          {Object.entries(pickerSorts).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          aria-label={list ? "Card grid" : "Card list"}
+          onClick={() => update({ list: !list })}
+        >
+          <AppIcon name={list ? "grid" : "list"} size={19} />
+        </button>
+      </div>
+      {filtersOpen && (
+        <div className="picker-filters">
+          {mode !== "CORE_ONLY" && (
+            <label>
+              Rarity
+              <select value={tier} onChange={(event) => changeFilter({ rarity: event.target.value })}>
+                <option value="">Any rarity</option>
+                {rarities.map((r) => (
+                  <option key={r} value={r}>
+                    {rarityRule(r).label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <AverageScoreFilter
+            value={average}
+            onChange={(value) =>
+              changeFilter({ average: value, ...(value !== "any" ? { sort: "average" } : {}) })
+            }
+          />
+          {currentId && (
+            <label className="picker-unavailable">
+              <input
+                type="checkbox"
+                checked={includeUnavailable}
+                onChange={(event) => changeFilter({ includeUnavailable: event.target.checked })}
+              />
+              Show unavailable cards
+            </label>
+          )}
+        </div>
+      )}
+      <div className="picker-results">
+        <span aria-live="polite">
+          {filtered.length === eligible.length ? "Eligible cards" : "My cards"} ({filtered.length})
+        </span>
+        {hasFilters && !hiddenByFilters && (
+          <button type="button" onClick={resetFilters}>
+            Reset filters
+          </button>
+        )}
       </div>
       {hiddenByFilters ? (
-        <button type="button" onClick={() => changeFilter({ search: "", average: "any" })}>
+        <button type="button" onClick={resetFilters}>
           Show all eligible replacements
         </button>
-      ) : (search || average !== "any" || sort !== "multiplier" || includeUnavailable) && (
-        <button type="button" onClick={() => changeFilter({ ...defaultPickerPreferences, list })}>Reset filters</button>
-      )}
-      {explain ? (
+      ) : !matching.length && hasFilters ? (
+        <p role="status">No cards match these filters.</p>
+      ) : explain ? (
         <p role="status">
-          {hiddenByFilters
-            ? "Your filters hide available replacements."
-            : !rows.some(({ card }) => card.id !== currentId)
-              ? "No spare cards for this position."
-              : "No eligible replacements. Check the reasons on each card."}
+          {!rows.some(({ card }) => card.id !== currentId)
+            ? "No spare cards for this position."
+            : "No eligible replacements. Check the reasons on each card."}
         </p>
-      ) : filtered.length === 0 && (
-        <p>
-          {matching.length ? "No eligible replacements. Turn on “Show unavailable cards” to see why."
-            : search || average !== "any" ? "No cards match these filters." : "You have no cards for this position."}
-        </p>
+      ) : (
+        !filtered.length && <p role="status">You have no cards for this position.</p>
       )}
       <div className={list ? "team-picker-list" : "team-picker-grid"}>
-        {visible.map(({ card, cost, reasons, rule }) => (
-          <button
-            key={card.id}
-            type="button"
-            className="picker-card"
-            disabled={!!reasons.length}
-            aria-pressed={currentId ? undefined : card.id === highlight}
-            aria-label={[
-              card.name,
-              card.eligible_positions?.join(" or ") ?? card.position,
-              rule.label,
-              "salary " + money.format(cost),
-              ...reasons,
-            ].join(", ")}
-            onClick={() => currentId ? onChange(card.id) : setHighlight(card.id)}
-          >
-            <CollectibleFace
-              variant="compact"
-              card={{
-                ...card,
-                max_supply: card.max_supply ?? rule.lifetimeCap ?? undefined,
-              }}
-            />
-            <span className="picker-card-info">
-              {list && <strong>{card.name}</strong>}
-              {currentId && !reasons.length && <strong>Use this card</strong>}
-              <span>Salary {money.format(cost)}</span>
-              <span>{averageLabel(card.averageScore)}</span>
-              {reasons.map((reason) => (
-                <small key={reason}>{reason}</small>
-              ))}
-            </span>
-          </button>
-        ))}
+        {visible.map(({ card, cost, reasons, rule }) => {
+          const { location } = collectiblePresentation(card);
+          const copy =
+            card.tier !== "CORE" && card.serial ? "#" + String(card.serial).padStart(3, "0") : "";
+          return (
+            <button
+              key={card.id}
+              type="button"
+              className="picker-card"
+              disabled={!!reasons.length}
+              aria-pressed={currentId ? undefined : card.id === highlight}
+              aria-label={[
+                card.name,
+                playerPositions(card),
+                rule.label,
+                location,
+                copy,
+                averageLabel(card.averageScore),
+                "salary " + money.format(cost),
+                ...reasons,
+                !reasons.length && (highlight === card.id ? "Selected" : "Select"),
+              ]
+                .filter(Boolean)
+                .join(", ")}
+              onClick={() => (currentId ? onChange(card.id) : setHighlight(card.id))}
+            >
+              <span className="picker-uniform" style={rarityStyle(card.tier)}>
+                <PlayerJersey card={card} />
+                <RarityBadge tier={card.tier} compact />
+              </span>
+              <span className="picker-identity">
+                <strong>{card.name}</strong>
+                <small>{[location, copy].filter(Boolean).join(" · ")}</small>
+              </span>
+              <span className="picker-stats">
+                <span>
+                  <small>Avg</small>
+                  {score(card.averageScore)}
+                </span>
+                <span>
+                  <small>Salary</small>
+                  {money.format(cost)}
+                </span>
+              </span>
+              {reasons.length ? (
+                <small className="picker-blocked">{reasons.join(" · ")}</small>
+              ) : (
+                <span className="picker-select">{highlight === card.id ? "Selected" : "Select"}</span>
+              )}
+            </button>
+          );
+        })}
       </div>
-      <div className="picker-controls">
-        {pages > 1 && (
+      {pages > 1 && (
+        <div className="picker-controls">
           <nav aria-label="Card pages">
             <button
               type="button"
@@ -328,35 +484,31 @@ export function TeamCardPicker({
               ›
             </button>
           </nav>
-        )}
-        {!!rows.length && (
-          <button type="button" onClick={() => update({ list: !list })}>
-            {list ? "Card grid" : "Card list"}
-          </button>
-        )}
-      </div>
-      {!currentId && <div className="picker-confirm">
-        <div aria-live="polite">
-          {chosen && (
-            <strong>
-              {chosen.card.name}
-              {mode === "SALARY_CAP" &&
-                " · " +
-                  money.format(budget - chosen.cost) +
-                  " cap after selection"}
-            </strong>
-          )}
         </div>
-        <button
-          type="button"
-          disabled={!chosen}
-          onClick={() => {
-            if (chosen) onChange(chosen.card.id);
-          }}
-        >
-          Add to Team
-        </button>
-      </div>}
-    </FantasySheet>
+      )}
+      {!currentId && (
+        <div className="picker-confirm">
+          <div aria-live="polite">
+            {chosen && (
+              <strong>
+                {chosen.card.name}
+                {mode === "SALARY_CAP" &&
+                  " · " + money.format(budget - chosen.cost) + " cap after selection"}
+              </strong>
+            )}
+          </div>
+          <button
+            type="button"
+            className="picker-primary"
+            disabled={!chosen}
+            onClick={() => {
+              if (chosen) onChange(chosen.card.id);
+            }}
+          >
+            Add to Team
+          </button>
+        </div>
+      )}
+    </>
   );
 }

@@ -54,13 +54,16 @@ for (const width of [360,1280]) test("Inspect a frozen player and replace an own
   await expect(sheet.getByText(/18\.2/)).toBeVisible();
   await sheet.getByRole("button",{name:"Change QB1 for Round 14"}).click();
   const picker = page.getByRole("dialog");
+  await expect(picker.getByText("Current player")).toBeVisible();
+  await picker.getByRole("button", { name: "Replace player" }).click();
+  expect(saves).toBe(0);
   await expect(picker.getByRole("button",{name:/Listed QB/})).toHaveCount(0);
   await picker.getByRole("searchbox").fill("reserve");
   await picker.getByRole("button",{name:/Reserve QB,/}).click();
   await expect(page.getByText("Round 14 team saved.")).toBeVisible();
   expect(saves).toBe(1); expect(picks.find(p=>p.slot==="QB1")?.card).toBe("reserve");
   await page.getByRole("button", { name: /^QB1: Reserve QB/ }).click();
-  await picker.getByText("Reserve QB · Current player").click();
+  await expect(picker.locator(".team-detail-card")).toBeVisible();
   interruptResponse = true;
   await picker.getByRole("button", { name: "Remove from team" }).click();
   await expect(page.getByText(/Save unconfirmed/)).toBeVisible();

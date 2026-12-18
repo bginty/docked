@@ -195,6 +195,11 @@ try {
 
     const marker = (slot) =>
       page.locator('[data-slot="' + slot + '"] .team-marker');
+    const picker = page.getByRole("dialog");
+    const replace = picker.getByRole("button", { name: "Replace player" });
+    const filters = picker.getByRole("button", { name: /^Filters/ });
+    const back = picker.getByRole("button", { name: "Back to current player" });
+    const close = picker.getByRole("button", { name: "Close panel" });
     const add = page.getByRole("button", { name: "Add to Team", exact: true });
     async function choose(name) {
       const choice = page
@@ -216,6 +221,7 @@ try {
     await marker("QB1").waitFor();
     assert.match(await marker("QB1").innerText(), /Test Quarterback/i);
     await marker("QB1").click();
+    await replace.click();
     await page.getByRole("dialog").getByRole("button", { name: /^Reserve Quarterback,/ }).click();
     assert.match(await marker("QB1").innerText(), /Reserve Quarterback/i);
     await page.getByRole("group", { name: "Lineup format" }).getByRole("button", { name: "All Star" }).click();
@@ -260,9 +266,12 @@ try {
       );
       const tile = marker(slot.id);
       await tile.click();
+      await choose(card.name);
+      await tile.click();
+      const dialog = page.getByRole("dialog");
       if (sport === "afl") {
         const bounds = await page
-          .locator(".picker-card")
+          .locator(".team-detail-card")
           .first()
           .evaluate((el) => {
             const text = (selector) => {
@@ -280,10 +289,6 @@ try {
         assert.match(bounds.club, /Western Bulldogs/i);
         assert(bounds.bottom <= bounds.top, JSON.stringify(bounds));
       }
-      await choose(card.name);
-      await tile.click();
-      const dialog = page.getByRole("dialog");
-      await dialog.locator("summary").click();
       assert.match(
         await dialog.locator(".team-detail-card .collectible-face").innerText(),
         /#003 \/ 400/,
@@ -359,7 +364,6 @@ try {
     drafts.clear();
     await page.goto(origin + "/?pickerTest=1");
     await marker("QB1").click();
-    const picker = page.getByRole("dialog");
     const tileByName = (name) =>
       picker.getByRole("button", { name: new RegExp("^" + name + ",") });
     const order = picker.getByRole("combobox", { name: "Sort" });
@@ -367,10 +371,22 @@ try {
       await picker.locator(".picker-budget").innerText(),
       /Remaining cap.*\$100,000/s,
     );
+    assert.equal(await picker.locator(".team-detail-card .collectible-face").count(), 1);
+    assert.equal(await picker.getByRole("searchbox").count(), 0);
+    await replace.click();
+    assert.equal(await order.inputValue(), "average");
+    assert.equal(await picker.getByRole("combobox", { name: "Rarity" }).count(), 0);
     assert.match(
       await picker.locator(".picker-budget").innerText(),
-      /Available for replacement.*\$600,000/s,
+      /Available cap.*\$600,000/s,
     );
+    await filters.click();
+    const rarity = picker.getByRole("combobox", { name: "Rarity" });
+    await rarity.selectOption("RARE");
+    assert.equal(await picker.locator(".picker-card").count(), 1);
+    assert.ok(await tileByName("Emery Cole").isEnabled());
+    await rarity.selectOption("");
+    await order.selectOption("multiplier");
     await picker.getByLabel("Show unavailable cards").check();
     assert.match(
       await tileByName("Avery Stone").innerText(),
@@ -388,25 +404,17 @@ try {
     );
     await scoreFilter.selectOption("known");
     assert.equal(await picker.locator(".picker-card").count(), 8);
-    const geometry = await picker
-      .locator(".picker-card")
-      .first()
-      .evaluate((el) => {
-        const rect = (sel) => el.querySelector(sel).getBoundingClientRect();
-        const city = rect(".collectible-city"),
-          edition = rect(".collectible-edition");
-        return {
-          width: el.clientWidth,
-          cityBottom: city.bottom,
-          editionTop: edition.top,
-          city: el.querySelector(".collectible-city").textContent,
-        };
-      });
-    assert.match(geometry.city, /Buffalo/i);
-    assert(
-      geometry.cityBottom <= geometry.editionTop,
-      JSON.stringify(geometry),
-    );
+    const tiles = picker.locator(".picker-card");
+    assert.match(await tiles.first().innerText(), /Buffalo/i);
+    assert.equal(await tiles.locator(".player-jersey").count(), 8);
+    assert.equal(await tiles.locator(".rarity-badge").count(), 8);
+    const firstRow = await Promise.all([tiles.first().boundingBox(), tiles.nth(1).boundingBox()]);
+    assert.equal(firstRow[0].y, firstRow[1].y);
+    assert.ok(firstRow[0].x + firstRow[0].width < firstRow[1].x);
+    assert.ok(await picker.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await picker.getByRole("button", { name: "Card list" }).click();
+    assert.equal(await picker.locator(".team-picker-list .picker-card").count(), 8);
+    await picker.getByRole("button", { name: "Card grid" }).click();
     await scoreFilter.selectOption("any");
     await order.selectOption("name");
     assert.match(
@@ -434,9 +442,15 @@ try {
     if (width === 412 && process.env.DOCKED_PICKER_PREVIEW_PATH) {
       await picker.screenshot({ path: process.env.DOCKED_PICKER_PREVIEW_PATH });
     }
-    await picker.getByRole("button", { name: "Close panel" }).click();
+    await back.click();
+    await picker.getByText("Current player").waitFor();
+    assert.equal(await picker.evaluate(el => el.scrollTop), 0);
+    await picker.getByRole("button", { name: "Back to lineup" }).click();
+    assert.equal(drafts.has("nfl:SALARY_CAP"), false);
     assert.match(await marker("QB1").innerText(), /Test Quarterback/i);
     await marker("QB1").click();
+    await replace.click();
+    await filters.click();
     assert.equal(await order.inputValue(), "rarity");
     assert.equal(await picker.getByLabel("Show unavailable cards").isChecked(), true);
     await picker.getByRole("searchbox").fill("Emery");
@@ -446,25 +460,30 @@ try {
     assert.equal(await picker.getByRole("searchbox").inputValue(), "Emery");
     assert.equal(await order.inputValue(), "rarity");
     assert.equal(await picker.locator(".picker-card").count(), 0);
+    await filters.click();
     await scoreFilter.selectOption("50");
     await page.goto(origin + "/?sport=afl");
     await marker(approvedAustralianLineup("afl").slots[0].id).click();
     assert.equal(await picker.getByRole("searchbox").inputValue(), "");
+    await filters.click();
     assert.equal(await scoreFilter.inputValue(), "any");
     await page.goto(origin + "/?pickerTest=1");
     await marker("RB1").click();
     assert.equal(await picker.getByRole("searchbox").inputValue(), "Emery");
+    await filters.click();
     assert.equal(await scoreFilter.inputValue(), "50");
     assert.equal(await order.inputValue(), "average");
     await picker.getByRole("button", { name: "Reset filters" }).click();
     assert.equal(await picker.getByRole("searchbox").inputValue(), "");
-    assert.equal(await order.inputValue(), "multiplier");
+    assert.equal(await order.inputValue(), "average");
     assert.equal(await tileByName("Test Runner").isDisabled(), true);
     assert.match(await tileByName("Test Runner").innerText(), /In lineup.*RB2/);
     await picker.getByRole("button", { name: "Close panel" }).click();
     await page.getByRole("group", { name: "Lineup format" }).getByRole("button", { name: "All Star" }).click();
     await marker("QB1").click();
     await picker.getByText(/No salary cap/).waitFor();
+    await replace.click();
+    await order.selectOption("multiplier");
     await tileByName("Avery Stone").click();
 
     if (await add.isVisible()) await add.click();
@@ -501,15 +520,18 @@ try {
     drafts.set("afl:SALARY_CAP", fixture);
     await page.goto(origin + "/?sport=afl");
     await marker("MID8").click();
+    await replace.click();
     await picker.getByText("$900,000", {exact:true}).waitFor({ timeout: 3000 });
     assert.equal(await picker.locator(".picker-card:enabled").count(), 1);
     await tileByName("Dual Player").click();
     assert.match(await marker("MID8").innerText(), /Dual Player/i);
     assert.equal(drafts.get("afl:SALARY_CAP").revision, 7);
     await page.getByRole("button", {name: "Review BACK1", exact: true}).click();
+    await replace.click();
     await tileByName("Defender A").click();
     assert.equal(drafts.get("afl:SALARY_CAP").revision, 7);
     await page.getByRole("button", {name: "Review BACK2", exact: true}).click();
+    await replace.click();
     await tileByName("Defender B").click();
     await page.getByText("Team saved.").waitFor({ timeout: 3000 });
     const saved = drafts.get("afl:SALARY_CAP");
@@ -520,10 +542,14 @@ try {
     await marker("MID8").waitFor();
     assert.match(await marker("MID8").innerText(), /Dual Player/i);
     await marker("RUCK1").click();
+    await replace.click();
     await picker.getByText(/No eligible replacements/).waitFor({ timeout: 3000 });
     assert.equal(await tileByName("Starter RUCK2").isDisabled(), true);
-    await picker.getByRole("button", { name: "Close panel" }).click();
+    await back.click();
+    await close.click();
     await marker("MID1").click();
+    await replace.click();
+    await filters.click();
     await picker.getByLabel("Show unavailable cards").check();
     assert.equal(await tileByName("Duplicate").isDisabled(), true);
     assert.equal(await tileByName("Other team").isDisabled(), true);
@@ -574,7 +600,9 @@ try {
       drafts.set(key, fixture);
       await page.reload();
       await marker(target).click();
+      await replace.click();
       assert.deepEqual(await enabledNames(), vacant.filter(n => !n.startsWith(selected.name + ",")));
+      await filters.click();
       await picker.getByLabel("Show unavailable cards").check();
       assert.equal(await picker.locator(".picker-card").first().isEnabled(), true);
       await scoreFilter.selectOption("75");
@@ -591,13 +619,17 @@ try {
       await marker(target).waitFor();
       assert.match(await marker(target).innerText(), /Dual Reserve/i);
       await marker(target).click();
+      await replace.click();
+      await filters.click();
       await picker.getByLabel("Show unavailable cards").uncheck();
-      await picker.getByRole("button", { name: "Close panel" }).click();
+      await back.click();
+      await close.click();
 
       // A collection with no spare must explain the blockers automatically.
       drafts.set(key, { ...fixture, cards: options.filter(c => c !== alternate) });
       await page.reload();
       await marker(target).click();
+      await replace.click();
       assert.equal(await picker.locator(".picker-card:enabled").count(), 0);
       assert.doesNotMatch(await picker.innerText(), /My cards \(0\)/);
       assert.match(await picker.innerText(), /In lineup/);

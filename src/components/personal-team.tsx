@@ -436,6 +436,7 @@ export function TeamEditor({
             cards={cards}
             picks={picks}
             position={position}
+            remaining={check.remaining}
             configuration={configuration}
             mode={mode}
             onClose={() => setActiveSlot(null)}
