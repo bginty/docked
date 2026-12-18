@@ -1,4 +1,5 @@
 import "../../commercial-dashboard.css";
+import "../../founder.css";
 import { ownerOperations } from "@/server/owner-operations";
 import { requireRole } from "@/server/auth";
 import { AdminShell } from "@/components/admin-shell";

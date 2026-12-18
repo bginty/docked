@@ -2,6 +2,8 @@ import { OwnerViewSwitch, LogoutControls } from "./account-navigation";
 import { StartupReady } from "./startup-loading";
 import { OwnerGridironScores } from "./owner-gridiron-scores";
 import { OwnerAnnouncementComposer } from "./owner-announcement-composer";
+import { loadFounder, updateFounder } from "@/server/founder";
+import { FounderDesk } from "./founder-desk";
 import { AdminIcon } from "./admin-icon";
 import type { requireRole } from "@/server/auth";
 import { db } from "@/server/db";
@@ -30,6 +32,8 @@ export async function OwnerQuickDashboard({
   period?: string;
   who: Awaited<ReturnType<typeof requireRole>>;
 }) {
+  const initialQuery = { period: period === "today" || period === "7" ? period : "30" };
+  const report = await loadFounder(who, initialQuery).catch(() => null);
   const today = period === "today";
   const selected = ownerReportPeriod({ period: period === "30" ? "30" : "7" });
   const filters = operationFilters({
@@ -37,7 +41,7 @@ export async function OwnerQuickDashboard({
     ...(today && { start: selected.query.end }),
   });
   const trackingStart = appOpenTrackingStart();
-  const [days, opens] = await Promise.all([
+  const [days, opens] = report ? [null,null] : await Promise.all([
     db()
       .begin(async (tx) => {
         await tx`select set_config('request.jwt.claim.sub',${who.user.id},true), set_config('request.jwt.claims',${JSON.stringify({ sub: who.user.id, session_id: who.sessionId, aal: who.aal })},true)`;
@@ -98,6 +102,8 @@ export async function OwnerQuickDashboard({
           <h1>Commercial operations</h1>
         </div>
       </header>
+      {report ? <FounderDesk initial={report} initialQuery={initialQuery} update={updateFounder} /> : <>
+      <p role="status">Insights unavailable. Showing legacy figures including internal purchases.</p>
       <div className="owner-quick-period">
         <nav aria-label="Reporting period">
           {[
@@ -148,7 +154,8 @@ export async function OwnerQuickDashboard({
           to try again.
         </p>
       )}
-      <section className="owner-quick-tools" aria-label="Owner actions">
+      </>}
+      <section id="owner-actions" className="owner-quick-tools" aria-label="Owner actions">
         {process.env.DOCKED_LOCKER_ROOM === "true" && (
           <OwnerAnnouncementComposer />
         )}
@@ -159,7 +166,7 @@ export async function OwnerQuickDashboard({
           <OwnerViewSwitch />
         </div>
       </section>
-      <details className="owner-quick-definitions">
+      {!report && <details className="owner-quick-definitions">
         <summary>About these figures</summary>
         <p>
           Total spent counts customer credit purchases in AUD before refunds.
@@ -171,7 +178,7 @@ export async function OwnerQuickDashboard({
             {reportingDate.format(trackingStart)}.
           </p>
         )}
-      </details>
+      </details>}
       {process.env.DOCKED_GRIDIRON_MANUAL_REFRESH === "true" && (
         <details className="owner-quick-scores">
           <summary>

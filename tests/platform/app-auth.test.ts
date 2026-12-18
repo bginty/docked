@@ -13,9 +13,9 @@ import {
 
 test("public launch preferences accept all visible sports without advertising hidden catalogues", () => {
   assert.deepEqual(appSports, [
-    ["nfl", "NFL"],
-    ["afl", "AFL"],
-    ["nrl", "NRL"],
+    ["nfl", "American Football"],
+    ["afl", "Aussie Rules"],
+    ["nrl", "Rugby League"],
   ]);
   const parsed = appOnboardingSchema.parse({
     sports: appSports.map(([id]) => id),

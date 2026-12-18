@@ -1,3 +1,4 @@
+import { observeAction } from "@/server/founder-signal";
 import { publicCustomersEnabled } from "@/core/public-customer";
 import { friendCodePattern, friendPackVersion, referralProgramEnabled } from "@/core/referral-rewards";
 import { customerOnboardingEnabled } from "@/core/customer-onboarding.mjs";
@@ -83,6 +84,8 @@ const schema = z.object({
   digest: z.boolean().optional(),
   education: z.boolean().optional(),
   analytics: z.boolean().optional(),
+  signupSource: z.enum(["Google Ads","Meta Ads","TikTok Ads","Influencer","Sporting partner","Organic","Direct","Other","Unknown"]).optional(),
+  signupPlatform: z.enum(["Web","iOS","Android"]).optional(),
   edgeAlerts: z.literal(false).optional(),
   next: z.string().max(1500).optional(),
   code: z
@@ -390,6 +393,7 @@ export async function POST(request: Request) {
       email: v.email,
       password: v.password,
     });
+    if (!error && data.user && data.session) observeAction(request, data.user.id, "Login");
     return NextResponse.json(
       error
         ? { error: "Sign-in failed. Check credentials and email verification." }
@@ -545,7 +549,10 @@ export async function POST(request: Request) {
     );
   }
   if (provisioned.created)
-    await recordAnalytics(data.user.id, "signup_completed", undefined, true);
+    await recordAnalytics(data.user.id, "signup_completed",
+      v.analytics && request.headers.get("DNT") !== "1" && request.headers.get("Sec-GPC") !== "1"
+        ? (v.signupSource ?? "Unknown") + ":" + (v.signupPlatform ?? "Unknown")
+        : undefined, true);
   return NextResponse.json({
     ok: true,
     message:

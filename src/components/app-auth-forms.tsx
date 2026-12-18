@@ -1,4 +1,5 @@
 "use client";
+import { signupChannel } from "@/core/founder-campaign";
 import { productName, productUpper, supportMailto } from "../brand/customer-brand";
 import Link from "next/link";
 import {
@@ -149,6 +150,11 @@ export function AppAuthForm({
       setMessage("Passwords do not match.");
       form.querySelector<HTMLInputElement>("[name=confirmPassword]")?.focus();
       return;
+    }
+    if (mode === "signup" && body.analytics === true && navigator.doNotTrack !== "1") {
+      const platform = (window as Window & { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.();
+      body.signupPlatform = platform === "ios" ? "iOS" : platform === "android" ? "Android" : "Web";
+      body.signupSource = signupChannel(new URLSearchParams(location.search));
     }
     if (!invited || !environment.invitationAllowed || environment.production)
       delete body.invitationCode;

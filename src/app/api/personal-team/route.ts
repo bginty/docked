@@ -1,3 +1,4 @@
+import { observeAction } from "@/server/founder-signal";
 import { hasCoreCompetition } from "@/core/competition-display";
 import { publishedAverages } from "@/server/published-player-averages";
 import { z } from "zod";
@@ -64,6 +65,7 @@ async function team(req: Request, save: boolean) {
         : await tx`select public_gameplay.personal_team(${params.data.sport},${params.data.mode},${input?.revision ?? null}::int,${input ? tx.json(input.selections) : null}::jsonb) team`;
       return row.team;
     });
+    if (input?.selections.length && result?.selections?.length) observeAction(req, who.user.id, "Team", params.data.sport);
     if (
       !save &&
       result.cards.length &&
