@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import { chromium, expect } from "@playwright/test";
+import { australian2027Lineup } from "../src/core/approved-australian-rules";
+import { rarities } from "../src/core/card-rarity";
+import { nflSeven, salary } from "../src/core/nfl-seven";
 import { publishedCardSummary } from "../src/server/published-player-averages";
 import { bundleCommunityFixture } from "../tests/fixtures/bundle-community";
 
@@ -63,10 +66,13 @@ async function main() {
       });
       await page.goto("http://docked.test/");
       const flip = page.locator(".collectible-flip-control");
+      const capHit = page.locator(".collectible-cap-hit");
       await expect(flip).toBeVisible();
       assert.equal(requests.length, 0);
       await flip.click();
       const back = page.locator(".season-card-summary");
+      await expect(capHit).toContainText("Traditional cap hit");
+      await expect(capHit.locator("strong")).toHaveText("$800,000");
       await expect(back).toContainText("2026 through Week 11");
       await expect(back).toContainText("17.81");
       await expect(back).toContainText("7 appearances");
@@ -103,7 +109,7 @@ async function main() {
         );
         await expect(back).toContainText(afl ? "5.1" : "36.28");
         await expect(back).toContainText(
-          afl ? "Classic fantasy points" : "NRL Fantasy points",
+          afl ? "Classic fantasy points" : "Fantasy points per game",
         );
         if (width === 412 && process.env.DOCKED_SEASON_CARD_PREVIEW)
           await page.locator(".collectible-flip").screenshot({
@@ -116,11 +122,30 @@ async function main() {
         await page.goto("http://docked.test/?sport=" + sport + "&missing=1");
         await flip.click();
         await expect(back).toContainText("Season averages unavailable");
+        await expect(capHit).toContainText("$800,000");
+      }
+      for (const sport of ["afl", "nrl", "nfl"] as const) {
+        const lineup = sport === "nfl" ? nflSeven : australian2027Lineup(sport);
+        for (const tier of rarities) {
+          await page.goto(`http://docked.test/?sport=${sport}&tier=${tier}`);
+          await flip.click();
+          await expect(capHit.locator("strong")).toHaveText(
+            "$" + salary(tier, lineup).toLocaleString("en-AU"),
+          );
+          await expect(back.locator("dd")).toHaveCount(6);
+          const gap = await back.evaluate((el) =>
+            el.closest(".collectible-flip")!
+              .querySelector(".collectible-flip-control")!
+              .getBoundingClientRect().top - el.getBoundingClientRect().bottom,
+          );
+          assert(gap >= 0, `Stats overlap flip control for ${sport} ${tier}`);
+        }
       }
       fail = true;
       await page.goto("http://docked.test/");
       await flip.click();
       await expect(page.getByRole("alert")).toBeVisible();
+      await expect(capHit).toContainText("$800,000");
       fail = false;
       await page.getByRole("button", { name: "Retry", exact: true }).click();
       await expect(back).toContainText("246.71");

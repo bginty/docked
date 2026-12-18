@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { EnvironmentProvider } from "../../src/components/environment-context";
+import { rarityRule } from "../../src/core/card-rarity";
 import {
   FlippableCard,
   type ViewerCard,
@@ -26,6 +27,7 @@ const samples = {
   },
 };
 const sample = samples[sport as keyof typeof samples] ?? samples.nfl;
+const tier = new URLSearchParams(location.search).get("tier") ?? "LEGENDARY";
 const card = {
   id: "display-only",
   edition_id: "display-only",
@@ -35,9 +37,9 @@ const card = {
     : sample.player_id,
   sport,
   season: "2025",
-  tier: "LEGENDARY",
+  tier,
   serial: 1,
-  max_supply: 50,
+  max_supply: rarityRule(tier).lifetimeCap ?? undefined,
   kind: "regular",
   status: "active",
   tradeable: false,

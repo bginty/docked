@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { AwardedCard } from "@/core/pack-opening";
 import { rarityStyle, rarityPresentation } from "@/core/rarity-theme";
 import { collectiblePresentation } from "@/core/card-presentation";
+import { salary } from "@/core/nfl-seven";
 import { fantasyAssets } from "@/brand/fantasy-assets";
 import type { PlayerHistory } from "@/core/player-card-history";
 import { boundedFetch } from "@/core/bounded-request";
@@ -40,6 +41,12 @@ export function FlippableCard({
     (card.sport === "afl" || card.sport === "nrl" || card.sport === "nfl")
       ? card.sport
       : null;
+  // All three Traditional lineups use the same rarity salaries. Show the cap
+  // hit independently of season statistics, including for unplayed cards.
+  const capHit = publishedSport
+    ? `$${salary(card.tier).toLocaleString("en-AU")}`
+    : null;
+  const backLabel = capHit ? "player statistics and cap hit" : "player statistics";
   const [back, setBack] = useState(false),
     [history, setHistory] = useState<PlayerHistory | null>(
       historySnapshot ?? null,
@@ -158,6 +165,12 @@ export function FlippableCard({
                   <span className="collectible-back-team">{p.location}</span>
                 )}
               </div>
+              {capHit && (
+                <div className="collectible-cap-hit">
+                  <span>Traditional cap hit</span>
+                  <strong>{capHit}</strong>
+                </div>
+              )}
               <div
                 className="collectible-back-history"
                 onClick={(e) => e.stopPropagation()}
@@ -218,13 +231,13 @@ export function FlippableCard({
           type="button"
           className={`collectible-flip-control ${back ? "is-back" : ""}`}
           onClick={toggle}
-          aria-label={`${back ? "Back" : "Front"} of ${card.name} card. Show ${back ? "front" : "player statistics"}.`}
+          aria-label={`${back ? "Back" : "Front"} of ${card.name} card. Show ${back ? "front" : backLabel}.`}
           aria-pressed={back}
         >
           {back && <span>↻ Tap to flip</span>}
         </button>
         <span className="sr-only" role="status">
-          {back ? "Card back: player statistics" : "Card front"}
+          {back ? `Card back: player statistics${capHit ? ", Traditional cap hit " + capHit : ""}` : "Card front"}
         </span>
       </div>
       {details && (
