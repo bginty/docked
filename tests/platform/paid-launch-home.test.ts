@@ -33,8 +33,9 @@ test("open landing promotes free play and links to pricing without a price table
   assert.match(html, /9 cards per pack/);
   assert.match(html, /3 free Core cards in each sport every 24 hours/);
   assert.match(html, /Core team in Aussie Rules or Rugby League/);
-  assert.match(html, /aim to send funds within <strong>1 business day<\/strong> of approval/);
-  assert.match(html, /Bank processing times vary/);
+  assert.match(html, /Fast bank withdrawals/);
+  assert.match(html, /Approval and transfer times vary/);
+  assert.doesNotMatch(html, /business days?|instant withdrawals?/i);
   assert.doesNotMatch(html, /Credit top-ups|dh-top-ups|dh-pack-prices|\$\d|\d credits/i);
   if (dynastyDeckBrand) {
     assert.match(html, /compete for free across three sports/);
