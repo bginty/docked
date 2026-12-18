@@ -1,3 +1,4 @@
+import { productUpper } from "@/brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import {
@@ -169,7 +170,7 @@ export function OwnerRosters({
     <div className={styles.root}>
       <header className={styles.header}>
         <div>
-          <p className="eyebrow">DOCKED OPERATIONS</p>
+          <p className="eyebrow">{productUpper} OPERATIONS</p>
           <h1>Player roster</h1>
           <p>
             Review current clubs, player registrations and eligibility for new

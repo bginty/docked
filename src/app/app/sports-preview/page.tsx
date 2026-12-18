@@ -1,10 +1,11 @@
+import { productName } from "@/brand/customer-brand";
 import { sportSandbox } from "@/server/sport-sandbox";
 import { SportSandbox } from "@/components/sport-sandbox";
 import { FantasyLoadError } from "@/components/fantasy-load-error";
 import { memberAccessFailure } from "@/core/member-access-recovery";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Docked · Private sport testing",
+  title: `${productName} · Private sport testing`,
   robots: { index: false, follow: false },
 };
 export default async function SportsPreview({

@@ -17,6 +17,7 @@ export const dynastyDeckBrand =
 export const productName = dynastyDeckBrand ? "Dynasty Deck" : "Docked";
 export const productTitle = dynastyDeckBrand ? productName : "Docked Fantasy";
 export const productUpper = dynastyDeckBrand ? "DYNASTY DECK" : "DOCKED";
+export const downloadPrefix = dynastyDeckBrand ? "dynasty-deck" : "docked";
 export const productNameplate = dynastyDeckBrand
   ? "/brand/dynasty-deck/nameplate.svg"
   : undefined;
@@ -24,6 +25,13 @@ export const productNameplate = dynastyDeckBrand
 // Only display labels change. Existing receipts and platform product IDs stay intact.
 export const creditName = dynastyDeckBrand ? "Dynasty Credits" : "Docked Credits";
 export const profileCreditName = dynastyDeckBrand ? creditName : "DOCKED Credits";
+
+/** Format versioned first-party labels only. Never use on member-authored text. */
+export function brandLabel(label: string) {
+  if (!dynastyDeckBrand) return label;
+  return label.replace(/\bDocked Credits\b/gi, creditName)
+    .replace(/\bDOCKED\b/g, productUpper).replace(/\bDocked\b/g, productName);
+}
 
 // The help mailbox can go live separately from the brand and the email sender.
 export const supportAddress =

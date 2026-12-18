@@ -1,6 +1,6 @@
 import { sportDisplayName } from "@/core/customer-sports";
 import { fantasyAssets } from "@/brand/fantasy-assets";
-import { cardShareDomain, dynastyDeckBrand } from "@/brand/customer-brand";
+import { cardShareDomain, downloadPrefix } from "@/brand/customer-brand";
 import { rarityLabel } from "@/core/card-rarity";
 import {
   collectiblePresentation,
@@ -42,7 +42,7 @@ export function pullImageDetails(card: AwardedCard) {
     sport,
     position: card.position,
     filename:
-      (dynastyDeckBrand ? "dynasty-deck-" : "docked-") +
+      downloadPrefix + "-" +
       card.sport.toLowerCase() +
       "-" +
       tier.toLowerCase().replaceAll("_", "-") +

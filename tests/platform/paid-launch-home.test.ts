@@ -39,7 +39,8 @@ test("open landing promotes free play and links to pricing without a price table
   assert.doesNotMatch(html, /Credit top-ups|dh-top-ups|dh-pack-prices|\$\d|\d credits/i);
   if (dynastyDeckBrand) {
     assert.match(html, /compete for free across three sports/);
-    assert.match(html, /Played Docked Fantasy\? <a href="\/app\/login">Log in as usual<\/a>/);
+    assert.match(html, /Already a member\? <a href="\/app\/login">Log in as usual<\/a>/);
+    assert.doesNotMatch(html.replace(/<[^>]*>/g, ""), /\bDocked\b/i);
   }
   for (const text of [
     "Aussie Rules",

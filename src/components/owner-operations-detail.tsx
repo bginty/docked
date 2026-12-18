@@ -1,3 +1,4 @@
+import { productName } from "@/brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import { DateTime } from "luxon";
@@ -417,7 +418,7 @@ export function OwnerOperationsDetail({ data }: { data: Operations | null }) {
       </div>
       <section className="command-panel" id="owner-controls">
         <p className="eyebrow">CONTROLLED WORKSPACES</p>
-        <h2>Operate Docked</h2>
+        <h2>Operate {productName}</h2>
         <nav className="command-workspaces" aria-label="Operational workspaces">
           <Link href="/admin/preview-testers">
             <strong>Invitations & admission</strong>

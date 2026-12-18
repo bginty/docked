@@ -21,9 +21,7 @@ export default async function AppCheckEmail({
         {production && !emailAvailable
           ? "Verification and recovery email are not enabled. This page does not confirm that a message was sent."
           : recovery
-            ? productName === "Docked"
-              ? "Check your inbox and junk folder for “Reset your Docked password”. Open the newest email on any device and choose your new password in the browser it opens."
-              : "Check your inbox and junk folder for a password reset email from Dynasty Deck or Docked. Open the newest email and choose your new password."
+            ? `Check your inbox and junk folder for your ${productName} password reset email. Open the newest email and choose your new password.`
             : production
               ? "If your signup request was accepted, open your verification link to continue. Check your spam folder if needed."
               : "Open your verification link to continue. In this Preview, authentication messages are held in the approved test mailbox."}

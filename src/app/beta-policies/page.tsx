@@ -1,3 +1,4 @@
+import { creditName, supportAddress, supportMailto } from "@/brand/customer-brand";
 import Link from "next/link";
 import { betaPolicyPacket } from "@/core/beta-policy-packet.mjs";
 
@@ -16,7 +17,7 @@ export default function BetaPolicies() {
         <p>
           Version {policies.version}. Free American Football friends beta: invitation-only for
           up to ten Australian adults. Scores are post-game; EPL is unavailable.
-          The marketplace supports fixed-price sales for test Docked Credits.
+          The marketplace supports fixed-price sales for test {creditName}.
           Cash payments and withdrawals are disabled.
         </p>
       ) : (
@@ -58,7 +59,7 @@ export default function BetaPolicies() {
       ))}
       <p>
         Support and privacy:{" "}
-        <a href="mailto:support@docked.com.au">support@docked.com.au</a>
+        <a href={supportMailto}>{supportAddress}</a>
       </p>
     </main>
   );

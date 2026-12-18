@@ -1,4 +1,5 @@
 "use client";
+import { downloadPrefix } from "@/brand/customer-brand";
 import { useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 export function CollectionExport() {
@@ -18,7 +19,7 @@ export function CollectionExport() {
       const url = URL.createObjectURL(await r.blob()),
         a = document.createElement("a");
       a.href = url;
-      a.download = `docked-collection-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `${downloadPrefix}-collection-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.append(a);
       a.click();
       a.remove();

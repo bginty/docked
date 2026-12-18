@@ -1,3 +1,4 @@
+import { productName } from "@/brand/customer-brand";
 import Link from "next/link";
 import { requireRole } from "@/server/auth";
 import { previewTesterAdministration } from "@/server/preview-invitations";
@@ -18,7 +19,7 @@ export default async function PreviewTesters() {
       <div className="page">
         <PageHeading eyebrow="RESTRICTED OPERATIONS" title="Preview testers" />
         <Notice>
-          Docked Preview, an authorised staff role and MFA are required.
+          {productName} Preview, an authorised staff role and MFA are required.
         </Notice>
         <Link href="/login">Sign in</Link>
       </div>
@@ -50,7 +51,7 @@ export default async function PreviewTesters() {
             <h2>Approve an existing member</h2>
             <p>
               Community, profiles, isolated demo prices and the Preview Top
-              Docked screen only. Genuine performance remains gated.
+              {productName} screen only. Genuine performance remains gated.
             </p>
             <PreviewTesterControls action="grant" />
           </section>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { creditName } from "@/brand/customer-brand";
 import { fantasyRequest } from "@/server/fantasy";
 export const dynamic = "force-dynamic";
 export async function GET() {
@@ -8,7 +9,7 @@ export async function GET() {
       {
         mode: "RETIRED",
         message:
-          "This earlier AUD fee proposal is retired. Test transactions use Docked Credits in your wallet.",
+          `This earlier AUD fee proposal is retired. Test transactions use ${creditName} in your wallet.`,
         executionEnabled: false,
       },
       { status: 410, headers: { "Cache-Control": "private, no-store" } },

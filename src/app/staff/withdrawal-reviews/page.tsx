@@ -1,3 +1,4 @@
+import { brandLabel, productName } from "@/brand/customer-brand";
 import { redirect, notFound } from "next/navigation";
 import { identity } from "@/server/auth";
 import {
@@ -115,7 +116,7 @@ export default async function Page({
                   {r.sources.map((source, index) => (
                     <li key={index}>
                       {source.credits.toLocaleString("en-AU")} credits ·{" "}
-                      {source.origin} · {source.provider} · {source.funding}
+                      {source.origin} · {source.provider} · {brandLabel(source.funding)}
                       <br />
                       <small>Reference {source.reference}</small>
                     </li>
@@ -537,7 +538,7 @@ export default async function Page({
                               value={h.case_id}
                             />
                             <label>
-                              Docked withdrawal reference
+                              {productName} withdrawal reference
                               <input
                                 name="request"
                                 required

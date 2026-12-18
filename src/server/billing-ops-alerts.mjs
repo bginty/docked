@@ -91,7 +91,7 @@ export function billingOpsAlertMessage(health, observedAt) {
   return {
     key,
     message: {
-      subject: "Docked billing operations require attention",
+      subject: "Dynasty Deck billing operations require attention",
       body: {
         contentType: "Text",
         content: [

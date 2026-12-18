@@ -1,4 +1,6 @@
 import "server-only";
+import { productName, productUpper } from "@/brand/customer-brand";
+import { loungeBody } from "@/brand/display-community";
 import { dockedChatProfile as officialProfileId } from "@/core/chat-avatar";
 import { chatFaces } from "./chat-avatars";
 import { z } from "zod";
@@ -134,7 +136,7 @@ export async function visitLounge(channel: LoungeChannel | null): Promise<Lounge
       where existing.channel is distinct from excluded.channel or existing.seen_at < now()-interval '20 seconds'`;
     const rows = await tx<(OnlineMember & { total: number; id: string })[]>`
       select id,name,handle,room,total,"chatPeer" from (
-        select p.id,p.display_name as name,p.handle,l.channel as room,
+        select p.id,case when p.is_official then ${productName}::text else p.display_name end as name,p.handle,l.channel as room,
           case when p.id<>${profile} and not p.is_official and p.status='active' then p.id end as "chatPeer",
           count(*) over(partition by l.channel)::int total,
           row_number() over(partition by l.channel order by l.seen_at desc,p.id) as seq
@@ -156,7 +158,7 @@ export async function loungeReactors(message: string, emoji: (typeof emojis)[num
     await admit(tx, profile, false);
     // The existing Lounge policies scope both the message and its reactions to this viewer.
     const rows = await tx<{ id: string; name: string }[]>`
-      select public_actor.id, case when r.as_docked then 'Docked' else p.display_name end as name
+      select public_actor.id, case when r.as_docked or p.is_official then ${productName}::text else p.display_name end as name
       from private.lounge_reactions r join private.social_profiles p on p.id=r.profile_id
       cross join lateral (select case when r.as_docked then ${officialProfileId}::uuid else p.id end as id) public_actor
       where r.message_id=${message}::uuid and r.emoji=${emoji}
@@ -191,8 +193,8 @@ export async function loungeHistory(
           giveaway_opt_in_at is not null as giveaways from private.lounge_preferences where profile_id=${profile}`;
       const rows = await tx<LoungeMessage[]>`
       select m.id,m.channel,m.announcement,m.important,
-        case when not m.important and not m.announcement and not m.as_docked then p.handle end as handle,
-        case when m.as_docked then 'Docked' when m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named') then 'DOCKED' else p.display_name end as "displayName",
+        case when not m.important and not m.announcement and not m.as_docked and not p.is_official then p.handle end as handle,
+        case when m.as_docked or p.is_official then ${productName}::text when m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named') then ${productUpper}::text else p.display_name end as "displayName",
         case when m.as_docked or (m.announcement and (not m.identify_sharer or private.lounge_pull_visibility(m.author_id) is distinct from 'named')) then ${officialProfileId}::uuid else p.id end as "profileId",
         (m.as_docked and m.author_id=${profile}) as "ownOfficialPost",
         to_char(m.created_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as created, m.body,m.card,parent.id as "replyTo",
@@ -214,7 +216,11 @@ export async function loungeHistory(
         personalNameForOfficial: notice.personal_name as string | null,
         unread: await readUnread(tx, profile),
         warning: notice.warning as string | null,
-        messages: page.map(m => ({ ...m, avatarUrl: m.important ? null : faces.get(m.profileId)?.avatarUrl })),
+        messages: page.map(m => ({
+          ...m,
+          body: loungeBody(m.body, m.announcement),
+          avatarUrl: m.important ? null : faces.get(m.profileId)?.avatarUrl,
+        })),
         more: rows.length > 40,
         preferences: preferences ?? null,
       };

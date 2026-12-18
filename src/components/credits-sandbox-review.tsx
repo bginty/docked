@@ -1,5 +1,6 @@
 "use client";
-import { creditName } from "../brand/customer-brand";
+import { creditName, productName, productUpper } from "../brand/customer-brand";
+import { fantasyAssets } from "@/brand/fantasy-assets";
 import { sellerQuote } from "@/core/credits-policy";
 import { sevenTransferNotice } from "@/core/nfl-seven";
 import { useEffect, useRef, useState } from "react";
@@ -100,14 +101,14 @@ export function CreditsSandboxReview() {
   return (
     <main className="credit-review">
       <img
-        src="/brand/docked/logos/docked-wordmark-compact-800w.webp"
-        alt="Docked"
+        src={fantasyAssets.compactLarge}
+        alt={productName}
         width="190"
         onError={(e) => {
           e.currentTarget.hidden = true;
         }}
       />
-      <p className="eyebrow">DOCKED · FINANCIAL SANDBOX</p>
+      <p className="eyebrow">{productUpper} · FINANCIAL SANDBOX</p>
       <h1>{creditName}</h1>
       <p>
         No real money, identity documents or friends-beta accounts. These

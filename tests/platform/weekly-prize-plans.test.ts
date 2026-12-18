@@ -150,9 +150,18 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
     assert.doesNotMatch(prizes, /Select competition/);
     assert.ok(prizes.includes(`${name} prizes`));
     if (sport === "nfl") {
-      assert.ok(prizes.includes("No American Football prizes are scheduled."));
-      assert.doesNotMatch(prizes, /aria-label="Prize period"/);
-      assert.doesNotMatch(prizes, /\$[\d,]+|9-card/);
+      assert.match(prizes, /Week 15 · 2026/);
+      assert.match(prizes, /Traditional<\/h3>/);
+      assert.doesNotMatch(prizes, /aria-label="Prize period"|2027|All Star|Core|Practice|\$[\d,]+/);
+      const places = prizes.split('class="round-prizes-placement"').slice(1);
+      assert.deepEqual(places.map(p => Array.from(p.matchAll(/role="img" aria-label="([^"]+)"/g), m => m[1])), [
+        ["1 Premium 9-card pack", "plus 3 Standard 9-card packs"],
+        ["1 Premium 1-card pack", "plus 3 Standard 9-card packs"],
+        ["3 Standard 9-card packs"],
+      ]);
+      assert.match(places[0], /premium-nfl-9-240.webp/);
+      assert.match(places[1], /premium-nfl-1-240.webp/);
+      for (const place of places) assert.match(place, /standard-nfl-9-240.webp/);
     } else {
       const prizeText = prizes.replace(/<[^>]*>/g, "");
       assert.doesNotMatch(prizeText, /A\$/);

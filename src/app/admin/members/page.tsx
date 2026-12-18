@@ -1,10 +1,11 @@
+import { productName } from "@/brand/customer-brand";
 import Link from "next/link";
 import { searchDestination } from "@/core/admin-navigation";
 import { ownerMemberDirectory } from "@/server/owner-member-directory";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "All users · Docked",
+  title: `All users · ${productName}`,
   robots: { index: false, follow: false },
 };
 

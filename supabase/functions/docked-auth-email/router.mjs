@@ -76,11 +76,11 @@ export function hookRouter(env, verify, suppliedRpc, fetcher = fetch) {
           messages: [
             {
               subject:
-                "Docked hosted email queue check " + payload.id.slice(0, 12),
+                "Dynasty Deck hosted email queue check " + payload.id.slice(0, 12),
               body: {
                 contentType: "Text",
                 content:
-                  "This is the authorized hosted queue delivery check for Docked Production Email.\n\nReference: " +
+                  "This is the authorized hosted queue delivery check for Dynasty Deck Production Email.\n\nReference: " +
                   payload.id +
                   "\n\nNo account action is required. Please confirm Inbox receipt. Public signup and automatic production email remain disabled. This message contains no verification link or attachment.\n\nDynasty Deck — Dynasty Deck Pty Ltd\nABN 74 705 005 830",
               },

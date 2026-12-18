@@ -1,5 +1,5 @@
 "use client";
-import { creditName } from "../brand/customer-brand";
+import { creditName, productName } from "../brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -91,7 +91,7 @@ export function OwnerCustomerBrowse() {
         </section>
       ) : (
         <section className="fantasy-panel">
-          <h1>{titles[path] ?? "Docked"}</h1>
+          <h1>{titles[path] ?? productName}</h1>
           {path === "/fantasy/test-wallet" && (
             <p>
               The Android wallet shows available Google Play top-ups and their

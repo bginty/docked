@@ -1,4 +1,5 @@
 "use client";
+import { creditName } from "@/brand/customer-brand";
 import { useEffect, useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import { founderCreditIssue } from "@/core/founder-credits";
@@ -82,14 +83,14 @@ export function FounderCreditPanel() {
       sessionStorage.removeItem(pendingKey);
       setPending(null);
       setStatus(
-        `${value.amount.toLocaleString()} free Docked Credits issued. Request ${value.request}.`,
+        `${value.amount.toLocaleString()} free ${creditName} issued. Request ${value.request}.`,
       );
       try {
         setScope(await load());
       } catch {
         setScope(null);
         setStatus(
-          `${value.amount.toLocaleString()} free Docked Credits issued. Request ${value.request}. Reload to refresh the remaining allocation.`,
+          `${value.amount.toLocaleString()} free ${creditName} issued. Request ${value.request}. Reload to refresh the remaining allocation.`,
         );
       }
     } catch {
@@ -107,7 +108,7 @@ export function FounderCreditPanel() {
       className="admin-workspace-panel"
       aria-labelledby="founder-credit-title"
     >
-      <h2 id="founder-credit-title">Issue free Docked Credits</h2>
+      <h2 id="founder-credit-title">Issue free {creditName}</h2>
       <p>
         For currently invited beta members. These credits cannot be purchased or
         withdrawn. Issuing credits does not open a pack.

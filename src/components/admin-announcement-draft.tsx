@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "@/brand/customer-brand";
 import {
   useCallback,
   useEffect,
@@ -170,11 +171,11 @@ export function AdminAnnouncementDraft() {
       choose(data);
       setMessage(
         action === "publish"
-          ? "Published on Docked. No push notifications sent."
+          ? `Published on ${productName}. No push notifications sent.`
           : action === "submit"
             ? "Submitted for review. Add a review reason, then approve the draft."
             : action === "approve"
-              ? "Approved. Add a publication reason, then choose Publish on Docked."
+              ? `Approved. Add a publication reason, then choose Publish on ${productName}.`
               : "Announcement saved securely.",
       );
       await load().catch(() => {
@@ -212,7 +213,7 @@ export function AdminAnnouncementDraft() {
     >
       <h2>Official announcements</h2>
       <p>
-        Review and publish on Docked. Publishing does not send push
+        Review and publish on {productName}. Publishing does not send push
         notifications.
       </p>
       <p role="status">
@@ -278,9 +279,9 @@ export function AdminAnnouncementDraft() {
                     : selected.status === "in_review" && canReview
                       ? "Next: enter your review reason and approve this draft for publication."
                       : selected.status === "approved" && listing.canReview
-                        ? "Next: enter a publication reason and choose Publish on Docked."
+                        ? `Next: enter a publication reason and choose Publish on ${productName}.`
                         : selected.status === "published"
-                          ? "This announcement is published on Docked."
+                          ? `This announcement is published on ${productName}.`
                           : "Select an available action below."}
             </p>
           )}
@@ -357,7 +358,7 @@ export function AdminAnnouncementDraft() {
               value="admitted"
               disabled
             >
-              <option value="admitted">Admitted Docked members</option>
+              <option value="admitted">Admitted {productName} members</option>
             </select>
           </label>
           <label>
@@ -457,7 +458,7 @@ export function AdminAnnouncementDraft() {
                     disabled={!valid}
                     onClick={() => void mutate("publish")}
                   >
-                    Publish on Docked
+                    Publish on {productName}
                   </button>
                 )}
                 {listing?.canReview &&

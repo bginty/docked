@@ -294,7 +294,7 @@ function Comment({ comment }: { comment: SocialComment }) {
     <div className="social-comment">
       <MemberAvatar profile={comment.author} size={32} />
       <Link href={`/profile/${comment.author.handle}`}>
-        <strong>@{comment.author.handle}</strong>
+        <strong>{comment.author.isOfficial ? comment.author.displayName : `@${comment.author.handle}`}</strong>
       </Link>
       <p>
         {comment.moderationStatus === "removed"
@@ -373,7 +373,7 @@ export function SocialCard({
             {post.author.displayName}
           </Link>
           <span className="social-author-meta">
-            @{post.author.handle} · {post.kind}
+            {!post.author.isOfficial && `@${post.author.handle} · `}{post.kind}
             {compact && (
               <>
                 {" "}

@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "@/brand/customer-brand";
 import { useState } from "react";
 import type { NflTestingReport } from "../server/nfl-testing-report";
 const points = (v: number | null) => (v === null ? "—" : (v / 100).toFixed(2));
@@ -295,7 +296,7 @@ export function NflTestingPanel({
         <summary>Incomplete games and mapping review</summary>
         <p>
           {report.unmappedPlayers} observed canonical players have no reviewed
-          Docked mapping. Non-offensive positions are retained as raw records
+          {productName} mapping. Non-offensive positions are retained as raw records
           and are not fantasy-eligible.
         </p>
         <ul>

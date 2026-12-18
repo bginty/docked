@@ -1,3 +1,4 @@
+import { productName } from "@/brand/customer-brand";
 import { requireRole } from "@/server/auth";
 import { acquisitionMetrics } from "@/server/analytics";
 export const dynamic = "force-dynamic";
@@ -51,7 +52,7 @@ export default async function AnalyticsPage() {
         {JSON.stringify(metrics.engagement, null, 2)}
       </pre>
       <p>
-        Complaint counts cover only signed webhooks received by Docked. A zero
+        Complaint counts cover only signed webhooks received by {productName}. A zero
         count with an unconfigured provider does not demonstrate zero
         complaints. Email engagement: unmeasured. Alert engagement: unmeasured.
       </p>

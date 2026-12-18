@@ -1,4 +1,5 @@
 "use client";
+import { productUpper } from "@/brand/customer-brand";
 import { useState } from "react";
 import type { PlayerHistory } from "@/core/player-card-history";
 import type { AwardedCard } from "@/core/pack-opening";
@@ -14,7 +15,7 @@ export function CardStatisticsPreview({ examples }: { examples: Example[] }) {
   const [selected, setSelected] = useState<Example | null>(null);
   return (
     <section className="statistics-preview-page">
-      <p className="eyebrow">DOCKED · STATISTICS PREVIEW</p>
+      <p className="eyebrow">{productUpper} · STATISTICS PREVIEW</p>
       <h1>The story behind the card.</h1>
       <p>
         Read-only player history from the verified import. Card frames and

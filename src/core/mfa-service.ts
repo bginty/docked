@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { productName } from "../brand/customer-brand";
 import { mfaDestination, resolveTotpFactor } from "./mfa-flow";
 
 export async function mfaFlow(
@@ -28,7 +29,7 @@ export async function mfaFlow(
     if (factor) return { ok: true, mode: "challenge" };
     const result = await auth.mfa.enroll({
       factorType: "totp",
-      friendlyName: "Docked authenticator",
+      friendlyName: `${productName} authenticator`,
     });
     if (result.error || !result.data)
       return {

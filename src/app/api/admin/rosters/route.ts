@@ -1,3 +1,4 @@
+import { downloadPrefix } from "@/brand/customer-brand";
 import { z } from "zod";
 import { ownerRosterQuery } from "@/core/commercial-player-roster";
 import { ownerRosterCsv } from "@/core/owner-roster-export";
@@ -35,7 +36,7 @@ export async function GET(request: Request) {
         headers: {
           ...headers,
           "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": `attachment; filename="docked-player-roster-${report.filters.sport}-${report.generatedAt.slice(0, 10)}.csv"`,
+          "Content-Disposition": `attachment; filename="${downloadPrefix}-player-roster-${report.filters.sport}-${report.generatedAt.slice(0, 10)}.csv"`,
         },
       });
     return Response.json(report, { headers });

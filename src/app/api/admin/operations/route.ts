@@ -1,3 +1,4 @@
+import { downloadPrefix } from "@/brand/customer-brand";
 import { ownerOperations } from "@/server/owner-operations";
 import { csv } from "@/core/owner-operations";
 export async function GET(request: Request) {
@@ -37,7 +38,7 @@ export async function GET(request: Request) {
             ...headers,
             "Content-Type": "text/csv; charset=utf-8",
             "Content-Disposition":
-              'attachment; filename="docked-inventory.csv"',
+              `attachment; filename="${downloadPrefix}-inventory.csv"`,
           },
         },
       );

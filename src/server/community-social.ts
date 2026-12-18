@@ -1,4 +1,6 @@
 import "server-only";
+import { brandLabel, productName } from "@/brand/customer-brand";
+import { communityNotice } from "@/brand/display-community";
 import { isHiddenCustomerSport } from "@/core/customer-sports";
 import { snapshotSocialCards } from "./social-card-projection";
 import { socialAttachments } from "@/core/social-attachment";
@@ -111,8 +113,8 @@ async function profiles(
   return rows.map((r) => ({
     id: String(r.id),
     handle: String(r.handle),
-    displayName: String(r.display_name),
-    bio: String(r.bio),
+    displayName: r.is_official === true ? productName : String(r.display_name),
+    bio: r.is_official === true ? brandLabel(String(r.bio)) : String(r.bio),
     avatarUrl: r.avatar_ready
       ? mediaUrl(String(r.avatar_media_id)) + "&variant=avatar"
       : null,
@@ -478,7 +480,7 @@ export async function communityNotifications(): Promise<CommunityNotifications> 
         items: rows.map((r) => ({
           id: String(r.id),
           type: String(r.type),
-          title: String(r.title),
+          title: communityNotice(String(r.title), String(r.group_key)),
           href: r.group_key === "Trade messages" && /^market-chat:[0-9a-f-]{36}$/i.test(r.dedupe_key) && /^\/notifications\?trade=[0-9a-f-]{36}$/i.test(r.href)
             ? r.href + "&focus=" + r.dedupe_key.slice("market-chat:".length)
             : String(r.href),

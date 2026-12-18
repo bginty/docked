@@ -1,3 +1,4 @@
+import { productName } from "@/brand/customer-brand";
 import { requireRole } from "@/server/auth";
 import { AdminShell } from "@/components/admin-shell";
 import { adminDisplayName } from "@/server/admin-display-name";
@@ -20,7 +21,7 @@ import { SportReadinessPanel } from "@/components/sport-readiness-panel";
 import { NbaProposalSummary } from "@/components/nba-proposal-summary";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Multi-sport readiness · Docked",
+  title: `Multi-sport readiness · ${productName}`,
   robots: { index: false, follow: false },
 };
 export default async function SportsPage({

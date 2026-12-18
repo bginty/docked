@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { boundedFetch } from "@/core/bounded-request";
+import { productName } from "@/brand/customer-brand";
 
 // Keep normal phone photos below the hosted request limit before sending them.
 // The server independently checks and re-encodes every submitted image.
@@ -218,7 +219,7 @@ export function WithdrawalDocumentForm({
       <div role="status">
         <h2>Pending verification</h2>
         <p>
-          Documents received. Docked is reviewing your identity and bank
+          Documents received. {productName} is reviewing your identity and bank
           account.
         </p>
         <p>{receipt}</p>
@@ -236,7 +237,7 @@ export function WithdrawalDocumentForm({
     >
       <input type="hidden" name="caseId" value={caseId} />
       <p>
-        Use this form when you need a withdrawal review. Docked Support receives
+        Use this form when you need a withdrawal review. {productName} Support receives
         a private case link. An assigned reviewer checks your identity and bank
         ownership.
       </p>
@@ -283,7 +284,7 @@ export function WithdrawalDocumentForm({
       </p>
       <p>
         Your submitted images stay available while your case is awaiting review.
-        Docked removes the working images after a decision, or {days} days after
+        {productName} removes the working images after a decision, or {days} days after
         you withdraw a submission. A dispute, fraud investigation or legal hold
         can require longer retention. Approved payment details and the review
         record are kept separately.{" "}
@@ -293,7 +294,7 @@ export function WithdrawalDocumentForm({
       </p>
       <label>
         <input type="checkbox" name="consent" value="yes" required /> I
-        authorise Docked to use these documents to check my identity and bank
+        authorise {productName} to use these documents to check my identity and bank
         account for this withdrawal review.
       </label>
       {message && <p role="alert">{message}</p>}

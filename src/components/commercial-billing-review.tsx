@@ -1,4 +1,5 @@
 "use client";
+import { creditName } from "@/brand/customer-brand";
 import { useEffect, useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 import { LightSweep } from "./startup-loading";
@@ -122,7 +123,7 @@ export function CommercialBillingReview() {
               <dd>{money(data.report.gross_cents)}</dd>
               <dt>Confirmed provider refunds</dt>
               <dd>{money(data.report.refund_cents)}</dd>
-              <dt>Outstanding Docked Credits</dt>
+              <dt>Outstanding {creditName}</dt>
               <dd>{data.report.outstandingCredits.toLocaleString("en-AU")}</dd>
             </dl>
             <p>

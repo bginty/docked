@@ -1,3 +1,4 @@
+import { productName } from "@/brand/customer-brand";
 import { NflRefreshHealth } from "@/components/nfl-refresh-health";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/server/auth";
@@ -34,7 +35,7 @@ export default async function HistoryOperations() {
         <p className="small-note">
           Statistics:{" "}
           <a href="https://github.com/nflverse/nflverse-data">nflverse</a>, CC
-          BY 4.0. Fantasy calculations by Docked. Scheduled postgame imports. No
+          BY 4.0. Fantasy calculations by {productName}. Scheduled postgame imports. No
           competition settlement.
         </p>
       </>

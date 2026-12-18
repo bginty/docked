@@ -154,7 +154,7 @@ export function MemberDiscovery({
             <MemberAvatar profile={profile} />
             <Link href={`/profile/${profile.handle}`}>
               <strong>{profile.displayName}</strong>
-              <br />@{profile.handle}
+              <br />{profile.isOfficial ? "Official" : `@${profile.handle}`}
               <span className="social-author-meta">
                 {profile.followers} followers
               </span>

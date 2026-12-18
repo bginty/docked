@@ -1,3 +1,4 @@
+import { productName } from "@/brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import type {
   IngestionHealth,
@@ -17,7 +18,7 @@ const ratio = (n: number | undefined, d: number | undefined) =>
 const names: Record<string, string> = {
   synthetic_only: "Synthetic only",
   blocked_pending_Docked_contract_and_activation:
-    "Awaiting Docked scoring and activation approval",
+    `Awaiting ${productName} scoring and activation approval`,
   approved_use_configured: "Approved use configured",
   unconfigured: "Not configured",
 };
@@ -92,7 +93,7 @@ export function IngestionOperationsView({
                   <dd>{date(s.worker_heartbeat)}</dd>
                   <dt>Overdue or expired-lease jobs</dt>
                   <dd>{s.overdue_jobs ?? "Not reported"}</dd>
-                  <dt>Docked-mapped players</dt>
+                  <dt>{productName}-mapped players</dt>
                   <dd>{ratio(s.mapped_players, s.players_total)}</dd>
                   <dt>Complete fixture snapshots</dt>
                   <dd>{ratio(s.fixtures_complete, s.fixtures_total)}</dd>
@@ -125,7 +126,7 @@ export function IngestionOperationsView({
           <>
             <p>
               Recorded fixtures only; this does not establish complete provider
-              season coverage or Docked scoring reconciliation.
+              season coverage or {productName} scoring reconciliation.
             </p>
             {diagnostics.data.coverage.length ? (
               diagnostics.data.coverage.map((c) => (
@@ -186,7 +187,7 @@ export function IngestionOperationsView({
                 )
               </summary>
               <p>
-                Source revisions require Docked reconciliation. These are not
+                Source revisions require {productName} reconciliation. These are not
                 confirmations of changed competition results.
               </p>
               {diagnostics.data.corrections.length ? (

@@ -56,7 +56,7 @@ public class DockedPullImagePlugin extends Plugin {
                     if (old.isFile() && old.lastModified() < cutoff) old.delete();
                 }
             }
-            File file = File.createTempFile("docked-pull-", ".png", folder);
+            File file = File.createTempFile("dynasty-deck-pull-", ".png", folder);
             try (FileOutputStream output = new FileOutputStream(file)) {
                 output.write(bytes);
             } catch (IOException e) {
@@ -76,7 +76,7 @@ public class DockedPullImagePlugin extends Plugin {
         try {
             image(call);
             String filename = call.getString("filename", "");
-            if (!filename.matches("docked-[a-z-]{1,40}-pull\\.png")) {
+            if (!filename.matches("(?:dynasty-deck|docked)-[a-z-]{1,40}-pull\\.png")) {
                 throw new IllegalArgumentException("Invalid image filename");
             }
             Intent destination = new Intent(Intent.ACTION_CREATE_DOCUMENT)

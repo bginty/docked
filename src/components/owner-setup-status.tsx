@@ -1,3 +1,4 @@
+import { productName } from "@/brand/customer-brand";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -14,7 +15,7 @@ export function OwnerSetupStatus({
       <h1>
         {verifiedMfaSession
           ? "Owner sign-in complete"
-          : "Secure your Docked account"}
+          : `Secure your ${productName} account`}
       </h1>
       <p className="app-auth-hint">
         Your invitation, account details and beta policy acceptance are saved.

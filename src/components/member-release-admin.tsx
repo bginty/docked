@@ -1,4 +1,5 @@
 "use client";
+import { creditName } from "@/brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import { useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
@@ -395,7 +396,7 @@ export function MemberReleaseAdmin({ initial }: { initial: PrizeAdminView }) {
             <p>
               {r.reward.amount.toLocaleString("en-AU")}{" "}
               {r.reward.type === "credits"
-                ? "Docked Credits"
+                ? creditName
                 : r.reward.description}{" "}
               · {new Date(r.at).toLocaleString("en-AU")}
             </p>

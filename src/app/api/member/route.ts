@@ -1,3 +1,4 @@
+import { downloadPrefix } from "@/brand/customer-brand";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -56,7 +57,7 @@ export async function GET() {
       {
         headers: {
           "Cache-Control": "private, no-store",
-          "Content-Disposition": "attachment; filename=docked-account.json",
+          "Content-Disposition": `attachment; filename=${downloadPrefix}-account.json`,
         },
       },
     );

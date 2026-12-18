@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { dynastyDeckBrand, productName } from "@/brand/customer-brand";
+import { productName } from "@/brand/customer-brand";
 
 export function MfaForm({ next = "/app" }: { next?: string }) {
   const router = useRouter();
@@ -108,9 +108,7 @@ export function MfaForm({ next = "/app" }: { next?: string }) {
         <form onSubmit={verify} className="app-auth-form">
           <p>
             {mode === "challenge"
-              ? dynastyDeckBrand
-                ? "Enter the six-digit code from your authenticator. Your existing entry may still say Docked."
-                : "Open your existing authenticator and enter Docked’s current six-digit code."
+              ? "Enter the six-digit code from your existing authenticator. Keep using the same entry even if it shows our previous name."
               : "Enter the six-digit code to finish setup."}
           </p>
           <label className="app-auth-field">

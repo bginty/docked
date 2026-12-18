@@ -1,3 +1,4 @@
+import { downloadPrefix } from "@/brand/customer-brand";
 import { NextResponse } from "next/server";
 import { sameOrigin } from "@/server/auth";
 import {
@@ -48,7 +49,7 @@ export async function GET(req: Request) {
           ...headers,
           "Content-Type": "text/csv; charset=utf-8",
           "Content-Disposition":
-            'attachment; filename="docked-test-ledger.csv"',
+            `attachment; filename="${downloadPrefix}-test-ledger.csv"`,
         },
       });
     }

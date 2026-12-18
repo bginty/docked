@@ -1,4 +1,5 @@
 "use client";
+import { brandLabel } from "@/brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import { useState } from "react";
 import { points, sports, type Rules, type Sport } from "@/core/scoring-v1";
@@ -69,7 +70,7 @@ export function ScoringReview({ data }: { data: ScoringDemo }) {
         </label>
       </div>
       <div role="status">
-        <h2>{demo.rules.title}</h2>
+        <h2>{brandLabel(demo.rules.title)}</h2>
         <p>
           {view.period} ·{" "}
           {stage === "pending"

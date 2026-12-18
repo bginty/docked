@@ -1,4 +1,5 @@
 import { localPreviewAuth } from "./preview-auth";
+import { productName } from "../brand/customer-brand";
 import { previewCommunityContext } from "./preview-community";
 import { assertHostedBeta, betaPolicyVersions } from "./hosted-beta.mjs";
 import { assertIsolatedPublicPreview } from "./isolated-public-preview.mjs";
@@ -48,7 +49,7 @@ export function productionAuthRequestDenial(
     return "Registration is closed during private payment acceptance. Use the existing test account.";
   if (env.APP_ENV !== "production") return null;
   if (env.DOCKED_RELEASE_CHANNEL === "beta" && action === "signup")
-    return "Docked Beta is invitation-only. Open your invitation email to create your account.";
+    return `${productName} Beta is invitation-only. Open your invitation email to create your account.`;
   if (action === "signup" && invitationCode)
     return "Preview invitations cannot create production accounts.";
   if (

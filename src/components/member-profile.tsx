@@ -79,7 +79,7 @@ export async function MemberProfile({
               <div>
                 <h1>{p.displayName}</h1>
                 <p>
-                  @{p.handle} {p.isOfficial && <OfficialBadge />}
+                  {p.isOfficial ? <OfficialBadge /> : `@${p.handle}`}
                 </p>
                 <p className="small-note">
                   Joined{" "}

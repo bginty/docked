@@ -141,7 +141,7 @@ export function SocialHomeContent({
                   <MemberAvatar profile={p} size={36} />
                   <Link href={`/profile/${p.handle}`}>
                     {p.displayName}
-                    <small>@{p.handle}</small>
+                    <small>{p.isOfficial ? "Official" : `@${p.handle}`}</small>
                   </Link>
                   <ProfileActions profile={p} />
                 </div>

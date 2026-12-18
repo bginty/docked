@@ -44,6 +44,14 @@
 }
 .round-prizes-hero[data-sport="afl"] { background-image: url("/brand/docked/prizes/afl-stadium.webp"); }
 .round-prizes-hero[data-sport="nrl"] { background-image: url("/brand/docked/prizes/nrl-stadium.webp"); }
+.round-prizes-hero[data-sport="nfl"] {
+  background-image: linear-gradient(90deg, #031225ea, #03122555 72%), url("/brand/docked/admin/sidebar-football.webp");
+  background-position: center 40%;
+}
+.round-prizes .round-prizes-hero[data-sport="nfl"] h1 {
+  font-size: clamp(1.4rem, 8cqi, 5rem);
+}
+.round-prizes-hero[data-sport="nfl"] h1 strong { font-size: 1.32em; }
 .round-prizes .round-prizes-hero h1 {
   margin: 0;
   width: fit-content;
@@ -233,6 +241,45 @@
   width: clamp(36px, 8cqi, 48px);
   flex: none;
   aspect-ratio: 2 / 3;
+}
+.round-prizes[data-sport="nfl"] {
+  max-width: 48rem;
+}
+.round-prizes[data-sport="nfl"] .round-prizes-intro {
+  padding-block: 16px 12px;
+}
+.round-prizes[data-sport="nfl"] .round-prizes-intro h2 { margin: 0; }
+.round-prizes[data-sport="nfl"] .round-prizes-placement {
+  grid-template-columns: clamp(3rem, 14cqi, 5rem) minmax(0, 1fr);
+  gap: clamp(10px, 4cqi, 24px);
+}
+.round-prizes[data-sport="nfl"] .round-prizes-bundle {
+  flex-wrap: wrap;
+  gap: 4px 1rem;
+}
+.round-prizes[data-sport="nfl"] .round-prizes-pack-unit {
+  gap: .5rem;
+  font-size: clamp(1rem, 3cqi, 1.25rem);
+}
+.round-prizes[data-sport="nfl"] .round-prizes-pack-unit > span:first-child {
+  min-width: 2.6em;
+  text-align: right;
+}
+.round-prizes[data-sport="nfl"] [data-pack="Premium"] {
+  --pack-face-color: #080808;
+  color: #ffda73;
+}
+.round-prizes-pack-label { font-size: 1rem; white-space: normal; }
+.round-prizes-pack-label small {
+  display: block;
+  color: #d2dfed;
+  font-size: .8125rem;
+  font-weight: 500;
+  margin-top: 2px;
+}
+@container prize-board (max-width: 17rem) {
+  .round-prizes[data-sport="nfl"] .round-prizes-placement { grid-template-columns: minmax(0, 1fr); }
+  .round-prizes[data-sport="nfl"] dt { justify-self: start; padding-inline: 10px; }
 }
 /* The wrapper image has a printed league name beneath the sport label. */
 .round-prizes-formats .foil-pack-face[data-tier] .foil-sport-name {

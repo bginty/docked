@@ -200,7 +200,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Preview email requires a local authentication mail sink or verified, unexpired Docked Preview capture approval for this exact test recipient.",
+          "Preview email requires a local authentication mail sink or verified, unexpired preview capture approval for this exact test recipient.",
       },
       { status: 503 },
     );

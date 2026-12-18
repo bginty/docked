@@ -1,10 +1,11 @@
 import { scoringRows } from "@/core/scoring-release";
+import { brandLabel } from "@/brand/customer-brand";
 import type { Rules } from "@/core/scoring-v1";
 export function ScoringRulesTable({ rules }: { rules: Rules }) {
   return (
     <>
       <table>
-        <caption>{rules.title}</caption>
+        <caption>{brandLabel(rules.title)}</caption>
         <thead>
           <tr>
             <th scope="col">Action</th>
@@ -24,7 +25,7 @@ export function ScoringRulesTable({ rules }: { rules: Rules }) {
         <summary>Eligibility, exceptions and corrections</summary>
         <ul>
           {rules.policy.map((p) => (
-            <li key={p}>{p}</li>
+            <li key={p}>{brandLabel(p)}</li>
           ))}
         </ul>
         <p>

@@ -1,4 +1,5 @@
 "use client";
+import { productName } from "@/brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 
 import { lazy, Suspense, useCallback, useState } from "react";
@@ -167,7 +168,7 @@ export function PackOpeningPreview() {
         src={fantasyAssets.compactLarge}
         width="220"
         height="60"
-        alt="Docked"
+        alt={productName}
       />
       <p className="eyebrow">PACK OPENING · DESIGN PREVIEW</p>
       <h1>A bigger moment.</h1>

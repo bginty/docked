@@ -12,6 +12,7 @@ import { adminDisplayName } from "@/server/admin-display-name";
 import { requireRole } from "@/server/auth";
 import { ownerWeeklyPrize } from "@/server/owner-weekly-prizes";
 import { OpeningRoundPrizes } from "@/components/opening-round-prizes";
+import { americanFootballPrizes } from "@/core/opening-round-prizes";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -111,7 +112,9 @@ export default async function WeeklyPrizes({
           </label>
           <button type="submit">Load week</button>
         </form>
-        {selected.success && <OpeningRoundPrizes sport={selected.data.sport} />}
+        {selected.success && (selected.data.sport !== "nfl" ||
+          (selected.data.mode === "SALARY_CAP" && selected.data.week === americanFootballPrizes.weekStarting)) &&
+          <OpeningRoundPrizes sport={selected.data.sport} />}
         {!selected.success ? (
           <p role="alert">Select a supported competition and a Monday.</p>
         ) : !plan ? (

@@ -1,4 +1,5 @@
 import { sameOrigin } from "@/server/auth";
+import { brandLabel } from "@/brand/customer-brand";
 import { boundedCommunityBody } from "@/core/community-social";
 import { purchaseResponse } from "@/server/purchase-timing";
 import {
@@ -82,7 +83,7 @@ async function command(req: Request) {
       )
     )
       return Response.json(
-        { error: message, outcome: "rejected" },
+        { error: brandLabel(message), outcome: "rejected" },
         { status: 409, headers },
       );
     return unavailable();

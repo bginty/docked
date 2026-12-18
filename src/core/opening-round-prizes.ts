@@ -6,12 +6,44 @@ export const openingPrizeRound = 1;
 
 export type PrizePeriod = "opening" | "weekly" | "season";
 type PackTier = "Premium" | "Standard";
-type Placement = { first: number; last: number; aud: number; packs: number; tier?: PackTier; cardsPerPack?: 3 | 9 };
+type Placement = {
+  first: number;
+  last: number;
+  aud: number;
+  packs: number;
+  tier?: PackTier;
+  cardsPerPack?: 3 | 9;
+  bonus?: { tier: PackTier; cardsPerPack: 1 | 3 | 9; packs: number };
+};
 type FormatPrizes = {
   format: "All Star" | "Traditional" | "Core";
   tier: PackTier;
   cardsPerPack: 9;
   placements: readonly Placement[];
+};
+
+// Display the announced podium only. This is not a repeating weekly award plan.
+export const americanFootballPrizes: {
+  season: number;
+  week: number;
+  weekStarting: string;
+  groups: readonly FormatPrizes[];
+} = {
+  season: 2026,
+  week: 15,
+  weekStarting: "2026-12-14",
+  groups: [
+    {
+      format: "Traditional",
+      tier: "Standard",
+      cardsPerPack: 9,
+      placements: [
+        { first: 1, last: 1, aud: 0, packs: 3, bonus: { tier: "Premium", cardsPerPack: 9, packs: 1 } },
+        { first: 2, last: 2, aud: 0, packs: 3, bonus: { tier: "Premium", cardsPerPack: 1, packs: 1 } },
+        { first: 3, last: 3, aud: 0, packs: 3 },
+      ],
+    },
+  ],
 };
 
 // Separate placements and prize pools for each league. AUD amounts are whole dollars.

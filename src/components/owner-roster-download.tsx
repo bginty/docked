@@ -1,5 +1,6 @@
 "use client";
 
+import { downloadPrefix } from "@/brand/customer-brand";
 import { useRef, useState } from "react";
 import { boundedFetch } from "@/core/bounded-request";
 
@@ -45,7 +46,7 @@ export function OwnerRosterDownload({
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement("a");
       link.href = url;
-      link.download = `docked-player-roster-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `${downloadPrefix}-player-roster-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.append(link);
       link.click();
       link.remove();

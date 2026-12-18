@@ -1,3 +1,4 @@
+import { productName, productUpper } from "@/brand/customer-brand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/server/auth";
@@ -24,7 +25,7 @@ import { publicOwnerSections } from "@/core/public-owner-support";
 import { PublicOwnerSupport } from "@/components/public-owner-support";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Docked administrative workspace",
+  title: `${productName} administrative workspace`,
   robots: { index: false, follow: false },
 };
 export default async function AdminWorkspacePage({
@@ -121,7 +122,7 @@ export default async function AdminWorkspacePage({
           </Link>
         )}
       <section className="admin-workspace owner-command-page">
-        <p className="eyebrow">DOCKED OPERATIONS · {who.role}</p>
+        <p className="eyebrow">{productUpper} OPERATIONS · {who.role}</p>
         <h1>{item.label}</h1>
         <p>{workspace.description}</p>
         {publicMode && section === "users" && who.role === "owner" && (

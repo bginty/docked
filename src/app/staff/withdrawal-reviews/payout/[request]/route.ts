@@ -1,4 +1,5 @@
 import { approvedPayoutBank } from "@/server/withdrawal-reviews";
+import { productName } from "@/brand/customer-brand";
 
 export const dynamic = "force-dynamic";
 export async function GET(
@@ -17,7 +18,7 @@ export async function GET(
     const bank = await approvedPayoutBank(id);
     return new Response(
       [
-        "Docked withdrawal " + id,
+        productName + " withdrawal " + id,
         bank.holder,
         "BSB " + bank.bsb,
         "Account " + bank.account,

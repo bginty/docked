@@ -62,11 +62,11 @@ export async function withdrawalNoticeJob(caseId, secret, payout) {
   )
     throw Error("Invalid case reference");
   const message = {
-    subject: "Docked withdrawal documents received · " + caseId,
+    subject: "Dynasty Deck withdrawal documents received · " + caseId,
     body: {
       contentType: "Text",
       content:
-        "A member submitted identity and bank ownership documents for review. Sign in to Docked with your reviewer account to open the case.\n\nCase " +
+        "A member submitted identity and bank ownership documents for review. Sign in to Dynasty Deck with your reviewer account to open the case.\n\nCase " +
         caseId +
         "\nhttps://docked.com.au/staff/withdrawal-reviews?case=" +
         caseId,
@@ -81,7 +81,7 @@ export async function withdrawalNoticeJob(caseId, secret, payout) {
       payout.credits > 1000000000
     )
       throw Error("Invalid payout request");
-    message.subject = "Docked withdrawal request · " + payout.id;
+    message.subject = "Dynasty Deck withdrawal request · " + payout.id;
     message.body.content = [
       payout.credits.toLocaleString("en-AU") +
         " credits requested (A$" +

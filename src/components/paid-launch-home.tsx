@@ -74,15 +74,12 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
               : <p role="status">Australian public registration is not open yet.</p>}
             {dynastyDeckBrand && (
               <div className="dh-returning">
-                Played Docked Fantasy? <Link href="/app/login">Log in as usual</Link>
+                Already a member? <Link href="/app/login">Log in as usual</Link>
               </div>
             )}
             <nav className="dh-stores" id="get-app" aria-label={`Download ${productTitle}`}>
               <a href="https://apps.apple.com/au/app/docked-fantasy/id6838915065"><img src="/brand/docked/home/app-store.svg" width="120" height="40" alt="Download on the App Store" /></a>
               <a href="https://play.google.com/store/apps/details?id=docked.fantasy&amp;gl=AU"><img src="/brand/docked/home/google-play.webp" width="135" height="40" alt="Get it on Google Play" /></a>
-              {dynastyDeckBrand && (
-                <span className="dh-apple-note">On iPhone, the App Store may still say Docked Fantasy.</span>
-              )}
             </nav>
           </div>
           <div className="dh-product" role="img" aria-label={`${productName}’s My Collection screen and three example player cards, with Isaac Heeney in Legendary gold`}>

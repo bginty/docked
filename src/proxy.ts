@@ -80,7 +80,7 @@ async function handleRequest(request: NextRequest, forward: () => NextResponse) 
           { status: 410, headers },
         )
       : new NextResponse(
-          '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Docked · Page retired</title><main><h1>This page has been retired</h1><p>Docked is now a fantasy sports card platform.</p><a href="/">Open Docked</a></main></html>',
+          '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page retired</title><main><h1>This page has been retired</h1><a href="/">Go to the homepage</a></main></html>',
           {
             status: 410,
             headers: { ...headers, "Content-Type": "text/html; charset=utf-8" },

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { fantasyAssets } from "@/brand/fantasy-assets";
+import { productName } from "@/brand/customer-brand";
 import {
   adminNavigation,
   adminHref,
@@ -67,7 +68,7 @@ export function AdminShell({
         id="admin-navigation"
       >
         <Link className="admin-brand" href={adminHref("dashboard", role)}>
-          <img src={fantasyAssets.splash} alt="Docked" />
+          <img src={fantasyAssets.splash} alt={productName} />
           <span>PLAY. COLLECT. COMPETE.</span>
         </Link>
         <nav aria-label="Administration">

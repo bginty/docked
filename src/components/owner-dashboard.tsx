@@ -1,3 +1,4 @@
+import { productName } from "@/brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -218,7 +219,7 @@ export function OwnerDashboard({
           <h1>
             Welcome back, {displayName} <span aria-hidden="true">👋</span>
           </h1>
-          <p>Here’s what’s happening on Docked today.</p>
+          <p>Here’s what’s happening on {productName} today.</p>
         </div>
         <div className="owner-banner-tagline" aria-hidden="true">
           COLLECT.

@@ -1,4 +1,5 @@
 "use client";
+import { productUpper } from "@/brand/customer-brand";
 import { sportDisplayName } from "@/core/customer-sports";
 
 import Link from "next/link";
@@ -580,7 +581,7 @@ export function OwnerPackAwards({
     <div className={styles.root}>
       <header className={styles.heading}>
         <div>
-          <p className="eyebrow">DOCKED OPERATIONS</p>
+          <p className="eyebrow">{productUpper} OPERATIONS</p>
           <h1>Award packs</h1>
           <p>Send free packs to a customer for a promotion or prize.</p>
         </div>
