@@ -1264,7 +1264,7 @@ export function founderReport(input: Facts, q: Filter = {}) {
         ["Pack opened", ids(opened.filter(during))],
         [
           "Team saved",
-          actions.some((x) => x.kind === "Team")
+          actions.some((x) => x.kind === "Team" && during(x))
             ? ids(actions.filter((x) => x.kind === "Team" && during(x)))
             : null,
         ],
@@ -1714,6 +1714,8 @@ export function founderReport(input: Facts, q: Filter = {}) {
       const values: Record<string, Value> = Object.fromEntries(
         series.map((id) => [id, sum(days, (d) => dates.get(d)![id])]),
       );
+      // Recompute rates over the whole bucket, including partial weeks and months.
+      values.referred = ratio(values.referred ?? 0, values.new ?? 0);
       values.active = distinct(activeDays, days);
       values.paying = distinct(payerDays, days);
       values.players =

@@ -151,7 +151,7 @@ export type Table = {
 export const show = (n: Value, unit: Unit = "") =>
   n == null
     ? "—"
-    : n.toLocaleString("en-AU", {
+    : (Object.is(n, -0) ? 0 : n).toLocaleString("en-AU", {
         maximumFractionDigits: 2,
         ...(unit === "AUD"
           ? { currency: "AUD", style: "currency" as const }

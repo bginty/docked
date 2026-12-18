@@ -67,7 +67,9 @@ function Delta({ m }: { m: Metric }) {
     >
       {n == null
         ? m.previous === 0
-          ? "Prior 0"
+          ? m.value === 0
+            ? "Unchanged"
+            : "Zero baseline"
           : m.value == null
             ? "Unconfirmed"
             : "No comparison"
@@ -234,6 +236,18 @@ function Trend({ r, defaultKey }: { r: Report; defaultKey: string }) {
           strokeWidth="3"
           vectorEffect="non-scaling-stroke"
         />
+        {points.map(({ values }, i) => {
+          const v = values[metric];
+          if (
+            v == null ||
+            points[i - 1]?.values[metric] != null ||
+            points[i + 1]?.values[metric] != null
+          )
+            return null;
+          return (
+            <circle key={i} cx={x(i)} cy={y(v)} r="4" fill="currentColor" />
+          );
+        })}
         {pos != null && (
           <>
             <path
@@ -370,22 +384,20 @@ const risk =
   "Management figures in AUD. Gross purchases include flagged receipts and exclude staff. Fees, deposits, taxes and recognised revenue require confirmed monthly entries. Marketplace and wallet figures are credits. Missing values are unmeasured or immature. Native opens are anonymous and partial. Activity omits passive use. Competition history includes carried American Football teams.";
 function investorTables(r: Report): Table[] {
   return [
-    ...sections
-      .slice(1, 7)
-      .map((s, i) => ({
-        section: i + 1,
-        name: s,
-        columns: ["KPI", "Selected", "Prior", "Change"],
-        rows: r.metrics
-          .filter((m) => m.section === i + 1)
-          .map((m) => [
-            m.name,
-            show(m.value, m.unit),
-            show(m.previous, m.unit),
-            show(delta(m), "%"),
-          ]),
-        note: "",
-      })),
+    ...sections.slice(1, 7).map((s, i) => ({
+      section: i + 1,
+      name: s,
+      columns: ["KPI", "Selected", "Prior", "Change"],
+      rows: r.metrics
+        .filter((m) => m.section === i + 1)
+        .map((m) => [
+          m.name,
+          show(m.value, m.unit),
+          show(m.previous, m.unit),
+          show(delta(m), "%"),
+        ]),
+      note: "",
+    })),
     {
       section: 8,
       name: "Calendar months within selection",
@@ -1172,6 +1184,23 @@ export function FounderDesk({
           <Delta m={drill} />
           <p>{drill.note}</p>
           <p>Previous {show(drill.previous, drill.unit)}</p>
+          {drill.id === "gross" && (
+            <p>
+              Currently under review{" "}
+              {show(
+                r.metrics.find((m) => m.id === "review")?.value ?? null,
+                "AUD",
+              )}
+              . See provider receipts and internal reconciliation for the split.
+            </p>
+          )}
+          {drill.id === "referred" && (
+            <p>
+              Each point uses referred registrations divided by all new
+              registrations in that interval. Days without signups are left
+              blank.
+            </p>
+          )}
           {section === 0 && (
             <button onClick={() => go(drill.section)}>
               Explore {sections[drill.section]} →

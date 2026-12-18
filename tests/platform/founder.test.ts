@@ -6,9 +6,18 @@ import {
   range,
   type Facts,
 } from "../../src/core/founder-report";
-import { roundModel } from "../../src/core/founder-definitions";
+import { roundModel, show } from "../../src/core/founder-definitions";
 import { signupChannel } from "../../src/core/founder-campaign";
 
+test("zero AUD and referral trends preserve the metric's units", () => {
+  assert.equal(show(-0, "AUD"), show(0, "AUD"));
+  const f = seed();
+  f.people[0].method = "code";
+  const [day, , month] = founderReport(f, { period: "last" }).trends;
+  assert.equal(day.points[0].values.referred, 100);
+  assert.equal(day.points[1].values.referred, null);
+  assert.equal(month.points[0].values.referred, 50);
+});
 const seed = (): Facts => ({
   today: "2027-02-03",
   stamp: "2027-02-03T13:00:00+11:00",
