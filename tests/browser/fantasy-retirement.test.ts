@@ -17,8 +17,8 @@ test("saved betting URLs and APIs are permanently unavailable while fantasy rout
     expect(await r.text()).toContain("Gameplay is not enabled");
   }
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "COLLECT.",
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Collect cards. Build your fantasy team.",
   );
   await expect(page.locator("body")).not.toContainText(
     /BUILT FOR AN EDGE|Edge Signal|Today.s edges|My Edge/,

@@ -47,6 +47,7 @@ for (const scenario of ["ambiguous-then-rejected", "first-rejected"] as const)
     });
     await page.goto("http://localhost:3000/retry-fixture");
     await page.addScriptTag({ content: bundle });
+    await page.getByText("My packs & history", { exact: true }).click();
     await page
       .getByRole("button", { name: "Claim daily reward", exact: true })
       .click();

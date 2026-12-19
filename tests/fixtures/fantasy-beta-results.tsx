@@ -1,3 +1,4 @@
+import { SportProvider } from "../../src/components/sport-context";
 import { createRoot } from "react-dom/client";
 import { FantasyScreen } from "../../src/components/fantasy-screen";
 import type { FantasyState } from "../../src/core/fantasy";
@@ -76,5 +77,9 @@ const state: FantasyState = {
 const root = createRoot(document.getElementById("fixture-root")!);
 Object.assign(window, {
   renderBetaResults: (tab: "play" | "cards") =>
-    root.render(<FantasyScreen key={tab} tab={tab} initial={state} />),
+    root.render(
+      <SportProvider>
+        <FantasyScreen key={tab} tab={tab} initial={state} />
+      </SportProvider>,
+    ),
 });

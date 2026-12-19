@@ -45,7 +45,7 @@ for (const width of [320, 412, 1366])
         return route.abort();
       }
     });
-    await page.goto("https://beta.example.invalid/beta-results-fixture");
+    await page.goto("https://beta.example.invalid/beta-results-fixture?sport=football");
     for (const css of [
       "brand-theme.css",
       "globals.css",
@@ -58,7 +58,7 @@ for (const width of [320, 412, 1366])
     await page.addScriptTag({ content: bundle });
     await page.evaluate(() => Reflect.get(window, "renderBetaResults")("play"));
     const standings = page
-      .getByRole("heading", { name: "Beta championship standings" })
+      .getByRole("heading", { name: "Beta championship rankings", exact: true })
       .locator("..");
     await expect(standings.locator(".fantasy-row")).toHaveText([
       "1. You250 pts",
@@ -89,6 +89,7 @@ for (const width of [320, 412, 1366])
     await page.evaluate(() =>
       Reflect.get(window, "renderBetaResults")("cards"),
     );
+    await page.getByText("My packs & history", { exact: true }).click();
     await expect(
       page.getByText(
         "Beta gameplay points. These are kept separate from official launch rankings.",
