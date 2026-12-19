@@ -13,6 +13,11 @@ for (const recovery of ["dialog", "refresh", "timeout"] as const) {
     let state = packFixture();
     const requests: string[] = [];
     let loseResponse = true;
+    let releaseResponse!: () => void;
+    const heldResponse = new Promise<void>((resolve) => {
+      releaseResponse = resolve;
+    });
+    if (recovery === "timeout") await page.clock.install();
     const before = wallet(state, packMember.id).spendable;
     const product = memberTestView(
       state,
@@ -48,7 +53,8 @@ for (const recovery of ["dialog", "refresh", "timeout"] as const) {
           if (loseResponse) {
             loseResponse = false;
             if (recovery === "timeout") {
-              await new Promise((resolve) => setTimeout(resolve, 16500));
+              // Let the real browser-side deadline expire after this commit.
+              await heldResponse;
               return route
                 .fulfill({
                   json: {
@@ -109,9 +115,20 @@ for (const recovery of ["dialog", "refresh", "timeout"] as const) {
     await page
       .getByRole("button", { name: "Confirm Purchase", exact: true })
       .click();
-    await expect(
-      page.getByRole("button", { name: "Check pending purchase" }),
-    ).toBeVisible({ timeout: 20000 });
+    const pending = page.getByRole("button", { name: "Check pending purchase" });
+    try {
+      if (recovery === "timeout") {
+        await expect.poll(() => requests.length).toBe(1);
+        expect(wallet(state, packMember.id).spendable).toBe(before - product.price);
+        // Pack commands have a 30s deadline, unlike other wallet commands.
+        await page.clock.fastForward(16_500);
+        await expect(pending).toBeHidden();
+        await page.clock.fastForward(14_000);
+      }
+      await expect(pending).toBeVisible({ timeout: 20000 });
+    } finally {
+      releaseResponse();
+    }
     expect(wallet(state, packMember.id).spendable).toBe(before - product.price);
     expect(Object.keys(state.economy!.instances)).toHaveLength(9);
     if (recovery === "refresh") {
