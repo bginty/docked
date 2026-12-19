@@ -1,0 +1,92 @@
+/* Confirmed results only. No effect on timing, reveal artwork or sounds. */
+.pack-viewport .pack-opening[data-confirmed] .pack-summary {
+  text-align: start;
+  width: 100%;
+  min-width: 0;
+  padding-inline: 0;
+  list-style: none;
+}
+.pack-viewport .pack-opening[data-confirmed] .pack-summary > li {
+  min-width: 0;
+  border-inline-start: 3px solid var(--tier);
+  min-height: 0;
+  padding: 10px;
+}
+.pack-viewport .pack-opening[data-confirmed] .pack-review-name strong,
+.pack-opening[data-confirmed] .pack-review-team,
+.pack-opening[data-confirmed] .pack-review-metadata > span {
+  display: block;
+  -webkit-line-clamp: unset;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  min-height: 0;
+}
+.pack-opening[data-confirmed] .pack-review-name strong { font-size: 1rem; }
+.pack-opening[data-confirmed] .pack-review-team { font-size: .82rem; }
+.pack-opening[data-confirmed] .pack-review-metadata { font-size: .8rem; }
+.pack-viewport .pack-opening[data-confirmed] .pack-summary > [data-featured] {
+  grid-column: 1 / -1;
+  grid-template-columns: clamp(82px,31cqi,146px) minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+  background: radial-gradient(ellipse at 0 10%, color-mix(in srgb,var(--tier) 26%, transparent), transparent 82%), #0b192d;
+  border-color: var(--tier);
+  border-radius: 16px;
+}
+.pack-opening[data-confirmed] .pack-review-art { grid-row: 1 / span 2; min-width: 0; }
+.pack-opening[data-confirmed] .pack-review-art .fantasy-card {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.pack-opening[data-confirmed] [data-featured] .pack-best-label {
+  display: block;
+  font-size: .78rem;
+  color: #d1e6fc;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: 6px;
+}
+.pack-opening[data-confirmed] [data-featured] .pack-review-name strong { font-size: 1.2rem; }
+.pack-opening[data-confirmed] [data-featured] .pack-summary-card-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.pack-opening[data-confirmed] [data-featured] .pack-summary-card-actions button { flex: 1 1 4rem; }
+.pack-opening[data-confirmed] .pack-completion-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr));
+  gap: 7px;
+}
+.pack-opening[data-confirmed] .pack-completion-actions > :first-child {
+  grid-column: 1 / -1;
+  color: white;
+  border: 1px solid #44acff;
+  background: linear-gradient(135deg,#0069df,#0045aa);
+}
+.pack-opening[data-confirmed] .pack-completion-actions > :is(button,a) {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* The reveal stage remains navy even when the surrounding sheet is light. */
+html[data-appearance="light"] .pack-viewport .pack-opening > :is(p.pack-kicker,p.pack-disclosure,p.pack-inspect-hint),
+html[data-appearance="light"] .pack-viewport .pack-opening[data-confirmed] > p {
+  color: #caddf6;
+}
+html[data-appearance="light"] .pack-viewport .pack-opening[data-confirmed] .pack-completion-actions > .navigation-shortcut:first-child {
+  color: #fff;
+  background: linear-gradient(135deg,#0069df,#0045aa);
+}
+@container (max-width: 18rem) {
+  .pack-viewport .pack-opening[data-confirmed] .pack-summary > [data-featured] {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .pack-opening[data-confirmed] .pack-review-art { width: min(45%,120px); margin: auto; }
+  .pack-opening[data-confirmed] .pack-summary-card-actions { grid-column: 1 / -1; }
+}

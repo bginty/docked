@@ -4,6 +4,7 @@ import { rarityRule } from "@/core/card-rarity";
 import type { AwardedCard } from "@/core/pack-opening";
 import { rarityStyle } from "@/core/rarity-theme";
 import { PackPullShare } from "./pack-pull-share";
+import { FantasyCardArtwork } from "./fantasy-card-artwork";
 
 /** One receipt-backed presentation for every pull; never performs fulfilment. */
 export function PackReviewCard({
@@ -11,26 +12,34 @@ export function PackReviewCard({
   owned,
   shareOwner,
   bestPull = false,
+  featured = false,
   onView,
 }: {
   card: AwardedCard;
   owned: boolean;
   shareOwner?: string;
   bestPull?: boolean;
+  featured?: boolean;
   onView: (card: AwardedCard) => void;
 }) {
   return (
     <li
       className={`pack-review-card${bestPull ? " pack-best-pull" : ""}`}
       style={rarityStyle(card.tier)}
+      data-featured={featured || undefined}
     >
-      <div className="pack-review-badge">
+      {featured ? (
+        <div className="pack-review-art" aria-hidden="true">
+          <FantasyCardArtwork card={card} faceOnly />
+        </div>
+      ) : <div className="pack-review-badge">
         <span className={`pack-position tier-${card.tier.toLowerCase()}`}>
           {card.position}
         </span>
         {bestPull && <span className="pack-best-label">Best pull</span>}
-      </div>
+      </div>}
       <div className="pack-review-details">
+        {featured && <span className="pack-best-label">Best pull · {card.position}</span>}
         <div className="pack-review-name">
           <strong title={card.name}>{card.name}</strong>
         </div>

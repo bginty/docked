@@ -31,6 +31,7 @@ import { purchaseTiming } from "@/core/purchase-performance";
 import { AppIcon } from "./app-icon";
 import { packSound } from "./pack-feedback";
 import { PackReviewCard } from "./pack-review-card";
+import "./member-pack-result.css";
 import { IconCelebration } from "./icon-celebration";
 import { rarities, rarityRule } from "@/core/card-rarity";
 import { NavigationShortcut } from "./navigation-shortcut";
@@ -460,6 +461,14 @@ export default function PackOpening(props: PackOpeningProps) {
         ]
       : undefined;
   const cinematicSummary = supportsCinematicReveal(receipt?.cards[0]);
+  // Lead with one confirmed pull. For tied best tiers keep receipt order.
+  // This never mutates the receipt used by replay and resumption.
+  const highlight = props.commercial && bestTier && bestTier !== "CORE"
+    ? receipt?.cards.find(item => item.tier === bestTier)
+    : undefined;
+  const results = highlight && receipt
+    ? [highlight, ...receipt.cards.filter(item => item !== highlight)]
+    : receipt?.cards;
   const revealActions = receipt && card && (
     <div className="pack-reveal-actions pack-navigation-actions">
       <div className="pack-player-actions">
@@ -520,6 +529,7 @@ export default function PackOpening(props: PackOpeningProps) {
       >
         <section
           className={`pack-opening ${motionOff ? "pack-simple" : ""}`}
+          data-confirmed={props.commercial && stage === "summary" || undefined}
           aria-label={`${productName} pack opening`}
           hidden={exitRequested}
         >
@@ -532,10 +542,10 @@ export default function PackOpening(props: PackOpeningProps) {
                   className="pack-control secondary"
                   onClick={() => advance(true)}
                   aria-label={
-                    cinematic ? "Reveal All" : "Skip remaining reveals"
+                    cinematic ? "Reveal All" : props.commercial ? "Show all cards" : "Skip remaining reveals"
                   }
                 >
-                  {cinematic ? "Reveal All" : "Reveal all / Skip"}
+                  {cinematic ? "Reveal All" : props.commercial ? "Show all cards" : "Reveal all / Skip"}
                 </button>
               )}
             <button
@@ -1073,8 +1083,8 @@ export default function PackOpening(props: PackOpeningProps) {
               <p>
                 {receipt.cards.length}{" "}
                 {props.replay || replaying
-                  ? "confirmed cards"
-                  : "cards added to your collection"}
+                  ? receipt.cards.length === 1 ? "confirmed card" : "confirmed cards"
+                  : receipt.cards.length === 1 ? "card added to your collection" : "cards added to your collection"}
                 {!props.commercial && " · Test cards, no cash value."}
               </p>
               <ul
@@ -1084,14 +1094,15 @@ export default function PackOpening(props: PackOpeningProps) {
                     : "pack-summary"
                 }
               >
-                {receipt.cards.map((c) => (
+                {results?.map((c) => (
                   <PackReviewCard
+                    featured={c === highlight}
                     shareOwner={props.userId}
                     key={c.id}
                     card={c}
                     owned={newlyOpened}
                     bestPull={
-                      cinematicSummary &&
+                      props.commercial ? c === highlight : cinematicSummary &&
                       c.tier === bestTier &&
                       c.tier !== "CORE"
                     }
@@ -1100,10 +1111,39 @@ export default function PackOpening(props: PackOpeningProps) {
                 ))}
               </ul>
               <div className="pack-actions pack-completion-actions">
+                {props.teamHref !== null && (
+                  <NavigationShortcut
+                    compact
+                    icon="trophy"
+                    href={props.teamHref ?? (isCustomerSport(receipt.cards[0]?.sport)
+                      ? "/fantasy/play?sport=" + receipt.cards[0].sport : "/fantasy/play")}
+                    onClick={props.onClose}
+                  >
+                    {props.commercial ? "Build my team" : "Build My Team"}
+                  </NavigationShortcut>
+                )}
+                <NavigationShortcut
+                  compact
+                  icon="save"
+                  href={props.collectionHref ?? "/fantasy/cards"}
+                  onClick={props.onClose}
+                >
+                  {props.commercial ? "View My Cards" : "View Collection"}
+                </NavigationShortcut>
+                {props.nextPack && (
+                  <button
+                    type="button"
+                    className="pack-control secondary"
+                    disabled={props.completionBusy}
+                    onClick={props.nextPack.open}
+                  >
+                    {props.commercial ? "Open next owned pack" : "Open next pack"} · {sportDisplayText(props.nextPack.name)}
+                  </button>
+                )}
                 {props.onBuyAnother ? (
                   <button
                     type="button"
-                    className="pack-control primary"
+                    className={props.commercial ? "pack-control secondary" : "pack-control primary"}
                     disabled={props.completionBusy}
                     onClick={props.onBuyAnother}
                   >
@@ -1119,35 +1159,6 @@ export default function PackOpening(props: PackOpeningProps) {
                     Browse packs
                   </NavigationShortcut>
                 )}
-                {props.nextPack && (
-                  <button
-                    type="button"
-                    className="pack-control secondary"
-                    disabled={props.completionBusy}
-                    onClick={props.nextPack.open}
-                  >
-                    Open next pack · {sportDisplayText(props.nextPack.name)}
-                  </button>
-                )}
-                {props.teamHref !== null && (
-                  <NavigationShortcut
-                    compact
-                    icon="trophy"
-                    href={props.teamHref ?? (isCustomerSport(receipt.cards[0]?.sport)
-                      ? "/fantasy/play?sport=" + receipt.cards[0].sport : "/fantasy/play")}
-                    onClick={props.onClose}
-                  >
-                    Build My Team
-                  </NavigationShortcut>
-                )}
-                <NavigationShortcut
-                  compact
-                  icon="save"
-                  href={props.collectionHref ?? "/fantasy/cards"}
-                  onClick={props.onClose}
-                >
-                  View Collection
-                </NavigationShortcut>
               </div>
               {props.completionError && (
                 <p role="alert">
@@ -1172,7 +1183,7 @@ export default function PackOpening(props: PackOpeningProps) {
                   setStage(firstCardStage(receipt.cards[0], motionOff));
                 }}
               >
-                Replay saved result · no new cards
+                {props.commercial ? "Replay – same cards" : "Replay saved result · no new cards"}
               </button>
             </>
           )}
