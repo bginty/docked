@@ -1,3 +1,4 @@
+import { expectedProductName } from "./expected-brand";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
@@ -64,7 +65,7 @@ test("existing-member public form uses explicit current legal links and preserve
   await page.getByRole("checkbox", { name: "American Football", exact: true }).check();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await page.getByRole("button", { name: "Enter Docked", exact: true }).click();
+  await page.getByRole("button", { name: `Enter ${expectedProductName}`, exact: true }).click();
   await expect(page.getByRole("status")).toContainText(
     "Isolated fixture outage",
   );

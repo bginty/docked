@@ -1,3 +1,4 @@
+import { expectedProductName } from "./expected-brand";
 import { test, expect, type Page } from "@playwright/test";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
 
@@ -61,7 +62,7 @@ test("the optional editor loads saved choices and only saves on its last step", 
     page.getByRole("checkbox", { name: "Replies & comments" }),
   ).not.toBeChecked();
   expect(posts).toHaveLength(0);
-  await page.getByRole("button", { name: "Enter Docked" }).click();
+  await page.getByRole("button", { name: `Enter ${expectedProductName}` }).click();
   await expect.poll(() => posts.length).toBe(1);
   expect(posts[0]).toMatchObject({
     action: "app_onboarding",
@@ -85,7 +86,7 @@ test("completed public signup enters Play directly and never submits preference 
   page,
 }) => {
   const { posts, respond } = await openSetup(page, "complete");
-  const enter = page.getByRole("button", { name: "Enter Docked", exact: true });
+  const enter = page.getByRole("button", { name: `Enter ${expectedProductName}`, exact: true });
   await expect(page.getByRole("checkbox")).toHaveCount(0);
   await expect(page.getByRole("textbox")).toHaveCount(0);
   await expect(
@@ -125,7 +126,7 @@ test("missing public account essentials require explicit consent and retry prese
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const { posts, respond } = await openSetup(page, "needs-consent");
-  const enter = page.getByRole("button", { name: "Enter Docked", exact: true });
+  const enter = page.getByRole("button", { name: `Enter ${expectedProductName}`, exact: true });
   const username = page.getByRole("textbox", { name: "Public username" });
   const country = page.getByRole("textbox", { name: "Country" });
   const region = page.getByRole("textbox", { name: "State" });

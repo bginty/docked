@@ -1,3 +1,4 @@
+import { expectedProductName } from "./expected-brand";
 import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -130,7 +131,7 @@ for (const [index, sport] of customerSports.entries()) {
         await capture(page, "before-share-360");
         await link.tap();
         await expect(page).toHaveURL(new RegExp("channel=afl&shareCard=" + card.id));
-        await expect(page.getByRole("button", { name: "Selected Docked card ×" })).toBeVisible();
+        await expect(page.getByRole("button", { name: `Selected ${expectedProductName} card ×` })).toBeVisible();
         await capture(page, "before-direct-to-room-360");
         return;
       }

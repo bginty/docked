@@ -1,3 +1,4 @@
+import { expectedProductName } from "./expected-brand";
 import { expect, test } from "@playwright/test";
 import path from "node:path";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
@@ -55,7 +56,7 @@ test("account controls stay discoverable and deletion requires an explicit confi
     page.getByRole("heading", { name: "Refund Requests" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Email Docked about a refund" }),
+    page.getByRole("link", { name: `Email ${expectedProductName} about a refund` }),
   ).toHaveAttribute("href", "/refund-help");
   await expect(
     page.getByRole("link", { name: "Google Play refunds" }),
