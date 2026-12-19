@@ -6,6 +6,10 @@ import path from "node:path";
 import type { AddressInfo } from "node:net";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
 
+// Headless Shell granted the permission but did not retain notifications in the local run.
+// The full Chromium browser is part of the workflow's standard Playwright install.
+test.use({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL || "chromium" });
+
 test("a saved opt-out is preserved and browser push requires device permission", async ({
   page,
 }) => {
@@ -288,12 +292,12 @@ test("a background browser push shows one private Lounge notification linked to 
       kind: "lounge", channel: "main", id: giveawayId, message, giveaway: true,
     })});
     await expect.poll(notifications).toContainEqual({
-      title: "Docked giveaways & offers", body: "Open the Main Lounge to see the latest offer.",
+      title: "Dynasty Deck giveaways & offers", body: "Open the Main Lounge to see the latest offer.",
       url: `/fantasy/social?channel=main&focus=${message}#message-${message}`, tag: "lounge-" + giveawayId,
     });
     for (const [category,title,body] of [
       ["mention","The Locker Room","You were mentioned in the Lounge."],
-      ["community","Docked company announcement","Read the update in Company announcements."],
+      ["community","Dynasty Deck company announcement","Read the update in Company announcements."],
     ]) {
       const alertId = crypto.randomUUID();
       await client.send("ServiceWorker.deliverPushMessage",{...push,data:JSON.stringify({kind:"lounge",id:alertId,message,channel:"main",category})});
