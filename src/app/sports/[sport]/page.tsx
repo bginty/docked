@@ -88,13 +88,14 @@ export default async function Sport({ params }: Props) {
       <h3>From packs to Play</h3>
       <ol>
         <li>Verify your email and Australian mobile. Eligible Australian members aged 18+ can claim free Core packs in Cards → Packs. Choose {g.name} before opening.</li>
-        <li>In Play, choose {g.name} and a competition. Core uses only Core cards. Traditional has a ${g.cap} fantasy salary cap. All Star has no cap.</li>
+        <li>In Play, choose {g.name} and a competition. {sport === "nfl" ? "Use eligible Core cards in either format. There is no separate Core competition." : "Core uses only Core cards and has no salary cap."} Traditional has a ${g.cap} fantasy salary cap. All Star has no cap.</li>
         <li>Use Auto Fill to add eligible players to open spots or pick them yourself. Check your saved lineup and the entry deadline for any open round.</li>
       </ol>
       <Link prefetch={false} href={links.rules}>How to play {g.name} →</Link>
     </section>
     <section>
       <h2>Common questions</h2>
+      <details><summary>How do I check entry and prizes?</summary><p>Open Play and check the round, lockout and entry status for your format. A saved practice team is not a prize entry. Check Prizes for current rewards and eligibility.</p></details>
       <details><summary>{g.question}</summary><p>{g.answer}</p></details>
       <details><summary>Do I need to pay the salary cap?</summary><p>No. The cap is a team selection limit. It doesn’t deduct credits. You can build a team with eligible free Core cards.</p></details>
       <details><summary>Can I use cards from another sport?</summary><p>Only {g.name} cards can play in this lineup. Switch sports in My Cards to see your other collections.</p></details>

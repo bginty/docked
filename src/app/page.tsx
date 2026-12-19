@@ -9,9 +9,9 @@ import { fantasyAssets } from "@/brand/fantasy-assets";
 import { publicOrigin, publicSearchEnabled } from "@/server/public-search";
 
 export const dynamic = "force-dynamic";
-const title = `${productTitle} – Aussie Rules, Rugby League and American Football collectible cards`;
+const title = `${productTitle} | Fantasy sports and digital player cards`;
 const description =
-  `Collect Aussie Rules, Rugby League and American Football player cards, build your fantasy team and trade eligible cards with other members. Play ${productTitle} on the web, iPhone and Android.`;
+  `Build a fantasy team with Aussie Rules, Rugby League or American Football cards. Explore free Core packs, player positions and trading in Australia.`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const index = await publicSearchEnabled();
@@ -27,13 +27,13 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       url: publicOrigin,
-      images: [fantasyAssets.social],
+      images: [publicOrigin + fantasyAssets.social],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [fantasyAssets.social],
+      images: [publicOrigin + fantasyAssets.social],
     },
   };
 }

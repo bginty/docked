@@ -5,7 +5,23 @@ import { FantasyLogo } from "@/components/fantasy-brand";
 import { HowToPlay } from "@/components/how-to-play";
 import "@/components/how-to-play.css";
 
-export const metadata = { title: "How to Play" };
+import { publicOrigin, publicSearchEnabled } from "@/server/public-search";
+import { productTitle } from "@/brand/customer-brand";
+import { fantasyAssets } from "@/brand/fantasy-assets";
+
+export async function generateMetadata() {
+  const index = await publicSearchEnabled();
+  const url = publicOrigin + "/how-to-play";
+  const title = "How to play fantasy sports with cards | " + productTitle;
+  const description = "From your free Core packs to a first lineup. Learn how positions, salary caps, multipliers, lockouts and round results work.";
+  const images = [publicOrigin + fantasyAssets.social];
+  return {
+    title: { absolute: title }, description, alternates: { canonical: url },
+    robots: { index, follow: index },
+    openGraph: { title, description, url, images, type: "website" },
+    twitter: { title, description, images, card: "summary_large_image" },
+  } as const;
+}
 
 export default async function PublicHowToPlayPage({ searchParams }: {
   searchParams: Promise<{ sport?: string }>;
@@ -20,6 +36,7 @@ export default async function PublicHowToPlayPage({ searchParams }: {
           aria-current={id === sport ? "page" : undefined}>{customerSportNames[id]}</Link>)}
       </nav>
       <HowToPlay sport={sport} />
+      <nav className="guide-sports" aria-label="More help"><Link href={"/sports/" + sport}>{customerSportNames[sport]} positions</Link><Link href="/sports">Compare sports</Link><Link href="/help">Get help</Link></nav>
     </div>
   );
 }

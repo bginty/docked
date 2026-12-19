@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/home",
     name: `${productName} — ${brand.tagline}`,
     short_name: productName,
-    description: "Fantasy sports cards. Closed Preview.",
+    description: "Collect player cards, build fantasy teams and follow the results across three sports.",
     start_url: "/app",
     scope: "/",
     display: "standalone",

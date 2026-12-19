@@ -6,6 +6,6 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!(await publicSearchEnabled())) return [];
-  return ["/", "/sports", ...customerSports.map(s => "/sports/" + s)]
+  return ["/", "/sports", "/how-to-play", ...customerSports.map(s => "/sports/" + s)]
     .map(path => ({ url: publicOrigin + path }));
 }

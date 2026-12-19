@@ -5,7 +5,8 @@ import { customerSportNames } from "../core/customer-sports";
 import Link from "next/link";
 import { preload } from "react-dom";
 import { fantasyAssets } from "../brand/fantasy-assets";
-import { rarityRule, type Rarity } from "../core/card-rarity";
+import { getImageProps } from "next/image";
+import { sportGuides } from "../core/sport-guides";
 import { packShopHref } from "../core/pack-presentation";
 import { AppIcon, type AppIconName } from "./app-icon";
 import { AdminIcon } from "./admin-icon";
@@ -27,12 +28,6 @@ const actions: readonly [string, string, AppIconName][] = dynastyDeckBrand ? [
   ["Dominate", "Your lineup", "trophy"],
 ];
 
-const showcase: readonly [string, string, Rarity][] = [
-  ["Nick Daicos", "Collingwood", "RARE"],
-  ["Marcus Bontempelli", "Western Bulldogs", "ELITE"],
-  ["Isaac Heeney", "Sydney", "LEGENDARY"],
-];
-
 const sports = [
   ["afl", "/brand/docked/prizes/afl-stadium.webp"],
   ["nrl", "/brand/docked/prizes/nrl-stadium.webp"],
@@ -43,10 +38,20 @@ const starterPacks = sports.map(([sport]) =>
   finishedFoilPack({ name: "Core starter", sport, count: 9, core: true }),
 );
 
+function SportBackdrop({ art, sport }: { art: string; sport: string }) {
+  if (sport === "nfl") return <img src={art} width={480} height={720} alt="" loading="lazy" />;
+  // The wide stadium photograph is cropped to a narrower slot on phones.
+  const { props } = getImageProps({
+    src: art, alt: "", width: 1200, height: 400,
+    sizes: "(max-width: 670px) 65vw, (max-width: 1160px) 44vw, 490px",
+  });
+  return <img {...props} />;
+}
+
 export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
   preload("/brand/docked/packs/daily-core/stadium.webp", { as: "image", fetchPriority: "high" });
   return (
-    <div className="docked-home" data-customer-ui="">
+    <div className="docked-home dh-first" data-customer-ui="">
       <header className="dh-header">
         <Link href="/" aria-label={`${productTitle} home`} className="dh-brand">
           <img src={fantasyAssets.compact} width="400" height="63" alt={productName} />
@@ -61,47 +66,47 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
       <section className="dh-hero" aria-labelledby="home-title">
         <div className="dh-wrap dh-hero-inner">
           <div className="dh-copy">
-            <h1 id="home-title">
-              {dynastyDeckBrand
-                ? <><span>Build</span> <span>your</span> <em>dynasty</em></>
-                : <><span>Collect</span> <span>Build</span> <span>Exchange</span> <em>Dominate</em></>}
-            </h1>
-            <p>{dynastyDeckBrand && canRegister
-              ? "Collect player cards, build your fantasy team and compete for free across three sports."
-              : "The fantasy sports card game for Australia."}</p>
-            {canRegister
-              ? <Link className="dh-button" href="/app/signup">Play for free <AppIcon name="arrow" size={18} /></Link>
-              : <p role="status">Australian public registration is not open yet.</p>}
-            {dynastyDeckBrand && (
-              <div className="dh-returning">
-                Already a member? <Link href="/app/login">Log in as usual</Link>
-              </div>
-            )}
+            <span className="dh-kicker">Fantasy sports · Digital cards</span>
+            <h1 id="home-title">Collect cards. <span>Build your</span> fantasy <em>team.</em></h1>
+            {canRegister ? (
+              <>
+                <p>Start with <strong>15 free Core packs</strong> after verification.<br />Five per sport, nine cards each.</p>
+                <div className="dh-entry">
+                  <Link className="dh-button" href="/app/signup">Play for free <AppIcon name="arrow" size={18} /></Link>
+                  <Link href="/how-to-play">How to play</Link>
+                </div>
+                <p className="dh-fine">Australian residents 18+ · No purchase required.<br />Verify your email and Australian mobile number.</p>
+              </>
+            ) : <p role="status">Australian public registration is not open yet.</p>}
             <nav className="dh-stores" id="get-app" aria-label={`Download ${productTitle}`}>
               <a href="https://apps.apple.com/au/app/docked-fantasy/id6838915065"><img src="/brand/docked/home/app-store.svg" width="120" height="40" alt="Download on the App Store" /></a>
               <a href="https://play.google.com/store/apps/details?id=docked.fantasy&amp;gl=AU"><img src="/brand/docked/home/google-play.webp" width="135" height="40" alt="Get it on Google Play" /></a>
             </nav>
+            {dynastyDeckBrand && <p className="dh-apple-note">Apple may still show Docked Fantasy. Same app, same login.</p>}
           </div>
-          <div className="dh-product" role="img" aria-label={`${productName}’s My Collection screen and three example player cards, with Isaac Heeney in Legendary gold`}>
-            <div className="dh-phone" aria-hidden="true"><div className="dh-phone-screen"><img className="dh-phone-logo" src={fantasyAssets.compact} width="400" height="63" alt="" /><div className="dh-phone-tabs">{Object.entries(customerSportNames).map(([id, label]) => <span key={id} data-selected={id === "afl"}>{label}</span>)}</div><img src="/brand/docked/home/footy-collection.webp" width="390" height="534" alt="" fetchPriority="high" /></div></div>
-            <div className="dh-fan" aria-hidden="true">{showcase.map(([name, team, tier]) => (
-              <div className="dh-card" key={name}><CollectibleFace showNumber={false} card={{ name, team, sport: "afl", position: "MID", tier, serial: 1, max_supply: rarityRule(tier).lifetimeCap ?? undefined }} /></div>
-            ))}</div>
+          <div className="dh-product" role="img" aria-label="Example Core cards across three sports. Players vary by pack.">
+            <div className="dh-fan" aria-hidden="true">
+              {(["nrl", "nfl", "afl"] as const).map(sport => (
+                <div className="dh-card" key={sport}>
+                  <CollectibleFace card={{ ...sportGuides[sport].player, sport, tier: "CORE" }} />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
       <div className="dh-wrap dh-body">
         <ul id="collect" className="dh-sports" aria-label="Available sports">
-          {sports.map(([id, art]) => <li key={id}><img src={art} alt="" loading="lazy" />
+          {sports.map(([id, art]) => <li key={id}><SportBackdrop sport={id} art={art} />
             <Link href={"/sports/" + id} prefetch={false}><strong>{customerSportNames[id]}</strong></Link>
           </li>)}
         </ul>
         {canRegister && (
           <section className="dh-welcome" id="packs" aria-labelledby="pack-title">
             <div>
-              <span className="dh-kicker">New members</span>
+              <span className="dh-kicker">Build your dynasty</span>
               <h2 id="pack-title"><em>15 free</em> Core packs</h2>
-              <p>5 packs per sport. <span>9 cards per pack.</span></p>
+              <p>5 packs per sport. <span>9 cards per pack.</span> Players can repeat.</p>
               <Link className="dh-button" href="/app/signup">Start for free <AppIcon name="arrow" size={18} /></Link>
             </div>
             <div className="dh-starters" aria-hidden="true">
@@ -125,8 +130,8 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
           </div>
           <div>
             <AdminIcon name="wallet" />
-            <h2>Fast bank withdrawals</h2>
-            <p>Withdraw eligible funds straight to your bank.</p>
+            <h2>Withdraw eligible proceeds</h2>
+            <p>Request a bank withdrawal after identity and bank checks. Store top-ups stay in the app.</p>
           </div>
         </section>
         <section className="dh-guide" aria-labelledby="play-guide">
@@ -137,7 +142,7 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
           <div className="dh-guide-links">
             <Link className="dh-button" href="/how-to-play">See how to play <AppIcon name="arrow" size={17} /></Link>
             <Link href={packShopHref()} prefetch={false}>View packs</Link>
-            <Link href="/refund-policy#pack-prices">Pack prices &amp; rarity probabilities</Link>
+            <Link href="/refund-policy#pack-prices">Pack prices and odds per card</Link>
           </div>
           <div className="dh-guide-terms">
             <AppIcon name="shield" />
@@ -149,7 +154,7 @@ export function PaidLaunchHome({ canRegister }: { canRegister: boolean }) {
           </div>
         </section>
         <footer className="dh-footer">
-          <nav aria-label="Help and policies"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refund-policy">Purchases and refunds</Link><a href={supportMailto}>Support</a></nav>
+          <nav aria-label="Help and policies"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refund-policy">Purchases and refunds</Link><Link href="/help">Help</Link><a href={supportMailto}>Contact support</a></nav>
           <p>Australia · 18+ · {productName} is independent and does not claim endorsement by a league, club or player.</p>
         </footer>
       </div>

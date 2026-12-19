@@ -141,12 +141,12 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
             <p>
               In{" "}
               <Link prefetch={false} href={packShopHref(sport)}>
-                Buy Packs
+                Free &amp; paid packs
               </Link>
               , tap <strong>Claim daily pack</strong> for three free Core cards.
               Each sport has its own 24-hour timer. New eligible members get
               5 free Core 9-card packs in each sport after verification.
-              Open purchased or awarded
+              Open starter, purchased or awarded
               packs in{" "}
               <Link prefetch={false} href={packShopHref(sport, "mine")}>
                 My Packs
@@ -263,6 +263,9 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
         </li>
       </ol>
       <section className="guide-faq">
+        <h2>Collect and trade</h2>
+        <p>In My Cards, filter by position or team. Tap a card and flip it for player details. A limited edition number identifies a copy. Its lifetime limit is the maximum that can be issued, not the number left.</p>
+        <p>In Market, check the exact card, price and any fee before you confirm a purchase or swap. A listing does not guarantee a sale or a future price.</p>
         <h2>Common questions</h2>
         {questions.map(([question, answer]) => (
           <details key={question}>

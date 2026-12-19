@@ -27,20 +27,25 @@ test("open landing promotes free play and links to pricing without a price table
     createElement(PaidLaunchHome, { canRegister: true }),
   );
   assert.match(html, /href="\/app\/signup"/);
-  assert.equal(html.match(/data-tier="CORE"/g)?.length, 3);
+  assert.equal(html.match(/data-tier="CORE"/g)?.length, 6);
+  const hero = html.split('class="dh-hero"')[1].split("</section>")[0];
+  assert.equal(hero.match(/data-tier="CORE"/g)?.length, 3);
+  assert.doesNotMatch(hero, /data-tier="(?:RARE|ELITE|ULTRA_RARE|LEGENDARY|ICON)"/);
+  assert.match(hero, /No purchase required/);
   assert.match(html, /15 free<\/em> Core packs/);
   assert.match(html, /5 packs per sport/);
   assert.match(html, /9 cards per pack/);
   assert.match(html, /3 free Core cards in each sport every 24 hours/);
   assert.match(html, /Core team in Aussie Rules or Rugby League/);
-  assert.match(html, /Fast bank withdrawals/);
-  assert.ok(html.includes("<p>Withdraw eligible funds straight to your bank.</p>"));
+  assert.match(html, /Withdraw eligible proceeds/);
+  assert.ok(html.includes("<p>Request a bank withdrawal after identity and bank checks. Store top-ups stay in the app.</p>"));
   assert.doesNotMatch(html, /business days?|instant withdrawals?/i);
   assert.doesNotMatch(html, /Credit top-ups|dh-top-ups|dh-pack-prices|\$\d|\d credits/i);
   if (dynastyDeckBrand) {
-    assert.match(html, /compete for free across three sports/);
-    assert.match(html, /Already a member\? <a href="\/app\/login">Log in as usual<\/a>/);
-    assert.doesNotMatch(html.replace(/<[^>]*>/g, ""), /\bDocked\b/i);
+    assert.match(html, /Start with <strong>15 free Core packs<\/strong> after verification/);
+    assert.match(html, /href="\/app\/login">Log in<\/a>/);
+    assert.match(html, /Apple may still show Docked Fantasy. Same app, same login./);
+    assert.doesNotMatch(html.replace(/<[^>]*>/g, "").replace("Apple may still show Docked Fantasy.", ""), /\bDocked\b/i);
   }
   for (const text of [
     "Aussie Rules",
