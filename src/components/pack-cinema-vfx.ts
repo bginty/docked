@@ -555,7 +555,12 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
       surface.host.dataset.vfxRenderMs = (renderTotal / frames).toFixed(2);
     }
   }
+  let recenter = false;
   function tick(now: number) {
+    if (recenter) {
+      centre = (surface.card.parentElement?.offsetTop ?? 0) + cardHeight / 2;
+      recenter = false;
+    }
     if (stopped || document.hidden) {
       frame = 0;
       return;
@@ -606,7 +611,9 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
     update(next: Scene) {
       if (next.phase !== scene.phase) {
         phaseAt = performance.now();
-        if (scene.phase === "mystery") resize();
+        // ResizeObserver owns buffer allocation. The arena moves only the
+        // anchor, so remeasure its position without clearing both canvases.
+        if (scene.phase === "mystery") recenter = true;
       }
       if (next.tier !== scene.tier) {
         palette = cinemaPalettes[next.tier];

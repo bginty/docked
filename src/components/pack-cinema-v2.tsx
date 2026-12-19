@@ -4,6 +4,7 @@ import { sportDisplayName } from "@/core/customer-sports";
 import {
   useEffect,
   useId,
+  useState,
   useRef,
   type CSSProperties,
   type RefObject,
@@ -283,6 +284,21 @@ export default function PackCinemaV2({
   }
   const shownTier = phase === "mystery" ? undefined : tier;
   const stadium = shownTier === "ICON" || shownTier === "LEGENDARY";
+  // Let the first transform paint before adding optional arena artwork.
+  // The receipt key remounts this component for each new card.
+  const [arenaReady, setArenaReady] = useState(false);
+  useEffect(() => {
+    if (!stadium || phase !== "rarity" || reduced) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const frame = requestAnimationFrame(() => {
+      timer = setTimeout(() => setArenaReady(true), 0);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+  }, [phase, stadium, reduced]);
+  const showArena = stadium && (arenaReady || phase !== "rarity" || reduced);
   const timing = cinemaV2Timing(tier);
   return (
     <div
@@ -303,7 +319,7 @@ export default function PackCinemaV2({
         } as CSSProperties
       }
     >
-      {stadium && <>
+      {showArena && <>
         <div className="cinema-arena" aria-hidden="true" />
         <PresentationMark card={card} />
       </>}
@@ -371,7 +387,7 @@ export default function PackCinemaV2({
             <span className="cinema-v2-announcement">
               <span className="cinema-v2-rule" />
               <strong>
-                {phase === "mystery" || stadium ? "REVEAL" : profile.label.toUpperCase()}
+                {phase === "mystery" ? "REVEAL" : profile.label.toUpperCase()}
               </strong>
               <span className="cinema-v2-rule" />
             </span>
@@ -409,13 +425,13 @@ export default function PackCinemaV2({
             <span className="cinema-v2-back-caption">
               THE GAME. YOUR COLLECTION.
             </span>
-            <CinemaFrame tier={shownTier} />
+            <CinemaFrame tier={stadium && !showArena ? undefined : shownTier} />
           </div>
           <div className="cinema-v2-front" aria-hidden={phase !== "revealed"}>
             {(phase === "flipping" || phase === "revealed") && (
               <FantasyCardArtwork card={card} faceOnly variant="reveal" />
             )}
-            <CinemaFrame tier={shownTier} />
+            <CinemaFrame tier={stadium && !showArena ? undefined : shownTier} />
           </div>
           <i
             className="cinema-v2-edge cinema-v2-edge-left"

@@ -373,7 +373,18 @@ export default function PackOpening(props: PackOpeningProps) {
   useEffect(() => {
     if (muted || motionOff) cinemaSound.current?.close();
     else if (!inMotion && stage !== "revealed") cinemaSound.current?.stop();
-    else if (stage === "rarity") cinemaSound.current?.phase("rarity");
+    else if (stage === "rarity") {
+      // Keep unlock in the gesture. Schedule the score after first paint.
+      // animationstart is the fallback and the score deduplicates both cues.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const frame = requestAnimationFrame(() => {
+        timer = setTimeout(() => cinemaSound.current?.phase("rarity"), 0);
+      });
+      return () => {
+        cancelAnimationFrame(frame);
+        clearTimeout(timer);
+      };
+    }
   }, [muted, motionOff, inMotion, stage]);
   useEffect(
     () => () => {
