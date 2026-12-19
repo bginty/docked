@@ -105,7 +105,7 @@ test("a short balance opens Play prices; verified credit settlement returns to e
   ).toHaveCount(0);
   expect(commands).toEqual([]);
   await sheet
-    .getByRole("button", { name: /700 Docked Credits \$7\.00/ })
+    .getByRole("button", { name: /700 Dynasty Credits \$7\.00/ })
     .click();
   const confirm = page.getByRole("dialog", { name: "Confirm purchase" });
   await expect(confirm.locator("dl")).toContainText("After purchase");
