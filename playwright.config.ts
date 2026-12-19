@@ -16,10 +16,20 @@ export default defineConfig({
   ],
   webServer: process.env.EXTERNAL_PREVIEW
     ? undefined
-    : {
-        command: "npm run start",
-        url: "http://localhost:3000",
-        reuseExistingServer: true,
-        timeout: 120000,
-      },
+    : [
+        {
+          command: "npm run start",
+          url: "http://localhost:3000",
+          reuseExistingServer: true,
+          timeout: 120000,
+        },
+        {
+          // Five legacy visual specs use this synthetic, loopback-only server.
+          // A web build alone cannot serve the authored lineups or card states.
+          command: "node --import tsx scripts/marketplace-local.ts --serve --visual",
+          url: "http://127.0.0.1:3023/local-identity",
+          reuseExistingServer: !process.env.CI,
+          timeout: 120000,
+        },
+      ],
 });
