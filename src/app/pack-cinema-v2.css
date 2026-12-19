@@ -15,6 +15,22 @@
   gap: 5px;
   padding-inline: 10px;
 }
+@media (max-width: 600px) {
+  /* The sheet header already separates this stage from the controls. */
+  .pack-cinema-v2-sheet.pack-stage-revealed .pack-opening {
+    margin-top: 0;
+  }
+}
+@media (max-width: 600px) and (max-height: 700px) {
+  /* Keep the lower actions inside the safe area at the minimum card size. */
+  .pack-cinema-v2-sheet.pack-stage-revealed .sheet-inner > header {
+    padding-block: 4px;
+  }
+  .pack-cinema-v2-sheet.pack-stage-revealed .pack-opening {
+    padding-block: 0 2px;
+    gap: 1px;
+  }
+}
 .pack-cinema-v2-sheet .pack-kicker {
   font-size: 0.56rem;
   color: #8f9bad;
