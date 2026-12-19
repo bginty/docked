@@ -104,6 +104,8 @@ export type PackOpeningProps = {
   onViewCard: (card: AwardedCard) => void;
   ownedIds: string[];
   replay?: boolean;
+  /** History opens retrieve the original receipt through the existing open guard. */
+  openedOnEntry?: boolean;
   preview?: boolean;
   /** Comparison-only option, ignored by real pack callers. */
   legacyRevealPreview?: boolean;
@@ -126,7 +128,9 @@ export default function PackOpening(props: PackOpeningProps) {
   const [muted, setMuted] = useState(true);
   const [haptics, setHaptics] = useState(false);
   const [simple, setSimple] = useState(false);
-  const [replaying, setReplaying] = useState(Boolean(props.receipt));
+  // Snapshot at mount. The server also refreshes a newly opened pack to OPENED
+  // while its first animation is running. That is still a first reveal.
+  const [replaying, setReplaying] = useState(Boolean(initialReceipt || props.openedOnEntry));
   const newlyOpened = Boolean(props.commercial) && !props.replay && !replaying;
   const [reduced, setReduced] = useState(true);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
@@ -143,7 +147,7 @@ export default function PackOpening(props: PackOpeningProps) {
   const arrival = useRef<HTMLDivElement>(null);
   const autoStarted = useRef(false);
   const issued = useRef(Boolean(initialReceipt));
-  const presentationReplay = useRef(Boolean(props.replay));
+  const presentationReplay = useRef(Boolean(props.replay || props.openedOnEntry));
   const revealControl = useRef<HTMLButtonElement>(null);
   const skipControl = useRef<HTMLButtonElement>(null);
   const card = receipt?.cards[index];
@@ -396,7 +400,7 @@ export default function PackOpening(props: PackOpeningProps) {
       issued.current = true;
       setReceipt(result);
       setIndex(0);
-      save(result, 0);
+      if (!presentationReplay.current) save(result, 0);
       setStage(firstCardStage(result.cards[0], motionOff));
       const rendered = purchaseTiming(
         props.commercial ? "commercial-credit" : "test-credit",
@@ -444,7 +448,7 @@ export default function PackOpening(props: PackOpeningProps) {
     if (!receipt || advancing.current || (!all && stage !== "revealed")) return;
     advancing.current = true;
     const next = all ? receipt.cards.length : index + 1;
-    if (!cinematic || !presentationReplay.current) save(receipt, next);
+    if (!presentationReplay.current) save(receipt, next);
     setIndex(next);
     setTilt({ x: 0, y: 0 });
     setStage(firstCardStage(receipt.cards[next], motionOff));
@@ -661,7 +665,7 @@ export default function PackOpening(props: PackOpeningProps) {
               {stage === "waiting" && <PurchaseTransition state="securing" />}
               <div hidden={stage === "waiting"}>
                 <h3 ref={title} tabIndex={-1}>
-                  Your next team starts here.
+                  {replaying ? "Replay your original pack" : "Your next team starts here."}
                 </h3>
                 <div className="pack-stage">
                   <div
@@ -676,7 +680,7 @@ export default function PackOpening(props: PackOpeningProps) {
                     type="button"
                     className="branded-seal"
                     disabled={stage === "waiting"}
-                    aria-label="Open pack seal"
+                    aria-label={replaying ? "Replay saved pack" : "Open pack seal"}
                     onClick={() => void open()}
                     onPointerDown={(e) => {
                       swipe.current = { x: e.clientX, y: e.clientY };
@@ -718,7 +722,7 @@ export default function PackOpening(props: PackOpeningProps) {
                   disabled={stage === "waiting"}
                   onClick={() => void open()}
                 >
-                  Open pack
+                  {replaying ? "Replay pack" : "Open pack"}
                 </button>
                 <p role="status">
                   {stage === "waiting"

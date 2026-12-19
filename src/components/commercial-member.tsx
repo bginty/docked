@@ -476,6 +476,7 @@ export function CommercialMember({
           sport={selected.sport}
           cardCount={selected.cardCount ?? undefined}
           packType={selected.type}
+          openedOnEntry={selected.status === "OPENED"}
           ownedIds={[]}
           teamHref={`/fantasy/play?sport=${selected.sport}`}
           openPack={async () => {

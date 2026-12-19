@@ -5,7 +5,8 @@ import { packOdds } from "../../src/core/pack-odds";
 import { previewPackReceipt } from "../../src/components/pack-opening-preview";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
 
-test("historical Premium nine keeps its receipt and links to the current 4,900-credit shop", async ({
+for (const status of ["SEALED", "OPENED"] as const)
+test(`historical Premium nine ${status} keeps its receipt and links to the current 4,900-credit shop`, async ({
   page,
 }) => {
   const member = randomUUID();
@@ -19,7 +20,7 @@ test("historical Premium nine keeps its receipt and links to the current 4,900-c
     type: "PREMIUM",
     cardCount: 9,
     paidCredits: 5000,
-    status: "SEALED",
+    status,
     product: "afl:premium-9-nfl-paid-sizes-v4",
   };
   const offer = {
@@ -85,13 +86,22 @@ test("historical Premium nine keeps its receipt and links to the current 4,900-c
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.getByRole("button", { name: "History", exact: true }).click();
   await expect(page.locator(".pack-history-row")).toContainText("5,000");
-  await page.getByRole("button", { name: "My Packs", exact: true }).click();
-  const pack = page.locator(".sealed-pack-tile");
-  await expect(pack).not.toContainText("5,000");
-  await pack.getByRole("button", { name: "Open Premium 9 Pack · Aussie Rules" }).click();
-  await page.getByRole("button", { name: "Open pack", exact: true }).click();
+  if (status === "OPENED") {
+    await page.getByRole("button", { name: "Replay – same cards", exact: true }).click();
+    await expect(page.locator(".pack-kicker")).toContainText("NO NEW AWARDS");
+    await page.getByRole("button", { name: "Replay pack", exact: true }).click();
+  } else {
+    await page.getByRole("button", { name: "My Packs", exact: true }).click();
+    const pack = page.locator(".sealed-pack-tile");
+    await expect(pack).not.toContainText("5,000");
+    await pack.getByRole("button", { name: "Open Premium 9 Pack · Aussie Rules" }).click();
+    await page.getByRole("button", { name: "Open pack", exact: true }).click();
+  }
   await page.getByRole("button", { name: "Reveal All", exact: true }).click();
   await expect(page.locator(".pack-review-card")).toHaveCount(9);
+  await expect(page.locator(".pack-opening h3").first()).toHaveText(
+    status === "OPENED" ? "Your original pack result" : "Pack opened",
+  );
   await expect(
     page.getByRole("button", { name: "Buy another pack", exact: true }),
   ).toHaveCount(0);
