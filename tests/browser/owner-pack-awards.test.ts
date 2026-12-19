@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { build } from "esbuild";
+import { ownerBrowserDefines } from "../fixtures/owner-browser-defines";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -63,7 +64,7 @@ test("Owner reviews a mixed free-pack award and recovers an interrupted result w
     platform: "browser",
     format: "iife",
     jsx: "automatic",
-    define: { "process.env.NODE_ENV": '"production"' },
+    define: ownerBrowserDefines,
     plugins: [
       {
         name: "isolated-next-link",

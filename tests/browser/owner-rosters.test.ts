@@ -1,5 +1,7 @@
+import { expectedDownloadPrefix } from "./expected-brand";
 import { expect, test, type Page } from "@playwright/test";
 import { build } from "esbuild";
+import { ownerBrowserDefines } from "../fixtures/owner-browser-defines";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import {
@@ -122,7 +124,7 @@ async function fixture(page: Page) {
     platform: "browser",
     format: "iife",
     jsx: "automatic",
-    define: { "process.env.NODE_ENV": '"production"' },
+    define: ownerBrowserDefines,
     plugins: [
       {
         name: "isolated-next-link",
@@ -276,7 +278,7 @@ test("Owner roster filters and pagination retain the full CSV scope on mobile", 
     .click();
   const download = await downloadEvent;
   expect(download.suggestedFilename()).toMatch(
-    /^docked-player-roster-\d{4}-\d{2}-\d{2}\.csv$/,
+    new RegExp(String.raw`^${expectedDownloadPrefix}-player-roster-\d{4}-\d{2}-\d{2}\.csv$`),
   );
   const saved = testInfo.outputPath("complete-filtered-roster.csv");
   await download.saveAs(saved);

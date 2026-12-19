@@ -1,3 +1,4 @@
+import { expectedProductName } from "./expected-brand";
 import { test, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -38,7 +39,7 @@ for (const verified of [false, true]) {
         `<html><head><style>${css}</style></head><body><main><section class="app-auth-surface"><div class="app-auth-content">${html}</div></section></main></body></html>`,
       );
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        verified ? "Owner sign-in complete" : "Secure your Docked account",
+        verified ? "Owner sign-in complete" : `Secure your ${expectedProductName} account`,
       );
       if (verified) {
         await expect(page.getByRole("status")).toContainText(
