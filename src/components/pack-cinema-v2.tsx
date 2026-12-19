@@ -288,7 +288,8 @@ export default function PackCinemaV2({
   // The receipt key remounts this component for each new card.
   const [arenaReady, setArenaReady] = useState(false);
   useEffect(() => {
-    if (!stadium || phase !== "rarity" || reduced) return;
+    if (!stadium || arenaReady) return;
+    if (reduced ? phase !== "revealed" : phase !== "rarity") return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const frame = requestAnimationFrame(() => {
       timer = setTimeout(() => setArenaReady(true), 0);
@@ -297,8 +298,9 @@ export default function PackCinemaV2({
       cancelAnimationFrame(frame);
       clearTimeout(timer);
     };
-  }, [phase, stadium, reduced]);
-  const showArena = stadium && (arenaReady || phase !== "rarity" || reduced);
+  }, [phase, stadium, reduced, arenaReady]);
+  // Skip and reduced motion show the face before adding static artwork.
+  const showArena = stadium && (arenaReady || (!reduced && phase !== "rarity"));
   const timing = cinemaV2Timing(tier);
   return (
     <div

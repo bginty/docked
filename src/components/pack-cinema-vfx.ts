@@ -119,9 +119,13 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
     centre = (surface.card.parentElement?.offsetTop ?? 0) + cardHeight / 2;
     // Canvas effects need less resolution than the crisp DOM/SVG card face.
     dpr = Math.min(devicePixelRatio || 1, economy ? 0.75 : balanced ? 1 : 1.5);
+    // The initial ResizeObserver notification often repeats the mount
+    // dimensions. Writing even the same size resets the backing store.
+    const pixelsWide = Math.max(1, Math.round(width * dpr));
+    const pixelsHigh = Math.max(1, Math.round(height * dpr));
     for (const canvas of [surface.back, surface.front]) {
-      canvas.width = Math.max(1, Math.round(width * dpr));
-      canvas.height = Math.max(1, Math.round(height * dpr));
+      if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
+      if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
     }
     surface.host.dataset.vfxQuality = economy
       ? "economy"
