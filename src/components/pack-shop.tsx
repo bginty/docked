@@ -723,7 +723,7 @@ export function PackShop({
                     disabled={busy || recovery}
                     onClick={() => open(p.id, false)}
                   >
-                    {commercial ? `Open ${title(p)}` : "Open"}
+                    Open
                   </button>
                 </article>
               ))}
@@ -779,7 +779,8 @@ export function PackShop({
                 )}
               </div>
               <button
-                className="pack-control secondary"
+                type="button"
+                className="pack-control primary"
                 disabled={busy || recovery}
                 onClick={() => open(p.id, p.status === "OPENED")}
               >

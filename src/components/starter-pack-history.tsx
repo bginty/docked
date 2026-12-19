@@ -53,7 +53,7 @@ export function StarterPackHistory({ member }: { member: string }) {
       <p className="small-note">{status}</p>
       {receipt ? (
         <button
-          className="pack-control secondary"
+          className="pack-control primary"
           onClick={() => setOpen(true)}
         >
           Replay Starter Pack

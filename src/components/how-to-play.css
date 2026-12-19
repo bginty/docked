@@ -104,12 +104,6 @@
   transform: translate(-82%, -49%) rotate(-15deg);
 }
 .guide-packs .foil-pack-face + .foil-pack-face { transform: translate(-19%, -51%) rotate(9deg); }
-.guide-packs .foil-pack-face .foil-sport-name {
-  left: 35%;
-  width: 30%;
-  font-size: 0;
-  forced-color-adjust: none;
-}
 .guide-field {
   background:
     repeating-linear-gradient(0deg, transparent 0 23px, #b4ffe11a 23px 24px),

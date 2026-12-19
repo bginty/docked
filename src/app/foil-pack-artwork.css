@@ -164,7 +164,7 @@
   container-type: inline-size;
 }
 .foil-pack-face > img { display: block; width: 100%; height: auto; }
-/* Preview only. Preserve the original package artwork and printed tier. */
+/* Keep the current wordmark over the original foil and its printed tier. */
 .foil-preview-nameplate {
   position: absolute;
   inset: 30% 12% auto;
@@ -183,48 +183,43 @@
   height: 10%;
   background-color: #080d16;
 }
-.foil-sport-name {
+/* Cover the old printed league code on the foil without hiding the
+   printed quantity. The sport remains in the accessible image label. */
+.foil-pack-face:not([data-tier="CORE"])::after {
+  content: "";
   position: absolute;
-  left: 20%;
-  top: 49.5%;
-  width: 60%;
-  height: 7%;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(90deg, #071528, #102847 50%, #071528);
-  color: #edf7ff;
-  font: 750 4.7cqw/1 Arial, sans-serif;
-  white-space: nowrap;
-  letter-spacing: .015em;
-  text-transform: uppercase;
+  inset: 49.4% 28% auto;
+  height: 7.3%;
+  background: linear-gradient(90deg, transparent, #011657 15% 85%, transparent);
+  pointer-events: none;
+  forced-color-adjust: none;
 }
-/* Size the long wordmark with the wrapper even when a phone enforces larger text. */
-.foil-sport-name:has(> .foil-printed-name) {
-  grid-template-columns: minmax(0, 1fr);
-  overflow: clip;
-  -webkit-text-size-adjust: none;
-  text-size-adjust: none;
+.foil-pack-face[data-tier="PREMIUM"]::after {
+  background: linear-gradient(90deg, transparent, #080808 15% 85%, transparent);
 }
-.foil-printed-name {
-  width: max-content;
-  font-size: 4em;
-  line-height: .25;
-  transform: scale(.25);
+.foil-pack-face[data-tier="STARTER"]::after {
+  background: linear-gradient(90deg, transparent, #e4e9ef 15%, #fafaff 54%, #d0d8e6 85%, transparent);
 }
-.foil-pack-face[data-tier="PREMIUM"] .foil-sport-name { color: #ffe8ae; background: linear-gradient(90deg, #201606, #34270f, #201606); }
-.foil-pack-face[data-tier="STARTER"] .foil-sport-name { color: #111c2c; background: linear-gradient(90deg, #a4b6c8, #e3eaf0, #a4b6c8); }
+.foil-pack-core { --foil-light: #eaf6ff; }
 .foil-pack-face[data-tier="CORE"] { aspect-ratio: 303 / 480; }
-.foil-pack-face[data-tier="CORE"] .foil-sport-name,
+/* Only the foil changes. The logo and count retain their own colours. */
+.foil-pack-face[data-tier="CORE"] > img {
+  filter: grayscale(1) invert(1) contrast(.94) brightness(1.06) drop-shadow(0 8px 10px #0004);
+}
 .foil-core-count {
   position: absolute;
-  inset: 60% 8% auto;
-  width: auto;
-  height: auto;
-  background: none;
+  inset: 58% 6% auto 12%;
+  color: #0a162b;
   text-align: center;
-  color: #ffe3a6;
-  font: 750 8cqw/1.1 system-ui, sans-serif;
   text-transform: uppercase;
+  font: italic 800 5cqw/1.2 system-ui, sans-serif;
+  letter-spacing: .18em;
+  text-size-adjust: none;
 }
-.foil-pack-face[data-tier="CORE"] .foil-sport-name { font-size: 6.4cqw; }
-.foil-core-count { top: 71%; font-size: 6cqw; color: #eff5ff; }
+.foil-core-count b {
+  display: block;
+  font-size: 22cqw;
+  line-height: 1;
+  letter-spacing: 0;
+  font-weight: 900;
+}

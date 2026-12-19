@@ -42,7 +42,7 @@ function ClassicPackArtwork({
         alt={productName}
       />
       <strong>{core ? "Starter" : premium ? "Premium" : "Standard"}</strong>
-      <span className="pack-art-sport">{sportLabel}</span>
+      <span className="sr-only">{sportLabel}</span>
       {cards && (
         <span className="pack-art-count">
           <b>{cards}</b> {core ? "Core cards" : cards === 1 ? "card" : "cards"}

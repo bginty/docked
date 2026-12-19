@@ -8,7 +8,7 @@ import path from "node:path";
 test.use({ isMobile: true, hasTouch: true, deviceScaleFactor: 2,
   launchOptions: { args: ["--blink-settings=minimumFontSize=12"] } });
 
-test("American Football stays centred on paid and free packs in the mobile shop", async ({ page }, testInfo) => {
+test("American Football remains accessible without a printed sport name on mobile packs", async ({ page }, testInfo) => {
   const fixture = await build({
     entryPoints: ["tests/fixtures/sport-name-layout.tsx"], bundle: true, packages: "external",
     platform: "node", format: "cjs", jsx: "automatic", write: false,
@@ -26,24 +26,29 @@ test("American Football stays centred on paid and free packs in the mobile shop"
   });
   await page.goto("https://packs.test/");
   const shop = page.locator(".test-wallet .pack-shop");
-  const bands = shop.locator(".foil-sport-name");
-  await expect(bands).toHaveText(Array(8).fill("American Football"));
+  const faces = shop.locator(".foil-pack-face");
+  await expect(faces).toHaveCount(8);
+  await expect(shop.locator(".foil-sport-name")).toHaveCount(0);
+  await expect(shop.getByRole("img", { name: /American Football/ })).toHaveCount(8);
   for (const width of [320, 360, 384, 412, 768]) {
     await page.setViewportSize({ width, height: 915 });
     await shop.scrollIntoViewIfNeeded();
-    for (const band of await bands.all()) {
-      const measurements = await band.evaluate(node => {
-        const range = document.createRange();
-        range.selectNodeContents(node.querySelector(".foil-printed-name") ?? node);
-        const text = range.getBoundingClientRect();
-        const box = node.getBoundingClientRect();
-        return {
-          fits: text.width > 0 && text.top >= box.top - 1 && text.bottom <= box.bottom + 1 && text.left >= box.left + 1 && text.right <= box.right - 1,
-          centreOffset: Math.abs((text.left + text.right - box.left - box.right) / 2),
-        };
+    for (const face of await faces.all()) {
+      await expect(face).not.toContainText(/American Football|NFL/i);
+      const fit = await face.evaluate(node => {
+        const rect = node.getBoundingClientRect();
+        if (node.getAttribute("data-tier") === "CORE") {
+          const count = node.querySelector(".foil-core-count")!;
+          const box = count.getBoundingClientRect();
+          return box.top >= rect.top && box.bottom <= rect.bottom && count.scrollWidth <= count.clientWidth;
+        }
+        const inset = getComputedStyle(node, "::after");
+        return inset.content !== "none" && inset.backgroundImage !== "none" &&
+          parseFloat(inset.top) <= rect.height * .50 &&
+          parseFloat(inset.height) >= rect.height * .065 &&
+          parseFloat(inset.width) >= rect.width * .4;
       });
-      expect(measurements.fits, "Print margins at " + width + "px").toBe(true);
-      expect(measurements.centreOffset, "Horizontal alignment at " + width + "px").toBeLessThan(1);
+      expect(fit, "Pack face at " + width + "px").toBe(true);
     }
     if (width === 384) {
       await shop.locator(".foil-pack-face img").evaluateAll(async imgs => {

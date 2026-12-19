@@ -231,6 +231,7 @@ for (const [sport, sportName, delayedRetry] of [
         }
         if (u.pathname.startsWith("/api/")) return route.fulfill({ json: {} });
         if (
+          u.pathname === "/brand/dynasty-deck/nameplate.svg" ||
           ["core-foil.webp", "stadium.webp"].some(
             (file) => u.pathname === artwork + file,
           )
@@ -271,7 +272,10 @@ for (const [sport, sportName, delayedRetry] of [
         `Your free ${sportName} pack is claimed!`,
       );
       const variant = `[data-foil-variant="CORE:${sport}:3"]`;
-      await expect(reward.locator(variant)).toContainText(sportName);
+      await expect(reward.locator(variant)).toHaveText("3 cards");
+      await expect(reward.locator(variant + " img")).toHaveAttribute(
+        "alt", new RegExp(sportName + " · 3 Core cards$"),
+      );
       const art = await reward.locator(variant + " img").getAttribute("src");
       expect(art).toBe(artwork + "core-foil.webp");
       if (!delayedRetry)
@@ -289,6 +293,11 @@ for (const [sport, sportName, delayedRetry] of [
         })
         .click();
       await expect(page.locator(".branded-seal " + variant + " img")).toHaveAttribute("src", art!);
+      if (!delayedRetry) {
+        await page.locator(".branded-seal " + variant).screenshot({
+          path: testInfo.outputPath("core-open.png"),
+        });
+      }
       await page
         .getByRole("button", { name: "Open pack", exact: true })
         .click();

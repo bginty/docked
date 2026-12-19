@@ -1232,7 +1232,7 @@ export default function PackOpening(props: PackOpeningProps) {
               </p>
               <button
                 type="button"
-                className="pack-control"
+                className="pack-control primary"
                 onClick={() => {
                   presentationReplay.current = true;
                   setIndex(0);

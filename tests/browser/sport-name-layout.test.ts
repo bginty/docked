@@ -7,7 +7,7 @@ const styles = ["docked-home", "foil-pack-artwork"].map(file =>
   readFileSync("src/app/" + file + ".css", "utf8"),
 ).join("\n");
 
-test("long sport names fit the homepage tiles and pack faces at phone and desktop widths", async ({ page }) => {
+test("sport names fit the homepage tiles and stay off the wrappers at phone and desktop widths", async ({ page }) => {
   const fixture = await build({
     entryPoints: ["tests/fixtures/sport-name-layout.tsx"],
     bundle: true, packages: "external", platform: "node", format: "cjs",
@@ -21,7 +21,9 @@ test("long sport names fit the homepage tiles and pack faces at phone and deskto
     await page.setViewportSize({ width, height: 915 });
     const tiles = page.getByRole("list", { name: "Available sports" }).locator("strong");
     await expect(tiles).toHaveText(["Aussie Rules","Rugby League","American Football"]);
-    const clipped = await page.locator(".dh-sports strong, .test-packs .foil-sport-name").evaluateAll(labels =>
+    await expect(page.locator(".test-packs .foil-pack-face")).toHaveCount(3);
+    await expect(page.locator(".test-packs .foil-sport-name")).toHaveCount(0);
+    const clipped = await page.locator(".dh-sports strong").evaluateAll(labels =>
       labels.filter(label => {
         const box = (label.closest("li") ?? label).getBoundingClientRect();
         const range = document.createRange();

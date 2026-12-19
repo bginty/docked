@@ -41,7 +41,7 @@ html .community-shell[data-customer-ui]:is([data-sport-tone],:has(main[data-spor
   }
   & :is(.owned-sports,.owned-tabs,.pack-tabs,.market-tabs,.gr-switch,.standings-segments,.market-view-options,.round-prizes-periods,.round-prizes-formats,.pack-comparison-header)
   :is(button,a):is([aria-pressed="true"],[aria-current=page],[aria-selected="true"]):not(:disabled,[aria-disabled="true"]),
-  & :is(.lineup-guide .lineup-auto,.lineup-guide .lineup-edit,.card-browser button[aria-haspopup="dialog"],.picker-tools button[aria-expanded=true],.pack-owned-first .pack-control.primary,.pack-library .pack-control.primary,.daily-core-rule .pack-control.primary,.market-search-line button[type="submit"],.market-search-line button[aria-expanded=true]):not(:disabled,[aria-disabled="true"]) {
+  & :is(.lineup-guide .lineup-auto,.lineup-guide .lineup-edit,.card-browser button[aria-haspopup="dialog"],.picker-tools button[aria-expanded=true],.pack-owned-first .pack-control.primary,.pack-library .pack-control.primary,.pack-opening .pack-control.primary,.pack-opening .pack-open-button,.pack-shop .daily-core-saved.primary,.daily-core-rule .pack-control.primary,.market-search-line button[type="submit"],.market-search-line button[aria-expanded=true]):not(:disabled,[aria-disabled="true"]) {
     background: var(--sport-sheen);
     color: #fff;
     border-color: var(--sport-trim);

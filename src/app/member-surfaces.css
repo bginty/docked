@@ -201,11 +201,6 @@
   letter-spacing: 0.14em;
   line-height: 1.2;
 }
-.pack-art-sport {
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  font-weight: 750;
-}
 .pack-art-count {
   display: grid;
   text-align: center;
@@ -223,8 +218,7 @@
   gap: 3px;
   padding: 9px 4px;
 }
-.pack-wrapper-compact strong,
-.pack-wrapper-compact .pack-art-sport {
+.pack-wrapper-compact strong {
   font-size: 0.36rem;
   letter-spacing: 0.04em;
 }
@@ -478,6 +472,21 @@
 .personal-pitch .compact-sport-formation [data-group="RUCK"] { max-width: 67%; }
 .personal-pitch .compact-sport-formation .sport-slot-grid { gap: clamp(3px, 1vw, 8px); }
 .personal-pitch .compact-sport-formation .sport-slot-label { display: none; }
+/* Let badges and player names wrap without moving the bottom of a slot.
+   Constrain the oval's wide rows only in field view, never in the list. */
+.personal-pitch .compact-sport-field[data-sport="afl"] {
+  & :is(.sport-slot-grid, .sport-slot-list) { grid-auto-rows: 1fr; }
+  & .sport-slot { display: flex; flex-direction: column; }
+  & .team-marker { flex: 1 0 auto; margin-block: 0; }
+  &.compact-sport-formation .marker-rarity { margin-bottom: auto; overflow-wrap: anywhere; }
+  &.compact-sport-formation .marker-player strong > span {
+    display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  &.compact-sport-list [data-group] { max-width: none; width: 100%; }
+  & .sport-slot-list .team-marker { min-height: calc(6.25em + 8px); }
+  & .sport-slot-list .marker-player { flex: 1 0 auto; gap: .35rem; }
+  & .sport-slot-list .marker-player > span { flex: 1; }
+}
 .personal-pitch .seven-field { padding: 12px; min-height: 0; gap: 8px; }
 .personal-pitch .seven-slot { min-width: 0; }
 .personal-pitch .team-marker {

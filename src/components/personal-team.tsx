@@ -447,6 +447,10 @@ export function TeamEditor({
               const isLocked = lockedSlots.includes(slot.id);
               const stats = roundPlayers?.find(p => p.slot === slot.id);
               const face = card && collectiblePresentation(card);
+              // The four-wide midfield needs a clean break between given name and surname.
+              const midfieldName = sport === "afl" && !list && slot.id.startsWith("MID")
+                ? face?.name.match(/^(\S+)\s+(.+)$/)
+                : null;
               const rule = card && rarityRule(card.tier);
               const acceptedPositions = configuration.slots.find(
                 (item) => item.id === slot.id,
@@ -477,7 +481,11 @@ export function TeamEditor({
                       <span className="marker-player">
                         <PlayerJersey card={card} />
                         <span>
-                          <strong>{face.name}</strong>
+                          <strong>
+                            {midfieldName ? (
+                              <><span>{midfieldName[1]}</span>{" "}<span>{midfieldName[2]}</span></>
+                            ) : face.name}
+                          </strong>
                           <small>{face.location}</small>
                           {needsReplacement && (
                             <small>Position changed · Review</small>

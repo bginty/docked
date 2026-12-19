@@ -288,7 +288,7 @@ export function RollingCoreReward({
       {savedId && (
         <button
           type="button"
-          className="pack-control daily-core-saved"
+          className="pack-control primary daily-core-saved"
           onClick={() => onOpen(savedId, claimState.opened)}
         >
           <AppIcon name="save" size={19} />

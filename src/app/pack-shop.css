@@ -302,8 +302,6 @@ a.pack-control {
   justify-content: flex-start;
   gap: 10px;
   padding-inline: 16px;
-  background: linear-gradient(110deg, #142b44, #0c1a30);
-  border-color: #3a5977;
 }
 .daily-core-saved > span { margin-inline-start: auto; font-size: 1.4rem; }
 .daily-core-saved svg { flex: none; color: #b6e6ff; }
@@ -576,7 +574,9 @@ a.pack-control {
 .pack-library .sealed-pack-tile {
   display: grid;
   justify-items: center;
-  align-content: end;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  align-items: center;
   gap: 0.6rem;
   min-width: 0;
   margin: 0;
@@ -587,8 +587,16 @@ a.pack-control {
   width: min(100%, 7rem);
   margin: 0;
 }
+/* Match the visible crimp-to-crimp height of the two foil crops. */
+.sealed-pack-tile > .foil-pack-core {
+  width: min(90%, 6.3rem);
+  aspect-ratio: 303 / 480;
+  translate: -3% 0;
+}
 .sealed-pack-tile > .pack-control {
   width: min(100%, 7rem);
+  min-height: 46px;
+  font-weight: 700;
 }
 .sealed-pack-tile > .pack-wrapper {
   --pack-width: 7rem;
@@ -830,8 +838,8 @@ a.pack-control {
     grid-template-columns: 52px minmax(0, 1fr);
   }
   .pack-history-row > .pack-control {
-    grid-column: 2;
-    justify-self: start;
+    grid-column: 1 / -1;
+    width: 100%;
   }
   .pack-wrapper-compact {
     --pack-width: 52px;

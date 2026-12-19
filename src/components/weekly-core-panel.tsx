@@ -237,7 +237,7 @@ export function WeeklyCorePanel({
                 </p>
               </div>
               <button
-                className="pack-control secondary"
+                className="pack-control primary"
                 onClick={() => setSelected(p)}
               >
                 {p.openedAt ? "Replay" : "Open Pack"}

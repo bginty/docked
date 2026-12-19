@@ -68,19 +68,14 @@ for (const sport of ["nfl", "afl", "nrl"] as const) {
         await expect(
           tile.getByRole("img", { name: asset.label, exact: true }),
         ).toBeVisible();
-        expect(
-          await tile
-            .locator(".foil-pack-art img")
-            .evaluate((img) => (img as HTMLImageElement).naturalWidth),
-        ).toBeGreaterThan(0);
-        expect(await tile.locator(".foil-pack-art").innerText()).toBe(
-          display[sport].toUpperCase(),
-        );
+        const image = tile.locator(".foil-pack-art img");
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+        await expect(tile.locator(".foil-pack-art")).not.toContainText(display[sport]);
+        await expect(tile.locator(".foil-pack-face img")).toHaveAttribute("alt", asset.label);
       } else {
         await expect(tile.locator(".foil-pack-art")).toHaveCount(0);
-        await expect(tile.locator(".pack-art-sport")).toHaveText(
-          sport.toUpperCase(),
-        );
+        await expect(tile.locator(".pack-wrapper .sr-only").first()).toHaveText(display[sport]);
         await expect(tile.locator(".pack-art-count")).toContainText(
           String(offer.cards),
         );
