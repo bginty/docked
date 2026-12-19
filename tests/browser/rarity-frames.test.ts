@@ -29,11 +29,29 @@ test("outer reveal frames, single forward turn and Icon celebration preserve the
     const stage = page.locator(`[data-reveal-index="${i}"]`);
     await expect(stage).toBeVisible();
     await expect(stage).toHaveAttribute("data-pack-reveal-phase", "mystery");
+    // Observe all transitions before the click. A driver poll can miss a
+    // short turn, particularly while encoding the original video.
+    const phases = await stage.evaluateHandle((node) => {
+      const key = "data-pack-reveal-phase";
+      const sequence: (string | null)[] = [];
+      const watch = new MutationObserver((records) => {
+        for (const record of records) sequence.push(record.oldValue);
+      });
+      watch.observe(node, {
+        attributes: true,
+        attributeFilter: [key],
+        attributeOldValue: true,
+      });
+      return () => {
+        watch.disconnect();
+        return [...sequence, node.getAttribute(key)];
+      };
+    });
     await page
       .getByRole("button", { name: "Reveal card" })
       .click({ force: true });
-    await expect(stage).toHaveAttribute("data-pack-reveal-phase", "rarity");
     if (i === 5) {
+      await expect(stage).toHaveAttribute("data-pack-reveal-phase", "rarity");
       await expect(stage).toHaveAttribute("data-tier", "ICON");
       await expect(stage.locator(".pack-reveal-rays")).toHaveCount(1);
       await expect(stage.locator(".pack-reveal-spark")).toHaveCount(32);
@@ -41,11 +59,19 @@ test("outer reveal frames, single forward turn and Icon celebration preserve the
         path: `${evidence}/icon-celebration.png`,
       });
     }
-    await expect(stage).toHaveAttribute("data-pack-reveal-phase", "flipping");
     const next = page.getByRole("button", {
       name: i === 5 ? "View Pack Summary" : "Next Card \u2192",
     });
     await expect(next).toBeEnabled();
+    // The arrival replaces the turning node. Check both the detached
+    // shell's complete history and the on-screen confirmed face.
+    await expect(stage).toHaveAttribute("data-pack-reveal-phase", "revealed");
+    expect(await phases.evaluate((finish) => finish())).toEqual([
+      "mystery",
+      "rarity",
+      "flipping",
+    ]);
+    await phases.dispose();
     const caseCard = page.locator(".pack-case");
     expect(
       await caseCard.evaluate((e) => getComputedStyle(e).borderTopWidth),
