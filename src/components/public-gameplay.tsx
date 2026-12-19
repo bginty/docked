@@ -6,14 +6,15 @@ import { PersonalTeam } from "./personal-team";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AustralianLeaderboard } from "./australian-round-room";
-import type { Participant } from "@/core/australian-rounds";
+import type { AustralianSport } from "@/core/australian-rounds";
+import { useGameDay } from "./use-game-day";
 import { sportStandingRounds } from "@/core/sport-standings";
 import { boundedFetch } from "@/core/bounded-request";
 import type { PublicSport } from "@/core/public-customer";
 import type { SandboxState } from "@/core/sport-sandbox";
 import type { StandingRound } from "@/core/standings";
 import { SportSandbox } from "./sport-sandbox";
-import { CompetitionResults } from "./competition-results";
+import { CompetitionResults, CompetitionResultsView } from "./competition-results";
 import { gridironEnabled } from "@/core/gridiron-rounds";
 import dynamic from "next/dynamic";
 const GridironRoundRoom = dynamic(() => import("./gridiron-round-room").then(m => m.GridironRoundRoom));
@@ -63,9 +64,32 @@ function CompetitionWorkspace({ sport }: { sport: PublicSport }) {
   );
 }
 
-function PublicRankings({ sport }: { sport: PublicSport }) {
+function AustralianRankings({ sport }: { sport: AustralianSport }) {
+  const live = useGameDay([], `/api/public-gameplay?sport=${sport}&view=standings`, true, true);
+  return (
+    <>
+      <AustralianLeaderboard
+        sport={sport}
+        rounds={live.rounds}
+        participants={live.participants}
+        busy={!live.loaded}
+        refreshing={live.refreshing}
+        failed={!!live.error}
+        refresh={live.retry}
+      />
+      {!!live.rounds.length && (
+        <details className="fantasy-panel">
+          <summary>Published round details</summary>
+          <CompetitionResultsView sport={sport} usernames live={live}
+            seasonAggregationEnabled={false} rounds={[]} standings={[]} records={[]} />
+        </details>
+      )}
+    </>
+  );
+}
+
+function PublicRankings({ sport }: { sport: "nfl" }) {
   const [rounds, setRounds] = useState<StandingRound[] | null>(null);
-  const [participants, setParticipants] = useState<Participant[]>([]);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const endpoint = `/api/public-gameplay?sport=${sport}&view=standings`;
@@ -81,9 +105,7 @@ function PublicRankings({ sport }: { sport: PublicSport }) {
         if (!response.ok) throw Error("Rankings unavailable");
         const data = await response.json();
         if (!Array.isArray(data.rounds)) throw Error("Invalid standings");
-        if (sport !== "nfl" && !Array.isArray(data.participants)) throw Error("Invalid teams");
         if (!controller.signal.aborted) {
-          setParticipants(data.participants ?? []);
           setRounds(data.rounds);
         }
       })
@@ -92,19 +114,6 @@ function PublicRankings({ sport }: { sport: PublicSport }) {
       });
     return () => controller.abort();
   }, [endpoint, attempt, sport]);
-  if (sport !== "nfl") return (
-    <>
-      <AustralianLeaderboard sport={sport} rounds={rounds ?? []} participants={participants}
-        busy={!rounds} failed={failed} refresh={() => setAttempt((n) => n + 1)} />
-      {!!rounds?.length && (
-        <details className="fantasy-panel">
-          <summary>Published round details</summary>
-          <CompetitionResults sport={sport} usernames freshWeeklyFrom={endpoint}
-            seasonAggregationEnabled={false} rounds={[]} standings={[]} records={[]} weekly={rounds} />
-        </details>
-      )}
-    </>
-  );
   if (rounds?.length)
     return (
       <CompetitionResults
@@ -148,6 +157,8 @@ export function PublicGameplay(props: {
   if (props.surface === "results")
     return gridiron ? (
       <GridironRoundRoom leaderboard />
+    ) : props.sport !== "nfl" ? (
+      <AustralianRankings key={props.sport} sport={props.sport} />
     ) : (
       <PublicRankings key={props.sport} sport={props.sport} />
     );

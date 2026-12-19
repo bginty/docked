@@ -41,18 +41,7 @@ type Selection = {
   page?: string;
   search?: string;
 };
-export function CompetitionResults({
-  rounds,
-  standings,
-  records,
-  initial,
-  weekly: initialWeekly = [],
-  selection = {},
-  sport = "nfl",
-  seasonAggregationEnabled = true,
-  freshWeeklyFrom,
-  usernames = false,
-}: {
+type ResultsProps = {
   rounds: ReviewRound[];
   standings: NflStanding[];
   records: PostgameView[];
@@ -64,7 +53,10 @@ export function CompetitionResults({
   /** The caller just fetched weekly from this URL. Resume and interval refreshes still apply. */
   freshWeeklyFrom?: string;
   usernames?: boolean;
-}) {
+};
+
+export function CompetitionResults(props: ResultsProps) {
+  const { sport = "nfl", freshWeeklyFrom, weekly: initialWeekly = [] } = props;
   const live = useGameDay(
     initialWeekly,
     freshWeeklyFrom ??
@@ -73,6 +65,21 @@ export function CompetitionResults({
         : `/api/sports-beta?view=standings&sport=${sport}`),
     freshWeeklyFrom === undefined,
   );
+  return <CompetitionResultsView {...props} live={live} />;
+}
+
+// A parent that already owns the standings feed can share it without starting a second poll.
+export function CompetitionResultsView({
+  rounds,
+  standings,
+  records,
+  initial,
+  selection = {},
+  sport = "nfl",
+  seasonAggregationEnabled = true,
+  usernames = false,
+  live,
+}: ResultsProps & { live: ReturnType<typeof useGameDay> }) {
   const roundWord = competitionRoundWord(sport);
   const weekly = live.rounds;
   const [ready, setReady] = useState(false);

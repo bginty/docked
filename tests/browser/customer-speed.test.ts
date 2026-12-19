@@ -71,18 +71,24 @@ test("a freshly loaded public leaderboard refreshes on schedule and on return", 
   let reads = 0;
   await page.route("**/api/public-gameplay?*", route => {
     reads++;
-    const row = { key: "member", name: "Tester " + reads, isMe: true, rank: 1, centipoints: 1200, status: "final", lineup: null };
-    return route.fulfill({ json: { rounds: [{ competitionId: "one", label: "Round one", season: "2027",
-      week: 1, sport: "afl", mode: "SALARY_CAP", series: "main", finalised: true, visible: true, rows: [row] }] } });
+    // Keep round 1 current. Final results select the next upcoming round.
+    const row = { key: "member", name: "Tester " + reads, isMe: true, rank: 1, centipoints: 1200, status: "provisional", lineup: null };
+    return route.fulfill({ json: { participants: [], rounds: [{ competitionId: "one", label: "Round one", season: "2027",
+      week: 1, sport: "afl", mode: "SALARY_CAP", series: "main", finalised: false, visible: true, rows: [row] }] } });
   });
   await mount(page, "results");
-  await expect(page.getByText("Tester 1", { exact: false }).first()).toBeVisible();
+  const board = page.getByRole("region", { name: "Aussie Rules leaderboard" });
+  await expect(board).toContainText("Tester 1");
   expect(reads).toBe(1);
   await page.clock.fastForward(30_100);
-  await expect(page.getByText("Tester 2", { exact: false }).first()).toBeVisible();
+  await expect(board).toContainText("Tester 2");
+  expect(reads).toBe(2);
   await page.evaluate(() => window.dispatchEvent(new Event("docked-app-resume")));
-  await expect(page.getByText("Tester 3", { exact: false }).first()).toBeVisible();
+  await expect(board).toContainText("Tester 3");
   expect(reads).toBe(3);
+  await board.getByRole("button", { name: "Refresh scores" }).click();
+  await expect(board).toContainText("Tester 4");
+  expect(reads).toBe(4);
 });
 
 test("switching field views avoids rescanning a large collection for empty positions", async ({ page }) => {

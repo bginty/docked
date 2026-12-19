@@ -78,6 +78,7 @@ export function AustralianLeaderboard({
   participants,
   refresh,
   busy,
+  refreshing,
   failed,
 }: {
   sport: AustralianSport;
@@ -85,6 +86,7 @@ export function AustralianLeaderboard({
   participants: Participant[];
   refresh: () => void;
   busy: boolean;
+  refreshing: boolean;
   failed: boolean;
 }) {
   const [season, setSeason] = useState(false);
@@ -119,11 +121,14 @@ export function AustralianLeaderboard({
         week={week}
         selectWeek={selectWeek}
         season={season}
-        stateLabel={busy || failed ? "—" : status}
+        stateLabel={busy ? "—" : status}
       />
-      {failed ? (
+      {!busy && failed && (
+        <p role="alert">Couldn’t refresh rankings. Showing the last available results.</p>
+      )}
+      {busy && failed ? (
         <p role="alert">
-          Couldn’t load rankings. <button onClick={refresh}>Retry</button>
+          Couldn’t load rankings. <button onClick={refresh} disabled={refreshing}>Retry</button>
         </p>
       ) : busy ? (
         <p role="status">Loading rankings…</p>
@@ -147,10 +152,10 @@ export function AustralianLeaderboard({
             : "No teams yet. Add a player in My team to appear here."}
         </p>
       )}
-      <Link href={"/fantasy/play?sport=" + sport}>Back to My Team</Link>
-      {!failed && (
-        <button type="button" disabled={busy} onClick={refresh}>
-          Refresh scores
+      <Link href={"/fantasy/play?sport=" + sport}>Back to my team</Link>
+      {!(busy && failed) && (
+        <button type="button" disabled={busy || refreshing} onClick={refresh}>
+          {refreshing && !busy ? "Refreshing…" : "Refresh scores"}
         </button>
       )}
     </section>
