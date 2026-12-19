@@ -167,6 +167,10 @@ test("single card, reduced motion, keyboard opening and duplicate taps", async (
   page,
 }) => {
   let opens = 0;
+  // Close while the request is pending. Once the receipt arrives, the
+  // viewer deliberately asks whether to abandon an unfinished reveal.
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => { release = resolve; });
   const receipt = {
     ...previewReceipt,
     id: "single",
@@ -178,7 +182,7 @@ test("single card, reduced motion, keyboard opening and duplicate taps", async (
     if (p === "/receipt") return route.fulfill({ json: null });
     if (p === "/open-pack") {
       opens++;
-      await new Promise((r) => setTimeout(r, 150));
+      await pending;
       return route.fulfill({ json: receipt });
     }
     if (p.startsWith("/brand/"))
@@ -211,11 +215,25 @@ test("single card, reduced motion, keyboard opening and duplicate taps", async (
   const confirmed = page.waitForResponse(
     (r) => new URL(r.url()).pathname === "/open-pack",
   );
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: "Close panel" }).click();
-  await confirmed;
-  await page.getByRole("button", { name: "Open viewer" }).click();
+  const submitted = page.waitForRequest(
+    (r) => new URL(r.url()).pathname === "/open-pack" && r.method() === "POST",
+  );
+  try {
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    await submitted;
+    await expect.poll(() => opens).toBe(1);
+    await page.getByRole("button", { name: "Close panel" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  } finally {
+    release();
+  }
+  expect((await confirmed).ok()).toBe(true);
+  // The parent can hydrate the result after unmount. No card had been
+  // revealed, so there need not yet be a local resume bookmark.
+  const reopen = page.getByRole("button", { name: "Open viewer" });
+  await expect(reopen).toHaveAttribute("data-receipt", receipt.id);
+  await reopen.click();
   await expect(page.getByText("Card 1 of 1", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Reveal card" }).press("Enter");
   await expect(page.locator(revealPhase)).toHaveAttribute("data-tier", "RARE");

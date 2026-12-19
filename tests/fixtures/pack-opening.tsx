@@ -22,7 +22,11 @@ function Fixture() {
   return (
     <>
       <h1>Isolated pack acceptance</h1>
-      <button disabled={!ready} onClick={() => setOpen(true)}>
+      <button
+        disabled={!ready}
+        data-receipt={receipt?.id}
+        onClick={() => setOpen(true)}
+      >
         Open viewer
       </button>
       {receipt && (
