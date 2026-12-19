@@ -1,6 +1,7 @@
+import { fixtureMigrations, fixtureMigrationSql } from "../fixtures/fixture-migrations";
+import { hostedAuthAndRealtime } from "../fixtures/supabase-hosted-objects";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 const user = "d0000000-0000-4000-8000-000000000001",
@@ -16,10 +17,11 @@ before(async () => {
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
  create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
  grant usage on schema auth to authenticated;grant execute on all functions in schema auth to authenticated;`);
-  for (const f of (await readdir("supabase/migrations"))
+  await pg.exec(hostedAuthAndRealtime);
+  for (const f of (await fixtureMigrations())
     .filter((f) => f.endsWith(".sql"))
     .sort())
-    await pg.exec(await readFile(`supabase/migrations/${f}`, "utf8"));
+    await pg.exec(await fixtureMigrationSql(f));
   await pg.exec(`insert into auth.users(id,email_confirmed_at) values('${user}',now()),('${other}',now());insert into auth.sessions values('${session}','${user}',null);
  insert into public.profiles(id,country,state,age_attested,accepted_version) values('${user}','AU','NSW',true,'fixture'),('${other}','AU','NSW',true,'fixture');
  insert into private.region_policies(id,country,state,version,effective_from,effective_to,review_at,approved,minimum_age,features,evidence,preview_community_only)

@@ -1,7 +1,8 @@
+import { fixtureMigrations, fixtureMigrationSql } from "../fixtures/fixture-migrations";
+import { hostedAuthAndRealtime } from "../fixtures/supabase-hosted-objects";
 import { assertSocialDefinerBoundary } from "../fixtures/social-definer-boundary";
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { previewCommunityPolicyQuery } from "../../src/server/preview-community-query";
 
@@ -22,10 +23,11 @@ before(async () => {
     create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
     create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
     grant usage on schema auth to authenticated;grant execute on all functions in schema auth to authenticated;`);
-  for (const file of (await readdir("supabase/migrations"))
+  await pg.exec(hostedAuthAndRealtime);
+  for (const file of (await fixtureMigrations())
     .filter((f) => f.endsWith(".sql"))
     .sort())
-    await pg.exec(await readFile(`supabase/migrations/${file}`, "utf8"));
+    await pg.exec(await fixtureMigrationSql(file));
   await pg.exec(`insert into auth.users(id,email_confirmed_at) values('${user}',now()),('${other}',now());
     insert into auth.sessions values('${session}','${user}',null),('${otherSession}','${other}',null);
     insert into public.profiles(id,country,state,age_attested,accepted_version) values

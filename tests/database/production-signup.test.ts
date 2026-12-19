@@ -1,6 +1,6 @@
+import { fixtureMigrations, fixtureMigrationSql } from "../fixtures/fixture-migrations";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { hostedAuthAndRealtime } from "../fixtures/supabase-hosted-objects";
 import {
@@ -27,10 +27,10 @@ before(async () => {
   create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
   grant usage on schema auth to authenticated;grant execute on all functions in schema auth to authenticated;`);
   await pg.exec(hostedAuthAndRealtime);
-  for (const file of (await readdir("supabase/migrations"))
+  for (const file of (await fixtureMigrations())
     .filter((f) => f.endsWith(".sql"))
     .sort())
-    await pg.exec(await readFile(`supabase/migrations/${file}`, "utf8"));
+    await pg.exec(await fixtureMigrationSql(file));
   for (const id of ids)
     await pg.query("insert into auth.users(id) values($1)", [id]);
 });

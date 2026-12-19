@@ -178,7 +178,12 @@ test(
       await native`update private.social_profiles set handle='renamed_seller' where id=${profiles[d.user]}`;
       assert.equal(await saleSeller(), "@renamed_seller");
       await native`update private.social_profiles set visibility='private' where id=${profiles[d.user]}`;
-      assert.equal(await saleSeller(), "Docked member");
+      // Privacy hides the renamed handle behind the selected brand.
+      const privateSeller = await saleSeller();
+      const dynasty = process.env.NEXT_PUBLIC_CUSTOMER_BRAND === "dynasty-deck" ||
+        process.env.NEXT_PUBLIC_DYNASTY_DECK_PREVIEW === "true";
+      assert.equal(privateSeller, dynasty ? "Dynasty Deck member" : "Docked member");
+      assert.doesNotMatch(privateSeller, /renamed_seller|@/);
       await native`update private.social_profiles set visibility='members' where id=${profiles[d.user]}`;
       assert.equal(
         (

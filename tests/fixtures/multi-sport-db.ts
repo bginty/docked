@@ -1,5 +1,5 @@
+import { fixtureMigrations, fixtureMigrationSql } from "./fixture-migrations";
 import { PGlite } from "@electric-sql/pglite";
-import { readFile, readdir } from "node:fs/promises";
 import { hostedAuthAndRealtime } from "./supabase-hosted-objects";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
@@ -90,12 +90,11 @@ export async function multiSportDatabase(
   );
   // Hosted Auth/Realtime objects normally supplied by Supabase. This records
   // committed broadcast hints in the isolated fixture and never delivers push.
-  await pg.exec("alter table auth.users add column raw_app_meta_data jsonb");
   await pg.exec(hostedAuthAndRealtime);
-  for (const f of (await readdir("supabase/migrations"))
+  for (const f of (await fixtureMigrations())
     .filter((f) => f.endsWith(".sql") && includeMigration(f))
     .sort()) {
-    const sql = await readFile("supabase/migrations/" + f, "utf8");
+    const sql = await fixtureMigrationSql(f);
     try {
       await pg.exec(sql);
     } catch (cause) {

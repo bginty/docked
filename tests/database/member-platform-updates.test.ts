@@ -1,6 +1,8 @@
+import { fixtureMigrations, fixtureMigrationSql } from "../fixtures/fixture-migrations";
+import { hostedAuthAndRealtime } from "../fixtures/supabase-hosted-objects";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import {
   marketplaceFixture,
@@ -20,10 +22,11 @@ test("integrated catalogue, future prize templates, authorised export and durabl
     await pg.exec(
       `create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key,email_confirmed_at timestamptz,is_anonymous boolean default false,banned_until timestamptz,email text,phone text unique,phone_confirmed_at timestamptz);create table auth.sessions(id uuid primary key,user_id uuid references auth.users,not_after timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;grant usage on schema auth to authenticated;grant execute on all functions in schema auth to authenticated;`,
     );
-    for (const f of (await readdir("supabase/migrations"))
+    await pg.exec(hostedAuthAndRealtime);
+    for (const f of (await fixtureMigrations())
       .filter((f) => f.endsWith(".sql"))
       .sort())
-      await pg.exec(await readFile(`supabase/migrations/${f}`, "utf8"));
+      await pg.exec(await fixtureMigrationSql(f));
     await pg.exec(
       `create or replace function beta_fantasy.production_eligible() returns uuid language sql as $$select auth.uid()$$;create or replace function beta_private.active_member_session() returns boolean language sql as $$select auth.uid() is not null$$;create or replace function beta_private.admitted(p_user uuid) returns boolean language sql as $$select exists(select 1 from auth.users where id=p_user and email_confirmed_at is not null)$$;`,
     );

@@ -1,6 +1,8 @@
+import { fixtureMigrations, fixtureMigrationSql } from "../fixtures/fixture-migrations";
+import { hostedAuthAndRealtime } from "../fixtures/supabase-hosted-objects";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import {
@@ -20,14 +22,15 @@ test("embedded PGlite (serialized, not multi-connection): transaction races, imm
     await pg.exec(
       `create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key,email_confirmed_at timestamptz,is_anonymous boolean default false,banned_until timestamptz,phone text unique,phone_confirmed_at timestamptz,email text);create table auth.sessions(id uuid primary key,user_id uuid references auth.users,not_after timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;grant usage on schema auth to authenticated;`,
     );
-    const migrations = (await readdir("supabase/migrations"))
+    await pg.exec(hostedAuthAndRealtime);
+    const migrations = (await fixtureMigrations())
       .filter((f) => f.endsWith(".sql"))
       .sort();
     const fixedPriceMigration = "20261019020939_fixed_price_marketplace.sql";
     // Seed historical listings before this guard exists. Later migrations also
     // replace that guard, so skipping just the original file no longer works.
     for (const f of migrations.filter((f) => f < fixedPriceMigration))
-      await pg.exec(await readFile("supabase/migrations/" + f, "utf8"));
+      await pg.exec(await fixtureMigrationSql(f));
     const s = marketplaceFixture(),
       own = (i: number) =>
         Object.keys(s.cards).filter(
@@ -143,7 +146,7 @@ test("embedded PGlite (serialized, not multi-connection): transaction races, imm
       audit,
     );
     for (const f of migrations.filter((f) => f > fixedPriceMigration))
-      await pg.exec(await readFile("supabase/migrations/" + f, "utf8"));
+      await pg.exec(await fixtureMigrationSql(f));
     await run(0, { kind: "list", card, price: 1000 }, list);
     // Actual session/admission helpers, with local Auth table fixtures only.
     const versions = {
