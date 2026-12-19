@@ -1,12 +1,20 @@
-import { cp } from "node:fs/promises";
+import { cp, readFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import path from "node:path";
+// A checkout nested inside another npm project can have a nested Next output root.
+const root = path.resolve(".next/standalone");
+const { relativeAppDir = "" } = JSON.parse(
+  await readFile(".next/required-server-files.json", "utf8"),
+);
+const app = path.resolve(root, relativeAppDir);
+if (app !== root && !app.startsWith(root + path.sep))
+  throw new Error("Invalid standalone app path");
 // Next standalone output needs its static assets copied beside the server.
-await cp("public", ".next/standalone/public", { recursive: true });
-await cp(".next/static", ".next/standalone/.next/static", { recursive: true });
+await cp("public", path.join(app, "public"), { recursive: true });
+await cp(".next/static", path.join(app, ".next/static"), { recursive: true });
 const child = spawn(
   process.execPath,
-  [path.resolve(".next/standalone/server.js")],
+  [path.join(app, "server.js")],
   {
     stdio: "inherit",
     env: {
