@@ -116,10 +116,10 @@ test("Play labels the competition choices between the clubhouse links and My tea
     const play = renderToStaticMarkup(
       createElement(PublicGameplay, { sport, surface: "play" }),
     );
-    assert.equal(play.match(/Select competition/g)?.length, 1);
-    assert.match(play, /<\/nav><div id="play-competition-label"[^>]*>Select competition<\/div>/);
+    assert.equal(play.match(/Choose a competition/g)?.length, 1);
+    assert.match(play, /<\/nav><div id="play-competition-label"[^>]*>Choose a competition<\/div>/);
     if (sport !== "nfl") {
-      assert.match(play, /Select competition[\s\S]*aria-labelledby="play-competition-label"[\s\S]*>Core<\/button>[\s\S]*>Traditional<\/button>[\s\S]*>All Star<\/button>[\s\S]*>My team<\/h2>/);
+      assert.match(play, /Choose a competition[\s\S]*aria-labelledby="play-competition-label"[\s\S]*>Core<\/button>[\s\S]*>Traditional<\/button>[\s\S]*>All Star<\/button>[\s\S]*>My team<\/h2>/);
     }
   }
 });
@@ -147,7 +147,7 @@ test("all three clubhouses link to member Rankings and Prizes without advertisin
       createElement(PublicGameplay, { sport, surface: "prizes" }),
     );
     const name = sportDisplayName(sport);
-    assert.doesNotMatch(prizes, /Select competition/);
+    assert.doesNotMatch(prizes, /Choose a competition/);
     assert.ok(prizes.includes(`${name} prizes`));
     if (sport === "nfl") {
       assert.match(prizes, /Week 15 · 2026/);

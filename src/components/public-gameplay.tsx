@@ -166,7 +166,7 @@ export function PublicGameplay(props: {
     <>
       <PublicClubhouse sport={props.sport} />
       <div id="play-competition-label" className="play-competition-label">
-        Select competition
+        Choose a competition
       </div>
       {gridiron ? (
         <GridironRoundRoom leaderboard={false} />

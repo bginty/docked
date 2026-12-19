@@ -1,0 +1,133 @@
+/* Lineup editing only. Preserve card, field and competition colours. */
+.personal-team-editor, .team-picker {
+  --guide-accent: #79eaff;
+  --guide-muted: #b7cbe1;
+  --guide-track: #243c55;
+  --guide-attention: #ffdf9d;
+  --guide-highlight: #0d2945;
+}
+html[data-appearance="light"] :is(.personal-team-editor,.team-picker) {
+  --guide-accent: #0056b8;
+  --guide-muted: #415771;
+  --guide-track: #d4e0ee;
+  --guide-attention: #804407;
+  --guide-highlight: #e8f2fe;
+}
+.personal-team-editor .lineup-status:empty { display: none; }
+.personal-team-editor .lineup-status p, .personal-team-editor .lineup-next {
+  background: var(--guide-highlight);
+  border-radius: .6rem;
+  padding: .45rem .65rem;
+  font-size: .9rem;
+  line-height: 1.45;
+  color: var(--guide-accent);
+}
+.personal-team-editor .lineup-next a { color: inherit; text-decoration: underline; font-weight: 650; }
+.personal-team-editor .lineup-status[data-attention=true] p {
+  color: var(--guide-attention);
+  border-left: .22rem solid;
+}
+.personal-team-editor .personal-pitch { margin-top: 0; }
+.personal-team-editor .lineup-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: .5rem;
+  min-width: 0;
+  margin: 0 0 .6rem;
+  color: inherit;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.lineup-guide .lineup-breakdown { border: 0; margin: 0; padding: 0; background: none; }
+.lineup-guide .lineup-breakdown summary {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  flex-wrap: wrap;
+  font-size: .92rem;
+  line-height: 1.25;
+  min-height: 40px;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  list-style: none;
+}
+.lineup-breakdown summary::-webkit-details-marker { display: none; }
+.lineup-breakdown summary span {
+  margin-left: auto;
+  color: var(--guide-accent);
+  font-weight: 650;
+  font-size: .84rem;
+}
+.lineup-breakdown summary::after {
+  content: "";
+  width: .4rem;
+  height: .4rem;
+  margin: 0 .18rem .18rem;
+  border-right: 2px solid var(--guide-accent);
+  border-bottom: 2px solid var(--guide-accent);
+  transform: rotate(45deg);
+}
+.lineup-breakdown[open] summary::after { transform: rotate(225deg); margin-top: .35rem; }
+.lineup-guide .lineup-breakdown > p {
+  font-size: .87rem;
+  line-height: 1.45;
+  color: var(--guide-muted);
+  margin: 0 0 .42rem;
+}
+.lineup-guide progress {
+  display: block;
+  border: 0;
+  min-width: 0;
+  margin-top: -.5rem;
+  width: 100%;
+  appearance: none;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--guide-track);
+  color: var(--guide-accent);
+}
+.lineup-guide progress::-webkit-progress-bar { background: var(--guide-track); }
+.lineup-guide progress::-webkit-progress-value { background: linear-gradient(92deg,#0877fb,var(--guide-accent)); }
+.lineup-guide progress::-moz-progress-bar { background: var(--guide-accent); }
+.lineup-guide .lineup-balance {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .3rem;
+  color: var(--guide-muted);
+  font-size: .82rem;
+  line-height: 1.35;
+}
+.lineup-balance span:last-child { text-align: right; margin-left: auto; }
+.lineup-balance strong { display: block; font-size: 1rem; color: var(--guide-accent); }
+.personal-team-editor .lineup-tools { display: flex; flex-wrap: wrap; gap: .35rem; }
+.personal-team-editor .lineup-tools button {
+  flex: 1 0 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: .5rem .3rem;
+  border-radius: .65rem;
+  font-size: .87rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.personal-team-editor .lineup-tools button.lineup-edit:enabled {
+  color: #fff;
+  border: 1px solid #3a9efb;
+  background: linear-gradient(150deg,#066acc,#004cb3);
+}
+.personal-team-editor .team-actions:has(> :only-child) { display: flex; justify-content: center; }
+.team-picker .picker-budget:has(.picker-after) { flex-wrap: wrap; }
+.picker-after { display: inline-flex; gap: .4rem; flex-wrap: wrap; }
+.team-picker .picker-decision { display: grid; gap: .3rem; width: 100%; }
+.team-picker .picker-decision small { font-size: .78rem; color: var(--guide-muted); }
+.team-picker .picker-decision .picker-select { display: grid; place-items: center; text-align: center; }
+html[data-appearance="light"] .personal-team-editor .lineup-tools button:not(.lineup-edit) {
+  background: var(--guide-highlight);
+  color: var(--guide-accent);
+  border: 1px solid #7e99b6;
+}
+.personal-team-editor .lineup-tools button:disabled { opacity: .75; }

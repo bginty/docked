@@ -1,3 +1,5 @@
+@import "./lineup-guide.css";
+
 .gr-room {
   --gr-border: #29445e;
   --gr-muted: #afc4d8;

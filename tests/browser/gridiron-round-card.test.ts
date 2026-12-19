@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 let script: string;
 test.beforeAll(async () => { script = await bundleCommunityFixture("tests/fixtures/gridiron-round-card.tsx"); });
 const css = [...readFileSync("src/app/layout.tsx", "utf8").matchAll(/import "\.\/([^"\n]+\.css)"/g)]
-  .map(match => readFileSync("src/app/" + match[1], "utf8")).concat(readFileSync("src/components/gridiron-round-room.css","utf8")).join("\n");
+  .map(match => readFileSync("src/app/" + match[1], "utf8")).concat(readFileSync("src/components/lineup-guide.css","utf8"),readFileSync("src/components/gridiron-round-room.css","utf8")).join("\n");
 for (const width of [360,1280]) test("Inspect a frozen player and replace an owned copy for the next round at " + width, async ({ page }) => {
   await page.setViewportSize({ width, height: 820 });
   const cards = config.slots.map((slot, i) => ({
@@ -16,10 +16,12 @@ for (const width of [360,1280]) test("Inspect a frozen player and replace an own
   cards.push({ ...cards[0], id:"reserve", player_id:"reserve", name:"Reserve QB" }, { ...cards[0], id:"listed", player_id:"listed", name:"Listed QB", listed: true });
   let picks = config.slots.map((slot,i) => ({ slot:slot.id, card:cards[i].id }));
   let saves = 0;
+  let acceptReplacement!: () => void;
+  const accepted = new Promise<void>(resolve => { acceptReplacement = resolve; });
   let interruptResponse = false;
   let nextConflict = false;
   const player = { slot:"QB1", name:"Sample Quarterback", position:"QB", team:"BUF", tier:"RARE", tenths:11, points:440, averageScore:18.2 };
-  await page.route("**/*", route => {
+  await page.route("**/*", async route => {
     const url = new URL(route.request().url());
     if (url.origin !== "https://fixture.invalid") return route.abort();
     if (url.pathname === "/script.js") return route.fulfill({ contentType:"application/javascript",body:script });
@@ -35,6 +37,7 @@ for (const width of [360,1280]) test("Inspect a frozen player and replace an own
         if (nextConflict) { nextConflict = false; return route.fulfill({status:409}); }
         expect(route.request().postDataJSON().revision).toBe(1+saves);
         saves++;
+        if (saves === 1) await accepted;
         picks=route.request().postDataJSON().selections;
         if (interruptResponse) { interruptResponse = false; return route.abort(); }
       }
@@ -55,18 +58,26 @@ for (const width of [360,1280]) test("Inspect a frozen player and replace an own
   await sheet.getByRole("button",{name:"Change QB1 for Round 14"}).click();
   const picker = page.getByRole("dialog");
   await expect(picker.getByText("Current player")).toBeVisible();
+  await expect(picker.getByRole("button", { name: "Cancel" })).toBeVisible();
+  if (mode === "SALARY_CAP") await expect(picker.getByText(/After release/)).toBeVisible();
   await picker.getByRole("button", { name: "Replace player" }).click();
   expect(saves).toBe(0);
   await expect(picker.getByRole("button",{name:/Listed QB/})).toHaveCount(0);
   await picker.getByRole("searchbox").fill("reserve");
-  await picker.getByRole("button",{name:/Reserve QB,/}).click();
+  await picker.getByRole("button",{name:/Reserve QB,.*Replace now/}).click();
+  try {
+    await expect(page.getByText("Saving…")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^QB1: Sample Quarterback/ })).toBeVisible();
+  } finally {
+    acceptReplacement();
+  }
   await expect(page.getByText("Round 14 team saved.")).toBeVisible();
   expect(saves).toBe(1); expect(picks.find(p=>p.slot==="QB1")?.card).toBe("reserve");
   await page.getByRole("button", { name: /^QB1: Reserve QB/ }).click();
   await expect(picker.locator(".team-detail-card")).toBeVisible();
   interruptResponse = true;
   await picker.getByRole("button", { name: "Remove from team" }).click();
-  await expect(page.getByText(/Save unconfirmed/)).toBeVisible();
+  await expect(page.getByText(/couldn’t confirm the change/)).toBeVisible();
   await page.getByRole("button", { name: "Retry change" }).click();
   await expect(page.getByText("Round 14 team saved.")).toBeVisible();
   expect(saves).toBe(2);

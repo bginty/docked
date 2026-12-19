@@ -145,6 +145,7 @@ export function TeamCardPicker(props: Props) {
             {mode === "SALARY_CAP" ? (
               <>
                 Remaining cap <strong>{money.format(remaining)}</strong>
+                {current && <span className="picker-after">After release <strong>{money.format(remaining + cost)}</strong></span>}
               </>
             ) : (
               <strong>{competitionName(mode)} · No salary cap</strong>
@@ -155,7 +156,7 @@ export function TeamCardPicker(props: Props) {
           </button>
           <div className="picker-links">
             <button type="button" onClick={onClose}>
-              Back to lineup
+              Cancel
             </button>
             <button type="button" onClick={() => onChange()}>
               Remove from team
@@ -391,15 +392,15 @@ function CardChoices({
           Show all eligible replacements
         </button>
       ) : !matching.length && hasFilters ? (
-        <p role="status">No cards match these filters.</p>
+        <p role="status">No matches. Reset filters to see your cards.</p>
       ) : explain ? (
         <p role="status">
           {!rows.some(({ card }) => card.id !== currentId)
-            ? "No spare cards for this position."
+            ? "You have no spare card for this position. Check My Packs for unopened packs."
             : "No eligible replacements. Check the reasons on each card."}
         </p>
       ) : (
-        !filtered.length && <p role="status">You have no cards for this position.</p>
+        !filtered.length && <p role="status">You have no cards for this position. Check My Packs for unopened packs.</p>
       )}
       <div className={list ? "team-picker-list" : "team-picker-grid"}>
         {visible.map(({ card, cost, reasons, rule }) => {
@@ -422,7 +423,8 @@ function CardChoices({
                 averageLabel(card.averageScore),
                 "salary " + money.format(cost),
                 ...reasons,
-                !reasons.length && (highlight === card.id ? "Selected" : "Select"),
+                !reasons.length && currentId && mode === "SALARY_CAP" && money.format(budget - cost) + " remaining",
+                !reasons.length && (currentId ? "Replace now" : highlight === card.id ? "Selected" : "Select"),
               ]
                 .filter(Boolean)
                 .join(", ")}
@@ -449,7 +451,10 @@ function CardChoices({
               {reasons.length ? (
                 <small className="picker-blocked">{reasons.join(" · ")}</small>
               ) : (
-                <span className="picker-select">{highlight === card.id ? "Selected" : "Select"}</span>
+                <span className="picker-decision">
+                  {currentId && mode === "SALARY_CAP" && <small>{money.format(budget - cost)} left</small>}
+                  <span className="picker-select">{currentId ? "Replace now" : highlight === card.id ? "Selected" : "Select"}</span>
+                </span>
               )}
             </button>
           );
@@ -505,7 +510,7 @@ function CardChoices({
               if (chosen) onChange(chosen.card.id);
             }}
           >
-            Add to Team
+            Add to team
           </button>
         </div>
       )}

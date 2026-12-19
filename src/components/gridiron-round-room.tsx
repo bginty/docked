@@ -191,11 +191,16 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
             </>
           ) : (
             <>
-              <RoundSummary mine={mine} mineSeason={mineSeason} capacity={7}
-                filled={locked && board.players?.length ? board.players.length : undefined} />
+              {(!editable || locked || mine?.points != null || mineSeason?.rank != null) && (
+                <RoundSummary mine={mine} mineSeason={mineSeason} capacity={7}
+                  filled={locked && board.players?.length ? board.players.length : undefined} />
+              )}
+              {locked && !selected.final && board.entered && mine?.points == null && (
+                <p className="gr-source-note">Entered – awaiting results</p>
+              )}
               {editable ? (
                 <>
-                  <p>{selected.rolling
+                  <p className="gr-source-note">{selected.rolling
                     ? "Players lock at their own scheduled kickoff."
                     : <>Locks {kickoff.format(new Date(selected.locks))}</>}</p>
                   <TeamEditor

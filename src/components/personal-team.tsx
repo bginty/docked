@@ -8,6 +8,7 @@ import { TeamFormatSelector } from "./team-format-selector";
 import { sportDisplayName } from "@/core/customer-sports";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { packShopHref } from "@/core/pack-presentation";
 import { FantasySheet } from "./fantasy-sheet";
 import { PlayerJersey } from "./player-jersey";
 import { collectiblePresentation } from "@/core/card-presentation";
@@ -69,11 +70,9 @@ function AustralianTeam({ sport, rounds }: { sport: AustralianSport; rounds: Sta
       ) : (
         <TeamEditor key={sport + mode} sport={sport} mode={mode}
           renderSummary={(filled, capacity) => (
-            <>
-              <RoundSummary mine={mine} mineSeason={mineSeason} filled={filled} capacity={capacity} />
-              <p className="au-carry">Your saved team carries across upcoming rounds.</p>
-            </>
-          )} />
+            <RoundSummary mine={mine} mineSeason={mineSeason} filled={filled} capacity={capacity} />
+          )}
+          showScores={mine?.points != null || mineSeason?.rank != null} />
       )}
     </section>
   );
@@ -104,6 +103,7 @@ export function TeamEditor({
   onInspect,
   onInitialSlotOpened,
   renderSummary,
+  showScores,
 }: {
   sport: PublicSport;
   mode: CompetitionMode;
@@ -112,6 +112,7 @@ export function TeamEditor({
   roundPlayers?: BoardPlayer[];
   onInspect?: (slot: string) => void;
   onInitialSlotOpened?: () => void;
+  showScores?: boolean;
   renderSummary?: (filled: number, capacity: number) => React.ReactNode;
 }) {
   const url =
@@ -200,6 +201,14 @@ export function TeamEditor({
     const card = pick && cardsById.get(pick.card);
     return card && !fitsSlot(card, slot.positions) && !lockedSlots.includes(slot.id);
   });
+  const vacant = configuration.slots.filter(slot => !picks.some(pick => pick.slot === slot.id));
+  const openSlots = vacant.filter(slot => !lockedSlots.includes(slot.id));
+  const availablePositions = new Map<string, number>();
+  for (const slot of openSlots) {
+    const name = slot.positions.join("/");
+    availablePositions.set(name, (availablePositions.get(name) ?? 0) + 1);
+  }
+  const progress = renderSummary?.(picks.length, configuration.slots.length);
   function changePlayer(id?: string) {
     if (!position) return;
     const otherPicks = picks.filter((pick) => pick.slot !== position.id);
@@ -232,7 +241,10 @@ export function TeamEditor({
     }
     writing.current = true;
     setSaving(true);
-    setPicks(next);
+    // Keep a replaced player on the field until the server accepts the new pick.
+    if (!next.some(p => team.selections.some(old => old.slot === p.slot && old.card !== p.card))) {
+      setPicks(next);
+    }
     setRetryPicks(null);
     setMessage("Saving…");
     const write = save(team, next, retry);
@@ -309,7 +321,7 @@ export function TeamEditor({
     } catch {
       setPicks(original.selections);
       setRetryPicks(next);
-      setMessage("Save unconfirmed. Showing your last confirmed team.");
+      setMessage("We couldn’t confirm the change. This is your last saved team.");
     }
   }
   return (
@@ -318,7 +330,7 @@ export function TeamEditor({
         {sportDisplayName(sport)} {competitionName(mode)}{" "}
         {week === undefined ? "draft" : `· Round ${week}`}
       </legend>
-      {renderSummary?.(picks.length, configuration.slots.length)}
+      {showScores && progress}
         {team.edgeChange && (
           <p role="status">
             {team.edgeChange === "flex"
@@ -326,7 +338,9 @@ export function TeamEditor({
               : "Hooker replaces the third Edge. Your next edit will leave that Edge card in My Cards."}
           </p>
         )}
-      <div role="status">{message && <p>{message}</p>}</div>
+      <div role="status" className="lineup-status" data-attention={!!retryPicks || needsReload || check.errors.length > 0 || occupiedCopies.length > 0}>
+        {message && <p>{message}</p>}
+      </div>
       {retryPicks && (
         <button type="button" onClick={() => commitChange(retryPicks, true)}>
           Retry change
@@ -351,7 +365,7 @@ export function TeamEditor({
         )}
         {!!changedSlots.length && (
           <div className="team-starter">
-            <p>Player positions changed. Review these slots to save your team.</p>
+            <p>Positions have changed. Check these players before saving.</p>
             <div className="picker-controls">
               {changedSlots.map(({ id }) => (
                 <button key={id} type="button" onClick={() => setActiveSlot(id)}>
@@ -362,26 +376,62 @@ export function TeamEditor({
           </div>
         )}
         <div className="lineup-pitch personal-pitch">
-          <div className="field-toolbar">
+          <div className="lineup-guide">
+            <details className="lineup-breakdown">
+              <summary>
+                <strong>{picks.length} / {configuration.slots.length} positions filled</strong>
+                <span>{vacant.length ? vacant.length + " left" : "Full"}</span>
+              </summary>
+              {openSlots.length > 0 && (
+                <p>Open positions · {[...availablePositions].map(([position, count]) => position + " × " + count).join(" · ")}</p>
+              )}
+              {vacant.length > openSlots.length && <p>{vacant.length - openSlots.length} empty positions locked.</p>}
+              {mode === "SALARY_CAP" && <p>The ${configuration.salaryCap.toLocaleString("en-AU")} fantasy salary cap doesn’t spend Dynasty Credits.</p>}
+              {week !== undefined && <p>Save at least one player before the first kickoff to enter this round.</p>}
+              {!showScores && progress}
+            </details>
+            <progress aria-label="Team completion" max={configuration.slots.length} value={picks.length} />
             {mode === "SALARY_CAP" && (
-              <span>
-                Salary used
-                <strong>
-                  ${check.total.toLocaleString("en-AU")} / $
-                  {configuration.salaryCap.toLocaleString("en-AU")}
-                </strong>
-              </span>
+              <div className="lineup-balance">
+                <span>Fantasy salary used<strong>${check.total.toLocaleString("en-AU")}</strong></span>
+                <span>Remaining<strong>${check.remaining.toLocaleString("en-AU")}</strong></span>
+              </div>
             )}
-            <strong>
-              {picks.length} / {configuration.slots.length} positions filled
-            </strong>
-            <button
-              type="button"
-              aria-pressed={list}
-              onClick={() => setList(!list)}
-            >
-              {list ? "Field view" : "List view"}
-            </button>
+            {!cards.length && !picks.length && (
+              <p className="lineup-next">No cards here yet. <Link href={packShopHref(sport)} prefetch={false}>Check Packs</Link> for free packs.</p>
+            )}
+            <div className="lineup-tools">
+              {!!cards.length && !!openSlots.length && (
+                <button type="button" className="lineup-edit" onClick={() => setActiveSlot(openSlots[0].id)}>
+                  {picks.length ? "Edit team" : "Build my team"}
+                </button>
+              )}
+              <button type="button" className="lineup-auto"
+                disabled={
+                  !cards.length || !!lockedSlots.length || !!check.errors.length || !!occupiedCopies.length
+                }
+                onClick={() => {
+                  const result = autoSelect(
+                    cards
+                      .filter((c) => !c.usedInMode && !c.kickoffLocked)
+                      .map((c) => ({ ...c, value: null })),
+                    mode,
+                    picks,
+                    configuration,
+                  );
+                  if (samePicks(result.picks, picks))
+                    setMessage(vacant.length
+                      ? "Auto Fill couldn’t add another player. Choose an empty position to check card eligibility."
+                      : "Every position is filled.");
+                  else commitChange(result.picks);
+                }}
+              >
+                Auto Fill
+              </button>
+              <button type="button" aria-pressed={list} onClick={() => setList(!list)}>
+                {list ? "Field view" : "List view"}
+              </button>
+            </div>
           </div>
           <SevenField
             sport={sport}
@@ -486,7 +536,7 @@ export function TeamEditor({
                 setConfirmClear(false);
               }}
             >
-              Clear draft
+              Clear team and save
             </button>
           </FantasySheet>
         )}
@@ -497,7 +547,7 @@ export function TeamEditor({
         ))}
         {occupiedCopies.length > 0 && (
           <p role="alert">
-            Both teams contain{" "}
+            Shared card copies ·{" "}
             {occupiedCopies
               .map((card) => card.name + " #" + card.serial)
               .join(", ")}
@@ -505,26 +555,6 @@ export function TeamEditor({
           </p>
         )}
         <div className="team-actions">
-          <button
-            disabled={
-              !cards.length || !!lockedSlots.length || !!check.errors.length || !!occupiedCopies.length
-            }
-            onClick={() => {
-              const result = autoSelect(
-                cards
-                  .filter((c) => !c.usedInMode && !c.kickoffLocked)
-                  .map((c) => ({ ...c, value: null })),
-                mode,
-                picks,
-                configuration,
-              );
-              if (samePicks(result.picks, picks))
-                setMessage("No additional eligible positions to fill.");
-              else commitChange(result.picks);
-            }}
-          >
-            Auto Fill
-          </button>
           <button
             type="button"
             disabled={!picks.length || !!lockedSlots.length}
@@ -536,7 +566,7 @@ export function TeamEditor({
       </fieldset>
       {week === undefined && (
         <p className="team-format-note">{renderSummary
-          ? "The leaderboard shows your username and number of picks from your first player. Your cards stay private."
+          ? "Your saved team carries across upcoming rounds. After your first pick, the leaderboard shows your username and number of picks. Your cards stay private."
           : "Your team stays private. Empty positions are allowed."}</p>
       )}
     </fieldset>
