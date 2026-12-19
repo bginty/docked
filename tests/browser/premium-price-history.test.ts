@@ -43,8 +43,10 @@ test(`historical Premium nine ${status} keeps its receipt and links to the curre
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
+  let dailyStatusRequests = 0;
   await page.route("**/*", async (route) => {
     const u = new URL(route.request().url());
+    if (u.pathname === "/api/rewards/core") dailyStatusRequests++;
     if (u.pathname === "/api/store/google/commercial") {
       if (route.request().method() === "POST") {
         expect(u.searchParams.get("action")).toBe("open");
@@ -75,11 +77,21 @@ test(`historical Premium nine ${status} keeps its receipt and links to the curre
       body: `<main id="fixture-root"></main><script>${script.replaceAll("</script", "<\\/script")}</script>`,
     });
   });
-  await page.goto("https://fixture.invalid/fantasy/cards?tab=packs&sport=afl");
+  const direct = status === "SEALED" ? "mine" : "history";
+  await page.goto(`https://fixture.invalid/fantasy/cards?tab=packs&sport=afl&packs=${direct}`);
+  await expect(page.locator(direct === "mine" ? ".sealed-pack-tile" : ".pack-history-row")).toHaveCount(1);
+  await expect(page.locator(".pack-product")).toHaveCount(0);
+  expect(dailyStatusRequests).toBe(0);
+  await page.getByRole("button", { name: "Free & paid packs" }).click();
   const current = page.getByRole("button", {
     name: "Review Premium 9-card pack",
     exact: true,
   });
+  await expect(current).toBeEnabled();
+  await expect.poll(() => dailyStatusRequests).toBe(1);
+  await page.goBack();
+  await expect(page.locator(direct === "mine" ? ".sealed-pack-tile" : ".pack-history-row")).toHaveCount(1);
+  await page.goForward();
   await expect(current).toBeEnabled();
   await current.click();
   await expect(page.getByRole("dialog")).toContainText("4,900");

@@ -143,7 +143,9 @@ export function PackShop({
   const [size, setSize] = useState<number | null>(null);
   const creditLabel = commercial ? creditName : "test credits";
   const search = useSearchParams().toString();
-  const [tab, setTab] = useState<PackTab>("buy"),
+  // Share the server-visible query on the first render. Rendering the shop
+  // on a My Packs link would load paid artwork and an unused daily status.
+  const [tab, setTab] = useState<PackTab>(() => commercial ? packTab(search) : "buy"),
     [review, setReview] = useState<Product | null>(null);
   const [error, setError] = useState(""),
     [submitting, setSubmitting] = useState(false);
