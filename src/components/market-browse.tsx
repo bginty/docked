@@ -10,11 +10,11 @@ type Layout = "list" | "grid";
 type Navigate = (changes: Record<string, string>) => void;
 
 export function useMarketLayout() {
-  const [layout, setLayout] = useState<Layout>("grid");
+  const [layout, setLayout] = useState<Layout>("list");
   useEffect(() => {
     try {
-      if (localStorage.getItem("docked:market-layout") === "list")
-        setLayout("list");
+      if (localStorage.getItem("docked:market-layout") === "grid")
+        setLayout("grid");
     } catch {}
   }, []);
   function choose(next: Layout) {
