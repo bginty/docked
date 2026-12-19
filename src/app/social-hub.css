@@ -899,7 +899,15 @@
 }
 .compact-social .social-page-heading p {
   margin: 0.25rem 0;
-  color: var(--muted);
+  color: var(--app-text-secondary);
+}
+.compact-social .app-empty {
+  background: var(--app-raised);
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+.compact-social .app-empty p {
+  color: var(--app-text-secondary);
 }
 .compact-social .social-page-heading .actions {
   margin: 0;
