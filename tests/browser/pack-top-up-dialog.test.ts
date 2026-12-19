@@ -95,7 +95,7 @@ test("a short balance opens Play prices; verified credit settlement returns to e
   });
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("https://fixture.invalid/fantasy/cards?tab=packs&sport=afl");
-  const buy = page.getByRole("button", { name: "Review Standard 9-card pack" });
+  const buy = page.getByRole("button", { name: "Buy Standard 9-card pack" });
   await buy.click();
   const sheet = page.getByRole("dialog", { name: "Add credits for this pack" });
   await expect(sheet).toContainText("need 700 more");

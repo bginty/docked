@@ -84,7 +84,7 @@ test(`historical Premium nine ${status} keeps its receipt and links to the curre
   expect(dailyStatusRequests).toBe(0);
   await page.getByRole("button", { name: "Free & paid packs" }).click();
   const current = page.getByRole("button", {
-    name: "Review Premium 9-card pack",
+    name: "Buy Premium 9-card pack",
     exact: true,
   });
   await expect(current).toBeEnabled();

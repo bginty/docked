@@ -315,7 +315,8 @@ export function PackShop({
   const sizes = [...new Set(sportProducts
     .filter(p => p.tier === "STANDARD" || p.tier === "PREMIUM")
     .map(p => p.cards))].sort((a,b) => b - a);
-  const selectedSize = sizes.find(value => value === size) ?? sizes.at(-1);
+  const selectedSize = sizes.find(value => value === size)
+    ?? (sizes.includes(9) ? 9 : sizes.at(-1));
   const historyPacks = newestPacks(
     s.packs.filter((p) => (p.sport ?? "nfl") === sport),
   );
@@ -473,7 +474,7 @@ export function PackShop({
               </div>
             </div>
           )}
-          {(commercial ? ["STANDARD", "PREMIUM", "OTHER"] : ["PREMIUM", "STANDARD", "OTHER"]).map((family) => {
+          {["PREMIUM", "STANDARD", "OTHER"].map((family) => {
             const products = sportProducts
               .filter((p) =>
                 family === "OTHER"
@@ -546,7 +547,8 @@ export function PackShop({
                       )}
                       <button
                         className="pack-control primary"
-                        aria-label={commercial ? `Review ${offerName(p)}` : `Buy ${title(p)}`}
+                        aria-label={`Buy ${commercial ? offerName(p) : title(p)}`}
+                        aria-haspopup={commercial ? "dialog" : undefined}
                         disabled={
                           busy ||
                           recovery ||
@@ -561,12 +563,11 @@ export function PackShop({
                           setReviewCoupon(quoteFor(p));
                         }}
                       >
-                        {commercial ? "Review" : "Buy"}{" "}
-                        {p.tier === "PREMIUM"
+                        {commercial ? "Buy" : <>Buy{" "}{p.tier === "PREMIUM"
                           ? "Premium"
                           : p.tier === "STANDARD"
                             ? "Standard"
-                            : sportDisplayText(p.name)}
+                            : sportDisplayText(p.name)}</>}
                       </button>
                       {s.wallet.reviewRequired ? (
                         <p className="small-note">
