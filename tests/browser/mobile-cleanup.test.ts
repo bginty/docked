@@ -1,8 +1,58 @@
 const evidence = process.env.DOCKED_VISUAL_EVIDENCE ?? "docs/qa/mobile-cleanup";
-import { test, expect } from "@playwright/test";
+import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
+import { expectedProductName } from "./expected-brand";
 const base = process.env.DOCKED_LOCAL_VISUAL_ORIGIN ?? "http://127.0.0.1:3023";
+
+async function localVisual(context: BrowserContext) {
+  expect(new URL(base).hostname).toBe("127.0.0.1");
+  await context.route("**/*", (r) =>
+    new URL(r.request().url()).origin === base ? r.continue() : r.abort(),
+  );
+  // The standalone visual server predates the card viewer and pack result CSS.
+  const layout = await readFile("src/app/layout.tsx", "utf8");
+  const styles = [
+    ...Array.from(
+      layout.matchAll(/import "\.\/(.+?\.css)";/g),
+      ([, file]) => "src/app/" + file,
+    ),
+    "src/app/pack-cinematic.css",
+    "src/app/pack-cinema-v2.css",
+    "src/components/member-pack-result.css",
+    "src/components/member-pack-shop.css",
+  ];
+  const css = (
+    await Promise.all(styles.map((path) => readFile(path, "utf8")))
+  ).join("\n");
+  await context.route(base + "/fixture.css", (r) =>
+    r.fulfill({ contentType: "text/css", body: css }),
+  );
+  await context.route(base + "/api/fantasy/card-history?*", (r) =>
+    r.fulfill({
+      json: {
+        season: "2026",
+        seasons: ["2026"],
+        played: 0,
+        averageBase: null,
+        bestBase: null,
+        rows: [{ week: 7, base: null, status: "Scheduled", updatedAt: null }],
+      },
+    }),
+  );
+}
+
+async function mysteryCard(page: Page, index: number) {
+  await expect(page.locator(".pack-count")).toHaveText(
+    `Card ${index + 1} of 9`,
+  );
+  await expect(
+    page.locator('.cinema-v2[data-pack-reveal-phase="mystery"]'),
+  ).toBeVisible();
+  const reveal = page.getByRole("button", { name: "Reveal card", exact: true });
+  await expect(reveal).toBeInViewport();
+  return reveal;
+}
 test("touch viewport, compact pack discovery and keyboard-safe reveal controls", async ({
   browser,
 }) => {
@@ -12,11 +62,7 @@ test("touch viewport, compact pack discovery and keyboard-safe reveal controls",
     hasTouch: true,
     deviceScaleFactor: 2,
   });
-  await context.route("**/*", (r) =>
-    new URL(r.request().url()).hostname === "127.0.0.1"
-      ? r.continue()
-      : r.abort(),
-  );
+  await localVisual(context);
   const page = await context.newPage();
   await page.goto(base + "/fantasy/cards");
   await page.getByRole("link", { name: /Open packs/ }).tap();
@@ -26,30 +72,29 @@ test("touch viewport, compact pack discovery and keyboard-safe reveal controls",
   ).toBeVisible();
   await page.goto(base + "/fantasy/reveal");
   await page.getByRole("button", { name: "Open nine-card preview" }).tap();
-  await page.getByRole("button", { name: "Reveal card" }).tap({ force: true });
+  await (await mysteryCard(page, 0)).tap();
   await expect(
-    page.getByRole("button", { name: "Reveal next card" }),
+    page.getByRole("button", { name: "Next Card →", exact: true }),
   ).toBeEnabled();
-  await page.getByRole("button", { name: "Reveal next card" }).tap();
+  await page.getByRole("button", { name: "Next Card →", exact: true }).tap();
   await expect(page.getByText("Card 2 of 9", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Reveal card" }).tap({ force: true });
+  await (await mysteryCard(page, 1)).tap();
   await page.setViewportSize({ width: 360, height: 640 });
   await expect(
-    page.getByRole("button", { name: "Reveal next card" }),
+    page.getByRole("button", { name: "Next Card →", exact: true }),
   ).toBeEnabled();
-  const bounds = await page.locator(".pack-case").boundingBox();
+  const bounds = await page.locator(".cinema-v2-front").boundingBox();
   expect(bounds!.y).toBeGreaterThanOrEqual(0);
   expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(640);
   await page.getByRole("button", { name: "Close panel" }).tap();
+  await page
+    .getByRole("button", { name: "Skip All & Exit", exact: true })
+    .tap();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await context.close();
 });
 test.beforeEach(async ({ context }) => {
-  await context.route("**/*", (r) =>
-    new URL(r.request().url()).hostname === "127.0.0.1"
-      ? r.continue()
-      : r.abort(),
-  );
+  await localVisual(context);
 });
 test("mobile/desktop hierarchy, card details, independent drafts, explicit social posting", async ({
   page,
@@ -89,12 +134,43 @@ test("mobile/desktop hierarchy, card details, independent drafts, explicit socia
     page.getByRole("button", { name: "Update Team", exact: true }),
   ).toBeDisabled();
   const salaryTeam = await page.locator(".seven-field").innerText();
-  await page.getByRole("button", { name: "Open", exact: true }).click();
-  await expect(page.getByText("No Salary Cap · 1.0×–1.5×")).toBeVisible();
+  // Cover both ends of the multiplier range on the actual All-Star lineup.
+  await page.evaluate(() => {
+    const key = "docked:local-visual-state:v1";
+    const state = JSON.parse(sessionStorage.getItem(key)!);
+    const icon = {
+      ...state.cards[3],
+      id: "visual-icon",
+      tier: "ICON",
+      serial: 1,
+      max_supply: 1,
+    };
+    state.cards.push(icon);
+    state.seven.inventory.push(icon);
+    const open = state.seven.drafts.find(
+      (d: { competition_id: string }) => d.competition_id === "visual-round-1",
+    );
+    open.selections.find((p: { slot: string }) => p.slot === "WR1").card =
+      icon.id;
+    sessionStorage.setItem(key, JSON.stringify(state));
+  });
+  await page.reload();
+  await page
+    .getByRole("button", { name: "All-Star No salary cap", exact: true })
+    .click();
+  await expect(page.locator(".seven-budget")).toHaveText("No salary cap");
+  await expect(page.getByRole("button", { name: /^QB1: Alex/ })).toContainText(
+    "1.0×",
+  );
+  await expect(
+    page.getByRole("button", { name: /^WR1: Casey Rivers, ICON/ }),
+  ).toContainText("1.5×");
   await expect(
     page.getByRole("button", { name: "Enter Competition", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Salary Cap", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Traditional $4.4m salary cap", exact: true })
+    .click();
   expect(await page.locator(".seven-field").innerText()).toBe(salaryTeam);
   await page.goto(base + "/fantasy/cards");
   await page.getByRole("button", { name: /View Alex.*card details/ }).click();
@@ -110,18 +186,24 @@ test("mobile/desktop hierarchy, card details, independent drafts, explicit socia
     keys.push(r.request().postDataJSON().idempotencyKey);
     await r.fulfill({ status: 503, json: { error: "Local recovery test" } });
   });
-  await page
-    .getByRole("textbox", { name: "Your post" })
-    .fill("Local only unsent draft");
+  const composer = page.getByRole("textbox", {
+    name: `Post to ${expectedProductName}`,
+    exact: true,
+  });
+  await composer.fill("Local only unsent draft");
   expect(posts).toBe(0);
   await page.getByRole("button", { name: "Preview post", exact: true }).click();
-  await page.getByRole("button", { name: "Post", exact: true }).click();
-  await expect(page.getByRole("dialog").getByRole("status")).toContainText("Local recovery test");
-  await expect(page.getByRole("textbox", { name: "Your post" })).toHaveValue(
-    "Local only unsent draft",
+  const post = page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Post", exact: true });
+  await post.click();
+  await expect(page.getByRole("dialog").getByRole("status")).toContainText(
+    "Local recovery test",
   );
-  await page.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(composer).toHaveValue("Local only unsent draft");
+  await post.click();
   await expect.poll(() => posts).toBe(2);
+  expect(keys[0]).toBeTruthy();
   expect(keys[0]).toBe(keys[1]);
   expect(errors).toEqual([]);
 });
@@ -135,11 +217,7 @@ test("nine distinct animations, short viewport fit, rapid taps, skip and reopen 
       size: { width: 412, height: 720 },
     },
   });
-  await context.route("**/*", (r) =>
-    new URL(r.request().url()).hostname === "127.0.0.1"
-      ? r.continue()
-      : r.abort(),
-  );
+  await localVisual(context);
   const page = await context.newPage();
   let mutations = 0;
   page.on("request", (r) => {
@@ -148,40 +226,29 @@ test("nine distinct animations, short viewport fit, rapid taps, skip and reopen 
   await page.goto(base + "/fantasy/reveal");
   await page.getByRole("button", { name: "Open nine-card preview" }).click();
   for (let i = 0; i < 3; i++) {
-    await expect(
-      page.locator(
-        `[data-reveal-index="${i}"][data-pack-reveal-phase="mystery"]`,
-      ),
-    ).toBeVisible();
-    await page
-      .getByRole("button", { name: "Reveal card" })
-      .click({ force: true });
+    await (await mysteryCard(page, i)).click();
     await expect(
       page.locator('[data-pack-reveal-phase="flipping"]'),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Reveal next card" }),
+      page.getByRole("button", { name: "Next Card →", exact: true }),
     ).toBeEnabled();
-    const rect = await page.locator(".pack-case").boundingBox();
+    const rect = await page.locator(".cinema-v2-front").boundingBox();
     expect(rect!.y).toBeGreaterThan(0);
     expect(rect!.y + rect!.height).toBeLessThan(720);
-    expect(
-      await page
-        .locator("dialog")
-        .evaluate((e) => e.scrollHeight <= e.clientHeight + 1),
-    ).toBe(true);
+    await expect
+      .poll(() =>
+        page.locator("dialog").evaluate((e) => e.scrollHeight - e.clientHeight),
+      )
+      .toBeLessThanOrEqual(1);
     if (i === 1)
       await page.screenshot({
         path: `${evidence}/reveal-second.png`,
       });
     if (i < 2)
       await page
-        .getByRole("button", { name: "Reveal next card" })
-        .evaluate((b: HTMLButtonElement) => {
-          b.click();
-          b.click();
-          b.click();
-        });
+        .getByRole("button", { name: "Next Card →", exact: true })
+        .click({ clickCount: 3 });
   }
   await page.getByRole("button", { name: "Reveal All" }).click();
   await expect(page.locator(".pack-summary li")).toHaveCount(9);
@@ -193,16 +260,10 @@ test("nine distinct animations, short viewport fit, rapid taps, skip and reopen 
     .getByRole("button", { name: "Replay saved result · no new cards" })
     .click();
   for (let i = 0; i < 9; i++) {
-    await expect(
-      page.locator(
-        `[data-reveal-index="${i}"][data-pack-reveal-phase="mystery"]`,
-      ),
-    ).toBeVisible();
-    await page
-      .getByRole("button", { name: "Reveal card" })
-      .click({ force: true });
+    await (await mysteryCard(page, i)).click();
     const next = page.getByRole("button", {
-      name: i === 8 ? "View pack summary" : "Reveal next card",
+      name: i === 8 ? "View Pack Summary" : "Next Card →",
+      exact: true,
     });
     await expect(next).toBeEnabled();
     await next.click();
@@ -212,19 +273,17 @@ test("nine distinct animations, short viewport fit, rapid taps, skip and reopen 
   await page
     .getByRole("button", { name: "Replay saved result · no new cards" })
     .click();
-  await page
-    .getByRole("button", { name: "Reveal card" })
-    .click({ force: true });
+  await (await mysteryCard(page, 0)).click();
   await expect(
     page.locator('[data-pack-reveal-phase="revealed"]'),
   ).toBeVisible();
   for (const height of [915, 720, 640]) {
     await page.setViewportSize({ width: 412, height });
-    expect(
-      await page
-        .locator("dialog")
-        .evaluate((e) => e.scrollHeight <= e.clientHeight + 1),
-    ).toBe(true);
+    await expect
+      .poll(() =>
+        page.locator("dialog").evaluate((e) => e.scrollHeight - e.clientHeight),
+      )
+      .toBeLessThanOrEqual(1);
   }
   const axe = await new AxeBuilder({ page }).include("dialog").analyze();
   expect(axe.violations).toEqual([]);
@@ -261,8 +320,20 @@ test("compact lineup profile and explicit transfer retain independent drafts", a
   await expect(profile).toContainText("Pittsburgh");
   await expect(profile).toContainText("Fantasy salary");
   await expect(profile).toContainText("600,000");
-  await expect(profile).toContainText("Awaiting verified scoring history");
-  await expect(profile).toContainText("Upcoming games");
+  await profile
+    .getByRole("button", {
+      name: "Front of Taylor West card. Show player statistics.",
+      exact: true,
+    })
+    .click();
+  await expect(profile.locator(".statistics-summary dd")).toHaveText([
+    "—",
+    "—",
+    "0",
+  ]);
+  await expect(profile.getByRole("row", { name: /^7 / })).toContainText(
+    "Pending",
+  );
   await profile.screenshot({
     path: `${evidence}/player-profile.png`,
   });
@@ -270,49 +341,70 @@ test("compact lineup profile and explicit transfer retain independent drafts", a
     (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze())
       .violations,
   ).toEqual([]);
-  await page.getByRole("button", { name: "Transfer", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Replace player", exact: true })
+    .click();
   await expect(page.getByRole("dialog")).toHaveAccessibleName("Choose TE1");
+  // The picker now excludes wrong positions before selection.
+  await expect(
+    page
+      .locator(".seven-candidate")
+      .filter({ hasText: "Alex Northbridge-Wellington" }),
+  ).toHaveCount(0);
   await page
     .locator(".seven-candidate")
-    .filter({ hasText: "Alex Northbridge-Wellington" })
+    .filter({ hasText: "Taylor West" })
     .click();
-  await expect(
-    page.getByRole("button", { name: "Use this player" }),
-  ).toBeDisabled();
+  await expect(profile).toHaveAccessibleName("Taylor West");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveAccessibleName("Choose TE1");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: /WR1: Casey Rivers/ }).click();
-  await page.getByRole("button", { name: "Transfer", exact: true }).click();
+  await expect(profile).toContainText("Fantasy salary 650,000");
+  await page
+    .getByRole("button", { name: "Replace player", exact: true })
+    .click();
+  const duplicate = page
+    .locator(".seven-candidate")
+    .filter({ hasText: "Morgan Lane" });
+  await expect(duplicate).toContainText("Select only one card of each player.");
+  await expect(duplicate).toBeDisabled();
   await page
     .locator(".seven-candidate")
     .filter({ hasText: "Blake Hill" })
     .click();
-  await expect(page.getByRole("dialog")).toContainText("Outgoing 650,000");
-  await expect(page.getByRole("dialog")).toContainText("Incoming 600,000");
-  await expect(page.getByRole("dialog")).toContainText("Remaining 350,000");
+  await expect(profile).toContainText("Fantasy salary 600,000");
+  await expect(profile).toContainText("Remaining after replacement 350,000");
   await page.getByRole("button", { name: "Use this player" }).click();
   await expect(
     page.getByRole("button", { name: /WR1: Blake Hill/ }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Save Draft", exact: true }).click();
+  await expect(
+    page.getByText("Draft saved. Your competition entry has not changed."),
+  ).toBeVisible();
   await page.reload();
   await expect(
     page.getByRole("button", { name: /WR1: Blake Hill/ }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page
+    .getByRole("button", { name: "All-Star No salary cap", exact: true })
+    .click();
   await expect(
     page.getByRole("button", { name: /WR1: Casey Rivers/ }),
   ).toBeVisible();
   await page.getByRole("button", { name: /WR1: Casey Rivers/ }).click();
-  await page.getByRole("button", { name: "Transfer", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Replace player", exact: true })
+    .click();
+  await expect(profile).toContainText("No salary restriction");
   await page
     .locator(".seven-candidate")
     .filter({ hasText: "Blake Hill" })
     .click();
   await expect(page.getByRole("dialog")).not.toContainText(
-    "Replacement budget",
+    "Remaining after replacement",
   );
   await expect(
     page.getByRole("button", { name: "Use this player" }),
@@ -345,9 +437,19 @@ test("locked player profile remains readable without transfer or removal", async
   await qb.click();
   await expect(page.getByRole("dialog")).toContainText("Locked ·");
   await expect(
-    page.getByRole("button", { name: "Transfer", exact: true }),
+    page.getByRole("button", { name: "Replace player", exact: true }),
   ).toHaveCount(0);
-  await page.getByText("Card details & rules", { exact: true }).click();
+  await page
+    .getByRole("button", {
+      name: "Front of Alex Northbridge-Wellington card. Show player statistics.",
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByRole("region", {
+      name: "Alex Northbridge-Wellington player statistics",
+    }),
+  ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Remove from lineup" }),
   ).toHaveCount(0);
@@ -357,17 +459,26 @@ test("pack chances show only per-card rarity percentages with separate terms", a
   page,
 }) => {
   await page.setViewportSize({ width: 412, height: 815 });
-  await page.goto(base + "/fantasy/test-wallet#packs");
-  const chances = page.locator(".pack-chances").first();
+  await page.goto(base + "/fantasy/test-wallet?view=packs#packs");
+  const disclosures = page.locator(".pack-disclosures").first();
+  const chances = disclosures
+    .locator("details")
+    .filter({ has: page.locator("summary", { hasText: /^Rarity Chances$/ }) });
   await chances.locator("summary").click();
   await expect(chances.getByRole("columnheader")).toHaveCount(2);
+  await expect(chances.locator("caption")).toHaveText(
+    "Per card · before supply checks",
+  );
   await expect(chances).toContainText("Rare");
   await expect(chances).toContainText("%");
   await expect(chances).not.toContainText("active catalogue");
   await expect(chances).not.toContainText("At least one");
   await expect(
-    page.locator(".pack-terms").first().locator("summary"),
-  ).toHaveText("Pack details");
+    disclosures
+      .locator("details")
+      .filter({ hasText: "Pack Details" })
+      .locator("summary"),
+  ).toHaveText("Pack Details");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
