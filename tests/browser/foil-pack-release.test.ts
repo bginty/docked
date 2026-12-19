@@ -39,7 +39,9 @@ for (const width of [320, 390, 1366]) {
         "data-foil-variant",
         `${premium ? "PREMIUM" : "STANDARD"}:${sport}:9`,
       );
-      expect(await art.innerText()).toBe("");
+      expect(await art.innerText()).toBe(
+        sport === "afl" ? "AUSSIE RULES" : "RUGBY LEAGUE",
+      );
       expect(
         await art
           .locator("img")

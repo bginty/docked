@@ -4,7 +4,12 @@ import { startFoilStore } from "../fixtures/foil-store-server";
 import { paidPackOffers } from "../../src/core/paid-pack-catalogue";
 import { finishedFoilPack } from "../../src/core/foil-pack-artwork";
 
-const out = "docs/qa/foil-pack-review-20261107";
+const out = process.env.FOIL_QA_OUTPUT ?? "docs/qa/foil-pack-review-20261107";
+const display = {
+  nfl: "American Football",
+  afl: "Aussie Rules",
+  nrl: "Rugby League",
+} as const;
 let host: Awaited<ReturnType<typeof startFoilStore>>;
 test.beforeAll(async () => {
   await mkdir(out, { recursive: true });
@@ -25,7 +30,7 @@ for (const sport of ["nfl", "afl", "nrl"] as const) {
     await page.goto(`${host.origin}/fantasy/cards?view=packs&sport=${sport}`);
     await expect(
       page.getByRole("heading", {
-        name: `${sport.toUpperCase()} Packs`,
+        name: `${display[sport]} Packs`,
         exact: true,
       }),
     ).toBeVisible();
@@ -68,7 +73,9 @@ for (const sport of ["nfl", "afl", "nrl"] as const) {
             .locator(".foil-pack-art img")
             .evaluate((img) => (img as HTMLImageElement).naturalWidth),
         ).toBeGreaterThan(0);
-        expect(await tile.locator(".foil-pack-art").innerText()).toBe("");
+        expect(await tile.locator(".foil-pack-art").innerText()).toBe(
+          display[sport].toUpperCase(),
+        );
       } else {
         await expect(tile.locator(".foil-pack-art")).toHaveCount(0);
         await expect(tile.locator(".pack-art-sport")).toHaveText(
