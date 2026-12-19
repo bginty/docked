@@ -32,7 +32,7 @@ test("notification load failure offers retry without presenting default preferen
   await expect(
     page.getByRole("button", { name: "Save notification preferences" }),
   ).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Mark all read" })).toHaveCount(
+  await expect(page.getByRole("button", { name: "Mark all as read" })).toHaveCount(
     0,
   );
   await page.getByRole("button", { name: "Retry notifications" }).click();
@@ -69,10 +69,10 @@ test("the mobile inbox keeps mentions readable, opens their destination and save
   await expect(page.locator(".inbox-item")).toHaveCSS("background-color", "rgb(18, 37, 59)");
   await expect(page.locator("#preferences")).not.toHaveAttribute("open");
   await page.screenshot({path: testInfo.outputPath("inbox-phone.png")});
-  await page.getByRole("button", {name: "Mark read", exact: true}).click();
+  await page.getByRole("button", {name: "Mark as read", exact: true}).click();
   await expect(page.getByRole("status")).toContainText("Notification marked read.");
   expect(writes[0]).toEqual({action:"read", id:"10000000-0000-4000-8000-000000000001"});
-  await page.getByRole("button", {name:"Mark all read"}).click();
+  await page.getByRole("button", {name:"Mark all as read"}).click();
   await expect(page.getByRole("status")).toContainText("Notifications marked read.");
   expect(writes[1]).toEqual({action:"read"});
   await page.evaluate(() => { location.hash = "preferences"; });

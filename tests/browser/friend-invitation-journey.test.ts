@@ -118,7 +118,7 @@ test("device referral share is optional, scoped to the selected sport and cancel
     });
   });
   await page.goto(origin + "/profile/referrals?theme=dark&secret=ignore");
-  await page.getByLabel("Invite sport").selectOption("afl");
+  await page.getByLabel("Suggested sport").selectOption("afl");
   const action = page.getByRole("button", { name: "Share referral link", exact: true });
   await expect(action).toBeVisible();
   await expect(page.locator("html")).not.toHaveAttribute("data-shared");

@@ -89,7 +89,7 @@ export function NotificationCentre({ data }: { data: CommunityNotifications }) {
         <p>{data.unread === 0 ? "All caught up" : `${data.unread} unread`}</p>
         {data.unread > 0 && (
           <button type="button" className="inbox-action" disabled={busy} onClick={() => mark()}>
-            Mark all read
+            Mark all as read
           </button>
         )}
       </div>
@@ -136,7 +136,7 @@ export function NotificationCentre({ data }: { data: CommunityNotifications }) {
                   </div>
                   {!n.readAt && (
                     <button type="button" className="inbox-action" disabled={busy} onClick={() => mark(n.id)}>
-                      Mark read
+                      Mark as read
                     </button>
                   )}
                 </div>
@@ -146,7 +146,7 @@ export function NotificationCentre({ data }: { data: CommunityNotifications }) {
         </section>
       ))}
       {!data.items.length && (
-        <div className="inbox-empty"><AppIcon name="bell" size={24} /><p>No notifications yet.</p></div>
+        <div className="inbox-empty"><AppIcon name="bell" size={24} /><p>No notifications yet. Choose your alerts in Notification preferences.</p></div>
       )}
     </div>
   );

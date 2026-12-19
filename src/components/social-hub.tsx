@@ -296,7 +296,7 @@ function Collection({ data }: { data: SocialHub }) {
             <p>
               {data.cards.length
                 ? "No cards match these filters."
-                : "No opened cards to show yet."}
+                : "Open a pack to choose a card to share."}
             </p>
           )}
           <div className="social-card-grid">

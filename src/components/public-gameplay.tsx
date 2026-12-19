@@ -53,7 +53,7 @@ function CompetitionWorkspace({ sport }: { sport: PublicSport }) {
       <PersonalTeam sport={sport} rounds={published} />
       {error ? (
         <p role="alert">
-          Your competitions could not load. Check your account eligibility and try again.{" "}
+          We couldn’t load competitions. Check your account eligibility and try again.{" "}
           <button onClick={() => setAttempt((n) => n + 1)}>Retry</button>
         </p>
       ) : !state ? <p role="status">Loading {sportDisplayName(sport)} competitions…</p>

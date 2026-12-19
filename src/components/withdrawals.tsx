@@ -505,10 +505,10 @@ export function Withdrawals({ admin = false }: { admin?: boolean }) {
                   </div>
                 </dl>
                 {data.limits.minimum !== null && (
-                  <p>Configured minimum: {formatAud(data.limits.minimum)}</p>
+                  <p>Minimum withdrawal {formatAud(data.limits.minimum)}</p>
                 )}
                 {data.limits.maximum !== null && (
-                  <p>Configured maximum: {formatAud(data.limits.maximum)}</p>
+                  <p>Maximum withdrawal {formatAud(data.limits.maximum)}</p>
                 )}
                 <button
                   className="redemption-primary"
@@ -533,7 +533,7 @@ export function Withdrawals({ admin = false }: { admin?: boolean }) {
                     }
                   }}
                 >
-                  Review redemption
+                  Review withdrawal
                 </button>
                 <p className="small-note">
                   We aim to send approved withdrawals within 1 business day.

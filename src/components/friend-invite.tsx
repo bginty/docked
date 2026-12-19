@@ -110,7 +110,7 @@ export function FriendInvite({
       });
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
-      setCopied("Sharing unavailable. Use Copy Referral Link instead.");
+      setCopied("Sharing unavailable. Use Copy referral link instead.");
     }
   }
   async function copy(value: string, name: string) {
@@ -174,7 +174,7 @@ export function FriendInvite({
       <section className="friend-panel">
         {eligible ? (
           <>
-            <label htmlFor="friend-sport">Invite sport</label>
+            <label htmlFor="friend-sport">Suggested sport</label>
             <select
               id="friend-sport"
               value={selected}
@@ -205,7 +205,7 @@ export function FriendInvite({
                 disabled={!link}
                 onClick={() => copy(link, "Referral link")}
               >
-                Copy Referral Link
+                Copy referral link
               </button>
             </div>
             {canShare && link && (
@@ -240,7 +240,7 @@ export function FriendInvite({
             My friend asked me to send them this {productUpper} invitation by email.
           </label>
           <button disabled={busy}>
-            {busy ? "Sending…" : "Send Invitation"}
+            {busy ? "Sending…" : "Send invitation"}
           </button>
           <span role="status">{notice}</span>
         </form>
