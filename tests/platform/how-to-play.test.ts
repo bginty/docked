@@ -24,6 +24,7 @@ for (const sport of customerSports) {
     assert.ok(html.includes(`$${config.salaryCap.toLocaleString("en-AU")}`));
     assert.ok(html.includes(`${config.slots.length} positions.`));
     assert.match(html, /24-hour timer/);
+    assert.match(html, /Picking players costs no [^<]+Credits\./);
     assert.match(html, /5 free Core 9-card packs in each sport after verification/);
     const owned = html.indexOf(`href="/fantasy/cards?tab=packs&amp;sport=${sport}&amp;packs=mine"`);
     assert.ok(owned > 0 && owned < html.indexOf("Claim free daily pack"));

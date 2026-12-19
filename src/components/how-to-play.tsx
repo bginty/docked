@@ -167,8 +167,7 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
             <p>
               <strong>Traditional</strong> gives you a $
               {lineup.salaryCap.toLocaleString("en-AU")} fantasy salary cap.{" "}
-              <strong>All Star</strong> has no cap. {!gridiron && <><strong>Core</strong> accepts Core cards at 1.0× with no salary cap. </>}Picking players costs no
-              {creditName}.
+              <strong>All Star</strong> has no cap. {!gridiron && <><strong>Core</strong> accepts Core cards at 1.0× with no salary cap. </>}Picking players costs no {creditName}.
             </p>
           </div>
         </li>
