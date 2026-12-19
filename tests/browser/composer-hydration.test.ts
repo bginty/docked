@@ -144,9 +144,10 @@ test("composer mode controls stay disabled until the real server markup hydrates
   });
   await page.goto("http://localhost:3000/composer-hydration-fixture");
   await expect(
-    page.getByRole("button", { name: "Publish social post" }),
+    page.getByRole("button", { name: "Post", exact: true }),
   ).toBeDisabled();
   await expect(page.locator("[name=kind]")).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Attach cards", exact: true })).toBeDisabled();
   await expect(page.locator("[data-composer-ready]")).toHaveAttribute(
     "data-composer-ready",
     "false",
@@ -157,6 +158,7 @@ test("composer mode controls stay disabled until the real server markup hydrates
     "data-composer-ready",
     "true",
   );
+  await page.getByText("Post options", { exact: true }).click();
   await expect(
     page.getByRole("combobox", { name: "Post type", exact: true }),
   ).toBeEnabled();
