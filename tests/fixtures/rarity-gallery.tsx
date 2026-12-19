@@ -113,6 +113,9 @@ export function RarityGallery({ base }: { base: FantasyCard }) {
           userId="rarity-visual"
           name="Six rarity preview"
           preview
+          legacyRevealPreview={
+            new URLSearchParams(location.search).get("cinema") === "legacy"
+          }
           replay
           receipt={{
             id: "rarity-visual-reveal",

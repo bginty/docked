@@ -23,7 +23,7 @@ test("outer reveal frames, single forward turn and Icon celebration preserve the
   page.on("request", (r) => {
     if (r.method() === "POST") mutations++;
   });
-  await page.goto(base + "/preview/rarity-frames");
+  await page.goto(base + "/preview/rarity-frames?cinema=legacy");
   await page.getByRole("button", { name: "Preview six-card reveal" }).click();
   for (let i = 0; i < 6; i++) {
     const stage = page.locator(`[data-reveal-index="${i}"]`);
@@ -43,7 +43,7 @@ test("outer reveal frames, single forward turn and Icon celebration preserve the
     }
     await expect(stage).toHaveAttribute("data-pack-reveal-phase", "flipping");
     const next = page.getByRole("button", {
-      name: i === 5 ? "View pack summary" : "Reveal next card",
+      name: i === 5 ? "View Pack Summary" : "Next Card \u2192",
     });
     await expect(next).toBeEnabled();
     const caseCard = page.locator(".pack-case");
@@ -83,14 +83,14 @@ test("outer reveal frames, single forward turn and Icon celebration preserve the
     await page
       .getByRole("button", { name: "Reveal card" })
       .click({ force: true });
-    await page.getByRole("button", { name: "Reveal next card" }).click();
+    await page.getByRole("button", { name: "Next Card \u2192" }).click();
   }
   await page
     .getByRole("button", { name: "Reveal card" })
     .click({ force: true });
   await expect(page.locator(".pack-reveal-effects")).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "View pack summary" }),
+    page.getByRole("button", { name: "View Pack Summary" }),
   ).toBeEnabled();
   expect(mutations).toBe(0);
   await context.close();
