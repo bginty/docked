@@ -33,8 +33,9 @@ for (const width of [360,1280]) test("Owner publishes a long announcement; membe
     return route.fulfill({contentType:"text/html",body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/style.css"><body class="fantasy-mode"><div id="root"></div><script>window.post=' + JSON.stringify(saved || null) + '</script><script src="/script.js"></script>'});
   });
   await page.goto("https://fixture.invalid/fantasy/social");
-  const entrance = page.getByRole("link",{name:/Company announcements/});
+  const entrance = page.getByRole("link",{name:/^Announcements\b/});
   await expect(entrance).toBeVisible();
+  await expect(entrance).toHaveAttribute("href", "/fantasy/social?channel=announcements");
   await expect(page.getByRole("navigation",{name:"Lounge channels"}).getByRole("link")).toHaveCount(4);
   await entrance.click(); await expect(page.getByText("No announcements here yet.")).toBeVisible();
   await page.goto("https://fixture.invalid/admin/operations");

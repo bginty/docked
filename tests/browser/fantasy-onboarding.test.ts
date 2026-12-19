@@ -1,3 +1,4 @@
+import { expectedProductName } from "./expected-brand";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
@@ -33,7 +34,7 @@ test("fantasy onboarding keeps optional notifications off and survives failed sa
       "tests/fixtures/fantasy-onboarding.tsx",
     ),
   });
-  await page.getByRole("checkbox", { name: "Football", exact: true }).check();
+  await page.getByRole("checkbox", { name: "American Football", exact: true }).check();
   await page.screenshot({
     path: "docs/qa/fantasy-cleanup/onboarding-sports-412.png",
     fullPage: true,
@@ -52,10 +53,10 @@ test("fantasy onboarding keeps optional notifications off and survives failed sa
   await expect(page.locator("body")).not.toContainText(
     /Official Edge|Live Edge/,
   );
-  await page.getByRole("button", { name: "Enter Docked" }).click();
+  await page.getByRole("button", { name: `Enter ${expectedProductName}` }).click();
   await expect(page.getByRole("status")).toContainText("Fixture outage");
   expect(posts[0].officialEdges).toBe(false);
-  expect(posts[0].sports).toEqual(["football"]);
+  expect(posts[0].sports).toEqual(["nfl"]);
   expect(posts[0].followedMembers).toBe(false);
   expect(posts[0]).not.toHaveProperty("marketing");
   await page.screenshot({
@@ -63,7 +64,7 @@ test("fantasy onboarding keeps optional notifications off and survives failed sa
     fullPage: true,
   });
   failed = false;
-  await page.getByRole("button", { name: "Enter Docked" }).click();
+  await page.getByRole("button", { name: `Enter ${expectedProductName}` }).click();
   await expect.poll(() => posts.length).toBe(2);
   const a = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
