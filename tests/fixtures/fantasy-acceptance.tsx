@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { SandboxMarketProposal } from "../../src/components/fantasy-market-proposal";
 import { createRoot } from "react-dom/client";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
@@ -99,7 +99,6 @@ const authoredState: FantasyState = {
 const hostedQa = Reflect.get(window, "ownerQaState") as
   FantasyState | undefined;
 export const state: FantasyState = hostedQa ?? authoredState;
-const Workspace = hostedQa ? Fragment : SportProvider;
 const root = createRoot(document.getElementById("fixture-root")!);
 let current = "play";
 function render(tab: string, empty = false, legacy = false) {
@@ -111,16 +110,25 @@ function render(tab: string, empty = false, legacy = false) {
     "/fantasy/" + tab + (legacy ? location.search : ""),
   );
   // The current workspace no longer offers EPL. Exercise the retained
-  // eleven-player components independently with authored data only.
-  if (legacy && !hostedQa) {
+  // eleven-player components independently with their original data.
+  if (legacy) {
     root.render(
       <SportProvider>
-        <p className="fixture-disclosure">OWNER QA · FICTIONAL FOOTBALL</p>
+        <p className="fixture-disclosure">
+          {hostedQa
+            ? "ARCHIVED BETA QA · local component rendering · no live session"
+            : "OWNER QA · FICTIONAL FOOTBALL"}
+        </p>
         <div className="community-shell" data-customer-ui="">
           <div className="app-workspace">
             <main className="app-content">
               <SportNavigation />
-              <FantasyScreen key={tab} tab={tab} initial={authoredState} />
+              <FantasyScreen key={tab} tab={tab} initial={state} />
+              {/* The archived fee illustration is a separate component. No
+                  executable trading adapter is supplied in this QA view. */}
+              {hostedQa?.release_channel === "beta" && tab === "market" && (
+                <SandboxMarketProposal />
+              )}
             </main>
           </div>
         </div>
@@ -150,9 +158,9 @@ function render(tab: string, empty = false, legacy = false) {
             ? "HOSTED QA DATA · local component rendering · not an authenticated browser session"
             : "DESIGN FIXTURE · fictional data · not hosted gameplay"}
         </p>
-        <Workspace>
+        <SportProvider>
           <AppShell authenticated>
-            {tab === "social" && !hostedQa ? (
+            {tab === "social" ? (
               <SocialHomeContent
                 tab="latest"
                 announcements={[]}
@@ -184,7 +192,7 @@ function render(tab: string, empty = false, legacy = false) {
               />
             )}
           </AppShell>
-        </Workspace>
+        </SportProvider>
       </PathnameContext.Provider>
     </AppRouterContext.Provider>,
   );
