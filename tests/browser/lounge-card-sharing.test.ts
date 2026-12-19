@@ -56,6 +56,9 @@ for (const [index, sport] of customerSports.entries()) {
     let card: CollectionCard;
     let rows: LoungeMessage[] = [];
     const sent = new Map<string, string>();
+    // Hold only the two-tab mock responses until both enabled buttons have
+    // submitted. Otherwise the storage event can retire one tab's draft first.
+    let overlap: { intent: string; arrivals: number; ready: Promise<void>; release: () => void } | undefined;
     await page.addInitScript(() => {
       const original = HTMLCanvasElement.prototype.toBlob;
       HTMLCanvasElement.prototype.toBlob = function (...args) {
@@ -92,6 +95,12 @@ for (const [index, sport] of customerSports.entries()) {
           expect(input.input.cardId).toBe(card.id);
           expect(["main", sport]).toContain(input.input.channel);
           expect(input.input.body).toBe("");
+          if (overlap) {
+            const pair = overlap;
+            expect(input.input.requestId).toBe(pair.intent);
+            if (++pair.arrivals === 2) pair.release();
+            await pair.ready;
+          }
           const old = sent.get(input.input.requestId);
           if (old) return route.fulfill({ json: { id: old } });
           const id = randomUUID();
@@ -171,7 +180,14 @@ for (const [index, sport] of customerSports.entries()) {
         const storeKey = "docked:lounge:share-draft:v2:" + requestId;
         const stored = await page.evaluate(key => localStorage.getItem(key), storeKey);
         expect(stored).toBeTruthy();
-        await Promise.all([page, reopened].map(tab => tab.locator("form").last().evaluate(form => (form as HTMLFormElement).requestSubmit())));
+        let release!: () => void;
+        const ready = new Promise<void>(resolve => { release = resolve; });
+        overlap = { intent: requestId, arrivals: 0, ready, release };
+        await Promise.all([page, reopened].map(tab =>
+          tab.getByRole("button", { name: "Post card", exact: true }).tap(),
+        ));
+        await expect.poll(() => overlap?.arrivals).toBe(2);
+        overlap = undefined;
         await expect.poll(() => sent.has(requestId)).toBe(true);
         expect(sends).toBe(1);
 
