@@ -78,8 +78,23 @@ before(async () => {
   await q("insert into private.roles(user_id,role) values($1,'owner')", [
     users[0],
   ]);
-  await actor();
+  await actor(0, "aal2");
 });
+
+// The clean-transition session gate requires AAL2 for every role holder,
+// including ordinary gameplay. A verified non-admin must still fail the
+// separate admin gate after passing session and consent checks.
+async function assertAdminGates(action: () => Promise<unknown>) {
+  const active = async () => (await q("select private.active_member_session() ok"))[0].ok;
+  await actor(0, "aal1");
+  assert.equal(await active(), false);
+  await assert.rejects(action, /Verified current-consent account required/);
+  await actor(3, "aal2");
+  assert.equal(await active(), true);
+  await assert.rejects(action, /Admin MFA required/);
+  await actor(0, "aal2");
+  assert.equal(await active(), true);
+}
 
 after(async () => {
   await pg?.close();
@@ -139,16 +154,14 @@ test("daily reward deduplicates fresh keys, snapshots policy and never credits w
     Number((await q("select count(*) n from fantasy.ledger"))[0].n),
     0,
   );
-  await assert.rejects(
+  await assertAdminGates(
     () =>
       cmd("admin_reward_policy", {
         daily_points: 12,
         card_every: 7,
         daily_card_limit: 100,
       }),
-    /MFA/,
   );
-  await actor(0, "aal2");
   await cmd("admin_reward_policy", {
     daily_points: 12,
     card_every: 7,
@@ -430,15 +443,13 @@ test("daily card limit and exhausted inventory award only points with stable rec
 });
 
 test("new MFA free rounds preserve fixed scoring and immutable prior results", async () => {
-  await actor(0);
   const payload = {
     name: "Free round two",
     season: "2027",
     round: 2,
     locks_at: new Date(Date.now() + 86400000).toISOString(),
   };
-  await assert.rejects(() => cmd("admin_free_round", payload), /MFA/);
-  await actor(0, "aal2");
+  await assertAdminGates(() => cmd("admin_free_round", payload));
   const key = randomUUID();
   const round = await cmd("admin_free_round", payload, key);
   assert.deepEqual(await cmd("admin_free_round", payload, key), round);
@@ -665,7 +676,7 @@ async function rejectedWithinTransaction(
 test("shared standings respect profile privacy, bilateral blocks and active membership without exposing auth identities", async () => {
   await pg.exec("begin");
   try {
-    await actor(0);
+    await actor(0, "aal2");
     await q(
       "insert into private.region_policies(country,state,version,effective_from,effective_to,review_at,approved,minimum_age,features,evidence) values('AU','NSW','isolated-beta-test',now()-interval '1 day',now()+interval '1 day',now()+interval '1 day',true,18,array['community_social'],'Disposable local test only')",
     );
