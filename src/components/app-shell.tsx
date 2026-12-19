@@ -142,7 +142,10 @@ export function AppShell({
   member?: string;
 }) {
   const path = usePathname();
-  const { sport, nba, beta } = useSport();
+  const { sport, nba, beta, ready } = useSport();
+  // Read the accepted selection only. Pending navigation and other routes stay brand blue.
+  const sportTone = ready && !browseOnly && /^\/fantasy\/(?:play|cards|packs|market|prizes|results)(?:\/|$)/.test(path) &&
+    (sport === "nfl" || sport === "afl" || sport === "nrl") ? sport : undefined;
   const sportHref = (href: string) =>
     !browseOnly &&
     ((nba && sport === "basketball") || beta.some((s) => s === sport)) &&
@@ -190,6 +193,7 @@ export function AppShell({
         ref={shell}
         className="community-shell" data-customer-ui={customerUi}
         data-authenticated="true"
+        data-sport-tone={sportTone}
         data-workspace={destination.split("/").at(-1)}
       >
         <aside className="app-sidebar">

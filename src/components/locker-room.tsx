@@ -468,8 +468,8 @@ export function LockerRoom({
     });
   }
   return (
-    <main className={styles.lounge}>
-      <div className={styles.heading}>
+    <main className={styles.lounge} data-sport-tone={channel === "main" ? undefined : channel}>
+      <div className={styles.heading} data-room-heading="">
         <Link prefetch={false} className={styles.back} aria-label="Choose a Lounge"
           href={cardId ? loungeCardHref(cardId, cardSport ?? (channel === "main" ? undefined : channel), undefined, shareIntent) : "/fantasy/social"}>
           <span aria-hidden="true">‹</span>{unread.some(id => id !== channel) && <i aria-label="Unread rooms" />}

@@ -1,0 +1,129 @@
+/* Sport colours are decoration on selected controls, never global semantic tokens.
+   The shell only sets a tone on sport routes. The Lounge uses its actual room. */
+.community-shell[data-customer-ui] {
+  &[data-sport-tone="nfl"], &:has(main[data-sport-tone="nfl"]), & [data-room="nfl"] {
+    --sport-start: #0066df;
+    --sport-end: #003f9d;
+    --sport-edge: #5fb8ff;
+    --sport-bright: #92d3ff;
+    --sport-ink: #004da9;
+    --sport-wash: #dbeeff;
+  }
+  &[data-sport-tone="afl"], &:has(main[data-sport-tone="afl"]), & [data-room="afl"] {
+    --sport-start: #cf1642;
+    --sport-end: #8c002d;
+    --sport-edge: #ff7297;
+    --sport-bright: #ffabbe;
+    --sport-ink: #a40737;
+    --sport-wash: #ffe6ee;
+  }
+  &[data-sport-tone="nrl"], &:has(main[data-sport-tone="nrl"]), & [data-room="nrl"] {
+    --sport-start: #00784c;
+    --sport-end: #004431;
+    --sport-edge: #35d7a0;
+    --sport-bright: #73eec6;
+    --sport-ink: #006341;
+    --sport-wash: #d7f9ec;
+  }
+  & [data-room]:is([data-room="nfl"],[data-room="afl"],[data-room="nrl"]) {
+    box-shadow:inset .18rem 0 var(--sport-edge);
+  }
+}
+html .community-shell[data-customer-ui]:is([data-sport-tone],:has(main[data-sport-tone])) {
+  --sport-highlight: var(--sport-bright);
+  --sport-sheen: linear-gradient(122deg,var(--sport-start),var(--sport-end));
+  --sport-trim: var(--sport-edge);
+  --sport-pool: color-mix(in srgb,var(--sport-start) 18%,transparent);
+  --sport-ring: inset 0 1px 0 #ffffff36, inset 0 -2px 0 #0015363d, 0 3px 10px var(--sport-pool);
+  & .workspace-sport-navigation {
+    border-radius: 1rem;
+    background: radial-gradient(ellipse at center bottom,var(--sport-pool),transparent 80%);
+  }
+  & :is(.owned-sports,.owned-tabs,.pack-tabs,.market-tabs,.gr-switch,.standings-segments,.market-view-options,.round-prizes-periods,.round-prizes-formats,.pack-comparison-header)
+  :is(button,a):is([aria-pressed="true"],[aria-current=page],[aria-selected="true"]):not(:disabled,[aria-disabled="true"]),
+  & :is(.lineup-guide .lineup-auto,.lineup-guide .lineup-edit,.card-browser button[aria-haspopup="dialog"],.picker-tools button[aria-expanded=true],.pack-owned-first .pack-control.primary,.pack-library .pack-control.primary,.daily-core-rule .pack-control.primary,.market-search-line button[type="submit"],.market-search-line button[aria-expanded=true]):not(:disabled,[aria-disabled="true"]) {
+    background: var(--sport-sheen);
+    color: #fff;
+    border-color: var(--sport-trim);
+    box-shadow: var(--sport-ring);
+    text-shadow: 0 1px 2px #00163255;
+  }
+  & :is(.app-sidebar,.app-bottom-nav) a[aria-current=page] {
+    background: var(--sport-sheen);
+    box-shadow: var(--sport-ring);
+    color: #fff;
+    border-color: var(--sport-edge);
+  }
+  & :is(.owned-sports,.gr-switch,.app-bottom-nav,.app-sidebar) :is(a,button):is([aria-pressed=true],[aria-current=page]) svg {
+    color: inherit;
+  }
+  & :is(.owned-tabs,.pack-tabs,.market-tabs,.market-view-options,.owned-sports,.gr-switch) button:disabled {
+    box-shadow:none;
+    text-shadow:none;
+  }
+  & :is(.owned-heading,.pack-shop-heading,.gr-title,.market-results-bar) :is(h1,h2):first-child {
+    border-inline-start: .2rem solid var(--sport-trim);
+    padding-inline-start:.48rem;
+  }
+  & :is(.owned-heading a,.owned-reset,.gr-progress svg,.market-filter-clear) {
+    color:var(--sport-highlight);
+  }
+  & .play-competition-label::before { background:linear-gradient(to right,transparent,var(--sport-trim)); }
+  & .play-competition-label::after { background:linear-gradient(to left,transparent,var(--sport-trim)); }
+  & .lineup-guide .lineup-breakdown summary { color:inherit; }
+  & .lineup-guide .lineup-breakdown summary::after { border-color:var(--sport-highlight); }
+  & .lineup-guide .lineup-breakdown summary span { color:var(--sport-highlight); }
+  & .lineup-guide .lineup-tools button:not(.lineup-auto,.lineup-edit,:disabled) {
+    color:var(--sport-highlight);
+    border-color:var(--sport-trim);
+    background:var(--sport-pool);
+  }
+  & .owned-refinements { border-inline-start:.2rem solid var(--sport-trim);padding-inline-start:.55rem; }
+  & .gr-room .gr-round .gr-picker {
+    background:linear-gradient(110deg,#061829,var(--sport-end));
+    border-color:var(--sport-trim);
+    box-shadow:inset 0 -2px 0 var(--sport-edge);
+  }
+  & .gr-room .gr-round .gr-picker :is(select,button:not(:disabled)) { background:transparent;color:#fff; }
+  & .gr-room .gr-round .gr-picker option { background:#091a30;color:#fff; }
+  & .gr-table tbody tr.gr-own > td { background:var(--sport-pool); }
+  & .gr-table tbody tr.gr-own > :first-child { box-shadow: inset .2rem 0 var(--sport-trim); }
+  & .lineup-guide progress::-webkit-progress-value { background: linear-gradient(95deg,var(--sport-end),var(--sport-trim)); }
+  & .lineup-guide progress::-moz-progress-bar {background:var(--sport-trim)}
+  & .gr-room .gr-summary {border-color:var(--sport-trim)}
+  & main[data-sport-tone] > [data-room-heading] {
+    background:linear-gradient(115deg,var(--sport-end),#07182b 85%);
+    color:white;
+    border-bottom:2px solid var(--sport-edge);
+  }
+  & main[data-sport-tone] [data-room-heading] h1 {color:white}
+  & main[data-sport-tone] > [data-room-heading] a:first-child {color:white}
+  & main[data-sport-tone] > [data-room-heading] + div button[role=switch] {
+    color: #fff;
+    background: #132843;
+  }
+  & main[data-sport-tone] > [data-room-heading] + div button[role=switch] span:first-child {color:inherit}
+  & :is(.owned-sports,.owned-tabs,.pack-tabs,.market-tabs,.gr-switch,.market-view-options,.app-bottom-nav,.app-sidebar,.gr-picker,.lineup-guide,.pack-shop,.card-browser) :is(a,button,select):focus-visible {
+    outline: 3px solid white;
+    outline-offset: 0;
+    box-shadow: 0 0 0 5px var(--sport-ink);
+    position: relative;
+    z-index: 1;
+  }
+}
+html[data-appearance=light] .community-shell[data-customer-ui]:is([data-sport-tone],:has(main[data-sport-tone])) {
+  --sport-highlight: var(--sport-ink);
+  --sport-trim: var(--sport-start);
+  --sport-pool:var(--sport-wash);
+  --sport-ring:inset 0 1px 0 #ffffff30,inset 0 -2px 0 #00153638;
+  & :is(.app-sidebar,.app-bottom-nav) a[aria-current=page] {
+    background:var(--sport-wash);
+    color:var(--sport-ink);
+    box-shadow:inset 0 .18rem var(--sport-start);
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .community-shell[data-sport-tone] :is(.app-bottom-nav a,.workspace-sport-navigation button,.owned-tabs button,.pack-tabs button) {
+    transition:box-shadow .16s ease-out,border-color .16s ease-out;
+  }
+}
