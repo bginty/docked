@@ -73,12 +73,29 @@ test("independent sport rewards: offline catch-up, Core ownership, replay and ac
       );
     const request = randomUUID(),
       pack = first.packs[0].id;
-    const receipt = (
-      await q("select sports_feed.open_weekly_core($1,$2,'afl') r", [
-        pack,
-        request,
-      ])
-    )[0].r;
+    // A roster entry alone cannot authorise a weekly draw. Prove failure
+    // leaves the pack and request available, then retry the same command.
+    const open = () =>
+      q("select sports_feed.open_weekly_core($1,$2,'afl') r", [pack, request]);
+    await assert.rejects(open, /Four verified Core players are not available/);
+    assert.deepEqual(
+      await q("select receipt, opened_at from sports_feed.weekly_core_packs where id=$1", [pack]),
+      [{ receipt: null, opened_at: null }],
+    );
+    await q(
+      "insert into season_catalogue.rights values('afl-weekly-test','afl','2026','free_weekly','2000-01-01',null,'{}','Disposable weekly test fixture only')",
+    );
+    const eligible = roster.players.filter((p) => p.sport === "afl").slice(0, 4);
+    for (const player of eligible)
+      await q(
+        "insert into season_catalogue.members values('afl','2026',$1,'free_weekly','afl-weekly-test',$2,$3,$4::text::jsonb,null,'{}',repeat('b',64),'Disposable weekly player fixture only')",
+        [player.fixturePlayerId, player.provider, player.providerId, JSON.stringify(player)],
+      );
+    const receipt = (await open())[0].r;
+    assert.deepEqual(
+      receipt.cards.map((c: any) => c.player_id).sort(),
+      eligible.map((p) => p.fixturePlayerId).sort(),
+    );
     assert.equal(receipt.cards.length, 4);
     assert.equal(new Set(receipt.cards.map((c: any) => c.player_id)).size, 4);
     assert(
