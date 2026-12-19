@@ -601,6 +601,15 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
   }
   function restart() {
     cancelAnimationFrame(frame);
+    // The real card, serial, frame and static heading remain in the DOM.
+    // Skip and reduced motion need no extra canvas paint or frozen particles.
+    for (const canvas of [surface.back, surface.front]) {
+      canvas.style.visibility = scene.reduced ? "hidden" : "";
+    }
+    if (scene.reduced) {
+      frame = 0;
+      return;
+    }
     last = 0;
     lastDraw = 0;
     if (!document.hidden && !stopped) frame = requestAnimationFrame(tick);
