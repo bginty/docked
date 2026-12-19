@@ -1,8 +1,12 @@
+import { Fragment } from "react";
 import { createRoot } from "react-dom/client";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { FantasyScreen } from "../../src/components/fantasy-screen";
 import { AppShell } from "../../src/components/app-shell";
+import { SocialHomeContent } from "../../src/components/social-home-content";
+import { SportProvider } from "../../src/components/sport-context";
+import { SportNavigation } from "../../src/components/sport-navigation";
 import type { FantasyState } from "../../src/core/fantasy";
 
 // Authored design fixture only. No session, live player, purchase or ownership claim.
@@ -95,12 +99,35 @@ const authoredState: FantasyState = {
 const hostedQa = Reflect.get(window, "ownerQaState") as
   FantasyState | undefined;
 export const state: FantasyState = hostedQa ?? authoredState;
+const Workspace = hostedQa ? Fragment : SportProvider;
 const root = createRoot(document.getElementById("fixture-root")!);
 let current = "play";
-function render(tab: string, empty = false) {
+function render(tab: string, empty = false, legacy = false) {
   current = tab;
   Object.assign(window, { demoPath: "/fantasy/" + tab });
-  history.replaceState(null, "", "/fantasy/" + tab);
+  history.replaceState(
+    null,
+    "",
+    "/fantasy/" + tab + (legacy ? location.search : ""),
+  );
+  // The current workspace no longer offers EPL. Exercise the retained
+  // eleven-player components independently with authored data only.
+  if (legacy && !hostedQa) {
+    root.render(
+      <SportProvider>
+        <p className="fixture-disclosure">OWNER QA · FICTIONAL FOOTBALL</p>
+        <div className="community-shell" data-customer-ui="">
+          <div className="app-workspace">
+            <main className="app-content">
+              <SportNavigation />
+              <FantasyScreen key={tab} tab={tab} initial={authoredState} />
+            </main>
+          </div>
+        </div>
+      </SportProvider>,
+    );
+    return;
+  }
   root.render(
     <AppRouterContext.Provider
       value={{
@@ -114,7 +141,7 @@ function render(tab: string, empty = false) {
           render(url.split("/")[2] ?? "play");
         },
         prefetch: async () => {},
-        hmrRefresh() {},
+        bfcacheId: tab,
       }}
     >
       <PathnameContext.Provider value={"/fantasy/" + tab}>
@@ -123,24 +150,41 @@ function render(tab: string, empty = false) {
             ? "HOSTED QA DATA · local component rendering · not an authenticated browser session"
             : "DESIGN FIXTURE · fictional data · not hosted gameplay"}
         </p>
-        <AppShell authenticated>
-          <FantasyScreen
-            key={tab + empty}
-            tab={tab}
-            initial={
-              empty
-                ? {
-                    ...state,
-                    cards: [],
-                    packs: [],
-                    competitions: [],
-                    members: [],
-                    provenance: [],
-                  }
-                : state
-            }
-          />
-        </AppShell>
+        <Workspace>
+          <AppShell authenticated>
+            {tab === "social" && !hostedQa ? (
+              <SocialHomeContent
+                tab="latest"
+                announcements={[]}
+                feed={{
+                  status: "ready",
+                  viewer: null,
+                  message: "",
+                  posts: [],
+                  profiles: [],
+                  nextCursor: null,
+                }}
+              />
+            ) : (
+              <FantasyScreen
+                key={tab + empty}
+                tab={tab}
+                initial={
+                  empty
+                    ? {
+                        ...state,
+                        cards: [],
+                        packs: [],
+                        competitions: [],
+                        members: [],
+                        provenance: [],
+                      }
+                    : state
+                }
+              />
+            )}
+          </AppShell>
+        </Workspace>
       </PathnameContext.Provider>
     </AppRouterContext.Provider>,
   );
