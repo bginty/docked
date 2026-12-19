@@ -55,6 +55,33 @@ test("fresh comparison prefers nine and Premium, Buy opens confirmation without 
 
 test.describe("pack purchase confirmation", () => {
   test.use({ hasTouch: true });
+  test("a repeated Buy tap keeps review open until deliberate dismissal", async ({ page }) => {
+    const writes = await openStore(page);
+    // Model a wide screen where the opening control falls outside the sheet.
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.addStyleTag({ content: `
+      button[aria-label="Buy Premium 9-card pack"] {
+        position: fixed; left: 50px; top: 60px; width: 160px; height: 48px;
+      }
+      dialog.pack-purchase-sheet[open] { position: fixed; left: 450px; width: 400px; }
+    ` });
+    const buy = page.getByRole("button", { name: "Buy Premium 9-card pack", exact: true });
+    const review = page.getByRole("dialog", { name: "Confirm purchase", exact: true });
+    await buy.dblclick();
+    await expect(review).toBeVisible();
+    expect(await review.evaluate(d => document.elementFromPoint(130, 84) === d)).toBe(true);
+    await page.mouse.click(48, 460);
+    await expect(review).toHaveCount(0);
+    await buy.click();
+    await expect(review).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(review).toHaveCount(0);
+    await buy.click();
+    await review.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(review).toHaveCount(0);
+    expect(writes).toEqual([]);
+  });
+
   for (const input of ["touch", "keyboard", "assistive activation"] as const) {
     test(`rapid repeats on Buy require a separate confirmation by ${input}`, async ({ page }) => {
       const writes = await openStore(page);

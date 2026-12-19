@@ -1,7 +1,7 @@
 "use client";
 import { creditName, productName } from "../brand/customer-brand";
 import { sportDisplayName, sportDisplayText } from "@/core/customer-sports";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { NavigationShortcut } from "./navigation-shortcut";
 import { useSearchParams } from "next/navigation";
 import type { PackShopState } from "@/core/pack-shop-state";
@@ -275,6 +275,18 @@ export function PackShop({
     );
   const needsTopUp =
     commercial && reviewAvailable && shortfall > 0 && !submitting && !recovery;
+  // The sheet can put Spend or its backdrop under Buy. Ignore repeats
+  // there while allowing a separate pointer or keyboard action immediately.
+  function repeatedBuyTap(event: MouseEvent) {
+    const tap = reviewPointer.current;
+    if (
+      !tap || event.detail === 0 ||
+      event.timeStamp - tap.at >= 500 ||
+      Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > 22
+    ) return false;
+    tap.at = event.timeStamp;
+    return true;
+  }
   async function confirm() {
     if (
       !review ||
@@ -328,7 +340,16 @@ export function PackShop({
   const hasMore = commercial && "next" in s && typeof s.next === "number";
   const credits = (n: number) => n.toLocaleString("en-AU");
   return (
-    <section className="pack-shop" data-compare={commercial || undefined} id="packs" aria-label={`${productName} packs`}>
+    <section
+      className="pack-shop" data-compare={commercial || undefined} id="packs" aria-label={`${productName} packs`}
+      onClickCapture={(event) => {
+        if (
+          review && event.target instanceof HTMLDialogElement &&
+          event.target.classList.contains("pack-purchase-sheet") &&
+          repeatedBuyTap(event)
+        ) event.stopPropagation();
+      }}
+    >
       <header className="pack-shop-heading">
         <div>
           {!commercial && <p className="eyebrow">CARDS / PACKS</p>}
@@ -969,18 +990,7 @@ export function PackShop({
                     ) < 0
                   }
                   onClick={(event) => {
-                    // The sheet can place Spend under Buy. Ignore rapid repeat
-                    // taps there, but allow a distinct pointer or keyboard action.
-                    const tap = reviewPointer.current;
-                    if (
-                      tap && event.detail > 0 &&
-                      event.timeStamp - tap.at < 500 &&
-                      Math.hypot(event.clientX - tap.x, event.clientY - tap.y) <= 22
-                    ) {
-                      tap.at = event.timeStamp;
-                      return;
-                    }
-                    void confirm();
+                    if (!repeatedBuyTap(event)) void confirm();
                   }}
                 >
                   {submitting ? "Confirming…" : commercial
