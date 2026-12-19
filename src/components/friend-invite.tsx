@@ -8,6 +8,7 @@ import { referralHelp, type FriendDashboard } from "@/core/friend-dashboard";
 import { finishedFoilPack } from "@/core/foil-pack-artwork";
 import { sportDisplayName } from "@/core/customer-sports";
 import type { PublicSport } from "@/core/public-customer";
+import { FoilPackFace } from "./foil-pack-face";
 import "./friend-invite.css";
 
 export function FriendInvite({
@@ -117,7 +118,7 @@ export function FriendInvite({
       await navigator.clipboard.writeText(value);
       setCopied(name + " copied.");
     } catch {
-      setCopied("Select the " + name.toLowerCase() + " above and copy it.");
+      setCopied(name === "Code" ? "Select the code above and copy it." : "Open View referral link and copy the link.");
     }
   }
   async function send(event: FormEvent<HTMLFormElement>) {
@@ -152,18 +153,13 @@ export function FriendInvite({
     <article className="friend-page">
       <header>
         <h1>Refer a friend</h1>
-        <p>{dashboard.customerOnly ? "Give a friend their first pack." : "Give a pack. Get a pack."}</p>
+        <p>{dashboard.customerOnly ? "Give a friend a pack." : "Give a pack. Get a pack."}</p>
       </header>
       <section className="friend-reward" aria-label="Referral reward">
         <div className="friend-packs">
           {(dashboard.customerOnly ? ["Your friend"] : ["Your friend", "You"]).map((label) => (
             <figure key={label}>
-              <img
-                src={art.src}
-                srcSet={art.srcSet}
-                sizes="88px"
-                alt={art.label}
-              />
+              <FoilPackFace asset={art} sizes="100px" />
               <figcaption>{label}</figcaption>
             </figure>
           ))}
@@ -171,6 +167,10 @@ export function FriendInvite({
         <strong>{dashboard.customerOnly ? "One Standard 9-card pack for your friend" : "One Standard 9-card pack each"}</strong>
         <span>{sportDisplayName(selected)}</span>
       </section>
+      <div className="friend-terms">
+        <p>For eligible new members aged 18+ in NSW, VIC, QLD or TAS. Your friend uses your code or link at signup, chooses the sport and verifies their email and Australian mobile.</p>
+        <p>{dashboard.customerOnly ? "Owner invitations reward your friend only." : "You each get a pack in the sport they choose."} <Link href="/rewards">Full eligibility</Link></p>
+      </div>
       <section className="friend-panel">
         {eligible ? (
           <>
@@ -186,17 +186,21 @@ export function FriendInvite({
                 </option>
               ))}
             </select>
-            <h2>Your referral code</h2>
-            <output className="friend-code">{code}</output>
-            <label htmlFor="friend-url">Referral link</label>
-            <input
-              id="friend-url"
-              readOnly
-              value={link}
-              onFocus={(e) => e.target.select()}
-            />
-            <div className="friend-actions">
+            <div className="referral-ticket">
+              <div><h2>Your referral code</h2><output className="friend-code">{code}</output></div>
               <button onClick={() => copy(code!, "Code")}>Copy Code</button>
+            </div>
+            <details className="friend-link-detail">
+              <summary>View referral link</summary>
+              <label htmlFor="friend-url">Referral link</label>
+              <input
+                id="friend-url"
+                readOnly
+                value={link}
+                onFocus={(e) => e.target.select()}
+              />
+            </details>
+            <div className="friend-actions">
               <button
                 disabled={!link}
                 onClick={() => copy(link, "Referral link")}
@@ -256,16 +260,8 @@ export function FriendInvite({
         </dl>
       )}
       <details>
-        <summary>How it works and eligibility</summary>
-        <p>
-          Your friend chooses a sport at signup. After they verify their email
-          and Australian mobile, their Standard 9-card pack appears in My Packs.
-          {dashboard.customerOnly ? " As an owner, you can give packs to new customers. Only your friend receives a pack." : " You receive a pack in the same sport."}
-        </p>
-        <p>
-          Open to eligible adults in NSW, VIC, QLD and TAS. Only customers can earn packs.
-          Each new account and verified mobile can qualify once.
-        </p>
+        <summary>Where to find your reward</summary>
+        <p>Eligible packs appear in My Packs after verification. Each new account and verified mobile can qualify once. For email invitations, sign up with the invited address.</p>
         <Link href="/rewards">Full eligibility</Link>
       </details>
       <details>

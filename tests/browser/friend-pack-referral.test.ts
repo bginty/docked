@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import path from "node:path";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
 
-test("Profile places the matching Refer a friend button directly below Add Credits", async ({ page }) => {
+test("Profile places Refer a friend first in Quick links below Add Credits", async ({ page }) => {
   const entry = "tests/fixtures/community-demo.tsx";
   const script = await bundleCommunityFixture(entry, { [path.resolve(entry)]: `
     import { createRoot } from "react-dom/client";
@@ -21,7 +21,8 @@ test("Profile places the matching Refer a friend button directly below Add Credi
   const add = page.getByRole("link",{name:"Add Credits",exact:true});
   const invite = page.getByRole("link",{name:"Refer a friend",exact:true});
   await expect(invite).toHaveAttribute("href","/profile/referrals?sport=nfl");
-  expect(await invite.getAttribute("class")).toBe(await add.getAttribute("class"));
+  await expect(page.getByRole("navigation", {name:"Quick links"}).getByRole("link").first()).toHaveAccessibleName("Refer a friend");
+  await expect(add).toHaveAttribute("href", "/fantasy/test-wallet#add-credits");
   const first=await add.boundingBox(), second=await invite.boundingBox();
   expect(second!.y).toBeGreaterThanOrEqual(first!.y+first!.height);
 });

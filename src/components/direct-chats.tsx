@@ -314,7 +314,7 @@ export function DirectChats({viewer,initialPeer}: {viewer: string; initialPeer?:
       <button className={lounge.chatAction} aria-label="Start a chat" onClick={()=>setPicker(true)}><span aria-hidden="true">+</span> New chat</button></div>
     {!picker && !peer && <DirectAlerts />}
     {error ? <p role="alert">{error} <button onClick={()=>setRevision(v=>v+1)}>Retry</button></p> :
-      !inbox ? <p role="status">Loading chats…</p> : !inbox.rooms.length ? <p>No direct chats yet.</p> : null}
+      !inbox ? <p role="status">Loading chats…</p> : !inbox.rooms.length ? <p>No direct chats yet. Choose New chat to find a member.</p> : null}
     <div className={styles.list}>{inbox?.rooms.map(p=><button key={p.id} onClick={()=>setPeer(p)}>
       <ChatAvatar name={p.handle} url={p.avatarUrl} /><span className={styles.memberCopy}><strong>@{p.handle}</strong><small>{p.preview}</small></span><span aria-hidden="true">›</span></button>)}</div>
     {inbox?.next && <button onClick={()=>{setBefore(inbox.next!);setInbox(undefined);}}>Older chats</button>}

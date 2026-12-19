@@ -1,0 +1,35 @@
+/* Personal account shortcuts keep the brand palette across sports. */
+.member-hub.profile-overview { gap: .82rem; width: min(100%,62rem); margin-inline: auto; }
+.member-hub .profile-overview-header { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .6rem .9rem; padding: .25rem 0; }
+.member-hub .profile-overview-header > a:first-child { grid-area: 1 / 2; }
+.member-hub .profile-overview-header > div:nth-child(2) { min-width: 0; grid-area: 1 / 1; }
+.member-hub .profile-header-actions { grid-column: 1 / -1; display:flex; gap:.5rem; }
+.member-hub .profile-header-actions a { flex: 1; justify-content:center; }
+.member-hub .hub-label { font-size: .76rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 750; color: var(--ui-deep,#84daff); }
+.member-hub .profile-overview-header h1 { letter-spacing: -.036em; margin-top:.2rem; }
+.member-hub .profile-overview-header p { display:inline; margin-right:.75rem; font-size:.92rem; }
+.member-hub .profile-wallet.fantasy-panel {
+  border-radius:1rem;
+  background-image:repeating-linear-gradient(115deg,transparent 0 1.2rem,#b7e3ff0c 1.2rem 1.85rem),linear-gradient(105deg,#0952aa29,transparent 60%,#2584da29);
+  padding:clamp(.9rem,3vw,1.35rem);
+}
+.member-hub .profile-wallet h2 { font-size:1.03rem; margin:0; }
+.member-hub .profile-wallet p { margin:.3rem 0 .7rem; font-size:.96rem; overflow-wrap:anywhere; }
+.member-hub .profile-wallet strong { font-size:1.82rem; letter-spacing:-.04em; }
+.member-hub .profile-wallet .actions { display:flex; margin:0; gap:.25rem .9rem; }
+.member-hub .profile-wallet .actions a { font-weight:650; font-size:.95rem; text-align:center; justify-content:center; flex:1 1 8rem; }
+.member-hub .hub-links {display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
+.member-hub .hub-links .navigation-shortcut {padding: .72rem .85rem; border-radius: .9rem;}
+.member-hub .hub-links small {display:block; font-weight:500; font-size:.85rem; color:var(--ui-secondary,#b9d4eb); margin-top:.1rem;line-height:1.32;}
+.member-hub .profile-shortcuts a { overflow-wrap:anywhere; }
+.member-hub .profile-record-stats { gap:.4rem; }
+.member-hub .profile-record-stats > a { padding: .68rem .35rem; min-width:0; overflow-wrap:anywhere; }
+@media(min-width: 48rem) {
+ .member-hub .profile-overview-header { grid-template-columns:minmax(0,1fr) auto auto; }
+ .member-hub .profile-header-actions { grid-column:3; }
+ .member-hub .hub-links { grid-template-columns:repeat(auto-fit,minmax(12rem,1fr)); }
+}
+@media(max-width:22rem){
+ .member-hub .profile-record-stats { grid-template-columns:1fr; }
+ .member-hub .profile-record-stats > a {flex-direction:row;justify-content:center}
+}

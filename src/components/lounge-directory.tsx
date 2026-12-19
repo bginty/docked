@@ -15,9 +15,9 @@ const DirectChats = dynamic(() => import("./direct-chats").then(module => module
 
 const rooms: { id: LoungeChannel; description: string; icon: AppIconName }[] = [
   { id: "main", description: "Card pulls and trades", icon: "community" },
-  { id: "nfl", description: "Touchdowns, lineups and trades", icon: "trophy" },
-  { id: "afl", description: "Aussie Rules talk and player cards", icon: "points" },
-  { id: "nrl", description: "Match chat and team picks", icon: "shield" },
+  { id: "nfl", description: "Touchdowns, lineups and trades", icon: "nfl" },
+  { id: "afl", description: "Aussie Rules talk and player cards", icon: "afl" },
+  { id: "nrl", description: "Match chat and team picks", icon: "nrl" },
 ];
 type Directory = {
   viewer: string; unread: string[];
@@ -30,7 +30,7 @@ function roomHref(room: LoungeChannel, message?: string) {
 function DirectoryHeader({ description }: { description: string }) {
   return <header className={styles.directoryHero}>
     <span className={styles.roomIcon}><AppIcon name="community" /></span>
-    <div><h1>The Locker Room</h1><p>{description}</p></div>
+    <div><h1>Lounge</h1><p>{description}</p></div>
   </header>;
 }
 
@@ -50,12 +50,12 @@ export function LoungeCardRooms({ cardId, sport, member, requestId, unavailable 
   }, [member, requestId, unavailable]);
   if (unavailable) return <main className={styles.directory}>
     <DirectoryHeader description="This card draft has already been posted or is no longer available." />
-    <Link href="/fantasy/social">Back to the Locker Room</Link>
+    <Link href="/fantasy/social">Back to the Lounge</Link>
   </main>;
   return <main className={styles.directory}>
     <DirectoryHeader description="Choose where to post your card." />
     <div className={styles.directoryBody}>
-      <h2>Choose a Lounge</h2>
+      <h2>Choose a room</h2>
       <nav className={styles.roomList} aria-label="Lounge channels">
         {rooms.filter(room => room.id === "main" || room.id === sport).map(room =>
           <RoomTile key={room.id} room={room} href={loungeCardHref(cardId, sport, room.id, requestId)}
@@ -118,7 +118,7 @@ export function LoungeDirectory({ data, member, tradeChats, showChats, initialPe
   const [showLinkedRoom, setShowLinkedRoom] = useState(!!room || !!initialPeer);
   const presence = useLoungePresence(data.viewer, null, tab === "Lounge");
   return <main className={styles.directory}>
-    <DirectoryHeader description="Community · Cards · Trades" />
+    <DirectoryHeader description="Share pulls, compare teams and talk trades." />
     <div className={styles.directoryBody}>
       {draft && draft.member === member && <div className="card-share-options" aria-label="Card share draft">
         <Link className="pack-control primary" prefetch={false} href={loungeCardHref(draft.id, draft.sport, draft.channel, draft.requestId)}>
@@ -129,18 +129,18 @@ export function LoungeDirectory({ data, member, tradeChats, showChats, initialPe
           setDraft(null);
         }}>Discard card draft</button>
       </div>}
-      <div className={styles.directoryTabs} role="group" aria-label="Locker Room views">
+      <div className={styles.directoryTabs} role="group" aria-label="Lounge views">
         {(["Lounge", "My chats", "Mentions"] as const).map((name, index) =>
           <button type="button" key={name} aria-pressed={name === tab} onClick={() => {
             if (name !== tab) setShowLinkedRoom(false);
             setTab(name);
           }}>
-            {index === 2 ? <b aria-hidden="true">@</b> : <AppIcon name={index === 0 ? "comment" : "community"} />}{name}
+            {index === 2 ? <b aria-hidden="true">@</b> : <AppIcon name={index === 0 ? "comment" : "community"} />}{index === 0 ? "Rooms" : name}
           </button>)}
       </div>
       {tab === "Lounge" && <PresenceList presence={presence} />}
       {tab === "Lounge" && <Link prefetch={false} className={styles.notice} href="/fantasy/social?channel=announcements">
-        <AppIcon name="bell" /><span><strong>Company announcements</strong><span>{data.announcement?.body ?? `Updates from ${productName}`}</span></span><b aria-hidden="true">›</b>
+        <AppIcon name="bell" /><span><strong>Announcements</strong><span>{data.announcement?.body ?? `Updates from ${productName}`}</span></span><b aria-hidden="true">›</b>
       </Link>}
       {tab === "My chats" ? (
         <>
@@ -152,9 +152,9 @@ export function LoungeDirectory({ data, member, tradeChats, showChats, initialPe
         {data.mentions.length ? data.mentions.map(m =>
           <Link key={m.id} prefetch={false} className={styles.mentionLink} href={roomHref(m.channel, m.id)}>
             <small>{channels[m.channel]}</small><strong>{m.body}</strong><b aria-hidden="true">›</b>
-          </Link>) : <p>When someone tags you in a room, their message appears here.</p>}
+          </Link>) : <p>No mentions yet. When someone tags you in a room, you’ll see it here.</p>}
       </> : <>
-        <h2>Choose a Lounge</h2>
+        <h2>Chat rooms</h2>
         <nav className={styles.roomList} aria-label="Lounge channels">
           {rooms.map(r => <RoomTile key={r.id} room={r} href={roomHref(r.id)}>
             <small>{presence && <><i className={styles.onlineDot} data-active={presence.counts[r.id] > 0} /> {presence.counts[r.id]} online</>}

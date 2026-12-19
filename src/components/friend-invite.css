@@ -43,7 +43,7 @@
   height: 6.7rem;
 }
 .friend-packs figcaption,
-.friend-reward span {
+.friend-reward > span {
   font-size: 0.84rem;
   color: #d6e8fc;
 }
@@ -151,3 +151,27 @@
   display: grid;
   grid-template-rows: 1fr auto;
 }
+
+/* Use the same foil, nameplate and sport label as the pack store. */
+.friend-page {grid-template-columns:minmax(0,1fr);padding:clamp(.5rem,2vw,1rem);gap:.7rem}
+.friend-page .friend-packs {gap:clamp(.8rem,8vw,3rem);margin:.4rem auto}
+.friend-packs figure .foil-pack-face {display:block;width:clamp(4.2rem,23vw,6.25rem);margin:0 auto .4rem}
+.friend-packs figure .foil-pack-face > img {width:100%;height:auto}
+.friend-packs figure:not(:only-child):first-child .foil-pack-face {transform:rotate(-7deg)}
+.friend-packs figure + figure .foil-pack-face {transform:rotate(7deg)}
+.friend-reward strong {text-align:center}
+.friend-terms {font-size:.94rem;line-height:1.48}
+.friend-terms p {margin:.1rem 0 .35rem}
+.friend-terms a {text-decoration:underline;text-underline-offset:.15em}
+.friend-page .referral-ticket {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;border-block:1px solid var(--ui-line,#38516b);padding:.8rem 0;margin-block:.25rem}
+.referral-ticket > div {flex:1 1 8rem;min-width:0}
+.referral-ticket .friend-code {font-size:1.24rem;user-select:all;letter-spacing:.015em}
+.friend-panel .referral-ticket h2 {font-size:.92rem}
+.friend-panel details.friend-link-detail {background:none;padding:.1rem 0;border:none}
+.friend-link-detail summary {font-size:.94rem; padding-block:.5rem}
+.friend-actions button, .friend-panel .friend-share {margin:0}
+.friend-panel .friend-share,.friend-panel .referral-ticket button {color:inherit;background:transparent;border:1px solid var(--ui-control,#6a94ba)}
+.friend-panel :is(input,select) {font-size:max(1rem,16px)}
+.friend-counts div {min-width:0;overflow-wrap:anywhere}
+.friend-page, .friend-panel {overflow-wrap:anywhere}
+.friend-page button:disabled {opacity:.76;cursor:default}

@@ -14,6 +14,7 @@ import type { FantasyState } from "@/core/fantasy";
 import type { PrivateAccountSummary } from "@/core/profile-overview";
 import { RarityCounts } from "./rarity-counts";
 import { useSport } from "./sport-context";
+import "./member-hub.css";
 import { LogoutControls } from "./account-navigation";
 import { useWorkspaceWallet } from "./use-workspace-wallet";
 import { MemberAvatar } from "./member-avatar";
@@ -100,7 +101,7 @@ export function ProfileOverview({
     };
   }, [sport, sportReady, data.user_id]);
   return (
-    <div className="profile-overview">
+    <div className="profile-overview member-hub">
       <header className="profile-overview-header">
         <Link href="/profile?tab=about#profile-picture" aria-label="Change profile picture">
           <MemberAvatar
@@ -113,12 +114,13 @@ export function ProfileOverview({
           />
         </Link>
         <div>
+          <span className="hub-label">Your account</span>
           <h1>{displayName}</h1>
           {account?.handle && <p>@{account.handle}</p>}
           {data.team_name && data.team_name !== displayName && (
             <p>{data.team_name}</p>
           )}
-          <p>Your profile · {sportDisplayName(sport)}</p>
+          {account?.emailVerified && <p>Email verified</p>}
         </div>
         <div className="profile-header-actions">
           <Link className="pack-control secondary" href="/profile?tab=about">
@@ -151,7 +153,7 @@ export function ProfileOverview({
             {wallet.value && wallet.status && <small> · {wallet.status}</small>}
           </p>
         )}
-        <div className="actions" style={friendPacks ? { display: "grid", justifyItems: "stretch" } : undefined}>
+        <div className="actions">
           <Link
             className="pack-control primary"
             href={
@@ -162,7 +164,6 @@ export function ProfileOverview({
           >
             {commercialSurface ? "Add Credits" : "Open wallet"}
           </Link>
-          {friendPacks && <Link className="pack-control primary" href={`/profile/referrals?sport=${sport}`}>Refer a friend</Link>}
           {commercialSurface && (
             <Link href="/fantasy/test-wallet#credit-history">
               Transaction history
@@ -170,8 +171,21 @@ export function ProfileOverview({
           )}
         </div>
       </section>
+      <nav className="profile-shortcuts hub-links" aria-label="Quick links">
+        {friendPacks && (
+          <NavigationShortcut compact icon="community" href={`/profile/referrals?sport=${sport}`}>
+            Refer a friend <small aria-hidden="true">Check eligibility and invite a friend</small>
+          </NavigationShortcut>
+        )}
+        <NavigationShortcut compact icon="cards" href={`/fantasy/cards?sport=${sport}`}>
+          My Cards <small>{sportDisplayName(sport)}{summary ? " · " + summary.total.toLocaleString("en-AU") + (summary.total === 1 ? " card" : " cards") : ""}</small>
+        </NavigationShortcut>
+        <NavigationShortcut compact icon="lineup" href={`/fantasy/play?sport=${sport}`}>
+          My team <small>{sportDisplayName(sport)} · Lineups and rounds</small>
+        </NavigationShortcut>
+      </nav>
       <section className="fantasy-panel">
-        <h2>Collection & record</h2>
+        <h2>Collection &amp; results</h2>
         <SportNavigation />
         {error ? (
           <div role="alert">
@@ -200,18 +214,15 @@ export function ProfileOverview({
           </>
         )}
         <div className="actions">
-          <NavigationShortcut compact href={`/fantasy/cards?sport=${sport}`}>
-            My Collection
-          </NavigationShortcut>
           <NavigationShortcut
             compact
             icon="edge"
             href={`/fantasy/results?sport=${sport}`}
           >
-            View Rankings
+            View leaderboard
           </NavigationShortcut>
           <NavigationShortcut compact href={packShopHref(sport, "history")}>
-            {sportDisplayName(sport)} Pack History
+            {sportDisplayName(sport)} pack history
           </NavigationShortcut>
         </div>
       </section>
@@ -244,7 +255,7 @@ export function ProfileOverview({
               Account settings
             </NavigationShortcut>
             <NavigationShortcut compact icon="shield" href="/mfa">
-              Security
+              Security &amp; MFA
             </NavigationShortcut>
             <NavigationShortcut
               compact
@@ -254,7 +265,7 @@ export function ProfileOverview({
               Notification preferences
             </NavigationShortcut>
             <NavigationShortcut compact icon="info" href="/help">
-              Help &amp; Support
+              Help &amp; support
             </NavigationShortcut>
             <NavigationShortcut compact icon="shield" href="/privacy">
               Privacy and legal
@@ -264,6 +275,9 @@ export function ProfileOverview({
             </NavigationShortcut>
             <NavigationShortcut compact icon="profile" href="/profile">
               Social profile
+            </NavigationShortcut>
+            <NavigationShortcut compact icon="info" href="/account-deletion">
+              Account deletion information
             </NavigationShortcut>
             <span id="profile-install-slot" />
             {account?.staffRole && (

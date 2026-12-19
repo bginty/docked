@@ -73,3 +73,10 @@ dialog.threadSheet header > button svg { transform: rotate(180deg); }
 :global(html[data-appearance="light"]) .list button { background: var(--ui-surface, #f3f7fc); border-color: var(--ui-control, #97acc3); color: var(--ui-ink, #193249); }
 
 .stamp button { margin-inline-start: .45rem; color: inherit; text-decoration: underline; }
+
+.direct .list button {gap:.65rem;border-radius:.9rem;line-height:1.38}
+.direct .memberCopy small {margin-top:.15rem;font-size:.88rem;color:var(--ui-secondary,#bfd6f4)}
+.direct .heading {flex-wrap:wrap}
+.compose textarea {min-width:0}
+.compose textarea:focus-visible {outline:2px solid var(--ui-deep,#70d4ff);outline-offset:1px}
+.threadSheet .stamp {font-size:.8rem;line-height:1.35;margin-bottom:.55rem}

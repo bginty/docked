@@ -872,3 +872,25 @@ button.chatAction:disabled { background: #283b50; border-color: #52677a; color: 
 .authorLink, a.avatar { color: inherit; text-decoration: none; }
 .authorLink:hover { text-decoration: underline; }
 .authorLink:focus-visible, a.avatar:focus-visible { outline: 2px solid #69ccff; outline-offset: 2px; }
+
+.directory .directoryTabs {background:#0b192c;border:1px solid #324962;padding:.25rem;border-radius:1rem;gap:.15rem}
+.directory .directoryTabs button {display:flex;align-items:center;justify-content:center;gap:.4rem;white-space:normal;overflow-wrap:anywhere;border-color:transparent;background:none;color:#cfe7ff;min-height:44px;font-weight:670}
+.directory .directoryTabs button[aria-pressed="true"], .directory button.chatAction:enabled {background:linear-gradient(145deg,#0065cc,#074595);border-color:#6aadf7;color:#fff}
+:global(html[data-appearance="light"]) .directory .directoryTabs button[aria-pressed="true"], :global(html[data-appearance="light"]) .directory button.chatAction:enabled {background:var(--ui-blue,#105aa7);color:white}
+:global(html[data-appearance="light"]) .directory .directoryTabs {background:var(--ui-soft,#e8f1fa);border-color:var(--ui-line,#bccedf)}
+:global(html[data-appearance="light"]) .directory .directoryTabs button[aria-pressed="false"] {color:var(--ui-ink,#102340)}
+.directory .directoryHero h1 {color:white}
+.directory .directoryHero p {max-width:23rem;font-size:.92rem}
+.directory .roomTile {gap:.7rem;min-height:4.8rem;padding:.67rem .85rem}
+.directory .tileInfo {gap:.12rem}
+.directory .tileInfo small:empty {display:none}
+.directory .tileInfo small b {display:inline-block;margin-inline-start:.4rem;background:#cdf6ff;color:#062144;padding:.08rem .45rem;border-radius:1rem;font-size:.78rem}
+.directory .notice {border-radius:.9rem;background:linear-gradient(115deg,#0a294b,#0b365a);color:#e8f6ff;border-color:#2b78af}
+.directory .notice strong {color:inherit}
+.directory .directoryBody > h2 {font-size:1rem;letter-spacing:0}
+.directory .mentionLink strong {overflow-wrap:anywhere}
+.lounge .composer label,.lounge .composer textarea {min-width:0}
+.lounge .composer textarea {font-size:max(1rem,16px);box-sizing:border-box;scroll-margin-bottom:1rem}
+.lounge .composer:focus-within {border-color:#499dea;box-shadow:0 0 0 2px #1086ee38}
+@media(max-width:24rem){.directory .directoryTabs button :is(svg,b){display:none}.directory .directoryTabs button {font-size:.86rem}}
+@media(min-width:52rem){.directory .roomList {grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}}

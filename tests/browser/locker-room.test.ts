@@ -73,7 +73,7 @@ test("room directory shows active members, unread rooms and links to personal ch
       await page.evaluate(value => { document.documentElement.dataset.appearance = value; }, theme);
       const property = theme === "dark" ? "background-image" : "background-color";
       const expected = await activeTab.evaluate((el, key) => getComputedStyle(el).getPropertyValue(key), property);
-      expect(expected).toContain(theme === "dark" ? "linear-gradient" : "rgb(16, 90, 167)");
+      expect(expected).toContain(theme === "dark" ? "linear-gradient" : "rgb(0, 91, 200)");
       if (screen === "inbox") await expect(button).toHaveCSS(property, expected);
       else await expect(button).toHaveCSS("background-color", "rgb(9, 105, 188)");
       await expect(button).toHaveCSS("color", "rgb(255, 255, 255)");
