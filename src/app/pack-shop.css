@@ -356,7 +356,7 @@ a.pack-control {
 }
 .pack-family > header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px 18px;
   margin-bottom: 16px;
