@@ -124,14 +124,65 @@ function CinemaEmblem({ tier }: { tier: CinemaTier }) {
   );
 }
 
-function CinemaFrame() {
+function PresentationMark({ card }: { card: AwardedCard }) {
+  const id = useId().replace(/:/g, "");
+  const ice = card.tier === "ICON";
+  const unique = ice && card.serial === 1 && card.max_supply === 1;
+  return (
+    <div className="arena-heading" aria-hidden="true">
+      {!ice && (
+        <svg className="arena-crown" viewBox="0 0 152 80" fill="none">
+          <defs>
+            <linearGradient id={id} x2="0" y2="1">
+              <stop stopColor="#fffed2" /><stop offset=".24" stopColor="#ffc338" />
+              <stop offset=".5" stopColor="#ce6802" /><stop offset=".64" stopColor="#fff3a1" />
+              <stop offset=".85" stopColor="#a34700" /><stop offset="1" stopColor="#ffcd53" />
+            </linearGradient>
+            <linearGradient id={id+"rim"}>
+              <stop stopColor="#642400"/><stop offset=".1" stopColor="#ffd140"/>
+              <stop offset=".2" stopColor="#884707"/><stop offset=".47" stopColor="#fffcc1"/>
+              <stop offset=".58" stopColor="#ffa414"/><stop offset=".82" stopColor="#753000"/>
+              <stop offset=".94" stopColor="#ffe682"/><stop offset="1" stopColor="#aa4d01"/>
+            </linearGradient>
+          </defs>
+          <g stroke="#ffeaa2" strokeLinejoin="round" strokeWidth="1">
+            <path d="M36 49 31 12Q52 40 76 29Q100 40 121 12L116 49Z" fill={`url(#${id})`}/>
+            <path d="M31 12 51 38 40 48ZM121 12 101 38 112 48Z" fill="#ffdc5b"/>
+            <path d="M20 62 6 22Q52 68 76 3Q100 68 146 22L132 62Z" fill={`url(#${id})`}/>
+            <path d="M6 22 36 51 20 62ZM146 22 116 51 132 62ZM76 3 101 43 76 55Z" fill="#833900"/>
+            <path d="M76 3 76 55 51 43Z" fill="#ffda56"/>
+            <path d="M20 58 Q76 40 132 58V69H20Z" fill={`url(#${id+"rim"})`}/>
+            <ellipse cx="76" cy="68" rx="56" ry="8" fill="#2d1200" stroke="#ffca54" strokeWidth="2"/>
+            <ellipse cx="76" cy="68" rx="52" ry="5" fill={`url(#${id+"rim"})`} opacity=".65"/>
+          </g>
+          <path fill="white" d="m76 0 1 7 10 1-10 1-1 9-1-9-10-1 10-1Z"/>
+        </svg>
+      )}
+      <strong className="arena-title">{ice ? "ICON" : "LEGENDARY"}</strong>
+      {unique && <span className="arena-unique">ONE OF ONE</span>}
+    </div>
+  );
+}
+
+
+function CinemaFrame({tier}: {tier?:CinemaTier}) {
+  const metal = useId().replace(/:/g,"");
+  const ice = tier === "ICON";
+  const hero = ice || tier === "LEGENDARY";
   return (
     <svg
       className="cinema-v2-frame"
+      style={hero ? { "--arena-metal": "url(#"+metal+")" } as CSSProperties : undefined}
       viewBox="0 0 300 450"
       preserveAspectRatio="none"
       aria-hidden="true"
     >
+      {hero && <defs><linearGradient id={metal} x1=".05" y1="0" x2=".95" y2="1">
+        {(ice ? ["#55a9ff","#fff","#caa5ff","#84e4ff","#fff","#4960d7","#defaff","#ffcde5","#78d8ff","#fff","#8a9cef"] :
+           ["#8c3300","#fffad5","#ffa717","#ffe274","#b95702","#fff6aa","#f49d09","#9c4300","#ffd331","#fff9d3","#d56b00"])
+          .map((c,i)=><stop offset={i/10} key={i} stopColor={c}/>)}
+      </linearGradient></defs>}
+      {ice && <path className="cinema-cracks" d="M8 90L38 115L35 128L64 141M38 115L55 98L71 102M291 126L267 153L270 162L250 178M269 153L249 144M292 325L270 290L246 282M270 290L265 272M9 334L33 329L50 296L64 295M33 329L46 341" />}
       <path
         className="cinema-frame-bloom"
         d="M27 7h246l20 20v396l-20 20H27L7 423V27Z"
@@ -194,7 +245,9 @@ export default function PackCinemaV2({
   useEffect(() => {
     if (!host.current || !shell.current || !back.current || !front.current)
       return;
-    engine.current = createCinemaVfx(
+    // The real card and controls work without a 2D context.
+    try {
+      engine.current = createCinemaVfx(
       {
         host: host.current,
         card: shell.current,
@@ -202,7 +255,10 @@ export default function PackCinemaV2({
         front: front.current,
       },
       state.current,
-    );
+      );
+    } catch {
+      engine.current = null;
+    }
     return () => {
       engine.current?.destroy();
       engine.current = null;
@@ -225,6 +281,8 @@ export default function PackCinemaV2({
     if (anchor.current)
       anchor.current.style.transform = `perspective(1000px) rotateX(${tilt.current.x}deg) rotateY(${tilt.current.y}deg)`;
   }
+  const shownTier = phase === "mystery" ? undefined : tier;
+  const stadium = shownTier === "ICON" || shownTier === "LEGENDARY";
   const timing = cinemaV2Timing(tier);
   return (
     <div
@@ -245,6 +303,10 @@ export default function PackCinemaV2({
         } as CSSProperties
       }
     >
+      {stadium && <>
+        <div className="cinema-arena" aria-hidden="true" />
+        <PresentationMark card={card} />
+      </>}
       <canvas
         ref={back}
         className="cinema-v2-canvas cinema-v2-background"
@@ -284,7 +346,7 @@ export default function PackCinemaV2({
               alt=""
               draggable={false}
             />
-            {phase === "mystery" ? (
+            {phase === "mystery" || stadium ? (
               <svg
                 className="cinema-v2-mystery-mark"
                 viewBox="0 0 160 110"
@@ -309,7 +371,7 @@ export default function PackCinemaV2({
             <span className="cinema-v2-announcement">
               <span className="cinema-v2-rule" />
               <strong>
-                {phase === "mystery" ? "REVEAL" : profile.label.toUpperCase()}
+                {phase === "mystery" || stadium ? "REVEAL" : profile.label.toUpperCase()}
               </strong>
               <span className="cinema-v2-rule" />
             </span>
@@ -347,13 +409,13 @@ export default function PackCinemaV2({
             <span className="cinema-v2-back-caption">
               THE GAME. YOUR COLLECTION.
             </span>
-            <CinemaFrame />
+            <CinemaFrame tier={shownTier} />
           </div>
           <div className="cinema-v2-front" aria-hidden={phase !== "revealed"}>
             {(phase === "flipping" || phase === "revealed") && (
               <FantasyCardArtwork card={card} faceOnly variant="reveal" />
             )}
-            <CinemaFrame />
+            <CinemaFrame tier={shownTier} />
           </div>
           <i
             className="cinema-v2-edge cinema-v2-edge-left"

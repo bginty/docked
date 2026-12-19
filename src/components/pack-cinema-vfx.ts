@@ -72,6 +72,7 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
     cardWidth = 0,
     cardHeight = 0,
     dpr = 1;
+  let centre = 0;
   let frame = 0,
     stopped = false,
     last = 0,
@@ -115,6 +116,7 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
     height = surface.host.clientHeight;
     cardWidth = surface.card.offsetWidth;
     cardHeight = surface.card.offsetHeight;
+    centre = (surface.card.parentElement?.offsetTop ?? 0) + cardHeight / 2;
     // Canvas effects need less resolution than the crisp DOM/SVG card face.
     dpr = Math.min(devicePixelRatio || 1, economy ? 0.75 : balanced ? 1 : 1.5);
     for (const canvas of [surface.back, surface.front]) {
@@ -126,7 +128,7 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
       : balanced
         ? "balanced"
         : "high";
-    if (scene.reduced) draw(performance.now());
+    if (!frame) restart();
   }
   function light(
     c: CanvasRenderingContext2D,
@@ -198,8 +200,8 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
             : 0);
     const impact = revealed && !scene.reduced ? ease(elapsed / 1.25) : 0;
     const cx = width / 2;
-    const cy = (height - 42) / 2;
-    const floor = Math.min(height - 25, cy + cardHeight / 2 + 33);
+    const cy = centre;
+    const floor = Math.min(height - 8, cy + cardHeight / 2 + 8);
     for (const c of [back, front]) {
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.globalAlpha = 1;
@@ -225,7 +227,7 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
       back.save();
       back.translate(x, -30);
       back.rotate(-Math.atan2(cx + sway - x, height * 0.75));
-      back.globalAlpha = 0.15 * intensity + charge * 0.25;
+      back.globalAlpha = icon ? clamp((elapsed - i * 0.12 - 0.9) / 0.65 + (flipping || revealed ? 1.65 : 0)) * 0.54 : 0.15 * intensity + charge * 0.25;
       back.drawImage(
         mystery ? blueRay : rayTexture,
         -width * 0.2,
@@ -234,7 +236,7 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
         height * 1.1,
       );
       back.restore();
-      light(back, star, x, 13, 90, 14, 0.24 * charge);
+      light(back, mystery ? blue : star, x, 13, 90, 14, 0.24 * charge);
     }
     // Atmospheric haze uses cached low-frequency sprites, with no per-frame blur.
     for (let i = 0; i < (economy ? 1 : balanced ? 3 : 5); i++) {
@@ -254,7 +256,7 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
       cx,
       floor,
       Math.min(width * 0.42, cardWidth * 0.71),
-      Math.max(9, cardHeight * 0.047),
+      Math.max(5, cardHeight * 0.018),
       0,
       0,
       TAU,
@@ -306,74 +308,166 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
         back.restore();
       }
     }
-    // Orbit paths are projected in 3D and split by depth. Their foreground half
-    // passes IN FRONT of the card instead of being hidden under the DOM plane.
-    const rings = mystery
-      ? 0
-      : Math.min(
-          profile.rings,
-          economy || settled ? 2 : balanced ? 3 : profile.rings,
-        );
-    for (let ring = 0; ring < rings; ring++) {
-      const r =
-        Math.min(width * 0.455, cardWidth * 0.76) *
-        profile.ringScale *
-        (1 - ring * 0.025);
-      const rotation =
-        [-0.38, 0.42, -0.82, 0.88, 1.35][ring] +
-        t * (ring % 2 ? 0.22 : -0.18) +
-        Math.sin(t * 0.4 + ring) * 0.08;
-      const cosine = Math.cos(rotation),
-        sine = Math.sin(rotation);
-      const offsetY = (ring % 2 ? -1 : 1) * cardHeight * 0.12;
-      const ry = cardHeight * (0.16 + (ring % 3) * 0.045);
-      const ringOpacity = revealed
-        ? Math.max(0.15, 1 - elapsed * 0.38)
-        : charge;
-      for (const isFront of [false, true]) {
-        const ctx = isFront ? front : back;
-        const path = new Path2D();
-        let continuing = false;
-        const segments = economy ? 40 : balanced ? 56 : 90;
-        for (let n = 0; n <= segments; n++) {
-          const a = (n / segments) * TAU;
-          const z = Math.sin(a);
-          if (z >= 0 !== isFront) {
-            continuing = false;
-            continue;
+    // Only the two confirmed headline tiers use the stadium. All distances
+    // are relative to the actual DOM card, including in short landscape views.
+    const legend = scene.tier === "LEGENDARY" && !mystery;
+    const hero = legend || icon;
+    const age = elapsed + (mystery || scene.phase === "rarity" ? 0 :
+      (profile.timing.rarity + (revealed ? profile.timing.flip : 0)) / 1000);
+    const budget = economy ? 0.36 : balanced ? 0.62 : 1;
+    const fade = 1 - clamp((age - (icon ? 7.1 : 5.6)) / 1.4);
+    const spark = (x: number, y: number, size: number, alpha: number) => {
+      light(front, star, x, y, size * 3, size * 0.24, alpha);
+      light(front, star, x, y, size * 0.24, size * 1.7, alpha);
+    };
+    if (hero && !scene.reduced && fade > 0) {
+      // Pairs of orbiting comets converge at the crown. Split both tails at
+      // the depth plane so the descending half never obscures the shirt.
+      if (legend && age > 0.38 && age < 2.68) {
+        const head = (age - 0.38) / 1.82;
+        const steps = Math.round(52 * budget);
+        for (let j = 0; j < 2; j++) {
+          let x = cx, y = cy;
+          for (let i = 0; i <= steps; i++) {
+            const u = head - (i / steps) * 0.25;
+            if (u <= 0 || u > 1) continue;
+            const a = Math.PI * (j + 0.1 - 2.43 * u);
+            const radius = Math.min(cardWidth * 0.77, width * 0.43) *
+              (0.88 + 0.12 * Math.sin(u * Math.PI)) * (1 - clamp((u - 0.7) / 0.3) ** 2);
+            const z = Math.sin(a);
+            const ox = x, oy = y;
+            x = cx + Math.cos(a) * radius / (1 - 0.14 * z);
+            y = floor * (1 - u) + 28 * u + radius * z * 0.12;
+            const c = z > 0 ? front : back;
+            const power = 1 - i / steps;
+            if (i && oy !== cy) {
+              c.lineWidth = 0.6 + 1.4 * power;
+              c.strokeStyle = palette.hot;
+              c.globalAlpha = power;
+              c.beginPath(); c.moveTo(ox, oy); c.lineTo(x, y); c.stroke();
+            }
+            light(c, glow, x, y, 20, 20, power * 0.62);
+            if (i === 0) light(c, star, x, y, 40, 40, 1);
+            const p = particles[i];
+            c.fillStyle = palette.hot;
+            c.globalAlpha = power;
+            c.fillRect(x + (p.depth - 0.5) * 23, y + p.distance * 21, p.size, p.size);
           }
-          const ripple = Math.sin(a * 13 + t * 4 + ring) * 1.2;
-          const x = Math.cos(a) * (r + ripple);
-          const y = Math.sin(a) * ry;
-          const px = cx + x * cosine - y * sine;
-          const py = cy + offsetY + x * sine + y * cosine;
-          if (continuing) path.lineTo(px, py);
-          else path.moveTo(px, py);
-          continuing = true;
         }
-        stroke(
-          ctx,
-          path,
-          ringOpacity * (isFront ? 0.78 : 0.8),
-          icon ? 0.95 : 1,
-        );
       }
-      // A bright comet runs along each orbit, with a glowing short wake.
-      const a = t * (1.1 + ring * 0.22) + ring * 1.7;
-      const x = Math.cos(a) * r,
-        y = Math.sin(a) * ry;
-      const px = cx + x * cosine - y * sine;
-      const py = cy + offsetY + x * sine + y * cosine;
-      light(Math.sin(a) >= 0 ? front : back, star, px, py, 45, 45, ringOpacity);
+      if (legend && age >= 1.72 && age <= 2.55) {
+        const k = clamp((age - 1.72) / 0.48);
+        for (let i = 0; i < 40 * budget; i++) {
+          const p = particles[i];
+          const x = cx + (p.depth - 0.5) * (1 - k * 0.7) * cardWidth;
+          light(back, star, x, 5 + (1 - k) * (42 + p.distance * 60), 8, 8, 1-k);
+        }
+        spark(cx, 6, 45, Math.max(0, 1 - Math.abs(age - 2.2) * 6));
+      }
+      if (icon) {
+        // Ballistic fountains and delayed shells only belong to the ICON scene.
+        for (const side of [-1, 1]) {
+          const offset = side > 0 ? 0.15 : 0;
+          const dt = age - 2.82 - offset;
+          if (dt > 0 && dt < 4.7) {
+            const foot = cx + side * Math.min(width * 0.438, cardWidth * 0.71);
+            const energy = clamp(dt * 3) * clamp(4.7 - dt);
+            light(back, star, foot, floor - 14, 60, 135, energy);
+            for (let j = 0; j < 54 * budget; j++) {
+              const p = particles[j];
+              const u = (p.phase + dt * (1.1 + p.speed)) % 1;
+              const y = floor - (2 * u - u * u) * height * (0.15 + p.distance * 0.42);
+              const x = foot + (p.depth - 0.5) * width * u * 0.21;
+              back.strokeStyle = j % 4 ? "#ffd095" : "#f3ffff";
+              back.globalAlpha = (1 - u) * energy;
+              back.lineWidth = 0.5 + p.depth;
+              back.beginPath(); back.moveTo(x, y); back.lineTo(x - (x - foot) * 0.05, y + (1 - u) * 12); back.stroke();
+            }
+          }
+          for (let n = 0; n < 3; n++) {
+            const time = age - (2.91 + offset + n * 1.45);
+            if (time < -0.5 || time > 2.15) continue;
+            const x = cx + side * width * (n === 1 ? 0.29 : 0.4);
+            const y = height * (n === 1 ? 0.23 : 0.106);
+            if (time < 0) {
+              light(back, star, x + side * time * 42, y - time * height * 0.88, 10, 24, 0.96);
+              continue;
+            }
+            const reach = Math.min(width * 0.29, height * 0.23);
+            const r = reach * (1 - Math.exp(-time * 2.65));
+            const power = clamp(1 - time / 2.15) * fade;
+            light(back, star, x, y, 96, 96, power ** 8);
+            for (let i = 0; i < 58 * budget; i++) {
+              const p = particles[46 * n + i];
+              const dx = Math.cos(p.angle) * (0.44 + p.distance * 0.56);
+              const dy = Math.sin(p.angle) * (0.54 + p.depth * 0.46);
+              const px = x + dx * r;
+              const py = y + dy * r + reach * 0.31 * time * time;
+              const start = Math.max(0, time - 0.44);
+              const rr = reach * (1 - Math.exp(-start * 2.65));
+              back.globalAlpha = Math.min(1,power * (0.86 + 0.78 * p.depth));
+              back.strokeStyle = i % 3 ? "#ffce93" : "#dff8ff";
+              back.lineWidth = p.size * 0.75;
+              back.beginPath();
+              back.moveTo(x + dx * rr, y + dy * rr + reach * 0.31 * start * start);
+              back.quadraticCurveTo(px, y + dy * r + reach * 0.31 * start * start, px, py);
+              back.stroke();
+              light(back, star, px, py, 7, 7, power);
+            }
+          }
+        }
+      }
+      if (revealed) {
+        for (let i = 0; i < (icon ? 40 : 74) * budget; i++) {
+          const p = particles[i];
+          const progress = (p.phase * 0.8 + elapsed * p.speed * 0.57) % 1;
+          const x = width * p.depth + Math.sin(p.angle + t * 2) * 16;
+          const y = height * progress;
+          const c = Math.abs(x - cx) > cardWidth * 0.52 ? front : back;
+          c.globalCompositeOperation = "source-over";
+          c.globalAlpha = fade * Math.sin(progress * Math.PI);
+          c.fillStyle = i % 3 ? palette.hot : palette.main;
+          c.save(); c.translate(x, y); c.rotate(p.angle + t * 2.1);
+          c.fillRect(0, 0, p.size * Math.cos(t * 4 + p.phase), icon ? 3 : 6);
+          c.restore();
+          c.globalCompositeOperation = "lighter";
+        }
+      }
     }
+    if (!scene.reduced && !mystery && !hero && !settled) {
+      if (scene.tier === "ELITE" && !revealed) {
+        for (const side of [-1,1]) {
+          const arc = new Path2D();
+          const steps = economy ? 12 : 24;
+          for(let j = 0; j <= steps; j++) {
+            const u = j / steps;
+            const amp = Math.sin(u * Math.PI);
+            const x = cx + side * (cardWidth * 0.49 + amp * (14 + Math.sin(j*17 + t*19)*8 + Math.cos(j*3 + t*25)*6));
+            const y = cy + (u - 0.5) * cardHeight * Math.min(1, age * 2);
+            if(!j) arc.moveTo(x,y); else arc.lineTo(x,y);
+          }
+          stroke(back,arc,0.74 + 0.24 * Math.sin(t*6),0.7);
+        }
+      }
+      if (scene.tier === "RARE" && !revealed) {
+        for(const side of [-1,1]){
+          const a = age * TAU * 0.82;
+          const x = Math.cos(a), y = Math.sin(a);
+          const ratio = 0.5 / Math.max(Math.abs(x), Math.abs(y));
+          spark(cx + side * cardWidth * x * ratio, cy + side * cardHeight * y * ratio, 24, 0.94);
+        }
+      }
+    }
+
+
     // Depth-scaled sparks/crystals. Each has a trail; hero particles cross the
     // lens while distant sparks stay behind the card. Counts fall on slow hosts.
-    const count = mystery
+    const count = hero || (scene.tier === "CORE" && revealed) ? 0 : mystery
       ? 18
       : settled
         ? Math.min(26, profile.particles)
         : Math.min(
-            profile.particles,
+            Math.min(profile.particles, profile.level * 16 + 4),
             economy ? 35 : balanced ? 85 : profile.particles,
           );
     for (let i = 0; i < count; i++) {
@@ -435,10 +529,10 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
       }
     if (flash > 0.01) {
       light(back, glow, cx, cy, width * 2.5, height * 1.6, flash);
-      light(front, star, cx, cy, width * 1.65, width * 1.65, flash * 0.82);
+      light(front, star, cx, cy, width * 1.65, width * 1.65, flash * 0.56);
       light(front, star, cx, cy, width * 2, 32, flash);
     }
-    if (revealed && elapsed < 1.5 && !scene.reduced) {
+    if (scene.tier === "ULTRA_RARE" && revealed && elapsed < 1.5 && !scene.reduced) {
       const shock = new Path2D();
       shock.ellipse(
         cx,
@@ -480,10 +574,20 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
     // Preserve the DOM card's full-rate 3D movement while bounding expensive
     // atmospheric drawing to ~30fps on the fallback. No React/timeline changes.
     if (!economy || scene.reduced || !lastDraw || now - lastDraw >= 30) {
-      draw(now);
+      try {
+        draw(now);
+      } catch {
+        // A decorative surface can disappear independently of the receipt.
+        surface.front.width = surface.back.width = 1;
+        stopped = true;
+        frame = 0;
+        return;
+      }
       lastDraw = now;
     }
-    if (!scene.reduced) frame = requestAnimationFrame(tick);
+    const tail = scene.tier === "ICON" ? 4800 : scene.tier === "LEGENDARY" ? 3900 : 1500;
+    const finished = scene.phase === "revealed" && now - phaseAt >= tail;
+    if (!scene.reduced && !finished) frame = requestAnimationFrame(tick);
     else frame = 0;
   }
   function restart() {
@@ -500,7 +604,10 @@ export function createCinemaVfx(surface: Surface, initial: Scene) {
   restart();
   return {
     update(next: Scene) {
-      if (next.phase !== scene.phase) phaseAt = performance.now();
+      if (next.phase !== scene.phase) {
+        phaseAt = performance.now();
+        if (scene.phase === "mystery") resize();
+      }
       if (next.tier !== scene.tier) {
         palette = cinemaPalettes[next.tier];
         glow = sprite(palette.main, false);

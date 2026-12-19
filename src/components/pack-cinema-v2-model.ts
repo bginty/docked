@@ -105,9 +105,9 @@ export const cinemaProfiles = {
 
 export const cinemaPalettes = {
   CORE: {
-    main: "#9bc5e8",
-    hot: "#f0f7ff",
-    deep: "#476782",
+    main: "#e6efff",
+    hot: "#ffffff",
+    deep: "#879fb9",
     haze: "#1b3449",
     ice: "#d4eaff",
   },
@@ -126,11 +126,11 @@ export const cinemaPalettes = {
     ice: "#d1a1ff",
   },
   ULTRA_RARE: {
-    main: "#ff48c8",
-    hot: "#ffe2fa",
-    deep: "#a51091",
-    haze: "#55133f",
-    ice: "#b9dfff",
+    main: "#18ebdd",
+    hot: "#dbffff",
+    deep: "#007977",
+    haze: "#024348",
+    ice: "#a2ffe7",
   },
   LEGENDARY: {
     main: "#ffb323",

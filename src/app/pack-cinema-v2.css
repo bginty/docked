@@ -586,9 +586,9 @@
 
 /* Lower tiers increase light, structure and scale in deliberate steps. */
 .cinema-v2[data-tier="CORE"] {
-  --cinema-colour: #9bc5e8;
-  --cinema-hot: #f0f7ff;
-  --cinema-deep: #476782;
+  --cinema-colour: #e6efff;
+  --cinema-hot: #ffffff;
+  --cinema-deep: #879fb9;
 }
 .cinema-v2[data-tier="RARE"] {
   --cinema-colour: #278dff;
@@ -601,9 +601,9 @@
   --cinema-deep: #6220b4;
 }
 .cinema-v2[data-tier="ULTRA_RARE"] {
-  --cinema-colour: #ff48c8;
-  --cinema-hot: #ffe2fa;
-  --cinema-deep: #a51091;
+  --cinema-colour: #18ebdd;
+  --cinema-hot: #dbffff;
+  --cinema-deep: #007977;
 }
 .cinema-v2[data-tier="CORE"] .cinema-v2-emblem {
   width: 38%;
@@ -669,3 +669,180 @@
   animation-duration: 0.55s;
   animation-delay: 0.45s;
 }
+
+/* The arena belongs exclusively to a confirmed hero reveal. The original
+ * 2:3 collectible and our existing action grid remain the interactive layers. */
+.cinema-v2:is([data-tier="LEGENDARY"],[data-tier="ICON"]) {
+  overflow: hidden;
+  padding-block: 76px 10px;
+  background: radial-gradient(ellipse at 50% 68%,var(--cinema-deep),#071326 55%,#020812);
+}
+.cinema-arena {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(#000915ab,transparent 38%,transparent 79%,#0208125c),
+    url("/reveal/stadium.webp") center 59% / cover no-repeat;
+  z-index: -2;
+}
+[data-tier="LEGENDARY"] .cinema-arena {
+  background-color: #a16c29;
+  background-blend-mode: normal, luminosity;
+}
+[data-tier="LEGENDARY"] .cinema-arena::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,#070e1af7,#1a122777 44%,#41230380);
+}
+[data-pack-reveal-phase="rarity"] .cinema-arena {
+  animation: arena-light-up var(--cinema-charge) both;
+}
+[data-tier="ICON"] .cinema-arena {
+  animation-name: arena-ice;
+}
+.cinema-v2:is([data-tier="LEGENDARY"],[data-tier="ICON"]) .cinema-v2-stage-caption { display:none }
+.arena-heading {
+  position:absolute;
+  top:0;
+  width:100%;
+  height:min(75px,calc(50% - var(--cinema-width) * 0.75 + 28px));
+  z-index:4;
+  pointer-events:none;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:2px;
+  color:var(--cinema-hot);
+}
+.arena-crown {
+  height:52%;
+  overflow:visible;
+  filter:drop-shadow(0 0 5px #ff9b00aa);
+}
+.arena-title {
+  font: 1000 clamp(1.13rem,6.4vw,1.8rem)/1 system-ui,sans-serif;
+  font-style:italic;
+  letter-spacing:.015em;
+  padding:0 .2em .05em;
+  transform:skew(-4deg) scaleX(1.13);
+  color:#ffe58c;
+  filter:drop-shadow(0 2px 0 #914005) drop-shadow(0 1px 5px #2a0c00);
+}
+[data-tier="ICON"] .arena-title {
+  font-size:clamp(1.8rem,10vw,2.75rem);
+  line-height:1;
+  letter-spacing:.04em;
+  color:white;
+  filter:drop-shadow(0 2px 0 #406394) drop-shadow(0 1px 5px #061b45);
+}
+@supports (background-clip:text) {
+  .cinema-v2 .arena-title {
+    background:linear-gradient(110deg,transparent 32%,#fff9 39%,transparent 44%),
+      linear-gradient(#ffeb9c 6%,#fffde2 19%,#ffb11c 46%,#a14602 51%,#ffc433 69%,#fff9c2 86%,#f5a217);
+    background-clip:text;
+    color:transparent;
+    -webkit-text-stroke:.35px #ffeda9;
+  }
+  [data-tier="ICON"] .arena-title {
+    background-image:linear-gradient(116deg,transparent 35%,#a7f9ff95 44%,#f7d9ff80 48%,transparent 52%),
+      linear-gradient(#7ea8cb,#fff 24%,#ccd7f0 43%,#617ba0 47%,#eafaff 72%,#d4e9ff 90%,#6980a0);
+    -webkit-text-stroke:.4px #fff;
+  }
+}
+.arena-unique {
+  font-size:clamp(.52rem,2.4vw,.72rem);
+  font-weight:850;
+  letter-spacing:.35em;
+  color:white;
+  text-shadow:0 1px 3px #000;
+}
+.arena-unique::before, .arena-unique::after {
+  content:"";
+  display:inline-block;
+  width:1.65em;
+  height:1px;
+  background:currentColor;
+  margin:0 .65em;
+  vertical-align:middle;
+}
+[data-pack-reveal-phase="rarity"] .arena-crown {
+  animation:arena-forge 490ms 1.71s both;
+}
+[data-pack-reveal-phase="rarity"] :is(.arena-title,.arena-unique) { opacity:0 }
+[data-pack-reveal-phase="flipping"] :is(.arena-title,.arena-unique) {
+  animation:arena-title-in .26s calc(var(--cinema-flip) * .68) both;
+}
+[data-tier="ICON"][data-pack-reveal-phase="flipping"] :is(.arena-title,.arena-unique) {
+  animation-delay:.25s;
+}
+.cinema-v2:is([data-tier="ICON"],[data-tier="LEGENDARY"]) .collectible-serial {
+  color:var(--cinema-hot);
+  text-shadow:0 0 6px var(--cinema-deep);
+}
+.cinema-v2:is([data-tier="ICON"],[data-tier="LEGENDARY"]) .cinema-v2-front .cinema-v2-frame {
+  opacity:1;
+  overflow: visible;
+}
+.cinema-v2:is([data-tier="ICON"],[data-tier="LEGENDARY"]) .cinema-frame-metal {
+  stroke-width:8;
+  stroke:var(--arena-metal);
+}
+.cinema-v2[data-tier="ICON"] .cinema-frame-corners { stroke:#ccf7ff; }
+.cinema-v2:is([data-tier="RARE"],[data-tier="ICON"],[data-tier="LEGENDARY"]) .cinema-frame-inner {
+  stroke:var(--cinema-hot);
+  stroke-width:2.4;
+  stroke-dasharray:80 325;
+  animation:arena-edge 1.35s linear 2;
+  opacity:.96;
+}
+.cinema-v2[data-tier="ELITE"] .cinema-frame-inner {
+  stroke-width:2.3;
+  stroke-dasharray:8 14;
+  animation:arena-edge 2.4s linear;
+}
+.cinema-v2[data-tier="CORE"] .cinema-v2-sheen { opacity:.55; }
+.cinema-v2[data-tier="ULTRA_RARE"] .cinema-frame-bloom {stroke:#05efd4}
+.cinema-v2-front .cinema-cracks {display:none}
+.cinema-v2[data-tier="ICON"] .cinema-cracks {
+  stroke:#c9faff;
+  stroke-width:1.1;
+  filter:drop-shadow(0 0 4px #48cfff);
+  fill:none;
+  stroke-dasharray:160;
+  animation:arena-fracture 1s 1.15s both;
+}
+.cinema-v2[data-tier="ICON"][data-pack-reveal-phase="flipping"] .cinema-cracks {
+  animation:none;
+}
+@keyframes arena-light-up {0% {opacity:.35} 18% {opacity:.17} 90%,100% {opacity:1}}
+@keyframes arena-ice {0% {opacity:.56} 16%,37% {opacity:.055} 93%,100% {opacity:1}}
+@keyframes arena-edge {to {stroke-dashoffset:-810}}
+@keyframes arena-title-in {from {opacity:0; translate:0 5px}to {opacity:1;translate:0 0}}
+@keyframes arena-forge {from {opacity:0;clip-path:inset(100% 0 0);transform:translateY(8px)}to {opacity:1;clip-path:inset(-20%);transform:none}}
+@keyframes arena-fracture {from {stroke-dashoffset:160;opacity:0}to {stroke-dashoffset:0;opacity:.88}}
+@media(max-height:700px) {
+  .cinema-v2:is([data-tier="LEGENDARY"],[data-tier="ICON"]){padding-block:63px 8px}
+  .arena-heading {height:60px}
+  .arena-title {font-size:1.08rem}
+  [data-tier="ICON"] .arena-title {font-size:1.76rem}
+}
+.cinema-v2-reduced * {animation:none!important}
+.cinema-v2[data-tier="ICON"] .cinema-v2-front .collectible-serial,
+.cinema-v2[data-tier="LEGENDARY"] .cinema-v2-front .collectible-serial {
+  font-weight:900;
+  font-style:italic;
+  color: var(--cinema-hot);
+  text-shadow:0 0 4px var(--cinema-colour);
+}
+.cinema-v2[data-tier="LEGENDARY"] .cinema-arena::before {
+  background:linear-gradient(#010914e0,#060e24a3 20%,#16152133 60%,#18101025);
+}
+.cinema-v2[data-pack-reveal-phase="revealed"] .cinema-v2-frame {
+  animation:arena-glint 2.2s ease-out;
+}
+@keyframes arena-glint { 0%,100% {opacity:.86} 50% {opacity:1} }
+
+@media (forced-colors: active) { .cinema-v2 .arena-title {color:CanvasText;background:none} }
