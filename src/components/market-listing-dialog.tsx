@@ -386,10 +386,10 @@ function ListingForm({
       {swapListing ? (
         <>
           {!listing && <button className="button primary" disabled={busy || !!pending || !!restriction || !swapListingAllowed}
-            onClick={() => void send({kind: "list-for-swaps", card: card.id})}>Confirm swap-only listing</button>}
+            onClick={() => void send({kind: "list-for-swaps", card: card.id})}>List for swaps only</button>}
           {restriction && !listing && <p role="status">{restriction}</p>}
           {error && <p role="alert">{error}</p>}
-          {pending && !busy && <button className="button" onClick={() => void send(pending.command, true)}>Check original request</button>}
+          {pending && !busy && <button className="button" onClick={() => void send(pending.command, true)}>{["list", "reprice-listing", "cancel-listing", "list-for-swaps"].includes(String(pending.command.kind)) ? "Check listing status" : "Check original request"}</button>}
         </>
       ) : <form
         onSubmit={(e) => {
@@ -443,7 +443,7 @@ function ListingForm({
             className="button"
             onClick={() => void send(pending.command, true)}
           >
-            Check original request
+            {["list", "reprice-listing", "cancel-listing", "list-for-swaps"].includes(String(pending.command.kind)) ? "Check listing status" : "Check original request"}
           </button>
         ) : (
           <div className="actions">

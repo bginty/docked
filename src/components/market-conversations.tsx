@@ -198,7 +198,7 @@ export function MarketConversations({ member, target, initialRoom, initialFocus,
       {!room && !target && view && (
         <>
           {!view.rooms.length && (
-            <p>No trade chats yet.</p>
+            <p>No trade chats yet. Start one from a listing.</p>
           )}
           {view.rooms.map((c: MarketConversation) => (
             <button

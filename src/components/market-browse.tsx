@@ -10,11 +10,11 @@ type Layout = "list" | "grid";
 type Navigate = (changes: Record<string, string>) => void;
 
 export function useMarketLayout() {
-  const [layout, setLayout] = useState<Layout>("list");
+  const [layout, setLayout] = useState<Layout>("grid");
   useEffect(() => {
     try {
-      if (localStorage.getItem("docked:market-layout") === "grid")
-        setLayout("grid");
+      if (localStorage.getItem("docked:market-layout") === "list")
+        setLayout("list");
     } catch {}
   }, []);
   function choose(next: Layout) {
@@ -309,6 +309,7 @@ export function MarketListings({
                 type="button"
                 className="market-favourite"
                 aria-label={"Favourite " + card.name}
+                aria-description={`${rarityLabel(card.tier)}, copy #${card.serial}`}
                 aria-pressed={saved.includes(row.id)}
                 onClick={() => favourite(row.id)}
               >
@@ -318,6 +319,7 @@ export function MarketListings({
                 <button
                   className="button market-primary-action"
                   data-swap={swap}
+                  aria-description={`${card.name}, ${rarityLabel(card.tier)}, copy #${card.serial}${swap || blockedSale ? "" : ", " + price.toLocaleString("en-AU") + " credits"}`}
                   onClick={() => (mine ? manage(row) : open(row))}
                   aria-label={
                     mine

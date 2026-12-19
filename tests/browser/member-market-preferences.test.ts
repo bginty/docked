@@ -43,12 +43,17 @@ test("mobile swap picker defaults to the listing sport, supports cross-sport sel
     await page.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`);
     await expect(page.getByRole("button",{name:"Dark",exact:true})).toHaveAttribute("aria-pressed","true");
     expect(requests).toHaveLength(0);
-    await page.getByRole("button",{name:"Offer a card swap"}).click();
+    await page.getByRole("button",{name:"Choose a card to offer"}).click();
     await expect(page.getByRole("combobox",{name:"Sport",exact:true})).toHaveValue("afl");
     await page.getByRole("button",{name:/Player afl,/}).click();
     await page.getByRole("combobox",{name:"Sport",exact:true}).selectOption("nrl");
     await expect(page.getByRole("button",{name:"Send swap offer"})).toBeDisabled();
     await page.getByRole("button",{name:/Player nrl,/}).click();
+    const quote = page.locator(".dd-swap-summary");
+    await expect(quote).toContainText("Listed player · Rare #7");
+    await expect(quote).toContainText(/Player nrl · Core #1/i);
+    await expect(quote).toContainText("No swap fee.");
+    await expect(quote).toContainText("Expires in 48 hours.");
     await page.getByRole("button",{name:"Send swap offer"}).click();
     await expect(page.locator("#sent")).toContainText('"offered":"nrl"');
     await expect(page.locator("#sent")).toContainText('"requested":"target"');

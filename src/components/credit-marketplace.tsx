@@ -1,4 +1,6 @@
 "use client";
+import "./market-clarity.css";
+import Link from "next/link";
 import { creditName, productName } from "../brand/customer-brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavigationShortcut } from "./navigation-shortcut";
@@ -25,6 +27,43 @@ import { PurchaseCelebration } from "./purchase-celebration";
 import { CompactCollectible } from "./compact-collectible";
 import { PrivatePurchaseConfirmation, type PurchaseReview as Review } from "./private-purchase-confirmation";
 type Row = MarketplaceView["rows"][number];
+type ListingReview = Review & {
+  card?: string;
+  revision?: number;
+  displayedPrice?: number;
+  displayedRevision?: number;
+};
+
+function ListingPrice({ row, review, spendable }: {
+  row: Row;
+  review: ListingReview | null;
+  spendable?: number;
+}) {
+  const price = review?.price ?? row.price;
+  const balance = review ? review.availableCredits : spendable;
+  const change = typeof balance === "number" && Number.isSafeInteger(balance)
+    ? balance - price : null;
+  return (
+    <section className="dd-price" aria-label="Purchase details" aria-live="polite">
+      <span>{review ? "Purchase price" : "Listing price"}</span>
+      <strong>{price.toLocaleString("en-AU")} {creditName}</strong>
+      <span>No buyer fee.</span>
+      {!row.own && (
+        change === null ? <p>Checking your available balance…</p> :
+        <dl>
+          <div><dt>Available to spend</dt><dd>{balance?.toLocaleString("en-AU")} credits</dd></div>
+          <div><dt>{change < 0 ? "Shortfall" : "Balance after purchase"}</dt>
+            <dd>{Math.abs(change).toLocaleString("en-AU")} credits</dd>
+          </div>
+        </dl>
+      )}
+      {change !== null && change < 0 && !row.own && (
+        <Link href="/fantasy/test-wallet#add-credits">Wallet &amp; Add Credits</Link>
+      )}
+    </section>
+  );
+}
+
 const tabs = [
   ["browse", "Browse"],
   ["listings", "My Listings"],
@@ -59,7 +98,7 @@ function MemberMarketplace({ member }: { member: string }) {
   const [card, setCard] = useState<ViewerCard | null>(null),
     [manage, setManage] = useState<Row | null>(null),
     [detail, setDetail] = useState<Row | null>(null),
-    [review, setReview] = useState<Review | null>(null),
+    [review, setReview] = useState<ListingReview | null>(null),
     [receipt, setReceipt] = useState<Record<string, unknown> | null>(null);
   const params = routeParams ?? new URLSearchParams();
   const routeReady = routeParams !== null;
@@ -154,8 +193,16 @@ function MemberMarketplace({ member }: { member: string }) {
           },
       );
     }
-    if (c.kind === "review-buy") setReview({ ...r, availableCredits: confirmed.wallet.spendable } as Review);
-    else {
+    if (c.kind === "review-buy") {
+      // Keep the asking price visible at the time of the decision. A later
+      // poll matching a changed quote must not silently clear its warning.
+      setReview({
+        ...r,
+        displayedPrice: selected?.price,
+        displayedRevision: selected?.revision,
+        availableCredits: confirmed.wallet.spendable,
+      } as ListingReview);
+    } else {
       if (c.kind === "offer-swap" && r.status === "OPEN") {
         const inbox = new URLSearchParams({ sport, tab: "swaps" });
         history.replaceState({}, "", `?${inbox}`);
@@ -282,6 +329,25 @@ function MemberMarketplace({ member }: { member: string }) {
   const selected = detail
     ? (data?.rows.find((r) => r.id === detail.id) ?? detail)
     : data?.rows.find((r) => r.id === params.get("listing"));
+  // A retained row can keep a sheet visible during a refresh. Never present
+  // a previous quote as current once the refreshed listing has changed.
+  const current = data?.rows.find((row) => row.id === selected?.id);
+  const unavailable = !!data && !!selected && (!current || current.status !== "OPEN");
+  const swapOnly = commercialSurface && (selected?.price === 0 || selected?.card.tier === "CORE");
+  const quoteChanged = !!review && !!current && (
+    review.listing !== current.id || review.price !== current.price ||
+    (review.displayedPrice !== undefined && review.displayedPrice !== review.price) ||
+    (review.revision !== undefined && review.displayedRevision !== undefined && review.revision !== review.displayedRevision) ||
+    (review.card !== undefined && review.card !== current.card.id) ||
+    (review.revision !== undefined && review.revision !== current.revision) ||
+    (review.availableCredits !== undefined && review.availableCredits !== data?.wallet.spendable)
+  );
+  useEffect(() => {
+    if (!review || review.privateOffer || busy || pending || !Number.isFinite(review.expires)) return;
+    // The server enforces expiry independently, even if the page was asleep.
+    const timer = setTimeout(() => setReview(null), Math.max(0, review.expires - Date.now()));
+    return () => clearTimeout(timer);
+  }, [review, busy, pending]);
   const close = () => {
     setDetail(null);
     setReview(null);
@@ -474,7 +540,7 @@ function MemberMarketplace({ member }: { member: string }) {
           <div className="deal-inbox-swaps">
           {data.swapInboxAvailable && <h2>Card swaps</h2>}
           {swapChatError && <p role="alert">{swapChatError}</p>}
-          {data.swaps?.length === 0 && <p>No incoming or outgoing card swaps.</p>}
+          {data.swaps?.length === 0 && <p>No swaps yet.{data.offersEnabled ? " Choose a listing to offer a swap." : ""}</p>}
           {data.swaps?.map((s) => (
             <article key={s.id} className="market-tile deal-swap">
               <h3>
@@ -482,8 +548,8 @@ function MemberMarketplace({ member }: { member: string }) {
               </h3>
               {s.counter && <p>Counteroffer</p>}
               {s.status === "OPEN" ? <div className="swap-review-pair">
-                <div><strong>You give</strong><SwapCardFace card={s.given} /></div>
-                <div><strong>You receive</strong><SwapCardFace card={s.received} /></div>
+                <div><strong>You give</strong><SwapCardFace card={s.given} /><span>{s.given.name} · {rarityLabel(s.given.rarity)} #{s.given.serial}</span></div>
+                <div><strong>You receive</strong><SwapCardFace card={s.received} /><span>{s.received.name} · {rarityLabel(s.received.rarity)} #{s.received.serial}</span></div>
               </div> : <p>
                 {s.given.name} #{s.given.serial} <span aria-label="for">⇄</span>{" "}
                 {s.received.name} #{s.received.serial}
@@ -512,13 +578,14 @@ function MemberMarketplace({ member }: { member: string }) {
                           })
                         }
                       >
-                        Accept this exchange
+                        Accept swap and transfer cards
                       </button>
                       <MarketSwapOffer
                         cards={data.swapCards ?? []}
                         member={member}
                         sport={s.received.sport}
-                        fee={data.swapFee ?? 50}
+                        fee={data.swapFee}
+                        copy={`${rarityLabel(s.received.rarity)} #${s.received.serial}`}
                         requested={s.received.id}
                         name={s.received.name}
                         parent={s.id}
@@ -726,126 +793,117 @@ function MemberMarketplace({ member }: { member: string }) {
           onClose={close}
           className="market-purchase-sheet"
         >
-          <div className="market-confirm-card">
-            <FantasyCardArtwork
-              card={selected.card}
-              faceOnly
-              onInspect={() => setCard(selected.card)}
-            />
-          </div>
-          <p>
-            {rarityLabel(selected.card.tier)} · {cardIdentity(selected.card)}
-          </p>
-          <p className="market-seller">Seller: {selected.seller}</p>
-          {!selected.own && data?.conversationsEnabled && (
-            <button
-              className="button"
-              onClick={() =>
-                setChat({
-                  target: { listing: selected.id, name: selected.card.name, asking: selected.card.tier === "CORE" ? 0 : selected.price },
-                })
-              }
-            >
-              Message seller
-            </button>
-          )}
-          {!selected.own && data?.conversationsEnabled && !review && selected.price > 1 && selected.card.tier !== "CORE" && (
-            <button className="button" onClick={() => setChat({ target: {
-              listing: selected.id, name: selected.card.name, asking: selected.price, suggestPrice: true,
-            } })}>Make a lower offer</button>
-          )}
-          {commercialSurface && (selected.price === 0 || selected.card.tier === "CORE") ? <p>Swap only</p> : <><strong className="market-price">
-            {(review?.price ?? selected.price).toLocaleString()} {creditName}
-          </strong>
-          <p>No buyer commission.</p>
-          {selected.averageScore != null && selected.price > 0 && (
-            <p>{((selected.averageScore * 100) / selected.price).toLocaleString("en-AU", {maximumFractionDigits: 2})} pts / 100 credits</p>
-          )}</>}
-          {!selected.own && data?.offersEnabled && (
-            <MarketSwapOffer
-              cards={data.swapCards ?? []}
-              member={member}
-              sport={selected.card.sport}
-              fee={data.swapFee ?? 50}
-              key={selected.card.id + (params.get("give") ?? "")}
-              initialCard={params.get("give") ?? undefined}
-              requested={selected.card.id}
-              name={selected.card.name}
-              busy={busy}
-              send={send}
-            />
-          )}
-
-          {selected.own ? (
-            <>
-              <p>Your listing</p>
-              <button
-                className="button"
-                onClick={() => navigate({ tab: "listings", listing: "" })}
-              >
-                My Listings
-              </button>
-            </>
-          ) : commercialSurface && (selected.price === 0 || selected.card.tier === "CORE") ? (
-            commandError && <p role="alert">{commandError}</p>
-          ) : (
-            <>
-              {selected.card.transferReason && (
-                <p>{selected.card.transferReason}</p>
+          <div className="dd-listing">
+            <div className="market-confirm-card">
+              <FantasyCardArtwork
+                card={selected.card}
+                faceOnly
+                onInspect={() => setCard(selected.card)}
+              />
+            </div>
+            <div>
+              <strong>{rarityLabel(selected.card.tier)}</strong>
+              <span>{selected.card.tier === "CORE" ? `Copy #${selected.card.serial}` : cardIdentity(selected.card)}</span>
+              <span>{selected.card.team} · {selected.card.position}</span>
+              <span>Seller <b>{selected.seller}</b></span>
+              {selected.averageScore != null && !swapOnly && selected.price > 0 && (
+                <small>{((selected.averageScore * 100) / selected.price).toLocaleString("en-AU", {maximumFractionDigits: 2})} pts / 100 credits</small>
               )}
-              {commandError && <p role="alert">{commandError}</p>}
-              {pending && !busy ? (
-                <button
-                  className="button"
-                  onClick={() => void send(pending.command, true)}
-                >
-                  Check original request
-                </button>
-              ) : review ? (
-                <>
-                  <p>You pay {review.price.toLocaleString()} credits.</p>
-                  {data && (
-                    <p>
-                      {data.wallet.spendable >= review.price
-                        ? (
-                            data.wallet.spendable - review.price
-                          ).toLocaleString() + " eligible credits remaining."
-                        : "Insufficient eligible credits."}
-                    </p>
-                  )}
-                  <button
-                    className="button primary"
-                    disabled={busy}
-                    onClick={() =>
-                      void send({
-                        kind: "buy",
-                        listing: review.listing,
-                        review: review.review,
-                        expectedPrice: review.price,
-                        policy: review.policy,
-                        confirmed: true,
-                      })
-                    }
-                  >
-                    {busy ? "Confirming…" : "Confirm purchase"}
-                  </button>
-                </>
-              ) : (
+            </div>
+          </div>
+          {selected.card.transferReason && <p>{selected.card.transferReason}</p>}
+          {commandError && !unavailable && <p role="alert">{commandError}</p>}
+          {unavailable ? <p role="status">This listing is no longer available. Close it to browse other cards.</p>
+            : swapOnly ? <p>Swap only</p> : (
+              <ListingPrice row={selected} review={quoteChanged ? null : review} spendable={data?.wallet.spendable} />
+            )}
+          {pending && !busy ? (
+            <button className="button" onClick={() => void send(pending.command, true)}>
+              Check original request
+            </button>
+          ) : !unavailable && (selected.own ? (
+            <button className="button" onClick={() => navigate({ tab: "listings", listing: "" })}>
+              My Listings
+            </button>
+          ) : !swapOnly && (
+            error ? (
+              <>
+                <p role="alert">Couldn’t refresh this listing. Check its latest price and your balance before continuing.</p>
+                <button className="button" disabled={busy || loading} onClick={() => void refresh()}>Refresh listing</button>
+              </>
+            ) : review && !quoteChanged ? (
+              <>
                 <button
                   className="button primary"
-                  disabled={
-                    busy ||
-                    !!selected.card.transferReason ||
-                    !(data?.purchaseEnabled ?? data?.tradingEnabled)
-                  }
+                  disabled={busy || !current || !!current.card.transferReason ||
+                    !(data?.purchaseEnabled ?? data?.tradingEnabled) ||
+                    review.availableCredits === undefined || review.availableCredits < review.price}
                   onClick={() =>
-                    void send({ kind: "review-buy", listing: selected.id })
+                    void send({
+                      kind: "buy",
+                      listing: review.listing,
+                      review: review.review,
+                      expectedPrice: review.price,
+                      policy: review.policy,
+                      confirmed: true,
+                    })
                   }
+                >
+                  {busy ? "Confirming…" : "Confirm purchase"}
+                </button>
+                <button className="button" disabled={busy} onClick={() => setReview(null)}>
+                  Back to listing
+                </button>
+              </>
+            ) : (
+              <>
+                {quoteChanged && <p role="alert">The listing or your balance changed. Review the new details before confirming.</p>}
+                <button
+                  className="button primary"
+                  disabled={busy || !current || !!selected.card.transferReason ||
+                    !(data?.purchaseEnabled ?? data?.tradingEnabled)}
+                  onClick={() => void send({ kind: "review-buy", listing: selected.id })}
                 >
                   {busy ? "Checking…" : "Review purchase"}
                 </button>
+              </>
+            )
+          ))}
+          {!review && !pending && !unavailable && (
+            <div className="dd-listing-actions">
+              {!selected.own && data?.conversationsEnabled && (
+                <button
+                  className="button"
+                  onClick={() =>
+                    setChat({
+                      target: { listing: selected.id, name: selected.card.name, asking: selected.card.tier === "CORE" ? 0 : selected.price },
+                    })
+                  }
+                >
+                  Message seller
+                </button>
               )}
-            </>
+              {!selected.own && data?.conversationsEnabled && selected.price > 1 && selected.card.tier !== "CORE" && (
+                <button className="button" onClick={() => setChat({ target: {
+                  listing: selected.id, name: selected.card.name, asking: selected.price, suggestPrice: true,
+                } })}>Make a lower offer</button>
+              )}
+              {!selected.own && data?.offersEnabled && (
+                <MarketSwapOffer
+                  cards={data.swapCards ?? []}
+                  member={member}
+                  sport={selected.card.sport}
+                  fee={data.swapFee}
+                  key={selected.card.id + (params.get("give") ?? "")}
+                  initialCard={params.get("give") ?? undefined}
+                  requested={selected.card.id}
+                  name={selected.card.name}
+                  copy={`${rarityLabel(selected.card.tier)} #${selected.card.serial}`}
+                  busy={busy}
+                  send={send}
+                />
+              )}
+            </div>
           )}
         </FantasySheet>
       )}

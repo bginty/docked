@@ -108,7 +108,7 @@ for (const [device, width, height] of [
     await expect(modal.getByRole("button", {name: "Offer this card in a swap"})).toHaveCount(0);
     await actions[2].click();
     const listing = page.getByRole("dialog", {name: "List for swaps"});
-    await expect(listing.getByRole("button", {name: "Confirm swap-only listing"})).toBeEnabled();
+    await expect(listing.getByRole("button", {name: "List for swaps only"})).toBeEnabled();
     await listing.getByRole("button", {name: "Close panel"}).click();
     await actions[0].focus();
     await page.keyboard.press("Tab");

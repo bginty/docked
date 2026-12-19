@@ -1,5 +1,6 @@
 "use client";
 import { creditName, productUpper } from "../brand/customer-brand";
+import "./member-credit-clarity.css";
 import { sportDisplayText } from "@/core/customer-sports";
 import { creditTopUpPlan, displayAudStorePrice, selectedCreditPack } from "@/core/credit-top-up";
 import originalOffers from "../../config/store-credit-package-drafts.json";
@@ -164,7 +165,7 @@ function GoogleCredits({
               });
               if (!r.ok)
                 throw Error(
-                  "Purchase verification is pending. Use Check purchases to retry.",
+                  "Your purchase is pending. Select Check purchases before buying again.",
                 );
               const result = await r.json();
               unresolved ||= result.state === "PENDING" || result.state === "REVIEW";
@@ -303,10 +304,10 @@ function GoogleCredits({
         <h2>Add {creditName}</h2>
         {storeState === "web" ? (
           <>
-            <p>Open the {productUpper} app on your phone to add credits through your app store.</p>
-            <nav className="credit-store-links" aria-label={`Get the ${productUpper} app`}>
-              <a href="https://play.google.com/store/apps/details?id=docked.fantasy&amp;gl=AU">Google Play</a>
-              <a href="https://apps.apple.com/au/app/docked-fantasy/id6838915065">App Store</a>
+            <p>Open the mobile app to see top-up options. Your app store confirms the price before you pay.</p>
+            <nav className="credit-store-links dd-store-links" aria-label={`Get the ${productUpper} app`}>
+              <a href="https://apps.apple.com/au/app/docked-fantasy/id6838915065">App Store <span aria-hidden="true">↗</span></a>
+              <a href="https://play.google.com/store/apps/details?id=docked.fantasy&amp;gl=AU">Google Play <span aria-hidden="true">↗</span></a>
             </nav>
           </>
         ) : storeState === "unavailable" ? (
@@ -478,7 +479,7 @@ function GoogleCredits({
                 setMessage(
                   unresolved ? "A purchase is still pending or under review. Check again later." : result.morePossible
                     ? "Purchases checked. More may remain; check again shortly."
-                    : "Available purchases checked.",
+                    : "Check complete. Review your balance and history.",
                 );
               })
               .catch(() => setMessage("Verification pending. Retry later."))

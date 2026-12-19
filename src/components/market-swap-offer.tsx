@@ -33,6 +33,7 @@ export function MarketSwapOffer({
   fee,
   requested,
   name,
+  copy,
   parent,
   initialCard,
   busy,
@@ -41,7 +42,8 @@ export function MarketSwapOffer({
   cards: SwapChoice[];
   member: string;
   sport: string;
-  fee: number;
+  fee?: number;
+  copy: string;
   requested: string;
   name: string;
   parent?: string;
@@ -132,16 +134,11 @@ export function MarketSwapOffer({
           setResult(null);
         }}
       >
-        {parent ? "Make counteroffer" : "Offer a card swap"}
+        {parent ? "Make counteroffer" : "Choose a card to offer"}
       </button>
       {open && (
         <>
-          <p>
-            You receive <strong>{name}</strong> if the other member accepts.{" "}
-            {fee
-              ? `You pay ${fee} credits on completion.`
-              : "This swap is free."}
-          </p>
+          <p>Offer a card swap for <strong>{name} · {copy}</strong>. Both cards must stay eligible until acceptance.</p>
           <fieldset className="swap-choices" disabled={busy}>
             <legend>Choose the card you give</legend>
             <div className="swap-filters">
@@ -267,7 +264,7 @@ export function MarketSwapOffer({
                   ? "No more available cards."
                   : filtered
                     ? "No available cards match these filters."
-                    : "You have no available cards to offer."}
+                    : "No eligible cards to offer. Check the trade rules below."}
               </p>
             )}
             {(page > 0 || more) && (
@@ -292,16 +289,26 @@ export function MarketSwapOffer({
               </div>
             )}
           </fieldset>
-          {selected && (
-            <p role="status">
-              You give <strong>{selected.name}</strong> ·{" "}
-              {rarityLabel(selected.rarity)} #{selected.serial}
-            </p>
-          )}
+          <details className="dd-swap-guide">
+            <summary>Trade rules</summary>
+            <p>Choose an available card you own. Held cards and cards already committed to another offer may be unavailable. Offers expire after 48 hours and can only be accepted while trading is open.</p>
+          </details>
+          <div className="dd-swap-summary" role="status">
+            {selected && (
+              <dl>
+                <div><dt>You receive</dt><dd>{name} · {copy}</dd></div>
+                <div><dt>You give</dt><dd>{selected.name} · {rarityLabel(selected.rarity)} #{selected.serial}</dd></div>
+              </dl>
+            )}
+            <span>{fee === undefined
+              ? "Swap fee unavailable. Refresh the listing before sending."
+              : fee === 0 ? "No swap fee." : `You pay ${fee} credits on completion.`}</span>
+            {selected && <p>Expires in 48 hours. Acceptance transfers both cards immediately.</p>}
+          </div>
           <button
             type="button"
             className="button primary"
-            disabled={busy || !selected || error}
+            disabled={busy || !selected || error || fee === undefined}
             onClick={() =>
               send({
                 kind: "offer-swap",

@@ -1,0 +1,130 @@
+/* Wallet and shortfall surfaces use the same native-store entry points. */
+.test-wallet.pack-wallet:has(.dd-balance) { padding-block-start: .75rem; }
+.pack-wallet .wallet-heading.wallet-balance.dd-balance {
+  font-size: 1rem;
+  font-weight: 400;
+  padding: clamp(.85rem, 3vw, 1.35rem);
+  background: var(--ui-panel, #0d1f34);
+}
+.pack-wallet .dd-balance,
+.pack-wallet .dd-wallet-topups,
+.pack-wallet .dd-wallet-help,
+.pack-wallet .dd-credit-history {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pack-wallet .wallet-heading.wallet-balance.dd-balance h1 {
+  margin: .15rem 0 .8rem;
+  font-size: clamp(1.45rem, 6vw, 2rem);
+}
+.pack-wallet .dd-wallet-label {
+  font-size: .76rem;
+  color: #73eafe;
+  text-transform: uppercase;
+  font-weight: 750;
+  letter-spacing: .09em;
+}
+html[data-appearance="light"] .pack-wallet .wallet-heading.wallet-balance.dd-balance {
+  background: #fff;
+  color: #0b1f38;
+}
+html[data-appearance="light"] .pack-wallet .dd-balance > .dd-wallet-label,
+html[data-appearance="light"] .pack-wallet .dd-balance .dd-wallet-jumps a,
+html[data-appearance="light"] .pack-wallet .dd-wallet-help nav a { color: #07529a; }
+.pack-wallet .dd-balance .dd-credit-summary {
+  display: block;
+  border: 1px solid #306098;
+  border-radius: 1rem;
+  padding: clamp(.85rem, 3vw, 1.2rem);
+  background:
+    repeating-linear-gradient(116deg, transparent 0 20px, #ffffff07 20px 28px),
+    linear-gradient(118deg,#113669, #0a1b33 60%,#0d4769);
+}
+.pack-wallet .wallet-heading.wallet-balance.dd-balance .dd-credit-summary .wallet-spendable {
+  display: block;
+  color: white;
+  font-size: clamp(1.85rem, 7vw, 2.5rem);
+  margin: .2rem 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+}
+.dd-credit-summary .wallet-spendable span { font-size: .65em; font-weight: 550; }
+.pack-wallet .dd-balance.wallet-heading .dd-credit-summary p { color: #edf7ff; margin: .5rem 0 0; }
+html[data-appearance="light"] .community-shell .pack-wallet .dd-balance.wallet-heading .dd-credit-summary p { color: #edf7ff; }
+html[data-appearance="light"] .community-shell .pack-wallet .dd-balance.wallet-heading .dd-credit-summary .wallet-spendable { color: white; }
+.pack-wallet .dd-wallet-jumps,
+.pack-wallet .dd-wallet-help nav,
+.pack-wallet .dd-wallet-next,
+.pack-wallet nav[aria-label="App Store purchase information"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1.35rem;
+}
+.pack-wallet .dd-wallet-jumps { margin-top: .45rem; margin-bottom: -.4rem; }
+.pack-wallet :is(.dd-wallet-jumps, .dd-wallet-help, .dd-wallet-next, nav[aria-label="App Store purchase information"]) a,
+.pack-wallet .dd-wallet-help summary {
+  min-height: 44px;
+  line-height: 1.35;
+  align-content: center;
+  padding-block: .5rem;
+}
+.pack-wallet .dd-wallet-help summary { cursor: pointer; font-weight: 700; }
+.pack-wallet .dd-wallet-help details { padding-bottom: .5rem; border-bottom: 1px solid #6f96bf66; }
+.pack-wallet .dd-wallet-help h2 { font-size: 1.1rem; margin: .75rem 0 .25rem; }
+html[data-appearance="light"] .pack-wallet #purchase-assistance {
+  background: #fff;
+  border-color: #bdcfe4;
+  color: #0b1f38;
+}
+html[data-appearance="light"] .pack-wallet #purchase-assistance :is(h2,p,strong) { color: #0b1f38; }
+html[data-appearance="light"] .pack-wallet .wallet-heading.wallet-balance.dd-balance h1 {
+  margin-bottom: .65rem;
+  font-size: clamp(1.4rem, 5vw, 1.9rem);
+}
+.pack-wallet .dd-wallet-help p { margin: .35rem 0; }
+.pack-wallet #purchase-assistance, .pack-wallet #credit-history { scroll-margin-top: 7rem; }
+.pack-wallet .dd-wallet-topups .panel h2 { margin-top: 0; }
+.pack-wallet .dd-credit-history h2 { margin-bottom: .5rem; }
+.dd-credit-row {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  padding: .8rem 0;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid #6f96bf66;
+}
+.dd-credit-row time { display: block; flex: 1 0 100%; font-size: .88rem; }
+.dd-credit-row [data-added="true"] { color: #70e9c1; }
+[data-appearance="light"] .dd-credit-row [data-added="true"] { color: #116a49; }
+nav.credit-store-links.dd-store-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: .65rem;
+  margin: .8rem 0 0;
+}
+nav.credit-store-links.dd-store-links a {
+  flex: 1 1 7.6rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .3rem;
+  min-height: 46px;
+  padding: .65rem .5rem;
+  line-height: 1.35;
+  font-size: .96rem;
+  font-weight: 700;
+  border-radius: .8rem;
+  border: 1px solid #577ca4;
+  text-decoration: none;
+  background: #102842;
+  color: white;
+}
+[data-appearance="light"] nav.credit-store-links.dd-store-links a { background: #ecf6ff; color: #084785; }
+nav.credit-store-links.dd-store-links a:hover { border-color: currentColor; }
+.pack-wallet :is(.dd-wallet-help, .dd-wallet-jumps, .dd-wallet-next, .dd-wallet-topups) :focus-visible,
+nav.credit-store-links.dd-store-links a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }

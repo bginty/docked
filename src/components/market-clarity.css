@@ -1,0 +1,143 @@
+/* Listing details, quotes and exchanges must reflow independently of the buttons. */
+.market-purchase-sheet .sheet-inner .dd-listing {
+  display: grid;
+  grid-template-columns: minmax(0, 41%) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  margin: .75rem 0;
+}
+.dd-listing .market-confirm-card { width: min(100%, 10rem); margin: 0 auto; }
+.dd-listing > div:last-child {
+  display: grid;
+  gap: .4rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.dd-listing > div > strong {
+  justify-self: start;
+  background: #2493d222;
+  color: #77e4ff;
+  border-radius: .45rem;
+  padding: .25rem .45rem;
+  font-size: .85rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.market-purchase-sheet .dd-price, .dd-swap-summary {
+  display: grid;
+  gap: .25rem;
+  margin-block: .75rem;
+  background: linear-gradient(120deg, #11283e, #0c1e34);
+  border: 1px solid #345676;
+  border-radius: 1rem;
+  padding: clamp(.8rem, 3vw, 1rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.dd-price > strong { color: white; font-size: clamp(1.16rem, 4.6vw, 1.4rem); letter-spacing: -.015em; }
+.dd-price > span { font-size: .9rem; color: #c1d8ed; }
+.dd-price > a { min-height: 44px; display: flex; align-items: center; }
+html[data-appearance="light"] .dd-price > a { color: #064f94; }
+.dd-price dl, .dd-swap-summary dl {
+  margin: .5rem 0 0;
+  padding: .6rem 0 0;
+  border-top: 1px solid #7398b96b;
+  display: grid;
+  gap: .55rem;
+}
+.dd-price dl > div, .dd-swap-summary dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem .65rem;
+}
+.dd-price dd, .dd-swap-summary dd { margin: 0; font-weight: 750; color: #7ceaf4; }
+.dd-swap-summary dl { border: 0; padding: 0; margin: 0 0 .5rem; }
+.dd-swap-summary p { margin: .25rem 0 0; }
+.dd-swap-guide summary { padding: .7rem 0; min-height: 44px; cursor: pointer; }
+.market-purchase-sheet .sheet-inner > .button,
+.market-purchase-sheet .dd-listing-actions .button,
+.market-listing-sheet .button {
+  min-height: 46px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.market-purchase-sheet .sheet-inner > .button,
+.market-purchase-sheet .swap-picker > button { display: block; width: 100%; }
+.market-purchase-sheet .sheet-inner > .button + .button { margin-top: .5rem; }
+.dd-listing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-top: .6rem;
+  align-items: stretch;
+}
+.dd-listing-actions > .button { flex: 1 1 9rem; padding-inline: .5rem; }
+.dd-listing-actions .swap-picker { flex: 1 0 100%; min-width: 0; }
+.dd-listing-actions .swap-picker .swap-offer-button { margin: 0; }
+.market-purchase-sheet .dd-listing-actions .button.swap-offer-button {
+  background: transparent;
+  border: 1px solid #5b83aa;
+  color: inherit;
+  box-shadow: none;
+}
+.fixed-market.marketplace .market-result-price[data-swap=false] { color: #89e8ff; }
+.fixed-market.marketplace .market-search-line input::placeholder { color: #b2c8df; opacity: 1; }
+html[data-appearance="light"] .fixed-market.marketplace .market-search-line input::placeholder { color: #41566f; }
+.fixed-market .market-result-copy, .fixed-market .market-result-price,
+.fixed-market .market-result-actions button,
+.fixed-market .deal-swap .button { overflow-wrap: anywhere; white-space: normal; }
+.fixed-market .market-results[data-layout=grid] .market-result-copy { text-align: center; }
+.fixed-market.marketplace .market-result-actions .button,
+.fixed-market.marketplace .market-view-options button,
+.fixed-market.marketplace .market-tabs .button { min-height: 44px; }
+.fixed-market.marketplace .market-view-options button { min-width: 44px; }
+.fixed-market.marketplace .market-results[data-layout=grid] .market-favourite {
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44px;
+  min-height: 44px;
+  align-items: start;
+  padding-top: .65rem;
+  color: white;
+  filter: drop-shadow(0 1px 2px #041527);
+}
+.fixed-market.marketplace .market-results[data-layout=grid] .market-favourite[aria-pressed=true] { color: #ff91b3; }
+.fixed-market.marketplace .market-result-actions .button:focus-visible,
+.fixed-market.marketplace .market-favourite:focus-visible,
+.market-purchase-sheet .button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+html[data-appearance="light"] :is(.dd-price,.dd-swap-summary) {
+  background: linear-gradient(120deg, #edf6ff, #f8fcff);
+  color: #0b1f38;
+  border-color: #bdd4e8;
+}
+html[data-appearance="light"] :is(.dd-price,.dd-listing) > span { color: #37536b; }
+html[data-appearance="light"] :is(.dd-price,.dd-listing,.dd-swap-summary) :is(strong,dd),
+html[data-appearance="light"] .fixed-market.marketplace .market-result-price[data-swap=false] { color: #07559a; }
+@media (max-width: 36rem) {
+  .fixed-market.marketplace .market-banner { min-height: 0; padding-block: .75rem; margin-bottom: .5rem; }
+  .fixed-market.marketplace .market-banner h1 { font-size: 1.5rem; }
+  .fixed-market.marketplace .market-banner p { font-size: .86rem; }
+  .fixed-market.marketplace .market-device-alerts { padding-block: .12rem; }
+  .fixed-market.marketplace .market-results-bar { flex-wrap: wrap; gap: .4rem; }
+  .fixed-market.marketplace .market-result-actions { min-width: 0; }
+  .fixed-market.marketplace .market-tabs .button { white-space: normal; line-height: 1.2; overflow-wrap: anywhere; }
+  .market-purchase-sheet .sheet-inner .dd-listing { gap: .75rem; }
+}
+@media (max-width: 22rem) {
+  .dd-listing > div:last-child { font-size: .9rem; }
+  .fixed-market.marketplace :is(.market-heading,.market-device-alerts,.market-tabs,.market-search-tools,.market-results) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .fixed-market.marketplace .market-banner h1 { max-width: 72%; }
+  .fixed-market.marketplace .market-banner { overflow: hidden; }
+  .fixed-market.marketplace .market-result-art { max-width: 100%; }
+  .fixed-market.marketplace .market-result .market-result-actions { max-width: 100%; }
+  .fixed-market.marketplace .market-device-alerts [role=switch] { flex-wrap: wrap; min-width: 0; }
+  .fixed-market.marketplace .market-device-alerts [role=switch] > span { overflow-wrap: anywhere; }
+}

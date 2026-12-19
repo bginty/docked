@@ -23,7 +23,10 @@ for (const width of [390, 1280]) {
     });
     await page.goto("https://fixture.invalid/fantasy/test-wallet");
     await page.addScriptTag({ content: script });
-    await expect(page.getByText("900 available to spend")).toBeVisible();
+    await expect(page.locator(".dd-credit-summary")).toContainText("Available to spend");
+    await expect(page.locator(".dd-credit-summary")).toContainText("900 credits");
+    await expect(page.locator(".dd-credit-summary")).toContainText("Store top-ups are for in-app spending only.");
+    await page.getByText("What can I withdraw?").click();
     const withdrawals = page.getByRole("link", { name: "Request a withdrawal" });
     await expect(withdrawals).toBeVisible();
     await expect(withdrawals).toHaveAttribute("href", "/profile/withdrawals");

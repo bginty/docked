@@ -18,6 +18,7 @@ import { NavigationShortcut } from "./navigation-shortcut";
 import { packShopHref } from "@/core/pack-presentation";
 import { LightSweep } from "./startup-loading";
 import { useEnvironmentPresentation } from "./environment-context";
+import "./member-credit-clarity.css";
 type View = PackShopState & {
   next: number | null;
   history: { id: string; at: string; label: string; change: number }[];
@@ -104,10 +105,10 @@ export function CommercialMember({
     const r = await boundedFetch(endpoint + "?view=wallet-activity", {
       cache: "no-store",
     });
-    if (!r.ok) throw Error("Wallet could not be refreshed.");
+    if (!r.ok) throw Error("We couldn’t update your wallet. Check the original purchase before paying again.");
     const v = await r.json();
     if (v.member !== member) throw Error("Account changed.");
-    if (!v.wallet || !Array.isArray(v.history)) throw Error("Wallet activity could not be refreshed.");
+    if (!v.wallet || !Array.isArray(v.history)) throw Error("We couldn’t update your transaction history. Check the original purchase before paying again.");
     if (
       alive.current &&
       current === generation.current &&
@@ -309,16 +310,24 @@ export function CommercialMember({
       )}
       {surface === "wallet" && (
         <>
-          <section className="wallet-balance wallet-heading" aria-label="Credits balance">
+          <section className="wallet-balance wallet-heading dd-balance" aria-label="Credits balance">
+            <span className="dd-wallet-label">Wallet</span>
             <h1>{creditName}</h1>
-            {wallet ? (
+            {wallet && Number.isSafeInteger(wallet.spendable) ? (
               <>
-                <strong className="wallet-spendable">
-                  {wallet.spendable.toLocaleString("en-AU")} available to spend
-                </strong>
+                <div className="dd-credit-summary">
+                  <span className="dd-wallet-label">{error ? "Last shown as available" : "Available to spend"}</span>
+                  <strong className="wallet-spendable">
+                    {wallet.spendable.toLocaleString("en-AU")} <span>credits</span>
+                  </strong>
+                  {!wallet.reviewRequired && wallet.held > 0 && (
+                    <p>{wallet.held.toLocaleString("en-AU")} additional credits are unavailable to spend.</p>
+                  )}
+                  <p>Store top-ups are for in-app spending only. You can’t withdraw them.</p>
+                </div>
                 {wallet.reviewRequired && (
                   <p>
-                    Spending is paused while a refunded purchase is reviewed.
+                    Spending is paused while a purchase is reviewed.
                     {wallet.held > 0
                       ? ` ${wallet.held.toLocaleString("en-AU")} credits are held.`
                       : ""}{" "}
@@ -327,10 +336,14 @@ export function CommercialMember({
                 )}
               </>
             ) : (
-              <p role="status">Loading balance…</p>
+              <p role="status">{error || wallet ? "Balance unavailable. Check your history before paying again." : "Loading balance…"}</p>
             )}
+            <nav className="dd-wallet-jumps" aria-label="Quick wallet links">
+              <a href="#credit-history">Transaction history</a>
+              <a href="#purchase-assistance">Purchase help</a>
+            </nav>
           </section>
-          <div id="add-credits">
+          <div id="add-credits" className="dd-wallet-topups">
             {store && (
               <WalletCredits
                 creditPack={creditPack}
@@ -349,12 +362,24 @@ export function CommercialMember({
             )}
             {!store && <p role="status">Loading purchase options…</p>}
           </div>
-          <nav className="clubhouse-links" aria-label="Wallet support">
+          <div className="dd-wallet-help">
             {!reviewOnly && (
-              <Link className="pack-control secondary" href="/profile/withdrawals">Request a withdrawal</Link>
+              <details>
+                <summary>What can I withdraw?</summary>
+                <p>Your spendable balance doesn’t show purchased and promotional credits separately. Check your history for individual transactions.</p>
+                <p>Eligible card sale proceeds and funded cash prizes can be withdrawn after the required identity and bank checks. Check your available withdrawal amount separately.</p>
+                <Link className="pack-control secondary" href="/profile/withdrawals">Request a withdrawal</Link>
+              </details>
             )}
-            <Link className="pack-control secondary" href="/help">Help &amp; Support</Link>
-          </nav>
+            <section id="purchase-assistance">
+              <h2>Missing credits?</h2>
+              <p>Don’t pay again. Open the app on the device you used, sign in to the same account and choose <strong>Check purchases</strong> under Add credits when available. Then check your history.</p>
+              <nav aria-label="Wallet support">
+                <Link href="/help">Help &amp; support</Link>
+                {store !== "apple" && <Link href="/refund-policy">Refund assistance</Link>}
+              </nav>
+            </section>
+          </div>
           {store === "apple" && (
             <nav aria-label="App Store purchase information">
               <Link href="/refund-policy?store=apple#apple-purchase-notice">
@@ -366,27 +391,30 @@ export function CommercialMember({
               </Link>
             </nav>
           )}
-          <div className="actions">
+          <div className="actions dd-wallet-next">
             <NavigationShortcut href={packShopHref(sport)}>
-              Buy packs
+              Free &amp; paid packs
             </NavigationShortcut>
             <NavigationShortcut href={packShopHref(sport, "mine")}>
               My packs
             </NavigationShortcut>
             <NavigationShortcut href={`/fantasy/cards?sport=${sport}`}>
-              My collection
+              My Cards
             </NavigationShortcut>
           </div>
-          <section className="panel" id="credit-history">
+          <section className="panel dd-credit-history" id="credit-history">
             <h2>Transaction history</h2>
-            {wallet?.history.length === 0 && <p>No credit activity yet.</p>}
+            {!wallet && <p role="status">{error ? "Transaction history unavailable. Retry loading to check your purchases." : "Loading transactions…"}</p>}
+            {wallet && error && <p role="status">These transactions may be out of date.</p>}
+            {wallet?.history.length === 0 && !error && <p>Your credit transactions will appear here.</p>}
+            {wallet && wallet.history.length >= 50 && <small>Most recent 50 credit transactions</small>}
             {wallet?.history.map((h) => (
-              <p key={h.id}>
-                <time dateTime={h.at}>
-                  {new Date(h.at).toLocaleDateString("en-AU")}
-                </time>{" "}
-                · {sportDisplayText(h.label)} · {h.change > 0 ? "+" : ""}
-                {h.change.toLocaleString("en-AU")} {creditName}
+              <p className="dd-credit-row" key={h.id}>
+                <strong>{sportDisplayText(h.label)} ·</strong>{" "}
+                <strong data-added={h.change > 0}>
+                  {h.change > 0 ? "+" : ""}{h.change.toLocaleString("en-AU")} {creditName}
+                </strong>
+                <time dateTime={h.at}>{new Date(h.at).toLocaleDateString("en-AU")}</time>
               </p>
             ))}
           </section>

@@ -474,7 +474,7 @@ export function Withdrawals({ admin = false }: { admin?: boolean }) {
                 </section>
               </div>
               <section className="redemption-panel">
-                <h2>Redeem credits</h2>
+                <h2>Request a bank withdrawal</h2>
                 <label>
                   Amount to receive (AUD)
                   <input
