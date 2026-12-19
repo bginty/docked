@@ -272,10 +272,24 @@ function CollectionInventory({
         if (data.changed) {
           cache.clear();
           setResult(null);
+          setDetail(null);
+          setVerified("");
           setNotice("Your collection changed. Showing the latest cards.");
           setCursors([undefined]);
           setAttempt((n) => n + 1);
           return;
+        }
+        // A fresh response is still required for ownership. Reuse only
+        // identical JSON card props on this member's current page so memo
+        // can skip rebuilding each unchanged jersey during background polls.
+        const prior = cache.get(key)?.page;
+        if (prior) {
+          data.cards = (data.cards as CollectionCard[]).map((card, index) => {
+            const previous = prior.cards[index];
+            return previous?.id === card.id && JSON.stringify(previous) === JSON.stringify(card)
+              ? previous
+              : card;
+          });
         }
         setDetail((previous) =>
           previous
@@ -470,7 +484,7 @@ function CollectionInventory({
       )}
       {page && (
         <>
-          {loading && (
+          {loading && !isVerified && (
             <p className="owned-refresh" role="status">
               Updating ownership…
             </p>
@@ -521,8 +535,10 @@ function CollectionInventory({
           {(cursors.length > 1 || page.next) && (
             <nav className="owned-pagination" aria-label="Collection pages">
               <button
-                disabled={loading || cursors.length === 1}
+                disabled={cursors.length === 1}
+                aria-disabled={loading || cursors.length === 1}
                 onClick={() => {
+                  if (loading) return;
                   setCursors((c) => c.slice(0, -1));
                   scroller.current?.scrollIntoView({ block: "start" });
                 }}
@@ -535,8 +551,10 @@ function CollectionInventory({
                 {page.filtered}
               </span>
               <button
-                disabled={loading || !page.next}
+                disabled={!page.next}
+                aria-disabled={loading || !page.next}
                 onClick={() => {
+                  if (loading) return;
                   setCursors((c) => [...c, page.next!]);
                   scroller.current?.scrollIntoView({ block: "start" });
                 }}
