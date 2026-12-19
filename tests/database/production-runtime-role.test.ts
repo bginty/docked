@@ -400,7 +400,7 @@ test("browser table privileges remain unchanged and production server cannot rea
 });
 
 test("runtime cannot escalate roles or execute privileged helper paths", async () => {
-  await assertSocialDefinerBoundary(pg);
+  await assertSocialDefinerBoundary(pg, "migration_operator");
   await pg.exec("set session authorization docked_app");
   for (const sql of [
     "set role postgres",

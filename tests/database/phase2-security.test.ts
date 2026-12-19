@@ -104,6 +104,19 @@ test("ordered migrations leave all new tables RLS protected and no public privat
   );
   assert.deepEqual(execution.rows, [
     { rolname: "authenticated", proname: "active_member_session" },
+    // 20261122030101 grants the boolean Realtime policy predicate only.
+    { rolname: "authenticated", proname: "can_receive_lounge_signal" },
+  ]);
+  const policies = await pg.query(
+    `select polname from pg_policy
+     where polrelid = 'realtime.messages'::regclass and polcmd = 'r'
+       and (select oid from pg_roles where rolname='authenticated') = any(polroles)
+       and pg_get_expr(polqual, polrelid) like '%can_receive_lounge_signal()%'
+     order by polname`,
+  );
+  assert.deepEqual(policies.rows, [
+    { polname: "lounge_private_receive" },
+    { polname: "lounge_receive" },
   ]);
 });
 test("anonymous denied; active members only see own rows and cannot forge another session", async () => {
