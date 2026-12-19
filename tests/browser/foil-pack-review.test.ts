@@ -164,9 +164,17 @@ for (const width of [320, 390, 1366]) {
 }
 
 test("premium tear, nine-card fan and existing Legendary reveal", async ({
-  page,
+  page, browser, browserName, channel,
 }) => {
   await page.goto(`${host.origin}/fantasy/cards?view=packs&sport=nrl`);
+  // The foil server serves layout styles, but the browser fixture bundler
+  // strips these three CSS imports from PackOpening itself.
+  for (const path of [
+    "src/app/pack-cinematic.css",
+    "src/app/pack-cinema-v2.css",
+    "src/components/member-pack-result.css",
+  ])
+    await page.addStyleTag({ path });
   await page.getByRole("button", { name: "Enlarged opening preview" }).click();
   await page.waitForTimeout(1000); // Deliberate readable dwell for the review video.
   const cadence = page.evaluate(
@@ -186,25 +194,34 @@ test("premium tear, nine-card fan and existing Legendary reveal", async ({
   );
   await page.getByRole("button", { name: "Open pack", exact: true }).click();
   await expect(page.locator(".foil-opening-tearing")).toBeVisible();
+  await expect(page.locator(".foil-opening-tearing .foil-fan-card")).toHaveCount(9);
   await page.waitForTimeout(850);
   await page.screenshot({ path: `${out}/premium-tearing.png` });
-  await expect(
-    page.getByRole("button", { name: "Reveal card", exact: true }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Reveal card", exact: true }).click();
+  const reveal = page.getByRole("button", { name: "Reveal card", exact: true });
+  await expect(reveal).toBeVisible();
+  await expect(reveal).toBeInViewport();
+  const hit = await reveal.evaluate((button) => {
+    const { x, y, width, height } = button.getBoundingClientRect();
+    const target = document.elementFromPoint(x + width / 2, y + height / 2);
+    return { x, y, width, height, centerHitsButton: button.contains(target) };
+  });
+  expect(hit.centerHitsButton).toBe(true);
+  await reveal.click();
   await expect(page.locator(".cinema-v2")).toHaveAttribute(
     "data-pack-reveal-phase",
     "revealed",
   );
+  await expect(page.locator(".cinema-v2")).toHaveAttribute("data-tier", "LEGENDARY");
   await page.screenshot({ path: `${out}/premium-legendary-reveal.png` });
   await page.waitForTimeout(1500);
   const frames = (await cadence).slice(1).sort((a, b) => a - b);
+  const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
   await writeFile(
     `${out}/browser-frame-timing.json`,
     JSON.stringify(
       {
-        environment:
-          "Headless desktop Edge, 390x844 viewport; not Android device acceptance",
+        environment: `${channel || browserName} ${browser.version()}, ${viewport.width}x${viewport.height} CSS viewport, synthetic browser review`,
+        revealTarget: hit,
         samples: frames.length,
         medianFrameMs: frames[Math.floor(frames.length / 2)],
         p95FrameMs: frames[Math.floor(frames.length * 0.95)],
