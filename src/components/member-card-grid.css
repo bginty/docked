@@ -1,0 +1,153 @@
+/* Collection controls adapt to the usable column, including inside the app shell. */
+.owned-collection {
+  container: collection-browser / inline-size;
+}
+.owned-collection .owned-heading {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+.owned-collection .owned-heading > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.owned-collection .owned-heading a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.owned-collection .owned-search.card-browser {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto auto;
+  gap: 7px;
+  margin: 0 0 12px;
+}
+.owned-collection .card-browser input {
+  grid-column: 1 / -1;
+  font-size: 1rem;
+  width: 100%;
+}
+html:not([data-appearance="light"]) .owned-collection .card-browser input::placeholder {
+  color: #a7bad1;
+  opacity: 1;
+}
+.owned-collection .card-browser :is(select, button) {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  font-size: .875rem;
+}
+.owned-collection .card-browser select {
+  width: 100%;
+  border-color: var(--tier, var(--app-border, #56728e));
+}
+.owned-collection .card-browser button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.owned-collection .card-browser button:last-child { min-width: 44px; }
+.owned-collection .owned-refinements {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: -8px 0 6px;
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+.owned-refinements .owned-reset { margin: 0; min-height: 44px; }
+.owned-collection .owned-pagination { flex-wrap: wrap; justify-content: center; }
+.owned-collection .owned-pagination span { padding: 0 .3rem; }
+.owned-collection .owned-tabs button { min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
+.owned-collection .owned-rows {
+  display: grid;
+  scroll-margin-top: 100px;
+  gap: 7px;
+}
+.owned-collection button.owned-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px;
+  text-align: start;
+  padding: 10px 12px;
+  border-inline-start: 4px solid var(--tier);
+  border-radius: 12px;
+  font-size: .83rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.owned-row > span { display: grid; min-width: 0; }
+.owned-row > span:first-child strong { font-size: 1rem; }
+.owned-row > span:last-child { text-align: end; }
+.owned-collection :is(a,button,select,input,[role="button"]):focus-visible {
+  outline: 3px solid #5ecfff;
+  outline-offset: 2px;
+}
+html[data-appearance="light"] .owned-collection .owned-pagination span,
+html[data-appearance="light"] .owned-collection .owned-refinements .owned-reset { color: #134873; }
+html[data-appearance="light"] .owned-collection :focus-visible { outline-color: #0053ac; }
+
+@container collection-browser (min-width: 39rem) {
+  .owned-collection .owned-search.card-browser { grid-template-columns: 1fr 13rem auto auto; }
+  .owned-collection .card-browser input { grid-column: auto; }
+  .owned-collection .owned-grid { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+}
+@container collection-browser (max-width: 39rem) {
+  .owned-collection .owned-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px 7px; }
+  .owned-collection .owned-tile .fantasy-card { max-width: none; }
+}
+@container collection-browser (max-width: 23rem) {
+  .owned-collection .card-browser button:last-child span { display: none; }
+}
+@container collection-browser (max-width: 20.5rem) {
+  .owned-collection .owned-search.card-browser { grid-template-columns: 1fr 1fr; }
+  .owned-collection .card-browser select { grid-column: 1 / -1; }
+  .owned-collection .card-browser button:last-child span { display: inline; }
+}
+@container collection-browser (max-width: 18rem) {
+  .owned-collection .owned-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .owned-collection button.owned-row { grid-template-columns: 1fr; }
+  .owned-row > span:last-child { text-align: start; }
+}
+@container collection-browser (max-width: 14rem) {
+  .owned-collection .owned-search.card-browser,
+  .owned-collection .owned-grid { grid-template-columns: minmax(0,1fr); }
+  .owned-collection .owned-tabs { flex-wrap: wrap; }
+  .owned-collection .owned-tabs button { flex-basis: 100%; }
+}
+
+.card-detail-art[data-collection-detail] .collectible-flip {
+  max-width: min(340px, max(190px, 34dvh));
+}
+.owned-facts,
+.card-detail-art[data-collection-detail] .card-detail-share {
+  max-width: 340px;
+  margin-inline: auto;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.owned-facts { font-size: .875rem; line-height: 1.4; }
+.owned-facts p { margin: .55rem 0 .25rem; }
+.owned-facts summary { padding-block: 12px; cursor: pointer; min-height: 44px; }
+.owned-facts details[open] p { text-align: start; margin: 0 0 12px; }
+.owned-facts > div,
+.card-detail-art[data-collection-detail] .card-detail-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  justify-content: center;
+}
+.card-detail-art[data-collection-detail] .card-detail-share > :is(a,button) {
+  flex: 1 1 7rem;
+  min-height: 48px;
+  white-space: normal;
+}

@@ -14,6 +14,7 @@ export function FantasyCardArtwork({
   children,
   faceOnly = false,
   onInspect,
+  inspectLabel,
   scoringLabel,
   appliedMultiplier,
   showNumber = true,
@@ -23,6 +24,7 @@ export function FantasyCardArtwork({
   children?: React.ReactNode;
   faceOnly?: boolean;
   onInspect?: () => void;
+  inspectLabel?: string;
   scoringLabel?: string;
   appliedMultiplier?: number;
   showNumber?: boolean;
@@ -51,7 +53,7 @@ export function FantasyCardArtwork({
             onInspect();
           }
         }}
-        aria-label={onInspect ? `View ${card.name} card details` : undefined}
+        aria-label={onInspect ? (inspectLabel ?? `View ${card.name} card details`) : undefined}
       >
         <CollectibleFace
           showNumber={showNumber}

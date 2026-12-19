@@ -1,6 +1,8 @@
 "use client";
 import { productName } from "../brand/customer-brand";
-import { CustomerLightIcon } from "./app-icon";
+import { AppIcon, CustomerLightIcon } from "./app-icon";
+import { collectiblePresentation } from "@/core/card-presentation";
+import "./member-card-grid.css";
 import {
   lazy,
   memo,
@@ -50,17 +52,46 @@ const Tile = memo(function Tile({
   onOpen,
   disabled,
   showAverage,
+  list,
 }: {
   card: CollectionCard;
   onOpen: (card: CollectionCard) => void;
   disabled: boolean;
   showAverage: boolean;
+  list: boolean;
 }) {
+  const { location, serial } = collectiblePresentation(card);
+  const role = card.eligible_positions?.join("/") || card.position;
+  const edition = rarityLabel(card.tier);
+  const label = [`View ${card.name} card details`, role, location, edition, serial, card.inventory === "beta" && "Beta inventory"]
+    .filter(Boolean).join(", ");
+  if (list) return (
+    <button
+      type="button"
+      className="owned-row"
+      data-card-id={card.id}
+      style={rarityStyle(card.tier)}
+      disabled={disabled}
+      onClick={() => onOpen(card)}
+    >
+      <span>
+        <strong>{card.name}</strong>
+        <span>{[role, location].filter(Boolean).join(" · ")}</span>
+        {showAverage && <span>{averageLabel(card.averageScore)}</span>}
+      </span>
+      <span>
+        <strong>{edition}</strong>
+        <span>{serial}</span>
+        {card.inventory === "beta" && <span>Beta inventory</span>}
+      </span>
+    </button>
+  );
   return (
     <div className="owned-tile" data-card-id={card.id}>
       <FantasyCardArtwork
         card={card}
         faceOnly
+        inspectLabel={label}
         onInspect={disabled ? undefined : () => onOpen(card)}
       />
       {showAverage && (
@@ -143,6 +174,7 @@ function CollectionInventory({
     [debounced, setDebounced] = useState(""),
     [rarity, setRarity] = useState<CollectionQuery["rarity"]>("ALL");
   const [average, setAverage] = useState<AverageFilter>("any");
+  const [list, setList] = useState(false);
   const [team, setTeam] = useState(""),
     [position, setPosition] = useState(""),
     [sort, setSort] = useState<CollectionQuery["sort"]>("recent");
@@ -150,6 +182,8 @@ function CollectionInventory({
     [detail, setDetail] = useState<CollectionCard | null>(null);
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   const [attempt, setAttempt] = useState(0);
+  // Serials print as #003 on cards but are stored as unpadded numbers.
+  const term = search.trim().replace(/^#?0*(\d+)$/, "$1");
   const query = new URLSearchParams({
     sport,
     rarity,
@@ -187,11 +221,11 @@ function CollectionInventory({
   const collectionRequest = useRef<AbortController | null>(null);
   useEffect(() => {
     const t = setTimeout(() => {
-      setDebounced(search.trim());
+      setDebounced(term);
       setCursors([undefined]);
     }, 250);
     return () => clearTimeout(t);
-  }, [search]);
+  }, [term]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const invalidate = () => {
@@ -334,6 +368,11 @@ function CollectionInventory({
     sort !== "recent"
   );
   const isVerified = verified === key && !error;
+  const refinements = [
+    team, position,
+    average === "known" ? "Published average" : average !== "any" && `Avg ≥ ${average}`,
+    { recent: "", name: "Player name", average: "Highest average", serial: "Serial number", rarity: "Highest rarity" }[sort],
+  ].filter(Boolean);
   return (
     <>
       <header className="owned-heading">
@@ -347,48 +386,48 @@ function CollectionInventory({
         </div>
         <Link href={`/fantasy/market?sport=${sport}`}>Market ↗</Link>
       </header>
-      <div className="owned-rarities" aria-label="Filter by rarity">
-        {(["ALL", ...collectionRarities] as const).map((r) => (
-          <button
-            key={r}
-            style={r === "ALL" ? undefined : rarityStyle(r)}
-            aria-pressed={rarity === r}
-            onClick={() => {
-              setRarity(r);
-              setCursors([undefined]);
-            }}
-          >
-            {rarityLabel(r)}
-            {summary && (
-              <span>
-                {r === "ALL" ? summary.total : (summary.counts[r] ?? 0)}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-      <div className="owned-search">
+      <div className="owned-search card-browser">
         <input
-          aria-label="Search your cards"
-          placeholder="Player, team or serial number"
+          aria-label="Search your cards by player, team or serial number"
+          placeholder="Player, team or serial"
           type="search"
+          maxLength={80}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <button
-          onClick={() => setDrawer(true)}
-          aria-label="Open collection filters"
+        <select aria-label="Filter by rarity" value={rarity}
+          style={rarity === "ALL" ? undefined : rarityStyle(rarity)}
+          onChange={(e) => {
+            setRarity(e.target.value as CollectionQuery["rarity"]);
+            setCursors([undefined]);
+          }}
         >
-          Filters
-          {team || position || average !== "any" || sort !== "recent"
-            ? " •"
-            : ""}
+          {(["ALL", ...collectionRarities] as const).map((r) => (
+            <option key={r} value={r}>
+              {r === "ALL" ? "All rarities" : rarityLabel(r)}
+              {summary ? ` (${(r === "ALL" ? summary.total : summary.counts[r] ?? 0).toLocaleString()})` : ""}
+            </option>
+          ))}
+        </select>
+        <button onClick={() => setDrawer(true)} aria-haspopup="dialog">
+          <AppIcon name="settings" size={17} /> Filters
+          {refinements.length > 0 && ` (${refinements.length})`}
+        </button>
+        <button onClick={() => setList(!list)} aria-label={list ? "Grid view" : "List view"}>
+          <AppIcon name={list ? "grid" : "list"} size={18} />
+          <span>{list ? "Grid" : "List"}</span>
         </button>
       </div>
       {filtered && (
-        <button className="owned-reset" onClick={reset}>
-          Reset filters
-        </button>
+        <div className="owned-refinements">
+          <span role="status">
+            {page && debounced === term
+              ? `${page.filtered.toLocaleString()} ${page.filtered === 1 ? "match" : "matches"}`
+              : error ? "Filters applied" : "Filtering…"}
+            {refinements.length ? ` · ${refinements.join(" · ")}` : ""}
+          </span>
+          <button className="owned-reset" onClick={reset}>Clear filters</button>
+        </div>
       )}
       {drawer && (
         <FantasySheet
@@ -492,7 +531,7 @@ function CollectionInventory({
           {page.cards.length ? (
             <div
               ref={scroller}
-              className="owned-grid"
+              className={list ? "owned-rows" : "owned-grid"}
               aria-label="Owned cards"
               aria-busy={loading}
             >
@@ -500,6 +539,7 @@ function CollectionInventory({
                 <Tile
                   key={card.id}
                   card={card}
+                  list={list}
                   onOpen={open}
                   showAverage={summary?.supportsAverages === true}
                   disabled={!isVerified}
@@ -511,21 +551,21 @@ function CollectionInventory({
               <h2>
                 {page.total
                   ? "No matching cards"
-                  : "Your collection starts here"}
+                  : "No cards in this sport yet"}
               </h2>
               <p>
                 {page.total
                   ? average !== "any"
                     ? "No owned cards match that published average. Try a lower minimum or choose Any average."
                     : "Try another player, team or rarity."
-                  : "Open a pack to add cards to your collection and use them in Play."}
+                  : "Open a pack, then choose a player in Play."}
               </p>
               {page.total ? (
                 <button onClick={reset}>Reset filters</button>
               ) : (
                 <div className="actions">
                   <button className="button" onClick={onOpenPacks}>
-                    Explore packs
+                    Find free and owned packs
                   </button>
                   <Link href={`/fantasy/play?sport=${sport}`}>Go to Play</Link>
                 </div>
@@ -588,6 +628,7 @@ function CollectionInventory({
         >
           <Viewer
             card={detail}
+            inCollection
             shareOwner={member}
             owned={
               detail.inventory === "collectible" && !detail.preserveArtwork

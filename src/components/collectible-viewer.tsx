@@ -6,6 +6,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { AwardedCard } from "@/core/pack-opening";
 import { rarityStyle, rarityPresentation } from "@/core/rarity-theme";
 import { collectiblePresentation } from "@/core/card-presentation";
+import { averageLabel } from "@/core/average-score";
+import { rarityRule } from "@/core/card-rarity";
+import Link from "next/link";
 import { salary } from "@/core/nfl-seven";
 import { fantasyAssets } from "@/brand/fantasy-assets";
 import type { PlayerHistory } from "@/core/player-card-history";
@@ -376,6 +379,7 @@ export function CardSellAction({ card }: { card: ViewerCard }) {
 }
 export function CollectibleViewer({
   card,
+  inCollection,
   shareOwner,
   historical = false,
   owned = false,
@@ -383,6 +387,7 @@ export function CollectibleViewer({
   appliedMultiplier,
 }: {
   card: ViewerCard;
+  inCollection?: boolean;
   shareOwner?: string;
   historical?: boolean;
   owned?: boolean;
@@ -396,6 +401,7 @@ export function CollectibleViewer({
       className="collectible-viewer"
     >
       <CollectibleCardDetails
+        inCollection={inCollection}
         shareOwner={shareOwner}
         historical={historical}
         owned={owned}
@@ -409,26 +415,51 @@ export function CollectibleViewer({
 /** Shared player inspection content; the caller owns its navigation layer. */
 export function CollectibleCardDetails({
   card,
+  inCollection = false,
   shareOwner,
   historical = false,
   owned = false,
   appliedMultiplier,
 }: {
   card: ViewerCard;
+  inCollection?: boolean;
   shareOwner?: string;
   historical?: boolean;
   owned?: boolean;
   appliedMultiplier?: number;
 }) {
+  const { commercialSurface } = useEnvironmentPresentation();
+  const liveCard = inCollection && commercialSurface && owned && !historical &&
+    ["afl", "nfl", "nrl"].includes(card.sport);
+  const print = liveCard ? collectiblePresentation(card) : null;
   return (
-    <div className="card-detail-art">
+    <div className="card-detail-art" data-collection-detail={liveCard || undefined}>
       <FlippableCard
         key={card.id}
         card={card}
         appliedMultiplier={appliedMultiplier}
       />
+      {print && (
+        <div className="owned-facts">
+          <p>{[card.eligible_positions?.join("/") || card.position, print.location, rarityRule(card.tier).label].filter(Boolean).join(" · ")}</p>
+          <div>
+            {card.averageScore != null && <strong>{averageLabel(card.averageScore)}</strong>}
+            <span>Traditional cap hit <strong>${salary(card.tier).toLocaleString("en-AU")}</strong></span>
+          </div>
+          <details>
+            <summary>{print.serial} · About supply</summary>
+            <p>
+              {card.tier === "CORE" ? "Core has no lifetime limit." :
+                "On a numbered card, the first number identifies your copy. The second is the lifetime limit for this player at this rarity."}{" "}
+              Issued means copies created so far. Remaining means copies still available to issue.
+              A serial number alone tells you neither. Resale value isn’t guaranteed.
+            </p>
+          </details>
+        </div>
+      )}
       <div className="card-detail-share">
         <PackPullShare key={card.id} card={card} owned={owned} shareOwner={shareOwner} appearance="primary" />
+        {liveCard && <Link href={`/fantasy/play?sport=${card.sport}`} className="pack-control secondary">My team</Link>}
       </div>
       {!historical && <CardSellAction key={card.id} card={card} />}
     </div>
