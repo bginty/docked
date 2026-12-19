@@ -167,14 +167,21 @@ for (const width of [360, 412, 1440])
       await page.locator(".player-picker button").first().click();
     }
     await page.getByRole("button", { name: "Save Team", exact: true }).click();
+    // The background refresh alert can report the same simulated outage.
+    // Only the save status promises a retry with the original request.
     await expect(
-      page.getByText("Authored outage. No transaction was submitted.", {
-        exact: false,
-      }),
+      page.getByRole("status").and(
+        page.getByText(
+          "Authored outage. No transaction was submitted. Retry the pending action below to confirm its outcome without duplicating it.",
+          { exact: true },
+        ),
+      ),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Retry pending action" }),
-    ).toBeVisible();
+    const retry = page.getByRole("button", {
+      name: "Retry pending action",
+      exact: true,
+    });
+    await expect(retry).toBeVisible();
     await page.screenshot({
       path: `${out}/team-error-${width}.png`,
       fullPage: true,
@@ -199,7 +206,7 @@ for (const width of [360, 412, 1440])
         await route.fulfill({ json: { state, result: {} } });
       },
     );
-    await page.getByRole("button", { name: "Retry pending action" }).click();
+    await retry.click();
     await expect(
       page.getByText("Team confirmed on the server. Competition entry saved."),
     ).toBeVisible();
