@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import postgres, { type Sql } from "postgres";
-import { commercialTestDatabase, commercialTestUrl } from "../fixtures/commercial-test-db";
+import { commercialTestDatabase } from "../fixtures/commercial-test-db";
 import { CommercialMarketLedger } from "../../src/server/commercial-market-ledger";
 import { readConversations, writeConversation } from "../../src/server/market-conversation";
 import { conversationInput } from "../../src/core/market-conversation";
@@ -19,6 +19,9 @@ import { rarityRule } from "../../src/core/card-rarity";
 import { commercialSaleFeePolicy as saleFeePolicy } from "../../src/core/credits-policy";
 import { commercialMarketBrowser } from "../../scripts/commercial-market-browser";
 
+const commercialTestUrl =
+  process.env.COMMERCIAL_MARKET_TEST_DB || process.env.AUSTRALIAN_SALARY_TEST_DB;
+
 test(
   "Commercial marketplace: native PostgreSQL races, reviewed terms, session/privacy gates, atomic receipts and emergency closure",
   { skip: !commercialTestUrl },
@@ -26,9 +29,9 @@ test(
     // The focused offer test uses the released marketplace schema. The later cash
     // review migrations require a separately provisioned payout environment.
     const d = process.env.DOCKED_PRIVATE_MARKET_BROWSER === "true" || process.env.DOCKED_MARKET_CHAT_TEST === "true"
-      ? await commercialTestDatabase(
+      ? await commercialTestDatabase(commercialTestUrl,
           (file) => file < "20261205035005" || file.endsWith("_sport_daily_core_claims.sql") || file.endsWith("_market_offer_phone_alerts.sql") || file.endsWith("_swap_participant_chat.sql") || file.endsWith("_market_chat_alerts.sql"))
-      : await commercialTestDatabase();
+      : await commercialTestDatabase(commercialTestUrl);
     let sql: Sql | undefined;
     try {
       assert(d.native);

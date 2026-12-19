@@ -6,7 +6,7 @@ import postgres from "postgres";
 import { CommercialLedger } from "../../src/server/commercial-ledger";
 
 import test from "node:test";
-import { commercialTestDatabase, commercialTestUrl } from "../fixtures/commercial-test-db";
+import { commercialTestDatabase } from "../fixtures/commercial-test-db";
 import {
   commercialPack,
   commercialPolicyVersion,
@@ -14,8 +14,11 @@ import {
   type CommercialReceipt,
 } from "../../src/core/commercial-billing";
 import { rarityRule } from "../../src/core/card-rarity";
+const commercialTestUrl =
+  process.env.COMMERCIAL_RECEIPTS_TEST_DB || process.env.AUSTRALIAN_SALARY_TEST_DB;
+
 test("Affordable credit receipts against the current commercial schema", async () => {
-  const d = await commercialTestDatabase();
+  const d = await commercialTestDatabase(commercialTestUrl);
   const url = new URL(commercialTestUrl!);
   assert.equal(url.hostname, "127.0.0.1");
   assert(d.native);

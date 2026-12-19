@@ -2,10 +2,10 @@ import { multiSportDatabase } from "./multi-sport-db";
 
 // Scope the native connection to the three tests requiring independent sessions.
 // Retain compatibility with scripts/commercial-local-postgres.mjs.
-export const commercialTestUrl =
-  process.env.COMMERCIAL_GAMEPLAY_TEST_DB || process.env.AUSTRALIAN_SALARY_TEST_DB;
-
-export function commercialTestDatabase(includeMigration?: (file: string) => boolean) {
+export function commercialTestDatabase(
+  commercialTestUrl: string | undefined,
+  includeMigration?: (file: string) => boolean,
+) {
   if (!commercialTestUrl)
     throw Error("Run node tests/fixtures/native-db-suite.mjs for a disposable PostgreSQL database");
   // Validate before URL parsing or connection. Never print credentials on failure.

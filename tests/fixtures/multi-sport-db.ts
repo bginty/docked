@@ -98,6 +98,8 @@ export async function multiSportDatabase(
     try {
       await pg.exec(sql);
     } catch (cause) {
+      // A failed setup never returns its connection to the caller for cleanup.
+      await pg.close();
       const e = cause as Error & { position?: number; internalQuery?: string };
       const pos = Number(e.position);
       throw new Error(
