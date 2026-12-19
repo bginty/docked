@@ -24,8 +24,8 @@ export async function multiSportDatabase(
   freeCoreRounds = false,
   commercialRounds = false,
   includeMigration: (name: string) => boolean = () => true,
+  nativeUrl = process.env.AUSTRALIAN_SALARY_TEST_DB,
 ) {
-  const nativeUrl = process.env.AUSTRALIAN_SALARY_TEST_DB;
   if (
     nativeUrl &&
     !/^postgres:\/\/[^@]+@127\.0\.0\.1:\d+\/docked_free_play_test_\d+$/.test(

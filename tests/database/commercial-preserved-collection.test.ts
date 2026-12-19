@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { multiSportDatabase } from "../fixtures/multi-sport-db";
+import { commercialTestDatabase, commercialTestUrl } from "../fixtures/commercial-test-db";
 import { initialMemberTestCredits } from "../../src/core/member-test-wallet";
 import { CommercialLedger } from "../../src/server/commercial-ledger";
 import { CommercialMemberView } from "../../src/server/commercial-member-view";
@@ -14,9 +14,9 @@ import { rarityRule } from "../../src/core/card-rarity";
 
 test(
   "Commercial collection excludes historical beta holdings and preserves commercial custody, pagination, counts and permissions",
-  { skip: !process.env.AUSTRALIAN_SALARY_TEST_DB },
+  { skip: !commercialTestUrl },
   async () => {
-    const d = await multiSportDatabase();
+    const d = await commercialTestDatabase();
     try {
       assert(
         d.native,

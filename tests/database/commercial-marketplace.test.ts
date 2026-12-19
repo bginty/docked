@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes, createHash } from "node:crypto";
 import postgres, { type Sql } from "postgres";
-import { multiSportDatabase } from "../fixtures/multi-sport-db";
+import { commercialTestDatabase, commercialTestUrl } from "../fixtures/commercial-test-db";
 import { CommercialMarketLedger } from "../../src/server/commercial-market-ledger";
 import { readConversations, writeConversation } from "../../src/server/market-conversation";
 import { conversationInput } from "../../src/core/market-conversation";
@@ -21,21 +21,21 @@ import { commercialMarketBrowser } from "../../scripts/commercial-market-browser
 
 test(
   "Commercial marketplace: native PostgreSQL races, reviewed terms, session/privacy gates, atomic receipts and emergency closure",
-  { skip: !process.env.AUSTRALIAN_SALARY_TEST_DB },
+  { skip: !commercialTestUrl },
   async (t) => {
     // The focused offer test uses the released marketplace schema. The later cash
     // review migrations require a separately provisioned payout environment.
     const d = process.env.DOCKED_PRIVATE_MARKET_BROWSER === "true" || process.env.DOCKED_MARKET_CHAT_TEST === "true"
-      ? await multiSportDatabase(undefined, false, undefined, false, false,
+      ? await commercialTestDatabase(
           (file) => file < "20261205035005" || file.endsWith("_sport_daily_core_claims.sql") || file.endsWith("_market_offer_phone_alerts.sql") || file.endsWith("_swap_participant_chat.sql") || file.endsWith("_market_chat_alerts.sql"))
-      : await multiSportDatabase();
+      : await commercialTestDatabase();
     let sql: Sql | undefined;
     try {
       assert(d.native);
       const native = d.native;
       // multiSportDatabase applies the complete migration sequence once.
       await native`update commercial_billing.market_modes set listings=true,purchases=true,swaps=true`;
-      const url = new URL(process.env.AUSTRALIAN_SALARY_TEST_DB!);
+      const url = new URL(commercialTestUrl!);
       url.pathname =
         "/" + (await native`select current_database() name`)[0].name;
       sql = postgres(url.href, { max: 12, onnotice: () => {} });
