@@ -398,7 +398,7 @@ export function TeamEditor({
               </div>
             )}
             {!cards.length && !picks.length && (
-              <p className="lineup-next">No cards here yet. <Link href={packShopHref(sport)} prefetch={false}>Check Packs</Link> for free packs.</p>
+              <p className="lineup-next">No cards here yet. <Link href={packShopHref(sport, "mine")} prefetch={false}>Check My Packs</Link> for unopened packs.</p>
             )}
             <div className="lineup-tools">
               {!!cards.length && !!openSlots.length && (

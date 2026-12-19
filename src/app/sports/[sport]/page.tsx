@@ -87,7 +87,7 @@ export default async function Sport({ params }: Props) {
       <p>{g.example}</p>
       <h3>From packs to Play</h3>
       <ol>
-        <li>Verify your email and Australian mobile. Eligible Australian members aged 18+ can claim free Core packs in Cards → Packs. Choose {g.name} before opening.</li>
+        <li>Verify your email and Australian mobile. Eligible new Australian members aged 18+ get five free nine-card Core packs for {g.name}. Open them in Cards → Packs → My Packs. A separate three-card Core pack is free every 24 hours per sport.</li>
         <li>In Play, choose {g.name} and a competition. {sport === "nfl" ? "Use eligible Core cards in either format. There is no separate Core competition." : "Core uses only Core cards and has no salary cap."} Traditional has a ${g.cap} fantasy salary cap. All Star has no cap.</li>
         <li>Use Auto Fill to add eligible players to open spots or pick them yourself. Check your saved lineup and the entry deadline for any open round.</li>
       </ol>

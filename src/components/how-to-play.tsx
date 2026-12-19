@@ -71,7 +71,7 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
   const questions = [
     [
       "Can I start without buying packs?",
-      `Yes. Claim your free daily ${label} pack and use eligible Core cards to build your team.`,
+      `Yes. Use eligible Core cards to build your ${label} team. Check My Packs for starter packs or claim a free daily pack when it’s available.`,
     ],
     [
       "Do selected cards stay in My Cards?",
@@ -139,19 +139,20 @@ export function HowToPlay({ sport }: { sport: CustomerSport }) {
               <span aria-hidden="true">02</span> Start your collection
             </h2>
             <p>
-              In{" "}
-              <Link prefetch={false} href={packShopHref(sport)}>
-                Free &amp; paid packs
-              </Link>
-              , tap <strong>Claim daily pack</strong> for three free Core cards.
-              Each sport has its own 24-hour timer. New eligible members get
-              5 free Core 9-card packs in each sport after verification.
-              Open starter, purchased or awarded
-              packs in{" "}
+              New eligible members get 5 free Core 9-card packs in each sport after verification.
+              Open your {label} packs in{" "}
               <Link prefetch={false} href={packShopHref(sport, "mine")}>
                 My Packs
               </Link>
-              .
+              . You’ll also find purchased and awarded packs there.
+            </p>
+            <p>
+              For a separate three-card Core pack, go to{" "}
+              <Link prefetch={false} href={packShopHref(sport)}>
+                Free &amp; paid packs
+              </Link>
+              {" "}and tap <strong>Claim free daily pack</strong>.
+              Each sport has its own 24-hour timer.
             </p>
           </div>
         </li>

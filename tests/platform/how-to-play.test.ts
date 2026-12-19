@@ -25,6 +25,9 @@ for (const sport of customerSports) {
     assert.ok(html.includes(`${config.slots.length} positions.`));
     assert.match(html, /24-hour timer/);
     assert.match(html, /5 free Core 9-card packs in each sport after verification/);
+    const owned = html.indexOf(`href="/fantasy/cards?tab=packs&amp;sport=${sport}&amp;packs=mine"`);
+    assert.ok(owned > 0 && owned < html.indexOf("Claim free daily pack"));
+    assert.ok(html.includes(`href="/fantasy/cards?tab=packs&amp;sport=${sport}"`));
     assert.match(html, /different eligible copy in each team/);
     assert.match(
       html,
