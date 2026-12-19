@@ -5,7 +5,7 @@ import {
   type CinemaTier,
 } from "./pack-cinema-v2-model";
 
-/** Original synthesis: no downloaded recordings, music, network or trackers.
+/** Local synthesis for the four everyday tiers and the offline hero fallback.
  * Phases are cued by the card's animationstart, not by the initial tap clock. */
 export const cinemaAudioVoices = {
   CORE: {
@@ -94,6 +94,9 @@ export function createCinemaScore(context: BaseAudioContext, tier: CinemaTier) {
   compressor.connect(context.destination);
   const nodes = new Set<AudioScheduledSourceNode>();
   const seen = new Set<CinemaPhase>();
+  let recording: AudioBufferSourceNode | undefined;
+  let abort: AbortController | undefined;
+  let deadline: ReturnType<typeof setTimeout> | undefined;
   let stopped = false;
   const timing = cinemaV2Timing(tier);
   function source(
@@ -173,12 +176,62 @@ export function createCinemaScore(context: BaseAudioContext, tier: CinemaTier) {
     stereo.connect(master);
     source(noise, at, duration);
   }
+  // Start with the local cue. A decoded track may replace it only during
+  // its quiet opening, at the elapsed offset. Never wait on the connection.
+  async function soundtrack(at: number) {
+    if (!(context instanceof AudioContext) || (tier !== "ICON" && tier !== "LEGENDARY")) return;
+    const controller = new AbortController();
+    abort = controller;
+    deadline = setTimeout(() => controller.abort(), 310);
+    try {
+      const response = await fetch(tier === "ICON" ? "/reveal/icon.m4a" : "/reveal/legendary.m4a", {
+        signal: controller.signal, credentials: "omit", cache: "force-cache",
+      });
+      if (!response.ok) return;
+      const bytes = await response.arrayBuffer();
+      if (controller.signal.aborted || bytes.byteLength > 160000) return;
+      const decoded = await context.decodeAudioData(bytes);
+      const offset = Math.max(0, context.currentTime - at);
+      if (controller.signal.aborted || stopped || document.hidden || offset > 0.31) return;
+      const track = context.createBufferSource();
+      track.buffer = decoded;
+      track.connect(master);
+      const now = context.currentTime;
+      track.start(now, offset);
+      track.onended = () => {
+        nodes.delete(track);
+        track.disconnect();
+      };
+      recording = track;
+      for (const node of nodes) {
+        try { node.stop(now); } catch {}
+      }
+      nodes.add(track);
+    } catch {
+      // A denied fetch or unsupported codec keeps the local score playing.
+    } finally {
+      clearTimeout(deadline);
+    }
+  }
   function phase(phase: CinemaPhase, at = context.currentTime) {
-    if (stopped || seen.has(phase) || phase === "mystery") return;
+    if (stopped || recording || seen.has(phase) || phase === "mystery") return;
     seen.add(phase);
     const turn = timing.flip / 1000;
     if (phase === "rarity") {
       const duration = timing.rarity / 1000;
+      if (level >= 4) void soundtrack(at);
+      if (tier === "RARE") tone(at, 0.61, 330, 1320, 0.18, "sine", 0, 0.32);
+      if (tier === "ELITE") {
+        for (const [i, beat] of [0.18, 0.33, 0.57, 0.66, 0.86].entries())
+          air(at + beat, 0.055, 720, 5900, 0.35, i % 2 ? 0.48 : -0.48);
+      }
+      if (tier === "ULTRA_RARE") air(at, duration, 110, 5900, 0.5, 0.28);
+      if (tier === "ICON") {
+        for (const beat of [0.45, 1.18, 1.87]) {
+          tone(at + beat, 0.24, 105, 48, 0.7);
+          tone(at + beat + 0.115, 0.16, 90, 42, 0.36);
+        }
+      }
       tone(
         at,
         Math.min(0.2, duration),
@@ -294,6 +347,8 @@ export function createCinemaScore(context: BaseAudioContext, tier: CinemaTier) {
     stop() {
       if (stopped) return;
       stopped = true;
+      clearTimeout(deadline);
+      abort?.abort();
       const at = context.currentTime;
       master.gain.cancelScheduledValues(at);
       master.gain.setValueAtTime(master.gain.value, at);
@@ -305,6 +360,8 @@ export function createCinemaScore(context: BaseAudioContext, tier: CinemaTier) {
       }
     },
     dispose() {
+      clearTimeout(deadline);
+      abort?.abort();
       master.disconnect();
       compressor.disconnect();
       nodes.clear();
@@ -363,7 +420,9 @@ export function createCinemaAudioPlayer() {
       if (!closed) score = createCinemaScore(context, tier);
     },
     phase(phase: CinemaPhase) {
-      if (!closed && !document.hidden) score?.phase(phase);
+      if (!closed && !document.hidden) {
+        try { score?.phase(phase); } catch { retire(); }
+      }
     },
     stop: retire,
     close,

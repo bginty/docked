@@ -56,7 +56,22 @@ import {
   type RevealProgress,
 } from "@/core/pack-reveal-progress";
 
-const PackCinemaV2 = lazy(() => import("./pack-cinema-v2"));
+// The receipt and basic controls must remain usable even if the optional
+// cinema chunk is unavailable after an update or network interruption.
+const PackCinemaV2 = lazy(() =>
+  import("./pack-cinema-v2").catch(() => ({ default: PlainReveal })),
+);
+function PlainReveal({ card, phase, onReveal, onInspect }: {
+  card: AwardedCard;
+  phase: string;
+  onReveal: () => void;
+  onInspect: () => void;
+}) {
+  if (phase === "mystery") return <button type="button" onClick={onReveal}>Reveal card</button>;
+  return <div className="pack-stage pack-card-stage">
+    <FantasyCardArtwork card={card} variant="reveal" faceOnly onInspect={onInspect} />
+  </div>;
+}
 const PackPlayerDetails = lazy(() =>
   import("./collectible-viewer").then((m) => ({
     default: m.CollectibleCardDetails,
@@ -135,6 +150,7 @@ export default function PackOpening(props: PackOpeningProps) {
   const [reduced, setReduced] = useState(true);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [inspected, setInspected] = useState<AwardedCard | null>(null);
+  const [skipEffects, setSkipEffects] = useState(false);
   const [exitRequested, setExitRequested] = useState(false);
   const continueRevealing = useRef<HTMLButtonElement>(null);
   const [resume, setResume] = useState<RevealProgress | null>(null);
@@ -357,12 +373,13 @@ export default function PackOpening(props: PackOpeningProps) {
   useEffect(() => {
     if (muted || motionOff) cinemaSound.current?.close();
     else if (!inMotion && stage !== "revealed") cinemaSound.current?.stop();
+    else if (stage === "rarity") cinemaSound.current?.phase("rarity");
   }, [muted, motionOff, inMotion, stage]);
   useEffect(
     () => () => {
       cinemaSound.current?.close();
     },
-    [],
+    [props.userId],
   );
   useEffect(() => {
     advancing.current = false;
@@ -432,6 +449,7 @@ export default function PackOpening(props: PackOpeningProps) {
   function beginReveal() {
     if (stage !== "mystery" || !card || advancing.current) return;
     advancing.current = true;
+    setSkipEffects(false);
     feedback(false, !prototype);
     if (prototype && !muted && !motionOff && !document.hidden) {
       try {
@@ -447,6 +465,8 @@ export default function PackOpening(props: PackOpeningProps) {
   function advance(all = false) {
     if (!receipt || advancing.current || (!all && stage !== "revealed")) return;
     advancing.current = true;
+    cinemaSound.current?.stop();
+    setSkipEffects(false);
     const next = all ? receipt.cards.length : index + 1;
     if (!presentationReplay.current) save(receipt, next);
     setIndex(next);
@@ -762,7 +782,29 @@ export default function PackOpening(props: PackOpeningProps) {
                     {card.name}
                   </h3>
                 )}
-                <Suspense fallback={<p role="status">Preparing your card…</p>}>
+                <Suspense
+                  fallback={
+                    stage === "mystery" ? (
+                      <button
+                        type="button"
+                        className="pack-control secondary"
+                        onClick={() => {
+                          setSkipEffects(true);
+                          setStage("revealed");
+                        }}
+                      >
+                        Show card now
+                      </button>
+                    ) : (
+                      <PlainReveal
+                        card={card}
+                        phase={stage}
+                        onReveal={() => setStage("revealed")}
+                        onInspect={() => inspectCard(card)}
+                      />
+                    )
+                  }
+                >
                   <PackCinemaV2
                     key={`${receipt.id}:${index}`}
                     card={card}
@@ -775,7 +817,7 @@ export default function PackOpening(props: PackOpeningProps) {
                             ? "flipping"
                             : "revealed"
                     }
-                    reduced={motionOff || Boolean(inspected)}
+                    reduced={motionOff || Boolean(inspected) || skipEffects || exitRequested}
                     revealRef={revealControl}
                     onReveal={beginReveal}
                     onPhaseStart={(phase) => cinemaSound.current?.phase(phase)}
@@ -798,6 +840,7 @@ export default function PackOpening(props: PackOpeningProps) {
                     className="pack-control secondary pack-cinematic-skip"
                     onClick={() => {
                       cinemaSound.current?.stop();
+                      setSkipEffects(true);
                       setStage("revealed");
                     }}
                   >
