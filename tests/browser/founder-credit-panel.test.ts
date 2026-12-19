@@ -1,3 +1,4 @@
+import { expectedCreditName } from "./expected-brand";
 import { test, expect } from "@playwright/test";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
 test.use({ channel: "chrome" });
@@ -67,7 +68,7 @@ test("lost grant response survives reload; retry uses identical request and conf
     .getByRole("button", { name: "Retry saved issuance request" })
     .click();
   await expect(page.getByRole("status")).toContainText(
-    "5,000 free Docked Credits issued",
+    `5,000 free ${expectedCreditName} issued`,
   );
   await expect(page.getByRole("status")).toContainText("Reload to refresh");
   expect(submissions).toHaveLength(2);
