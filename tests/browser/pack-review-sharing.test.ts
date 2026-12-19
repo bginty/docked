@@ -1,3 +1,4 @@
+import { expectedDownloadPrefix, expectedProductName } from "./expected-brand";
 import { test, expect } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { previewPackReceipt } from "../../src/components/pack-opening-preview";
@@ -145,7 +146,7 @@ test("each card shares its own image directly; cancellation and detail sharing p
       ).sharedFiles.at(-1)!,
     );
     expect(last.name).toBe(
-      `dynasty-deck-afl-${card.tier.toLowerCase().replaceAll("_", "-")}-pull.png`,
+      `${expectedDownloadPrefix}-afl-${card.tier.toLowerCase().replaceAll("_", "-")}-pull.png`,
     );
     expect(last.type).toBe("image/png");
     expect(last.size).toBeGreaterThan(10000);
@@ -267,7 +268,7 @@ test("unsupported sharing offers the exact-card download without a selection ste
   );
   const download = page.waitForEvent("download");
   await preview.getByRole("button", { name: "Save Image" }).click();
-  expect((await download).suggestedFilename()).toBe("dynasty-deck-afl-ultra-rare-pull.png");
+  expect((await download).suggestedFilename()).toBe(`${expectedDownloadPrefix}-afl-ultra-rare-pull.png`);
 });
 
 test("v30 native bridge reports the missing image capability instead of pretending file sharing works", async ({
@@ -297,7 +298,7 @@ test("v30 native bridge reports the missing image capability instead of pretendi
   const preview = page.getByRole("dialog", { name: "Share your pull" });
   await expect(
     preview.getByText(
-      "Image sharing requires a newer Dynasty Deck app build. You can save this image for now.",
+      `Image sharing requires a newer ${expectedProductName} app build. You can save this image for now.`,
     ),
   ).toBeVisible();
   await expect(

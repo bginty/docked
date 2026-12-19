@@ -1,3 +1,4 @@
+import { expectedCreditName } from "./expected-brand";
 import { expect, test } from "@playwright/test";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -105,7 +106,7 @@ test("a short balance opens Play prices; verified credit settlement returns to e
   ).toHaveCount(0);
   expect(commands).toEqual([]);
   await sheet
-    .getByRole("button", { name: /700 Dynasty Credits \$7\.00/ })
+    .getByRole("button", { name: `700 ${expectedCreditName} $7.00 · Suggested for your pack`, exact: true })
     .click();
   const confirm = page.getByRole("dialog", { name: "Confirm purchase" });
   await expect(confirm.locator("dl")).toContainText("After purchase");
