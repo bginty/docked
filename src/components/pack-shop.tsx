@@ -150,6 +150,7 @@ export function PackShop({
   const [error, setError] = useState(""),
     [submitting, setSubmitting] = useState(false);
   const flight = useRef(false);
+  const reviewPointer = useRef<{ x: number; y: number; at: number } | null>(null);
   const [code, setCode] = useState(""),
     [coupon, setCoupon] = useState<Awaited<
       ReturnType<typeof memberCoupon>
@@ -195,6 +196,7 @@ export function PackShop({
             product?.availabilityReason ||
               "The original product is unavailable. No replacement has been selected.",
           );
+        reviewPointer.current = null;
         setReview(product);
         statusRef.current?.(false, "");
       })
@@ -557,8 +559,11 @@ export function PackShop({
                           !!s.wallet.reviewRequired ||
                           (!commercial && s.wallet.spendable < priceFor(p))
                         }
-                        onClick={() => {
+                        onClick={(event) => {
                           setError("");
+                          reviewPointer.current = event.detail > 0
+                            ? { x: event.clientX, y: event.clientY, at: event.timeStamp }
+                            : null;
                           setReview(p);
                           setReviewCoupon(quoteFor(p));
                         }}
@@ -963,7 +968,20 @@ export function PackShop({
                       reviewCoupon?.charge ?? review.price,
                     ) < 0
                   }
-                  onClick={() => void confirm()}
+                  onClick={(event) => {
+                    // The sheet can place Spend under Buy. Ignore rapid repeat
+                    // taps there, but allow a distinct pointer or keyboard action.
+                    const tap = reviewPointer.current;
+                    if (
+                      tap && event.detail > 0 &&
+                      event.timeStamp - tap.at < 500 &&
+                      Math.hypot(event.clientX - tap.x, event.clientY - tap.y) <= 22
+                    ) {
+                      tap.at = event.timeStamp;
+                      return;
+                    }
+                    void confirm();
+                  }}
                 >
                   {submitting ? "Confirming…" : commercial
                     ? `Spend ${credits(reviewCoupon?.charge ?? review.price)} credits`
