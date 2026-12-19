@@ -7,7 +7,8 @@ export function PublicPhoneVerification() {
   const [phone, setPhone] = useState("");
   const [token, setToken] = useState("");
   const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<"send" | "verify" | null>(null);
+  const busy = pending !== null;
   const [error, setError] = useState("");
   const [uncertain, setUncertain] = useState(false);
   const [sendAfter, setSendAfter] = useState(0);
@@ -39,7 +40,7 @@ export function PublicPhoneVerification() {
     }
     const controller = new AbortController();
     active.current = controller;
-    setBusy(true);
+    setPending(action);
     setError("");
     setUncertain(false);
     const started = Date.now();
@@ -93,19 +94,20 @@ export function PublicPhoneVerification() {
       } else setError(e instanceof Error ? e.message : "Please try again.");
     } finally {
       active.current = null;
-      setBusy(false);
+      setPending(null);
       setClock(Date.now());
     }
   }
   return (
     <form
-      className="app-auth-form"
+      className="app-auth-form account-entry"
       onSubmit={(e) => {
         e.preventDefault();
         void submit(sent ? "verify" : "send");
       }}
     >
-      <h1>Verify your phone</h1>
+      <p className="entry-complete">Email verified</p>
+      <h1>Verify your mobile number</h1>
       <p>
         We’ll text a code to your Australian mobile. Each verified number can be linked to one account.
         Supabase stores your number and Twilio sends the text, including through overseas processing.
@@ -138,7 +140,7 @@ export function PublicPhoneVerification() {
       {sent && (
         <>
           {!uncertain && (
-            <p role="status">Enter the code from your text message.</p>
+            <p role="status">Enter the code from your text message. If it expires, request another below.</p>
           )}
           <label className="app-auth-field">
             Verification code
@@ -162,12 +164,12 @@ export function PublicPhoneVerification() {
         disabled={busy || (sent ? verifyWait > 0 : sendWait > 0)}
       >
         {busy
-          ? "Please wait…"
+          ? pending === "verify" ? "Checking code…" : "Sending code…"
           : sent
             ? uncertain
               ? "Retry verification"
-              : "Verify phone"
-            : "Send code"}
+              : "Verify mobile number"
+            : "Text me a code"}
       </button>
       {sendWait > 0 && (
         <p role="status">You can request another code in {sendWait} seconds.</p>
@@ -182,7 +184,7 @@ export function PublicPhoneVerification() {
           disabled={busy || sendWait > 0}
           onClick={() => void submit("send")}
         >
-          Request another code
+          Text me another code
         </button>
       )}
       {(sent || error) && (

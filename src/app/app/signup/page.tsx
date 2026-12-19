@@ -53,7 +53,7 @@ export default async function AppSignup({
       ? query.ref
       : "";
   return (
-    <WelcomeSignupPanel>
+    <WelcomeSignupPanel registration={environment.publicCustomer ? (environment.registrationAvailable ? "open" : "closed") : undefined}>
       {environment.production || environment.publicCustomer ? (
         !environment.registrationAvailable && (
           <p className="app-auth-hint">

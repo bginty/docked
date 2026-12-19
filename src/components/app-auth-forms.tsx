@@ -123,7 +123,7 @@ export function AppAuthForm({
     signup: "Create account",
     recover: "Send reset link",
     reset: "Update password",
-    resend: "Resend verification",
+    resend: "Resend verification email",
     complete: "Complete account setup",
   }[mode];
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -147,7 +147,7 @@ export function AppAuthForm({
       body.password !== body.confirmPassword
     ) {
       setMessageIsError(true);
-      setMessage("Passwords do not match.");
+      setMessage("Enter the same password in both fields.");
       form.querySelector<HTMLInputElement>("[name=confirmPassword]")?.focus();
       return;
     }
@@ -181,7 +181,7 @@ export function AppAuthForm({
         setMessageIsError(true);
         setMessage(
           result.error ??
-            "We could not complete that request. Please try again.",
+            "We couldn’t finish this step. Try again or contact support.",
         );
         return;
       }
@@ -224,7 +224,7 @@ export function AppAuthForm({
             required
           />
           <p className="app-auth-hint" id="signup-name-help">
-            Start with a letter. Use 3–24 letters, numbers or underscores.
+            Use 3–24 letters, numbers or underscores. Start with a letter.
           </p>
         </>
       )}
@@ -335,6 +335,9 @@ export function AppAuthForm({
                 .
               </Consent>
             </>
+          )}
+          {mode === "signup" && environment.publicCustomer && (
+            <h2 className="entry-section">Eligibility</h2>
           )}
           <div className="app-auth-region">
             <AppAuthField
@@ -492,9 +495,9 @@ export function AppAuthForm({
       {setup ? <SignupFeedback message={message} error={messageIsError} /> : (
         <p className="app-auth-message" role="status" aria-live="polite">{message}</p>
       )}
-      {mode === "login" && messageIsError && !unavailable && environment.emailAvailable && (
+      {mode === "login" && !unavailable && environment.emailAvailable && (
         <Link className="app-auth-secondary" href="/app/check-email?type=verification&resend=1">
-          Need to verify your email? Request a new link
+          Resend verification email
         </Link>
       )}
       {message && mode === "complete" && (

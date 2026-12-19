@@ -6,7 +6,7 @@ import { bundleCommunityFixture } from "../fixtures/bundle-community";
 const origin = "https://signup.test";
 const styles = [...readFileSync("src/app/layout.tsx", "utf8").matchAll(/import "\.\/([^"]+\.css)"/g)]
   .map(([,file]) => readFileSync(path.join("src/app",file),"utf8"))
-  .concat(readFileSync("src/components/signup-panel.css","utf8")).join("\n");
+  .concat(readFileSync("src/components/signup-panel.css","utf8"), readFileSync("src/components/account-entry.css","utf8")).join("\n");
 let script: string;
 test.beforeAll(async () => { script = await bundleCommunityFixture("tests/fixtures/signup-journey.tsx"); });
 async function mount(page: Page, routeName: string) {
@@ -34,8 +34,10 @@ async function mount(page: Page, routeName: string) {
 test("registration consent, form errors and responsive layout", async ({page}, info) => {
   await page.setViewportSize({width:390,height:844});
   const posts = await mount(page,"signup");
-  await expect(page.getByRole("heading",{name:"Create your Docked account"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Join Docked"})).toBeVisible();
   await expect(page.getByRole("link",{name:"Contact Docked support"})).toHaveAttribute("href","mailto:support@docked.com.au");
+  await expect(page.getByRole("list",{name:"Getting started"})).toContainText("Eligibility");
+  await expect(page.getByText(/15 free Core packs/)).toBeVisible();
   const agreements = page.getByRole("checkbox");
   await expect(agreements).toHaveCount(4);
   for (const box of await agreements.all()) await expect(box).not.toBeChecked();
@@ -75,14 +77,15 @@ test("registration consent, form errors and responsive layout", async ({page}, i
 test("phone and SMS-code steps retain their controls", async ({page}, info) => {
   await page.setViewportSize({width:390,height:844});
   const posts = await mount(page,"verify-phone");
+  await expect(page.getByText("Email verified")).toBeVisible();
   await page.getByText("How we use your mobile number").click();
   await expect(page.locator(".signup-privacy")).toContainText("Message records may remain");
   await page.getByText("How we use your mobile number").click();
   await page.getByRole("textbox",{name:/Australian mobile/}).fill("0491 570 006");
-  await page.getByRole("button",{name:"Send code"}).click();
+  await page.getByRole("button",{name:"Text me a code"}).click();
   await expect(page.getByLabel("Verification code")).toBeVisible();
   expect(posts).toHaveLength(1);
-  await expect(page.getByRole("button",{name:"Request another code"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Text me another code"})).toBeDisabled();
   await page.screenshot({path:info.outputPath("phone-code.png"),fullPage:true});
   await page.getByRole("button",{name:"Change number"}).click();
   await expect(page.getByRole("textbox",{name:/Australian mobile/})).toBeEditable();

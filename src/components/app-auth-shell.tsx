@@ -2,6 +2,7 @@ import { productName } from "../brand/customer-brand";
 import type { ReactNode } from "react";
 import { config } from "@/server/config";
 import { FantasyLogo } from "./fantasy-brand";
+import "./account-entry.css";
 import { StartupReady } from "./startup-loading";
 
 export function AppAuthShell({ children, customer = false }: { children: ReactNode; customer?: boolean }) {

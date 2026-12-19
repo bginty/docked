@@ -1,4 +1,4 @@
-import { productName } from "@/brand/customer-brand";
+import { productName, supportMailto } from "@/brand/customer-brand";
 import Link from "next/link";
 import { AppAuthForm } from "@/components/app-auth-forms";
 import { environmentPresentation } from "@/server/presentation";
@@ -9,9 +9,9 @@ export default async function AppCheckEmail({
 }) {
   const query = await searchParams;
   const recovery = query.type === "recovery";
-  const { production, emailAvailable } = await environmentPresentation();
+  const { production, emailAvailable, publicCustomer } = await environmentPresentation();
   return (
-    <div className="app-auth-state">
+    <div className="app-auth-state account-entry entry-block">
       <h1>
         {production && !emailAvailable
           ? "Account email is unavailable"
@@ -23,9 +23,12 @@ export default async function AppCheckEmail({
           : recovery
             ? `Check your inbox and junk folder for your ${productName} password reset email. Open the newest email and choose your new password.`
             : production
-              ? "If your signup request was accepted, open your verification link to continue. Check your spam folder if needed."
+              ? "If your request was accepted, open the newest link in your email. Check your junk folder too."
               : "Open your verification link to continue. In this Preview, authentication messages are held in the approved test mailbox."}
       </p>
+      {!recovery && publicCustomer && emailAvailable && (
+        <p className="entry-note">Next, verify your Australian mobile if you haven’t already. You can log back in to continue.</p>
+      )}
       {recovery && emailAvailable && (
         <Link href="/app/forgot-password">Request another reset email</Link>
       )}
@@ -44,6 +47,7 @@ export default async function AppCheckEmail({
       <Link className="button" href="/app/login">
         Back to login
       </Link>
+      <a className="entry-help" href={supportMailto}>Contact support</a>
     </div>
   );
 }

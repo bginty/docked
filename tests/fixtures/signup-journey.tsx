@@ -12,10 +12,10 @@ createRoot(document.getElementById("root")!).render(
     production: true, publicCustomer: true, registrationAvailable: true, invitationAllowed: false,
     emailAvailable: true, accountConfigured: true, reason: null, policyVersions: { terms: "test", privacy: "test" },
   }}>
-    <section className="app-auth-surface">
+    <section className="app-auth-surface" data-customer-ui="">
       <header className="app-auth-brand"><FantasyLogo /></header>
       <div className="app-auth-content">
-        <Panel>
+        <Panel registration={phone ? undefined : "open"}>
           {phone ? <PublicPhoneVerification /> : <AppAuthForm mode="signup" />}
         </Panel>
       </div>

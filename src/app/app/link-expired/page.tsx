@@ -11,7 +11,7 @@ export default function AppLinkExpired() {
         Request a reset link
       </Link>
       <Link className="app-auth-secondary" href="/app/check-email?type=verification&resend=1">
-        Resend verification
+        Resend verification email
       </Link>
       <Link className="app-auth-secondary" href="/app/login">
         Back to login

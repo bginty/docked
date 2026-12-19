@@ -106,7 +106,7 @@ test("app signup checks confirmation locally and transmits separate opt-in conse
   await page
     .getByRole("button", { name: "Create account", exact: true })
     .click();
-  await expect(page.getByRole("status")).toHaveText("Passwords do not match.");
+  await expect(page.getByRole("status")).toHaveText("Enter the same password in both fields.");
   expect(requests).toHaveLength(0);
   await page.getByLabel("Confirm password", { exact: true }).fill("Fictional-form-input-123");
   await page

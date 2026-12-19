@@ -1,0 +1,131 @@
+/* The public, single-form sign-up and verification pages share this frame. */
+.app-auth-surface[data-customer-ui]:has(.account-entry) {
+  --entry-accent: #78e7ff;
+  --entry-ink: #f4f8ff;
+  --entry-muted: #bcd0e8;
+  --entry-line: #365271;
+  --entry-panel: #0d1e34;
+  --entry-field: #061324;
+  background: radial-gradient(ellipse 700px 380px at 50% 0, #113056, transparent), #060e1b;
+  color: var(--entry-ink);
+  padding: calc(6px + var(--app-safe-top, 0px)) clamp(14px, 4vw, 24px) calc(32px + var(--app-safe-bottom, 0px));
+}
+html[data-appearance="light"] .app-auth-surface[data-customer-ui]:has(.account-entry) {
+  --entry-accent: var(--ui-deep);
+  --entry-ink: var(--ui-ink);
+  --entry-muted: var(--ui-muted);
+  --entry-line: var(--ui-line);
+  --entry-panel: var(--ui-surface);
+  --entry-field: var(--ui-soft);
+  color-scheme: light;
+  background: var(--ui-canvas);
+}
+.app-auth-surface[data-customer-ui]:has(.account-entry)::before { content: none; }
+.app-auth-surface[data-customer-ui]:has(.account-entry) .app-auth-brand {
+  justify-content: space-between;
+  max-width: 490px;
+  margin-bottom: 4px;
+  padding-block: .75rem;
+  border-bottom: 1px solid var(--entry-line);
+}
+.app-auth-surface[data-customer-ui]:has(.account-entry) .app-auth-preview { position: static; }
+.app-auth-surface[data-customer-ui]:has(.account-entry) .fantasy-logo { width: min(56%, 165px); }
+.app-auth-surface[data-customer-ui]:has(.account-entry) .app-auth-content { max-width: 490px; }
+.signup-journey:has(.account-entry) > .signup-tagline { display: none; }
+.signup-journey:has(.account-entry) > .signup-panel { margin-top: 1rem; }
+.app-auth-content .entry-intro > div {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.entry-intro > div > span, .account-entry .entry-complete {
+  font-size: .76rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  font-weight: 750;
+  color: var(--entry-accent);
+}
+.entry-intro a, .account-entry .entry-help, .account-entry .app-auth-secondary {
+  display: inline-flex;
+  align-items: center;
+  font-size: .93rem;
+  min-height: 44px;
+  font-weight: 650;
+  color: var(--entry-accent);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.app-auth-content .account-entry h1 {
+  color: var(--entry-ink);
+  font-size: clamp(1.68rem, 6vw, 2rem);
+  margin: .2rem 0 .47rem;
+}
+.entry-intro p, .account-entry .entry-note {
+  margin: .45rem 0 .8rem;
+  color: var(--entry-muted);
+  font-size: .98rem;
+  line-height: 1.5;
+}
+.entry-intro strong { color: var(--entry-ink); }
+.entry-steps {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: .5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  font-weight: 650;
+  font-size: .83rem;
+  color: var(--entry-muted);
+}
+.entry-steps li {
+  padding-top: .5rem;
+  border-top: 3px solid var(--entry-line);
+  overflow-wrap: anywhere;
+}
+.entry-steps li:first-child,
+.account-entry:has(.entry-section ~ *:focus-within) .entry-steps li:nth-child(2) {
+  color: var(--entry-accent);
+  border-color: currentColor;
+}
+.app-auth-content :is(.entry-block,.account-entry .signup-panel,.signup-panel:has(.account-entry)) {
+  padding: clamp(.9rem, 4vw, 1.4rem);
+  color: var(--entry-ink);
+  border: 1px solid var(--entry-line);
+  background: var(--entry-panel);
+  border-radius: 1rem;
+  box-shadow: 0 8px 26px #03132416;
+}
+.app-auth-content .account-entry .entry-section {
+  margin: .5rem 0 0;
+  padding-top: 1rem;
+  color: var(--entry-ink);
+  font-size: 1.1rem;
+  border-top: 1px solid var(--entry-line);
+}
+.app-auth-content .account-entry .app-auth-field { color: var(--entry-ink); font-size: .94rem; }
+.account-entry .member-password-label { justify-content: space-between; }
+.app-auth-content .account-entry .member-password-label button,
+.app-auth-content .account-entry .member-password-input button {
+  min-height: 44px;
+  min-width: 44px;
+  color: var(--entry-accent);
+}
+.app-auth-content .account-entry .member-password small,
+.app-auth-content .account-entry .app-auth-hint { color: var(--entry-muted); }
+.app-auth-content .account-entry .app-auth-field input:not(.member-password-input input),
+.app-auth-content .account-entry .app-auth-field select,
+.app-auth-content .account-entry .member-password-input {
+  background: var(--entry-field);
+  color: var(--entry-ink);
+  min-height: 46px;
+}
+.app-auth-content .account-entry .app-auth-form { gap: .8rem; }
+.account-entry .member-password + .app-auth-secondary { align-self: flex-end; margin-top: -.45rem; }
+.account-entry .app-auth-submit + .app-auth-message:empty + .app-auth-secondary { align-self: center; }
+.account-entry .entry-help { margin-inline: auto; display: flex; width: fit-content; }
+.account-entry .entry-note:last-of-type { text-align: center; margin-bottom: .15rem; }
+.app-auth-content .account-entry .app-auth-region { min-width: 0; }
+.account-entry .app-auth-submit { min-height: 50px; }
