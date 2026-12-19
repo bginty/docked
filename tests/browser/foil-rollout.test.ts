@@ -81,7 +81,12 @@ test("catalogue changes, insufficient balance and unavailable products keep thei
   await expect(page.getByText("Awaiting catalogue availability")).toBeVisible();
 });
 
-for (const sport of ["nfl", "afl", "nrl"]) {
+const displayNames = {
+  nfl: "American Football",
+  afl: "Aussie Rules",
+  nrl: "Rugby League",
+} as const;
+for (const sport of ["nfl", "afl", "nrl"] as const) {
   for (const width of [320, 360, 375, 390, 430, 768, 1440]) {
     test(`${sport} full catalogue, labels, prices and layout at ${width}`, async ({
       page,
@@ -105,7 +110,7 @@ for (const sport of ["nfl", "afl", "nrl"]) {
           .toBeGreaterThan(0);
         await expect(img).toHaveAttribute(
           "alt",
-          new RegExp(`${sport.toUpperCase()}.*${p.cards} card`),
+          new RegExp(`${displayNames[sport]} · ${p.cards} ${p.cards === "1" ? "card" : "cards"}$`),
         );
         await expect(tile.locator(".pack-price strong")).toHaveText(
           Number(p.price_credits).toLocaleString("en-AU"),
@@ -134,7 +139,7 @@ for (const sport of ["nfl", "afl", "nrl"]) {
       await starter.scrollIntoViewIfNeeded();
       await expect(starter.locator("img")).toHaveAttribute(
         "alt",
-        new RegExp(`Weekly Starter ${sport.toUpperCase()}.*4 Core cards`),
+        new RegExp(`Weekly Starter ${displayNames[sport]} · 4 Core cards$`),
       );
       if (width === 390) {
         await starter
