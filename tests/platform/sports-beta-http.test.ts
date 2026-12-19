@@ -31,6 +31,7 @@ test("sport state HTTP distinguishes authentication, admission and server failur
   const nativeRequire = createRequire(import.meta.url);
   const module = { exports: {} as { GET: (r: Request) => Promise<Response> } };
   vm.runInNewContext(result.outputFiles[0].text, {
+    process: { env: { NEXT_PUBLIC_CUSTOMER_BRAND: process.env.NEXT_PUBLIC_CUSTOMER_BRAND } },
     module,
     exports: module.exports,
     Error,

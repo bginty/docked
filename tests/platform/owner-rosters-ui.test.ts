@@ -31,6 +31,7 @@ const loaded = build({
   )) {
     const module = { exports: {} as Record<string, unknown> };
     vm.runInNewContext(file.text, {
+      process: { env: { NEXT_PUBLIC_CUSTOMER_BRAND: process.env.NEXT_PUBLIC_CUSTOMER_BRAND } },
       module,
       exports: module.exports,
       require: nativeRequire,

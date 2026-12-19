@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { localMarketplaceAcceptance } from "../../src/core/local-marketplace-acceptance.mjs";
 import config from "../../next.config";
+import { documentScriptPolicy } from "../../src/core/document-script-policy";
 import { healthOrigin } from "../../src/core/owner-health";
 const local = () => ({
   DOCKED_LOCAL_MARKETPLACE_ACCEPTANCE: "true",
@@ -36,18 +37,19 @@ test("development eval is restricted to validated local acceptance and absent fr
   const before = { ...process.env };
   try {
     delete process.env.DOCKED_LOCAL_MARKETPLACE_ACCEPTANCE;
+    assert.doesNotMatch(documentScriptPolicy().policy, /unsafe-eval/);
     const normal = JSON.stringify(await config.headers!());
     assert.ok(
       !normal.includes("unsafe-eval"),
       "Normal CSP retains its existing restriction",
     );
     Object.assign(process.env, local());
-    assert.ok(
-      JSON.stringify(await config.headers!()).includes("unsafe-eval"),
-      "Local webpack can hydrate",
-    );
+    // The proxy now sets a per-request nonce and policy on documents.
+    const { policy, nonce } = documentScriptPolicy();
+    assert.ok(policy.includes("script-src 'self' 'nonce-" + nonce + "' 'unsafe-eval'"));
+    assert.doesNotMatch(JSON.stringify(await config.headers!()), /unsafe-eval/);
     process.env.VERCEL = "1";
-    await assert.rejects(async () => config.headers!(), /Invalid local/);
+    assert.throws(() => documentScriptPolicy(), /Invalid local/);
   } finally {
     for (const key of Object.keys(process.env))
       if (!(key in before)) delete process.env[key];

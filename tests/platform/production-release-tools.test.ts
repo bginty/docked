@@ -36,6 +36,7 @@ async function fixture(run: (directory: string) => Promise<void>) {
       "scripts/prepare-hosted-preview.mjs",
       "src/core/hosted-production.mjs",
       "src/core/hosted-beta.mjs",
+      "src/core/pack-hosted-acceptance.mjs",
       "src/core/private-preview.mjs",
       "src/core/nfl-hosted-target.mjs",
       "config/nfl-hosted-testing.json",

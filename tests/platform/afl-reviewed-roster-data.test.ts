@@ -103,7 +103,8 @@ test("new AFL batch binds exactly nine observed profile identities without reusi
   assert.equal(
     crosscheck.localSurnameAndVariantCrosscheck.censusSha256,
     createHash("sha256")
-      .update(readFileSync(path + "AFL_CENSUS.json"))
+      // Hash the LF bytes of the reviewed Git blob even on autocrlf checkouts.
+      .update(readFileSync(path + "AFL_CENSUS.json", "utf8").replace(/\r\n/g, "\n"))
       .digest("hex"),
   );
   assert.equal(crosscheck.aflProviderAliasRows, 0);

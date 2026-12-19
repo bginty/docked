@@ -29,9 +29,9 @@ test("a free referral with a matching Standard quote cannot be replayed as a pai
   let authorized = false;
   const lookup = (query: TemplateStringsArray, ...values: unknown[]) => {
     assert(authorized);
-    assert.match(
+    assert.equal(
       query.join("?"),
-      /from commercial_billing\.packs where member_id=/,
+      "select p.id,p.price,p.product,to_jsonb(p)->>'award_id' award_id from commercial_billing.packs p where p.member_id=? and p.request=?",
     );
     assert.deepEqual(values, [member, spin]);
     return [stored];

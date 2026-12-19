@@ -8,6 +8,7 @@ import {
   reviewProject,
 } from "../../src/core/hosted-review.mjs";
 import { assertDeploymentEnvironment } from "../../src/core/deployment-environment";
+import { assertHostedProduction } from "../../src/core/hosted-production.mjs";
 import { config, sameApplicationOrigin } from "../../src/server/config";
 import manifest from "../../config/hosted-production.json";
 
@@ -31,9 +32,15 @@ function environment(): Record<string, string> {
   };
 }
 
-test("review allows the existing shell with no services while production remains unapproved", () => {
+test("review remains a service-free shell independent of production approval", () => {
   const env = environment();
-  assert.equal(manifest.approved, false);
+  assert.equal(manifest.approved, true);
+  for (const approved of [false, true]) {
+    assert.throws(
+      () => assertHostedProduction(env, { ...manifest, approved }),
+      /requires its reviewed isolated community-only deployment/,
+    );
+  }
   assert.equal(assertHostedReview(env), true);
   assert.doesNotThrow(() => assertDeploymentEnvironment(env));
   const actual = config(env);

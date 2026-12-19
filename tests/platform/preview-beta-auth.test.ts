@@ -34,7 +34,7 @@ test("authentication outages remain unknown while expired or revoked sessions fa
 test("invitation signup requires separate legal acceptances, reserved-safe username and defaults marketing off", () => {
   const form = {
     email: "qa@example.invalid",
-    password: "fictional-password-only",
+    password: "fictional-password-only1",
     username: "preview_reader",
     invitationCode: "a".repeat(43),
     country: "AU",
@@ -44,6 +44,10 @@ test("invitation signup requires separate legal acceptances, reserved-safe usern
     privacy: true,
   };
   assert.equal(previewSignupSchema.parse(form).marketing, false);
+  assert.equal(
+    previewSignupSchema.safeParse({ ...form, password: "fictional-password-only" }).success,
+    false,
+  );
   for (const key of ["age", "terms", "privacy"])
     assert.equal(
       previewSignupSchema.safeParse({ ...form, [key]: false }).success,
