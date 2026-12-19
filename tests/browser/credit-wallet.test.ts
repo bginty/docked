@@ -3,6 +3,7 @@ import { readFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
+import { expectedCreditName } from "./expected-brand";
 
 const member = "00000000-0000-4000-8000-000000000250";
 const nativeCatalogue = [700, 1900, 4900, 9900, 25000, 50000].map((credits) => ({
@@ -182,14 +183,14 @@ for (const width of [320, 390, 1280]) {
     for (const p of products)
       await expect(
         page.getByRole("button", {
-          name: `${p.credits.toLocaleString("en-AU")} Docked Credits $${(p.audCents / 100).toFixed(2)}`,
+          name: `${p.credits.toLocaleString("en-AU")} ${expectedCreditName} $${(p.audCents / 100).toFixed(2)}`,
           exact: true,
         }),
       ).toBeEnabled();
     await expect(page.getByText(/Prices in AUD/)).toBeVisible();
     await expect(page.locator(".credit-options strong")).toHaveText(["$7.00", "$19.00", "$49.00", "$99.00"]);
     await expect(page.locator(".credit-options button")).toHaveCount(4);
-    await expect(page.getByText(/(?:25,000|50,000) Docked Credits/)).toHaveCount(0);
+    await expect(page.getByText(new RegExp(`(?:25,000|50,000) ${expectedCreditName}`))).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
@@ -209,7 +210,7 @@ test("one Google checkout waits for settlement and refreshes balance and history
   page,
 }) => {
   const flow = await walletFixture(page);
-  const buy = page.getByRole("button", { name: /700 Docked Credits \$7.00/ });
+  const buy = page.getByRole("button", { name: `700 ${expectedCreditName} $7.00`, exact: true });
   await buy.evaluate((button: HTMLButtonElement) => {
     button.click();
     button.click();
@@ -236,14 +237,14 @@ test("a pending payment keeps checkout paused while the member checks its status
 }) => {
   const flow = await walletFixture(page, { pending: true });
   await page
-    .getByRole("button", { name: /700 Docked Credits \$7.00/ })
+    .getByRole("button", { name: `700 ${expectedCreditName} $7.00`, exact: true })
     .click();
   flow.release();
   await expect(
     page.getByText("Payment is pending. Check purchases for an update."),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: /700 Docked Credits \$7.00/ }),
+    page.getByRole("button", { name: `700 ${expectedCreditName} $7.00`, exact: true }),
   ).toBeDisabled();
   await expect(
     page.getByRole("button", { name: "Check purchases", exact: true }),
@@ -260,8 +261,8 @@ test("a fixture-approved $250 AUD package shows its exact price and credits the 
   await page.setViewportSize({ width: 390, height: 844 });
   const flow = await walletFixture(page, { approvedCount: 5 });
   await expect(page.locator(".credit-options button")).toHaveCount(5);
-  await expect(page.getByText(/50,000 Docked Credits/)).toHaveCount(0);
-  const offer = page.getByRole("button", { name: /25,000 Docked Credits \$250.00/ });
+  await expect(page.getByText(`50,000 ${expectedCreditName}`)).toHaveCount(0);
+  const offer = page.getByRole("button", { name: `25,000 ${expectedCreditName} $250.00`, exact: true });
   await expect(offer).toBeEnabled();
   if (process.env.DOCKED_WALLET_SCREENSHOTS) {
     mkdirSync(process.env.DOCKED_WALLET_SCREENSHOTS, { recursive: true });
@@ -290,7 +291,7 @@ for (const width of [320, 390, 1280]) {
       "$7.00", "$19.00", "$49.00", "$99.00", "$250.00", "$500.00",
     ]);
     for (const item of nativeCatalogue) {
-      const label = `${item.credits.toLocaleString("en-AU")} Docked Credits $${(item.audCents / 100).toFixed(2)}`;
+      const label = `${item.credits.toLocaleString("en-AU")} ${expectedCreditName} $${(item.audCents / 100).toFixed(2)}`;
       await expect(grid.getByRole("button", { name: label, exact: true })).toBeEnabled();
     }
     await expect(page.getByText(/Prices in AUD/)).toHaveCount(1);
@@ -325,7 +326,7 @@ for (const width of [320, 390, 1280]) {
 
 test("the $500 fixture launch awaits native confirmation and receipt verification before adding 50,000 credits", async ({ page }) => {
   const flow = await walletFixture(page, { approvedCount: 6, holdNativeConfirmation: true });
-  const offer = page.getByRole("button", { name: "50,000 Docked Credits $500.00", exact: true });
+  const offer = page.getByRole("button", { name: `50,000 ${expectedCreditName} $500.00`, exact: true });
   const balance = page.getByRole("region", { name: "Credits balance" });
   await offer.evaluate((button: HTMLButtonElement) => {
     button.click();
@@ -343,10 +344,10 @@ test("the $500 fixture launch awaits native confirmation and receipt verificatio
   await expect(page.locator("#credit-history")).not.toContainText("+50,000");
   flow.release();
   await expect(balance).toContainText("50,375");
-  await expect(page.getByRole("link", { name: "50,375 Docked Credits. Open wallet and add credits." })).toBeVisible();
+  await expect(page.getByRole("link", { name: `50,375 ${expectedCreditName}. Open wallet and add credits.`, exact: true })).toBeVisible();
   await expect(
     page.locator("#credit-history").getByRole("paragraph").filter({
-      hasText: /Google Play credit purchase · \+50,000 Docked Credits/,
+      hasText: new RegExp(`Google Play credit purchase · \\+50,000 ${expectedCreditName}`),
     }),
   ).toHaveCount(1);
   expect(flow.launches()).toBe(1);
@@ -355,7 +356,7 @@ test("the $500 fixture launch awaits native confirmation and receipt verificatio
 
 test("a changed checkout account prevents the $500 native launch", async ({ page }) => {
   const flow = await walletFixture(page, { approvedCount: 6 });
-  const offer = page.getByRole("button", { name: "50,000 Docked Credits $500.00", exact: true });
+  const offer = page.getByRole("button", { name: `50,000 ${expectedCreditName} $500.00`, exact: true });
   await expect(offer).toBeEnabled();
   flow.switchAccount();
   await offer.click();

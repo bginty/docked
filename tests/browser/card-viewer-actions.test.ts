@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
 import { futuristicCard } from "../fixtures/futuristic-data";
+import { expectedCreditName } from "./expected-brand";
 
 // A synthetic holding of the approved Buffalo QB Legendary edition.
 const card = {
@@ -133,7 +134,8 @@ for (const [device, width, height] of [
     await open();
     await expect(
       modal.getByText(
-        "Buy Docked Credits in the app to unlock member trading.",
+        `Buy ${expectedCreditName} in the app to unlock member trading.`,
+        { exact: true },
       ),
     ).toBeVisible();
     await expect(actions[1]).toBeDisabled();

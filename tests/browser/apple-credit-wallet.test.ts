@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
+import { expectedCreditName } from "./expected-brand";
 
 const member = "00000000-0000-4000-8000-000000000250";
 const products = [700, 1900, 4900, 9900].map((credits) => ({
@@ -130,7 +131,8 @@ async function wallet(
   });
   await page.goto("https://apple-wallet.test/fantasy/test-wallet");
   const buy = page.getByRole("button", {
-    name: /^700 Docked Credits \$7\.00$/,
+    name: `700 ${expectedCreditName} $7.00`,
+    exact: true,
   });
   await expect(buy).toBeEnabled();
   await buy.evaluate((element: HTMLButtonElement) => {

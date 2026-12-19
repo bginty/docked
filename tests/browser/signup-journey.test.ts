@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { bundleCommunityFixture } from "../fixtures/bundle-community";
+import { expectedProductName, expectedSupportMailto } from "./expected-brand";
 
 const origin = "https://signup.test";
 const styles = [...readFileSync("src/app/layout.tsx", "utf8").matchAll(/import "\.\/([^"]+\.css)"/g)]
@@ -34,8 +35,8 @@ async function mount(page: Page, routeName: string) {
 test("registration consent, form errors and responsive layout", async ({page}, info) => {
   await page.setViewportSize({width:390,height:844});
   const posts = await mount(page,"signup");
-  await expect(page.getByRole("heading",{name:"Join Docked"})).toBeVisible();
-  await expect(page.getByRole("link",{name:"Contact Docked support"})).toHaveAttribute("href","mailto:support@docked.com.au");
+  await expect(page.getByRole("heading",{name:`Join ${expectedProductName}`,exact:true})).toBeVisible();
+  await expect(page.getByRole("link",{name:`Contact ${expectedProductName} support`,exact:true})).toHaveAttribute("href",expectedSupportMailto);
   await expect(page.getByRole("list",{name:"Getting started"})).toContainText("Eligibility");
   await expect(page.getByText(/15 free Core packs/)).toBeVisible();
   const agreements = page.getByRole("checkbox");
