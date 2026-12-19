@@ -102,4 +102,5 @@ try {
   if (stopped.some((result) => result.status === "rejected"))
     throw Error("Could not stop all disposable PostgreSQL clusters");
 }
-process.exitCode = code;
+// The pinned runtime hooks beforeExit with code 0. Preserve npm's actual status.
+process.exit(code);
