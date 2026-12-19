@@ -95,20 +95,22 @@ test("a short balance opens Play prices; verified credit settlement returns to e
   });
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("https://fixture.invalid/fantasy/cards?tab=packs&sport=afl");
-  const buy = page.getByRole("button", { name: "Buy Standard 9 Pack" });
+  const buy = page.getByRole("button", { name: "Review Standard 9-card pack" });
   await buy.click();
   const sheet = page.getByRole("dialog", { name: "Add credits for this pack" });
   await expect(sheet).toContainText("need 700 more");
+  await expect(sheet).toContainText("Standard 9-card pack");
   await expect(
-    sheet.getByRole("button", { name: "Confirm Purchase" }),
+    sheet.getByRole("button", { name: /^Spend .*credits/i }),
   ).toHaveCount(0);
   expect(commands).toEqual([]);
   await sheet
     .getByRole("button", { name: /700 Docked Credits \$7\.00/ })
     .click();
   const confirm = page.getByRole("dialog", { name: "Confirm purchase" });
+  await expect(confirm.locator("dl")).toContainText("After purchase");
   await expect(
-    confirm.getByRole("button", { name: "Confirm Purchase" }),
+    confirm.getByRole("button", { name: "Spend 700 credits" }),
   ).toBeEnabled();
   await confirm.getByRole("button", { name: "Cancel" }).click();
   expect(commands).toEqual(["receipt"]);

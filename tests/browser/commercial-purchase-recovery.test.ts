@@ -184,11 +184,12 @@ test("committed commercial purchase survives failed history and page reload usin
     await page.goto(
       "https://fixture.invalid/fantasy/cards?packs=buy&sport=afl",
     );
+    await page.getByRole("button", { name: "9 cards", exact: true }).click();
     await page
-      .getByRole("button", { name: "Buy Standard 9 Pack", exact: true })
+      .getByRole("button", { name: "Review Standard 9-card pack", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Confirm Purchase", exact: true })
+      .getByRole("button", { name: "Spend 700 credits", exact: true })
       .click();
     await expect(
       page

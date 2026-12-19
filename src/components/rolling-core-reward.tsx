@@ -261,7 +261,7 @@ export function RollingCoreReward({
               onClick={claim}
               disabled={busy}
             >
-              {busy ? "Claiming…" : "Claim daily pack"}
+              {busy ? "Claiming…" : "Claim free daily pack"}
             </button>
           ) : (
             <span className="daily-core-claimed" role="status">
@@ -292,7 +292,7 @@ export function RollingCoreReward({
           onClick={() => onOpen(savedId, claimState.opened)}
         >
           <AppIcon name="save" size={19} />
-          {claimState.opened ? "View saved pack" : "Open saved pack"}
+          {claimState.opened ? "Replay – same cards" : "Open claimed pack"}
           <span aria-hidden="true">›</span>
         </button>
       )}

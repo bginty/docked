@@ -76,7 +76,7 @@ test("historical Premium nine keeps its receipt and links to the current 4,900-c
   });
   await page.goto("https://fixture.invalid/fantasy/cards?tab=packs&sport=afl");
   const current = page.getByRole("button", {
-    name: "Buy Premium 9 Pack",
+    name: "Review Premium 9-card pack",
     exact: true,
   });
   await expect(current).toBeEnabled();

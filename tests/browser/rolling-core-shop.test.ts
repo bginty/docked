@@ -87,7 +87,7 @@ for (const scenario of [
       "https://fixture.invalid/fantasy/cards?tab=packs&sport=afl",
     );
     const reward = page.getByRole("region", { name: "Daily Core pack" });
-    const claim = reward.getByRole("button", { name: "Claim daily pack" });
+    const claim = reward.getByRole("button", { name: "Claim free daily pack" });
     if (
       scenario === "paused at tap" ||
       scenario === "rejected" ||
@@ -102,7 +102,7 @@ for (const scenario of [
     } else if (scenario === "lost response") {
       await expect(reward).toContainText("Your free Aussie Rules pack is claimed!");
       await expect(
-        reward.getByRole("button", { name: "Open saved pack" }),
+        reward.getByRole("button", { name: "Open claimed pack" }),
       ).toBeVisible();
       await expect(reward).not.toContainText("Checking whether");
     } else {
@@ -112,7 +112,7 @@ for (const scenario of [
       await expect(claim).toHaveCount(0);
       await expect(reward).not.toContainText("pack is claimed");
       await expect(
-        reward.getByRole("button", { name: "Open saved pack" }),
+        reward.getByRole("button", { name: "Open claimed pack" }),
       ).toHaveCount(scenario === "saved while paused" ? 1 : 0);
     }
     expect(posts).toBe(
@@ -265,7 +265,7 @@ for (const [sport, sportName, delayedRetry] of [
       await page.setViewportSize({ width: 412, height: 840 });
       if (!delayedRetry)
         await reward.screenshot({ path: testInfo.outputPath("ready-412.png") });
-      await reward.getByRole("button", { name: "Claim daily pack" }).click();
+      await reward.getByRole("button", { name: "Claim free daily pack" }).click();
       await expect(reward.locator("time")).toHaveAttribute("datetime", nextAt);
       await expect(reward).toContainText(
         `Your free ${sportName} pack is claimed!`,
@@ -280,12 +280,12 @@ for (const [sport, sportName, delayedRetry] of [
         });
       if (delayedRetry) {
         await expect(
-          page.getByRole("button", { name: "Claim daily pack" }),
+          page.getByRole("button", { name: "Claim free daily pack" }),
         ).toHaveCount(0);
       }
       await page
         .getByRole("button", {
-          name: delayedRetry ? "Open saved Aussie Rules pack" : "Open saved pack",
+          name: delayedRetry ? "Open saved Aussie Rules pack" : "Open claimed pack",
         })
         .click();
       await expect(page.locator(".branded-seal " + variant + " img")).toHaveAttribute("src", art!);
@@ -306,10 +306,10 @@ for (const [sport, sportName, delayedRetry] of [
           "https://fixture.invalid/fantasy/cards?tab=packs&sport=" + sport,
         );
         await expect(
-          reward.getByRole("button", { name: "View saved pack" }),
+          reward.getByRole("button", { name: "Replay – same cards" }),
         ).toBeVisible();
         await expect(
-          reward.getByRole("button", { name: "Claim daily pack" }),
+          reward.getByRole("button", { name: "Claim free daily pack" }),
         ).toHaveCount(0);
         await reward.screenshot({ path: testInfo.outputPath("saved-412.png") });
       }
@@ -348,17 +348,19 @@ test("an unissued starter recovers automatically across all sports with the dail
   });
   await page.goto("https://fixture.invalid/fantasy/cards?tab=packs&sport=afl");
   await expect(page.getByText("15 free packs are in My Packs. Open 5 in each sport.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open my free packs (5)" })).toBeEnabled();
   await expect(page.getByRole("combobox",{name:"Starter sport"})).toHaveCount(0);
-  await expect(page.getByRole("button",{name:"Claim daily pack"})).toBeEnabled();
+  await expect(page.getByRole("button",{name:"Claim free daily pack"})).toBeEnabled();
   await page.getByRole("link",{name:"Open My Packs"}).click();
   await expect(page).toHaveURL(/sport=afl&packs=mine/);
   for (const sport of ["afl","nfl","nrl"]) {
     await page.goto("https://fixture.invalid/fantasy/cards?tab=packs&sport=" + sport + "&packs=mine");
     await expect(page.locator('.sealed-pack-tile [data-foil-variant="CORE:' + sport + ':9"]')).toHaveCount(5);
     await expect(page.locator(".sealed-pack-tile .foil-core-count").first()).toHaveText("9 cards");
+    await expect(page.locator(".pack-library-count")).toContainText("Unopened (5) · 5 free starters");
   }
-  await page.getByRole("button",{name:"Buy Packs",exact:true}).click();
-  await expect(page.getByRole("button",{name:"Claim daily pack"})).toBeEnabled();
+  await page.getByRole("button",{name:"Free & paid packs",exact:true}).click();
+  await expect(page.getByRole("button",{name:"Claim free daily pack"})).toBeEnabled();
   await expect(page.getByRole("combobox",{name:"Starter sport"})).toHaveCount(0);
   expect(claims).toBe(1);
 });

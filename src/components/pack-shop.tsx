@@ -27,19 +27,36 @@ import { purchaseTiming } from "@/core/purchase-performance";
 import { boundedFetch } from "@/core/bounded-request";
 import type { CouponQuote } from "@/core/pack-coupons";
 import type { memberCoupon } from "@/server/pack-coupons";
+import "./member-pack-shop.css";
 type Product = PackShopState["products"][number];
+
+function offerName(product: Product) {
+  if (product.tier === "STANDARD") return `Standard ${product.cards}-card pack`;
+  if (product.tier === "PREMIUM") return `Premium ${product.cards}-card pack`;
+  return title(product);
+}
+
+// Match only the actual starter entitlement. Daily, referral and staff
+// awards can also be free and must not be counted as starter packs.
+function isStarter(pack: PackShopState["packs"][number]) {
+  return pack.product === "starter-core-9" && pack.type === "CORE" &&
+    pack.cardCount === 9 && pack.paidCredits === 0;
+}
+
 function FamilyDisclosures({
   p,
   expanded = false,
+  compare = false,
 }: {
   p: Product;
   expanded?: boolean;
+  compare?: boolean;
 }) {
   return (
     <div className="pack-disclosures">
       {p.weights && (
         <details open={expanded || undefined}>
-          <summary>Rarity Chances</summary>
+          <summary>{compare ? "Odds per card" : "Rarity Chances"}</summary>
           <table>
             <caption>Per card · before supply checks</caption>
             <thead>
@@ -65,9 +82,9 @@ function FamilyDisclosures({
         </details>
       )}
       <details>
-        <summary>Pack Details</summary>
+        <summary>{compare ? "What’s in this pack" : "Pack Details"}</summary>
         <p>
-          {expanded
+          {expanded || compare
             ? `${p.cards} ${p.cards === 1 ? "card" : "cards"}`
             : "1 / 3 / 9-card options"}{" "}
           · {p.eligiblePlayers} eligible players
@@ -123,6 +140,7 @@ export function PackShop({
   repeatStatus?: (busy: boolean, error: string) => void;
 }) {
   const commercial = s.environment === "commercial";
+  const [size, setSize] = useState<number | null>(null);
   const creditLabel = commercial ? creditName : "test credits";
   const search = useSearchParams().toString();
   const [tab, setTab] = useState<PackTab>("buy"),
@@ -292,16 +310,23 @@ export function PackShop({
     }
   }
   const sportProducts = s.products.filter((p) => (p.sport ?? "nfl") === sport);
+  const sizes = [...new Set(sportProducts
+    .filter(p => p.tier === "STANDARD" || p.tier === "PREMIUM")
+    .map(p => p.cards))].sort((a,b) => b - a);
+  const selectedSize = sizes.find(value => value === size) ?? sizes.at(-1);
   const historyPacks = newestPacks(
     s.packs.filter((p) => (p.sport ?? "nfl") === sport),
   );
   const unopened = historyPacks.filter((p) => p.status === "SEALED");
+  const starters = commercial ? unopened.filter(isStarter) : [];
+  const library = starters.length ? [...starters, ...unopened.filter(p => !isStarter(p))] : unopened;
+  const hasMore = commercial && "next" in s && typeof s.next === "number";
   const credits = (n: number) => n.toLocaleString("en-AU");
   return (
-    <section className="pack-shop" id="packs" aria-label={`${productName} packs`}>
+    <section className="pack-shop" data-compare={commercial || undefined} id="packs" aria-label={`${productName} packs`}>
       <header className="pack-shop-heading">
         <div>
-          <p className="eyebrow">CARDS / PACKS</p>
+          {!commercial && <p className="eyebrow">CARDS / PACKS</p>}
           <h1>
             {s.economyEnabled
               ? `${sport === "basketball" ? "NBA" : sportDisplayName(sport)} Packs`
@@ -316,7 +341,7 @@ export function PackShop({
       <nav className="pack-tabs" aria-label="Pack navigation">
         {(
           [
-            ["buy", "Buy Packs"],
+            ["buy", commercial ? "Free & paid packs" : "Buy Packs"],
             ["mine", "My Packs"],
             ["history", "History"],
           ] as const
@@ -341,6 +366,33 @@ export function PackShop({
       )}
       {tab === "buy" && (
         <div className="pack-families">
+          {commercial && library.length > 0 && (
+            <div className="pack-owned-first">
+              <PackArtwork
+                sport={sport}
+                count={library[0].cardCount ?? undefined}
+                name={title(library[0])}
+                premium={library[0].type === "PREMIUM"}
+                core={library[0].type === "CORE"}
+                compact
+              />
+              <div>
+                <h2>{starters.length ? "Free starter packs" : "Ready to open"}</h2>
+                <p>{title(library[0])} · {sportDisplayName(sport)}</p>
+                <button type="button" className="pack-control primary"
+                  disabled={busy || recovery} onClick={() => open(library[0].id, false)}>
+                  {starters.length
+                    ? `Open my free packs (${starters.length})`
+                    : "Open owned pack"}
+                </button>
+                {library.length > 1 && (
+                  <button className="pack-control secondary" onClick={() => choose("mine")}>
+                    My Packs ({library.length}{hasMore ? "+" : ""})
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
           {commercial && ["afl","nrl","nfl"].includes(sport) && (
             <RollingCoreReward key={s.member + sport} member={s.member} sport={sport} onOpen={open} onClaimed={refresh} />
           )}
@@ -406,12 +458,25 @@ export function PackShop({
               )}
             </form>
           )}
-          {["PREMIUM", "STANDARD", "OTHER"].map((family) => {
+          {commercial && sizes.length > 0 && (
+            <div className="pack-comparison-header">
+              <h2>Compare packs</h2>
+              <div role="group" aria-label="Cards in each pack">
+                {sizes.map(n => (
+                  <button key={n} type="button" className="pack-control"
+                    aria-pressed={selectedSize === n} onClick={() => setSize(n)}>
+                    {n} {n === 1 ? "card" : "cards"}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {(commercial ? ["STANDARD", "PREMIUM", "OTHER"] : ["PREMIUM", "STANDARD", "OTHER"]).map((family) => {
             const products = sportProducts
               .filter((p) =>
                 family === "OTHER"
                   ? !["PREMIUM", "STANDARD"].includes(p.tier)
-                  : p.tier === family,
+                  : p.tier === family && (!commercial || p.cards === selectedSize),
               )
               .sort((a, b) => b.cards - a.cards);
             if (!products.length) return null;
@@ -421,7 +486,7 @@ export function PackShop({
                 data-family={family}
                 key={family}
               >
-                <header>
+                {!commercial && <header>
                   <h2>
                     {family === "PREMIUM"
                       ? "Premium"
@@ -436,7 +501,7 @@ export function PackShop({
                         ? "Rare, Elite, Ultra Rare, Legendary or Icon."
                         : "Choose your pack."}
                   </p>
-                </header>
+                </header>}
                 <div className="pack-product-grid">
                   {products.map((p) => (
                     <article className="pack-product" key={p.id}>
@@ -447,9 +512,13 @@ export function PackShop({
                         name={title(p)}
                         premium={p.tier === "PREMIUM"}
                       />
-                      <h3>{title(p)}</h3>
+                      <h3>{commercial && family !== "OTHER" ? (
+                        <>{family === "STANDARD" ? "Standard" : "Premium"} <span>{p.cards}-card pack</span></>
+                      ) : title(p)}</h3>
                       <p className="pack-product-guarantee">
-                        {p.cards} {p.cards === 1 ? "card" : "cards"}
+                        {commercial && p.weights
+                          ? rarities.filter(r => p.weights![r] > 0).map(r => rarityRule(r).label).join(" · ")
+                          : `${p.cards} ${p.cards === 1 ? "card" : "cards"}`}
                       </p>
                       <p className="pack-price">
                         {quoteFor(p) && (
@@ -459,6 +528,13 @@ export function PackShop({
                         )}
                         <strong>{credits(priceFor(p))}</strong> {creditLabel}
                       </p>
+                      {commercial && (
+                        <p className="pack-balance-preview">
+                          {priceFor(p) <= s.wallet.spendable
+                            ? `${credits(s.wallet.spendable - priceFor(p))} credits left after purchase`
+                            : `Short by ${credits(priceFor(p) - s.wallet.spendable)} credits`}
+                        </p>
+                      )}
                       {coupon && (
                         <p className="small-note">
                           {quoteFor(p)
@@ -468,7 +544,7 @@ export function PackShop({
                       )}
                       <button
                         className="pack-control primary"
-                        aria-label={`Buy ${title(p)}`}
+                        aria-label={commercial ? `Review ${offerName(p)}` : `Buy ${title(p)}`}
                         disabled={
                           busy ||
                           recovery ||
@@ -483,7 +559,7 @@ export function PackShop({
                           setReviewCoupon(quoteFor(p));
                         }}
                       >
-                        Buy{" "}
+                        {commercial ? "Review" : "Buy"}{" "}
                         {p.tier === "PREMIUM"
                           ? "Premium"
                           : p.tier === "STANDARD"
@@ -508,10 +584,11 @@ export function PackShop({
                           </p>
                         )
                       )}
+                      {commercial && <FamilyDisclosures p={p} compare />}
                     </article>
                   ))}
                 </div>
-                <FamilyDisclosures p={products[0]} />
+                {!commercial && <FamilyDisclosures p={products[0]} />}
                 {!commercial &&
                   family === "STANDARD" &&
                   ["nfl", "afl", "nrl"].includes(sport) && (
@@ -571,6 +648,11 @@ export function PackShop({
           aria-label={tab === "mine" ? "My Packs" : "Pack history"}
         >
           {tab === "history" && <h2>Pack history</h2>}
+          {commercial && tab === "mine" && library.length > 0 && (
+            <h2 className="pack-library-count">
+              Unopened ({library.length}{hasMore ? "+" : ""}){starters.length > 0 && ` · ${starters.length} free starter${starters.length === 1 ? "" : "s"}`}
+            </h2>
+          )}
           {!commercial && ["nfl", "afl", "nrl"].includes(sport) && (
             <WeeklyCorePanel
               key={sport}
@@ -585,13 +667,13 @@ export function PackShop({
           {(tab === "mine" ? unopened : historyPacks).length === 0 && (
             <p>
               {tab === "mine"
-                ? "No unopened packs."
+                ? hasMore ? "No unopened packs in this batch. Load more packs below to check earlier orders." : "No unopened packs."
                 : "Your pack history will appear here."}
             </p>
           )}
           {tab === "mine" && unopened.length > 0 && (
             <div className="sealed-pack-grid">
-              {unopened.map((p) => (
+              {library.map((p) => (
                 <article
                   className="sealed-pack-tile"
                   key={p.id}
@@ -612,7 +694,7 @@ export function PackShop({
                     disabled={busy || recovery}
                     onClick={() => open(p.id, false)}
                   >
-                    Open
+                    {commercial ? `Open ${title(p)}` : "Open"}
                   </button>
                 </article>
               ))}
@@ -672,7 +754,7 @@ export function PackShop({
                 disabled={busy || recovery}
                 onClick={() => open(p.id, p.status === "OPENED")}
               >
-                {p.status === "SEALED" ? "Open Pack" : "Replay"}
+                {p.status === "SEALED" ? "Open Pack" : commercial ? "Replay – same cards" : "Replay"}
               </button>
             </article>
           ))}
@@ -690,7 +772,7 @@ export function PackShop({
         icon="save"
         href={`/fantasy/cards?sport=${sport}`}
       >
-        View Collection
+        {commercial ? "View My Cards" : "View Collection"}
       </NavigationShortcut>
       {review && (
         <FantasySheet
@@ -699,11 +781,12 @@ export function PackShop({
           dismissOnBackdrop={!submitting && !recovery}
           onClose={() => setReview(null)}
         >
-          <div className="pack-purchase-review">
+          <div className="pack-purchase-review" data-quote={commercial || undefined}>
             {needsTopUp ? (
               <>
-                <h3>{title(review)}</h3>
+                <h3>{offerName(review)} · {sportDisplayName(sport)}</h3>
                 <p>
+                  Price {credits(reviewCoupon?.charge ?? review.price)} {creditLabel}.{" "}
                   You have {credits(s.wallet.spendable)} credits and need{" "}
                   {credits(shortfall)} more. After topping up, confirm the pack
                   separately.
@@ -739,21 +822,28 @@ export function PackShop({
               <PurchaseTransition state="pending" />
             ) : (
               <>
-                <PackArtwork
-                  sport={sport}
-                  count={review.cards}
-                  name={title(review)}
-                  premium={review.tier === "PREMIUM"}
-                />
-                <h3>{title(review)}</h3>
-                <p>{review.odds?.headline ?? `${review.cards} cards`}</p>
-                <dl>
+                <div className="pack-quote-title">
+                  <PackArtwork
+                    sport={sport}
+                    count={review.cards}
+                    name={title(review)}
+                    premium={review.tier === "PREMIUM"}
+                    compact={commercial}
+                  />
                   <div>
+                    <h3>{commercial ? offerName(review) : title(review)}</h3>
+                    <p>{commercial && `${sportDisplayName(sport)} · `}
+                      {review.odds?.headline ?? `${review.cards} ${review.cards === 1 ? "card" : "cards"}`}
+                    </p>
+                  </div>
+                </div>
+                <dl>
+                  {(!commercial || reviewCoupon) && <div>
                     <dt>Pack price</dt>
                     <dd>
                       {credits(review.price)} {creditLabel}
                     </dd>
-                  </div>
+                  </div>}
                   {reviewCoupon && (
                     <div>
                       <dt>{reviewCoupon.code} saving</dt>
@@ -789,7 +879,7 @@ export function PackShop({
                 {review.odds?.guarantee && (
                   <p className="small-note">{review.odds.guarantee}</p>
                 )}
-                <FamilyDisclosures p={review} expanded />
+                <FamilyDisclosures p={review} expanded compare={commercial} />
               </>
             )}
             {error && <p role="alert">{error}</p>}
@@ -872,7 +962,9 @@ export function PackShop({
                   }
                   onClick={() => void confirm()}
                 >
-                  {submitting ? "Confirming…" : "Confirm Purchase"}
+                  {submitting ? "Confirming…" : commercial
+                    ? `Spend ${credits(reviewCoupon?.charge ?? review.price)} credits`
+                    : "Confirm Purchase"}
                 </button>
               )}
             </div>
