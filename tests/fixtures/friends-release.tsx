@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { AdminShell } from "../../src/components/admin-shell";
 import { OwnerDashboard } from "../../src/components/owner-dashboard";
 import { ScoringRulesTable } from "../../src/components/scoring-rules-table";
 import { SocialComposer } from "../../src/components/social-composer";
@@ -88,40 +89,45 @@ const sample: Operations = {
 const root = createRoot(document.getElementById("fixture-root")!);
 Reflect.set(window, "renderRelease", (screen: string) =>
   root.render(
-    <div className="community-shell">
-      <section className="scoring-review">
-        <h1>
-          {screen === "dashboard"
-            ? "Owner dashboard"
-            : screen === "scoring"
+    screen === "dashboard" || screen === "empty" ? (
+      <AdminShell
+        key={screen}
+        role="owner"
+        displayName="Admin"
+        build="Isolated visual test fixture"
+      >
+        <OwnerDashboard data={screen === "dashboard" ? sample : null} />
+      </AdminShell>
+    ) : (
+      <main className="community-shell">
+        <section className="scoring-review">
+          <h1>
+            {screen === "scoring"
               ? "Scoring rules"
               : screen === "composer"
                 ? "Create post"
                 : screen === "prizes"
                   ? "Prize register"
                   : "Single-card packs"}
-        </h1>
-        <p>Isolated visual test fixture</p>
-        {screen === "dashboard" ? (
-          <OwnerDashboard data={sample} />
-        ) : screen === "empty" ? (
-          <OwnerDashboard data={null} />
-        ) : screen === "scoring" ? (
-          <ScoringRulesTable rules={currentRulesets.afl} />
-        ) : screen === "prizes" ? (
-          <PrizeRegister
-            register={samplePrizes}
-            now="2026-10-10T13:00:00Z"
-            start="2026-10-10T00:00:00Z"
-            end="2026-10-12T00:00:00Z"
-          />
-        ) : screen === "composer" ? (
-          <SocialComposer />
-        ) : (
-          <PackProducts />
-        )}
-      </section>
-    </div>,
+          </h1>
+          <p>Isolated visual test fixture</p>
+          {screen === "scoring" ? (
+            <ScoringRulesTable rules={currentRulesets.afl} />
+          ) : screen === "prizes" ? (
+            <PrizeRegister
+              register={samplePrizes}
+              now="2026-10-10T13:00:00Z"
+              start="2026-10-10T00:00:00Z"
+              end="2026-10-12T00:00:00Z"
+            />
+          ) : screen === "composer" ? (
+            <SocialComposer />
+          ) : (
+            <PackProducts />
+          )}
+        </section>
+      </main>
+    ),
   ),
 );
 Reflect.get(window, "renderRelease")("dashboard");
