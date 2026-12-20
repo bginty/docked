@@ -17,7 +17,14 @@ test("Apple privacy and refunds are publicly readable, link to each other and pr
   );
   assert.match(refunds, /href="\/privacy\?store=apple#apple-purchase-notice"/);
   assert.match(refunds, /href="https:\/\/reportaproblem\.apple\.com\/"/);
-  assert.match(refunds, /href="mailto:support@docked\.com\.au"/);
+  // The support mailbox switches separately from the app name.
+  const useDynastySupport = process.env.NEXT_PUBLIC_DYNASTY_DECK_PREVIEW === "true" ||
+    (process.env.NEXT_PUBLIC_CUSTOMER_BRAND === "dynasty-deck" &&
+      process.env.NEXT_PUBLIC_DYNASTY_SUPPORT === "true");
+  const legacy = /href="mailto:support@docked\.com\.au"/;
+  const dynasty = /href="mailto:support@dynastydeck\.com"/;
+  assert.match(refunds, useDynastySupport ? dynasty : legacy);
+  assert.doesNotMatch(refunds, useDynastySupport ? legacy : dynasty);
   assert.match(refunds, /Australian Consumer Law/);
   assert.doesNotMatch(refunds, /Google Play credit packages are/);
   assert.doesNotMatch(privacy, /only authorised Google Play TEST checkout/);

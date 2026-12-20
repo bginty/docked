@@ -39,13 +39,15 @@ for (const width of [320, 390, 1366]) {
         "data-foil-variant",
         `${premium ? "PREMIUM" : "STANDARD"}:${sport}:9`,
       );
-      expect(await art.innerText()).toBe(
-        sport === "afl" ? "AUSSIE RULES" : "RUGBY LEAGUE",
+      // The wrapper is unlabelled visually. Keep sport, tier and quantity in the image description.
+      expect(await art.innerText()).toBe("");
+      const image = art.locator(".foil-pack-face img");
+      await expect(image).toHaveAttribute(
+        "alt",
+        premium ? / Premium Rugby League · 9 cards$/ : / Standard Aussie Rules · 9 cards$/,
       );
-      expect(
-        await art
-          .locator("img")
-          .evaluate((img) => (img as HTMLImageElement).naturalWidth),
+      await expect.poll(() =>
+        image.evaluate((img) => (img as HTMLImageElement).naturalWidth),
       ).toBeGreaterThan(0);
       expect(
         await page.evaluate(
