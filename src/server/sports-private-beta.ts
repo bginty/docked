@@ -7,6 +7,7 @@ import {
 } from "@/core/sports-private-beta";
 import { requireIdentity } from "./auth";
 import { db } from "./db";
+import { accountSportPreferences } from "./sport-preferences";
 export async function setSportBetaContext(
   tx: TransactionSql,
   sport: BetaSport,
@@ -15,7 +16,18 @@ export async function setSportBetaContext(
   await tx`select set_config('docked.nba_private_beta','enabled',true),set_config('docked.multi_sport','isolated-preview',true),set_config('docked.private_beta_sport',${sport},true),set_config('docked.sports_private_beta',${process.env.DOCKED_SPORTS_PRIVATE_BETA === "true" ? "enabled" : "disabled"},true)`;
 }
 export async function sportsBetaCapabilities() {
+  return permittedBetaSports(await requireIdentity());
+}
+export async function sportsBetaNavigation() {
   const who = await requireIdentity();
+  const allowed = await permittedBetaSports(who);
+  // NFL uses the member workspace, outside the private beta catalogue.
+  const sportPreferences = accountSportPreferences(who.user, ["nfl", ...allowed]);
+  return { allowed, sportPreferences };
+}
+export async function permittedBetaSports(
+  who: Awaited<ReturnType<typeof requireIdentity>>,
+) {
   const allowed: BetaSport[] = [];
   for (const sport of betaSports) {
     if (!sportPrivateBetaEnabled(sport)) continue;

@@ -1,0 +1,172 @@
+/* The selector owns its neutral surfaces. Only the active sport inherits the
+   workspace palette, including when the picker is used on the profile page. */
+.sport-picker {
+  --picker-base: #081424;
+  --picker-top: #172335;
+  --picker-ink: #f5f9ff;
+  --picker-muted: #b8c7da;
+  --picker-stroke: #3a5068;
+  --picker-field: #1b2739;
+  --picker-ring: #87dbff;
+  --picker-star: #ffd074;
+  --picker-selected: linear-gradient(120deg,var(--sport-start),var(--sport-end));
+}
+html[data-appearance=light] .sport-picker {
+  --picker-base: #fff;
+  --picker-top: #eef5ff;
+  --picker-ink: #112940;
+  --picker-muted: #415974;
+  --picker-stroke: #a2b7cc;
+  --picker-field: #f3f7fc;
+  --picker-ring: #005dc6;
+  --picker-star: #965304;
+}
+html .community-shell[data-customer-ui] .workspace-sport-navigation .sport-picker .sport-shortcuts {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--picker-base);
+  border: 1px solid var(--picker-stroke);
+  border-radius: 14px;
+  margin: 0;
+  & button {
+    min-height: 54px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-weight: 700;
+    font-size: .9rem;
+    line-height: 1.1;
+    background: transparent;
+    color: var(--picker-ink);
+    gap: 3px;
+    padding: 3px 1px;
+    border: 1px solid transparent;
+    box-shadow: none;
+    border-radius: 11px;
+  }
+  & button > svg { color: inherit; }
+  & button[aria-pressed=true] {
+    background: var(--picker-selected);
+    color: white;
+    border-color: color-mix(in srgb,var(--sport-edge),transparent 56%);
+    box-shadow: inset 0 1px 0 #ffffff20,0 2px 7px color-mix(in srgb,var(--sport-start) 28%,transparent);
+  }
+  & button:last-child::before {
+    content: "";
+    position: absolute;
+    inset: 10px auto 10px -2px;
+    border-left: 1px solid color-mix(in srgb,var(--picker-stroke) 65%,transparent);
+  }
+  & button[aria-pressed=true] + button:last-child::before { display: none; }
+  & .sport-suggestion {
+    position: absolute; top: 5px; right: 6px; width: 14px; height: 14px;
+    stroke: currentColor; stroke-width: 1.5; fill: none;
+  }
+}
+html .community-shell .sport-picker dialog.fantasy-sheet.sport-directory {
+  inset: auto 0 0;
+  margin: 0 auto;
+  width: min(100%, 31rem);
+  max-width: 100%;
+  padding: 0;
+  border: 1px solid var(--picker-stroke);
+  border-radius: 22px 22px 0 0;
+  color: var(--picker-ink);
+  background: linear-gradient(175deg,var(--picker-top),var(--picker-base) 58%);
+  box-shadow: 0 -8px 45px #0003;
+  transform: translateY(var(--drag,0));
+  overflow: hidden;
+  scrollbar-gutter: auto;
+  max-height: calc(100dvh - env(safe-area-inset-top) - 8px);
+  &::backdrop { background: rgb(0 5 14 / 58%); }
+  & .sheet-inner {
+    display: flex; flex-direction: column;
+    max-height: min(83dvh, calc(var(--editing-viewport-height,100dvh) - 16px));
+    padding: 17px max(16px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  }
+  & .sheet-inner > header {
+    flex: none; position: static; background: none; color: inherit;
+    padding: 0; align-items: center; margin: 0 0 4px;
+  }
+  & h2, & h3 { color: inherit; text-transform: none; letter-spacing: -.015em; margin: 0; }
+  & h2 { font-size: 1.36rem; line-height: 1.2; }
+  & h3 { font-size: 1.04rem; line-height: 1.28; padding-block: 12px 6px; }
+  & p { margin: 4px 0; color: var(--picker-muted); line-height: 1.45; }
+  & button {
+    display: flex; align-items: center; justify-content: center; min-width: 44px;
+    min-height: 44px; padding: 0; margin: 0;
+    background: transparent; color: inherit; border: 0;
+    text-align: left; box-shadow: none; text-shadow: none; font-weight: 650;
+    font-size: .95rem; line-height: 1.2; text-transform: none; letter-spacing: normal;
+  }
+  & .sheet-inner > header button { font-size: 1.2rem; margin-right: -10px; }
+  & .sport-handle {
+    display: grid; place-items: center; position: absolute;
+    inset: 0 25% auto; height: 24px; touch-action: none; cursor: grab;
+  }
+  & .sport-handle::before { content: ""; width: 44px; height: 5px; border-radius: 5px; background: #8191a6; }
+  & .sport-directory-body { display: flex; flex-direction: column; min-height: 0; }
+  & .sport-search {
+    display: flex; flex-direction: row; align-items: center; flex: none; gap: 10px;
+    min-height: 42px; padding-inline: 13px 8px; margin: 0;
+    background: var(--picker-field); border: 1px solid var(--picker-stroke);
+    border-radius: 12px; color: var(--picker-muted);
+  }
+  & .sport-search input {
+    flex: 1; min-width: 0; padding: 0; min-height: 40px; background: none;
+    color: var(--picker-ink); font-size: 16px; font-weight: 400;
+    border: none; outline: none; box-shadow: none; margin: 0;
+  }
+  & input::placeholder { color: var(--picker-muted); opacity: 1; }
+  & .sport-search:focus-within, & button:focus-visible { outline: 2px solid var(--picker-ring); outline-offset: -2px; }
+  & .sport-list, & .sport-replace { overflow-y: auto; overscroll-behavior: contain; }
+  & .sport-list { min-height: min(17rem, 35dvh); }
+  & .sport-list section { margin: 0; border: 0; padding: 0; }
+  & .sport-row, & .sport-replace [data-replace] {
+    position: relative; display: flex; align-items: center; border-radius: 10px;
+    border: 1px solid var(--picker-stroke); background: var(--picker-base);
+  }
+  & .sport-row + .sport-row, & [data-replace] + [data-replace] { margin-top: 5px; }
+  & .sport-choice, & .sport-replace [data-replace] {
+    justify-content: flex-start; flex: 1; gap: 14px; padding: 5px 12px 5px 15px;
+    min-width: 0; overflow-wrap: anywhere;
+  }
+  & .sport-row svg, & .sport-replace svg { flex: none; color: inherit; }
+  & .sport-choice small { display: block; font-size: .74rem; color: var(--picker-muted); font-weight: 500; }
+  & .sport-star { margin-right: 19px; flex: none; }
+  & .sport-star svg, & .sport-chevron, & .sport-choice > svg:last-child {
+    fill: none; stroke: currentColor; stroke-linejoin: round; stroke-linecap: round;
+    stroke-width: 1.7; width: 20px; height: 20px;
+  }
+  & .sport-star[aria-pressed=true] svg { fill: var(--picker-star); stroke: var(--picker-star); }
+  & .sport-chevron { position: absolute; right: 7px; pointer-events: none; width: 15px; }
+  & .sport-choice > svg:last-child { margin-left: auto; }
+  & .sport-row[data-current=true] {
+    background: linear-gradient(112deg,color-mix(in srgb,var(--sport-end) 67%,#060f20),var(--sport-end));
+    color: white; border-color: var(--sport-edge);
+    --picker-muted: #eff6ff; --picker-star: var(--sport-bright); --picker-ring: white;
+  }
+  & .sport-replace h3 { font-size: 1.14rem; margin-bottom: 10px; }
+  & .sport-replace button { width: 100%; min-height: 48px; }
+  & .sport-replace > button { margin-top: 8px; }
+  & .sport-announcement { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+}
+@media (min-width: 700px) {
+  html .community-shell .sport-picker dialog.fantasy-sheet.sport-directory {
+    inset: 0; margin: auto; border-radius: 22px;
+    & .sheet-inner { padding: 18px 24px 24px; }
+    & .sport-handle { display: none; }
+  }
+}
+@media (hover:hover) {
+  .sport-picker :is(.sport-shortcuts button, .sport-row, [data-replace]):hover { outline: 1px solid var(--picker-muted); outline-offset: -2px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sport-picker .sport-directory[open] { animation: sport-sheet-in .2s ease-out; }
+  .sport-picker .sport-shortcuts button[aria-pressed=true] svg:first-child { animation: sport-selected .16s ease-out; }
+}
+@keyframes sport-sheet-in { from { transform: translateY(32px); opacity: 0; } }
+@keyframes sport-selected { from { transform: translateY(2px); opacity: .75; } }

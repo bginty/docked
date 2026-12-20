@@ -1,4 +1,7 @@
-import { sportsBetaCapabilities } from "@/server/sports-private-beta";
+import {
+  sportsBetaCapabilities,
+  sportsBetaNavigation,
+} from "@/server/sports-private-beta";
 import { sportSandbox } from "@/server/sport-sandbox";
 import { sameOrigin } from "@/server/auth";
 import { boundedCommunityBody } from "@/core/community-social";
@@ -10,7 +13,6 @@ const headers = { "Cache-Control": "private, no-store" };
 export async function GET(req: Request) {
   let stage = "access";
   try {
-    const allowed = await sportsBetaCapabilities();
     const url = new URL(req.url),
       sport = url.searchParams.get("sport");
     if (
@@ -18,7 +20,8 @@ export async function GET(req: Request) {
         url.searchParams.get("view") ?? "",
       )
     )
-      return Response.json({ allowed }, { headers });
+      return Response.json(await sportsBetaNavigation(), { headers });
+    const allowed = await sportsBetaCapabilities();
     if (!sport || !isBetaSport(sport) || !allowed.includes(sport))
       throw Error("Denied");
     stage = "state";

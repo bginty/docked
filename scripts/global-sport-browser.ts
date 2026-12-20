@@ -3,6 +3,7 @@ import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve, sep } from "node:path";
 import assert from "node:assert/strict";
 import { chromium, expect } from "@playwright/test";
+import { expectedProductName } from "../tests/browser/expected-brand";
 import { bundleCommunityFixture } from "../tests/fixtures/bundle-community";
 import { globalFeed, profile } from "../tests/fixtures/global-sport-data";
 import {
@@ -224,6 +225,7 @@ async function main() {
         "NFL",
         "AFL",
         "NRL",
+        "More",
       ]);
       await expect(
         page
@@ -271,6 +273,7 @@ async function main() {
           "NFL",
           "AFL",
           "NRL",
+          "More",
         ]);
       }
       const documents = await page.evaluate(
@@ -284,7 +287,7 @@ async function main() {
         .click();
       await expect(page.locator(".owned-sports")).toHaveCount(0);
       await expect(
-        page.getByRole("article", { name: "Official Docked announcement" }),
+        page.getByRole("article", { name: `Official ${expectedProductName} announcement` }),
       ).toHaveCount(1);
       for (const sport of ["nfl", "afl", "nrl"])
         await expect(
@@ -292,13 +295,14 @@ async function main() {
             exact: true,
           }),
         ).toBeVisible();
-      await page
-        .locator("#social-compose textarea")
-        .fill("Unsent global fixture");
-      await expect(page.locator("#social-compose textarea")).toHaveValue(
-        "Unsent global fixture",
-      );
-      await page.locator("#social-compose textarea").fill("");
+      const composer = page.locator("#social-compose");
+      await composer
+        .getByRole("button", { name: "What’s happening?", exact: true })
+        .click();
+      const draft = composer.getByRole("textbox");
+      await draft.fill("Unsent global fixture");
+      await expect(draft).toHaveValue("Unsent global fixture");
+      await draft.fill("");
       assert.equal(
         requests.filter((r) => r.url.includes("view=hub")).length,
         before,
@@ -331,15 +335,17 @@ async function main() {
       await expect(
         page.getByRole("heading", { name: "Isolated community" }),
       ).toBeVisible();
+      const wasJoined: boolean = joined;
       await page
-        .getByRole("button", { name: joined ? "Leave" : "Join", exact: true })
+        .getByRole("button", { name: wasJoined ? "Leave" : "Join", exact: true })
         .click();
       await expect(
         page.getByRole("button", {
-          name: joined ? "Leave" : "Join",
+          name: wasJoined ? "Join" : "Leave",
           exact: true,
         }),
       ).toBeVisible();
+      assert.equal(joined, !wasJoined);
       assert(requests.some((r) => r.url.includes("cards=false")));
       await page
         .getByRole("link", { name: "Start a conversation", exact: true })

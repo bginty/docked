@@ -1,9 +1,10 @@
 "use client";
-import { customerSportNames } from "@/core/customer-sports";
+import { customerSportNames, type CustomerSport } from "@/core/customer-sports";
 import {
   createContext,
   useContext,
   useEffect,
+  useEffectEvent,
   useState,
   lazy,
   Suspense,
@@ -12,6 +13,9 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { boundedFetch } from "@/core/bounded-request";
 import { useEnvironmentPresentation } from "./environment-context";
+import { permittedSports, type DirectorySport } from "@/core/sport-directory";
+import type { SportPreferences } from "@/core/sport-preferences";
+import { useSportPreferences } from "./use-sport-preferences";
 import { isPublicSport } from "@/core/public-customer";
 const PublicGameplay = lazy(() =>
   import("./public-gameplay").then((m) => ({ default: m.PublicGameplay })),
@@ -46,6 +50,15 @@ const sportQueryKeys = [
   "cursor",
   "community",
 ];
+const marketSportKeys = [
+  "q", "listing", "sale", "sell", "give", "swapPage", "swapSport", "swapSearch",
+  "swapRarity", "swapPosition", "inventoryPage", "offerRoom", "focus",
+];
+function resetSportFilters(url: URL) {
+  for (const key of sportQueryKeys) url.searchParams.delete(key);
+  if (url.pathname === "/fantasy/market")
+    for (const key of marketSportKeys) url.searchParams.delete(key);
+}
 const sports = {
   nfl: customerSportNames.nfl,
   football: "EPL",
@@ -60,6 +73,10 @@ const SportContext = createContext({
   sport: "nfl" as Sport,
   change: (_sport: Sport) => {},
   notice: "",
+  directory: [] as DirectorySport[],
+  preferences: null as SportPreferences | null,
+  pin: (_ids: CustomerSport[]) => {},
+  syncNotice: "",
   ready: true,
   nba: false,
   beta: [] as BetaSport[],
@@ -75,6 +92,8 @@ export function SportProvider({ children }: { children: ReactNode }) {
   const [sport, setSport] = useState<Sport>("nfl"),
     [notice, setNotice] = useState("");
   const [ready, setReady] = useState(false);
+  const [directory, setDirectory] = useState<DirectorySport[]>([]);
+  const { preferences, restore, version, pin, remember, syncNotice } = useSportPreferences();
   const [beta, setBeta] = useState<BetaSport[]>([]);
   const nba = beta.includes("basketball");
   const [capabilitiesReady, setCapabilitiesReady] = useState(false);
@@ -82,6 +101,28 @@ export function SportProvider({ children }: { children: ReactNode }) {
   const [capabilityAttempt, setCapabilityAttempt] = useState(0);
   // Administration uses its own permission-scoped data, not member beta sport APIs.
   const memberArea = /^\/(fantasy|profile|dashboard)(\/|$)/.test(path);
+  const applyAccess = useEffectEvent((allowed: unknown, stored: SportPreferences | undefined, at: number) => {
+    const available = Array.isArray(allowed) ? permittedSports(allowed, !!publicCustomer) : [];
+    setDirectory(available);
+    setBeta(available.flatMap(({ id }) => isBetaSport(id) ? [id] : []));
+    const account = restore(stored, at);
+    const requested = new URLSearchParams(location.search).get("sport");
+    const canUse = (id: unknown) => available.find(s => s.id === id)?.id;
+    // A direct sport link wins on entry. A background permission check must
+    // not interrupt an active team edit or replay an old selection.
+    const initial = !capabilitiesReady || account?.accountId !== preferences?.accountId;
+    let newAccount = false;
+    if (initial && account) {
+      try {
+        const previous = localStorage.getItem("dynasty:sport-account");
+        newAccount = !!previous && previous !== account.accountId;
+        localStorage.setItem("dynasty:sport-account", account.accountId);
+      } catch {}
+    }
+    const next = canUse(requested) ?? (initial && !requested ? canUse(account?.selected) : undefined)
+      ?? (newAccount ? undefined : canUse(sport)) ?? available[0]?.id;
+    if (next && next !== sport) activate(next);
+  });
   useEffect(() => {
     const clear = () => setNotice("");
     window.addEventListener("docked:sport-draft-clean", clear);
@@ -91,6 +132,7 @@ export function SportProvider({ children }: { children: ReactNode }) {
     let disposed = false;
     if (!memberArea) {
       setBeta([]);
+      setDirectory([]);
       setCapabilitiesReady(true);
       setCapabilitiesError(false);
       return;
@@ -103,6 +145,7 @@ export function SportProvider({ children }: { children: ReactNode }) {
       inFlight = true;
       const controller = new AbortController();
       current = controller;
+      const at = version();
       try {
         // This existing endpoint includes NBA as well as AFL/NRL. One request
         // per workspace lifetime avoids duplicate auth/DB work on every tab.
@@ -115,18 +158,9 @@ export function SportProvider({ children }: { children: ReactNode }) {
         );
         if (!r.ok && ![401, 403].includes(r.status))
           throw Error("Sport access unavailable");
-        const allowed = r.ok ? (await r.json()).allowed : [];
+        const data = r.ok ? await r.json() : {};
         if (!disposed) {
-          setBeta(
-            Array.isArray(allowed)
-              ? allowed.filter(
-                  (x): x is BetaSport =>
-                    typeof x === "string" &&
-                    isBetaSport(x) &&
-                    !isHiddenWorkspaceSport(x),
-                )
-              : [],
-          );
+          applyAccess(data.allowed, data.sportPreferences, at);
           setCapabilitiesError(false);
         }
       } catch {
@@ -150,7 +184,7 @@ export function SportProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("docked-app-resume", resume);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [memberArea, capabilityAttempt, publicCustomer]);
+  }, [memberArea, capabilityAttempt, publicCustomer, version]);
   useEffect(() => {
     const read = () => {
       const requested = new URLSearchParams(location.search).get("sport");
@@ -166,14 +200,21 @@ export function SportProvider({ children }: { children: ReactNode }) {
           .find((v) => v.startsWith(`${activeSportCookie}=`))
           ?.split("=")[1];
       } catch {}
-      const selected = workspaceSport(
+      const linked = workspaceSport(
         requested,
         cookie ?? (valid(saved) ? saved : undefined),
       );
+      const permitted = (value: string | null) => directory.find(s => s.id === value)?.id;
+      // Sport-specific Lounge rooms follow the same workspace. General chat
+      // and attachments retain their own room and card bindings.
+      const params = new URLSearchParams(location.search);
+      const room = path === "/fantasy/social" && !params.has("shareCard")
+        ? permitted(params.get("channel")) : undefined;
+      const selected = room ?? permitted(linked) ?? directory[0]?.id ?? linked;
       setSport(selected);
-      if (isHiddenWorkspaceSport(requested)) {
+      if (isHiddenWorkspaceSport(requested) || (requested && !room && selected !== linked)) {
         const url = new URL(location.href);
-        for (const key of sportQueryKeys) url.searchParams.delete(key);
+        resetSportFilters(url);
         url.searchParams.set("sport", selected);
         history.replaceState(null, "", url);
       }
@@ -189,14 +230,12 @@ export function SportProvider({ children }: { children: ReactNode }) {
     read();
     window.addEventListener("popstate", read);
     return () => window.removeEventListener("popstate", read);
-  }, [path, search, capabilitiesReady]);
+  }, [path, search, capabilitiesReady, directory]);
   function change(next: Sport) {
-    if (
-      isHiddenWorkspaceSport(next) ||
-      (next !== "nfl" && !(isBetaSport(next) && beta.includes(next))) ||
-      next === sport
-    )
-      return;
+    const entry = directory.find(s => s.id === next);
+    if (entry && next !== sport && activate(entry.id)) remember(entry.id);
+  }
+  function activate(next: CustomerSport) {
     if (
       !window.dispatchEvent(
         new Event("docked:sport-changing", { cancelable: true }),
@@ -212,7 +251,7 @@ export function SportProvider({ children }: { children: ReactNode }) {
     } catch {}
     document.cookie = `${activeSportCookie}=${next}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
     const url = new URL(location.href);
-    for (const key of sportQueryKeys) url.searchParams.delete(key);
+    resetSportFilters(url);
     url.searchParams.set("sport", next);
     history.replaceState(null, "", url);
     if (path === "/fantasy/social") router.refresh();
@@ -225,6 +264,7 @@ export function SportProvider({ children }: { children: ReactNode }) {
     )
       router.refresh();
     window.dispatchEvent(new Event("docked:sport-changed"));
+    return true;
   }
   return (
     <SportContext.Provider
@@ -232,7 +272,11 @@ export function SportProvider({ children }: { children: ReactNode }) {
         sport,
         change,
         notice,
-        ready,
+        directory,
+        preferences,
+        pin,
+        syncNotice,
+        ready: ready && (!memberArea || capabilitiesReady),
         nba,
         beta,
         capabilitiesReady,
@@ -264,6 +308,7 @@ export function SportScope({ children }: { children: ReactNode }) {
   const {
     sport,
     ready,
+    directory,
     nba,
     beta,
     capabilitiesReady,
@@ -273,6 +318,8 @@ export function SportScope({ children }: { children: ReactNode }) {
   const path = usePathname();
   const search = useSearchParams();
   if (!ready) return <p role="status">Loading your sport…</p>;
+  if (publicCustomer && !directory.some(entry => entry.id === sport))
+    return <p role="status">Sport access is currently unavailable.</p>;
   if (
     publicCustomer &&
     isPublicSport(sport) &&

@@ -1,4 +1,5 @@
 import "server-only";
+import type { TransactionSql } from "postgres";
 import { z } from "zod";
 import { publicCustomersEnabled, isPublicSport } from "@/core/public-customer";
 import {
@@ -10,6 +11,7 @@ import { rosterCardMetadata } from "@/core/roster-card-metadata";
 import { sportStandingRounds } from "@/core/sport-standings";
 import { requireIdentity } from "./auth";
 import { db, rateLimit } from "./db";
+import { accountSportPreferences } from "./sport-preferences";
 
 const command = sandboxCommand.extend({ sport: z.enum(["nfl", "afl", "nrl"]) });
 const naming = z
@@ -19,6 +21,16 @@ const naming = z
     request_id: z.uuid(),
   })
   .strict();
+export async function publicSportAccess(
+  tx: TransactionSql,
+  who: Awaited<ReturnType<typeof requireIdentity>>,
+) {
+  if (!publicCustomersEnabled()) throw Error("Public gameplay unavailable");
+  await tx`select set_config('request.jwt.claim.sub',${who.user.id},true),set_config('request.jwt.claims',${JSON.stringify({ sub: who.user.id, session_id: who.sessionId, aal: who.aal })},true),set_config('docked.public_gameplay','enabled',true)`;
+  return (await tx`select public_gameplay.capabilities() allowed`)[0]
+    .allowed as string[];
+}
+
 export async function publicGameplay(
   sport?: string | null,
   input?: unknown,
@@ -30,10 +42,12 @@ export async function publicGameplay(
   if (!(await rateLimit(`public-gameplay:${who.user.id}`, 40, 60)))
     throw Error("Please wait before retrying");
   return db().begin(async (tx) => {
-    await tx`select set_config('request.jwt.claim.sub',${who.user.id},true),set_config('request.jwt.claims',${JSON.stringify({ sub: who.user.id, session_id: who.sessionId, aal: who.aal })},true),set_config('docked.public_gameplay','enabled',true)`;
-    const allowed = (await tx`select public_gameplay.capabilities() allowed`)[0]
-      .allowed as string[];
-    if (!sport) return { allowed };
+    const allowed = await publicSportAccess(tx, who);
+    if (!sport)
+      return {
+        allowed,
+        sportPreferences: accountSportPreferences(who.user, allowed),
+      };
     if (!allowed.includes(sport)) throw Error("Sport unavailable");
     const read = async () => {
       const state = (
