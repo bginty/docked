@@ -1,9 +1,9 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import {
-  readRoundScores,
   type ScoreCache,
   type ScoreTarget,
 } from "./gridiron-score-source";
+import { readConfiguredRoundScores } from "./gridiron-live-source";
 
 type Started = {
   state: "started";
@@ -13,7 +13,7 @@ type Started = {
   targets: ScoreTarget[];
 };
 type Job = Started | { state: "idle" | "cooldown" | "no-targets" | "no-round" };
-type Batch = Awaited<ReturnType<typeof readRoundScores>>;
+type Batch = Awaited<ReturnType<typeof readConfiguredRoundScores>>;
 export type RoundJobs = {
   claim(): Promise<Job>;
   finish(run: string, data: Batch | null): Promise<{ state: string }>;
@@ -41,7 +41,7 @@ export async function runScheduledScores(jobs: RoundJobs, fetcher = fetch) {
   const job = await jobs.claim();
   if (job.state !== "started") return { state: job.state };
   try {
-    const data = await readRoundScores(
+    const data = await readConfiguredRoundScores(
       job.week,
       job.targets,
       job.previous,

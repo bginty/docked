@@ -48,7 +48,7 @@ export function GridironPlayerCard({ player, week, mode, onClose, replacement }:
           <h3>Round {week} scoring</h3>
           {failed ? <p role="alert">Round details couldn’t load. <button type="button" onClick={() => { setFailed(false); retry(n => n + 1); }}>Retry</button></p>
             : !detail ? <p role="status">Loading round details…</p>
-            : detail.points == null ? <p>Postgame score pending.</p>
+            : detail.points == null ? <p>Player stats pending.</p>
             : <>
               {detail.parts == null ? <p>A stat breakdown hasn’t been published for this round yet.</p>
                 : detail.parts.length ? <table>

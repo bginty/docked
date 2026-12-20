@@ -8,7 +8,7 @@ import {
   gridironSeason,
   gridironWeek,
 } from "@/core/gridiron-rounds";
-import { readRoundScores } from "@/server/gridiron-score-source";
+import { readConfiguredRoundScores as readRoundScores } from "@/server/gridiron-live-source";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

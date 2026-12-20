@@ -90,8 +90,10 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
             Date.parse(selected.locks),
             Date.parse(selected.nextKickoff ?? ""),
           ].filter((t) => t > now).sort((a, b) => a - b)[0];
-          if (boundary && boundary - now < 2_147_000_000)
-            timer = setTimeout(() => retry((n) => n + 1), boundary - now + 50);
+          const liveDelay = !selected.final && now >= Date.parse(selected.locks) ? 60000 : Infinity;
+          const delay = Math.min(boundary ? boundary - now + 50 : Infinity, liveDelay);
+          if (delay < 2_147_000_000)
+            timer = setTimeout(() => retry((n) => n + 1), delay);
         }
       })
       .catch(() => {
@@ -261,6 +263,7 @@ export function GridironRoundRoom({ leaderboard }: { leaderboard: boolean }) {
             <p className="gr-source-note">
               {board.postgame.completed} of {board.postgame.total} games final ·
               Updated {kickoff.format(new Date(board.postgame.checked))}
+              {!selected.final && " · Provisional until post-game reconciliation"}
             </p>
           )}
           {locked && !selected.final && (
