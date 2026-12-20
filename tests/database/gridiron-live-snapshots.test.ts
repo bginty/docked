@@ -21,6 +21,7 @@ test("live snapshots replace totals, retain final guards and reconcile before cl
         "utf8",
       ),
     );
+    await db.exec(await readFile("supabase/migrations/20261220065500_gridiron_cron_jitter.sql", "utf8"));
     await db.exec(
       "insert into public_gameplay.gridiron_weeks values(2026,15,now()-interval '1 day',now()-interval '20 minutes',true,false)",
     );
@@ -88,6 +89,15 @@ test("live snapshots replace totals, retain final guards and reconcile before cl
     };
     await save(false, false, 100); // Claim starts during first quarter, not two hours later.
     await save(false, false, 200); // Half time replaces the snapshot, never adds it.
+    // A successful scheduled tick may arrive slightly early; manual refreshes
+    // and a still-running lease must not gain this exception.
+    await db.exec("update private.gridiron_refreshes set started_at=now()-interval '4 minutes 45 seconds' where id=(select id from private.gridiron_refreshes order by started_at desc limit 1)");
+    assert.equal((await first<{state:string}>("select private.gridiron_refresh_impl($1,2026,15,'start') v", [member])).state, "cooldown");
+    const jittered = await first<{state:string;run:string}>("select gridiron_jobs.claim() v");
+    assert.equal(jittered.state, "started");
+    await db.exec("update private.gridiron_refreshes set started_at=now()-interval '4 minutes 45 seconds' where state='running'");
+    assert.equal((await first<{state:string}>("select gridiron_jobs.claim() v")).state, "cooldown");
+    await first("select gridiron_jobs.finish($1,null,null) v", [jittered.run]);
     assert.equal(
       await first("select base_cents v from public_gameplay.gridiron_points"),
       800,
