@@ -1,7 +1,7 @@
 /* Sport colours are decoration on selected controls, never global semantic tokens.
    The shell only sets a tone on sport routes. The Lounge uses its actual room. */
 .community-shell[data-customer-ui] {
-  &[data-sport-tone="nfl"], &:has(main[data-sport-tone="nfl"]), & [data-room="nfl"] {
+  & [data-selector-tone="nfl"], &[data-sport-tone="nfl"], &:has(main[data-sport-tone="nfl"]), & [data-room="nfl"] {
     --sport-start: #0066df;
     --sport-end: #003f9d;
     --sport-edge: #5fb8ff;
@@ -9,7 +9,7 @@
     --sport-ink: #004da9;
     --sport-wash: #dbeeff;
   }
-  &[data-sport-tone="afl"], &:has(main[data-sport-tone="afl"]), & [data-room="afl"] {
+  & [data-selector-tone="afl"], &[data-sport-tone="afl"], &:has(main[data-sport-tone="afl"]), & [data-room="afl"] {
     --sport-start: #cf1642;
     --sport-end: #8c002d;
     --sport-edge: #ff7297;
@@ -17,7 +17,7 @@
     --sport-ink: #a40737;
     --sport-wash: #ffe6ee;
   }
-  &[data-sport-tone="nrl"], &:has(main[data-sport-tone="nrl"]), & [data-room="nrl"] {
+  & [data-selector-tone="nrl"], &[data-sport-tone="nrl"], &:has(main[data-sport-tone="nrl"]), & [data-room="nrl"] {
     --sport-start: #00784c;
     --sport-end: #004431;
     --sport-edge: #35d7a0;

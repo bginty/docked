@@ -9,6 +9,7 @@ import { sportDisplayName } from "@/core/customer-sports";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { packShopHref } from "@/core/pack-presentation";
+import { useSportDraftGuard } from "./sport-context";
 import { FantasySheet } from "./fantasy-sheet";
 import { PlayerJersey } from "./player-jersey";
 import { collectiblePresentation } from "@/core/card-presentation";
@@ -168,6 +169,8 @@ export function TeamEditor({
     setTeam(null);
     reload((a) => a + 1);
   };
+  const unsaved = !!team && !saving && !samePicks(picks, team.selections);
+  useSportDraftGuard(saving || !!retryPicks || unsaved);
   const inventory = team?.cards;
   const rolling = team?.rolling;
   const serverTime = team?.serverTime;
@@ -196,11 +199,6 @@ export function TeamEditor({
     (card) => card.usedInMode && picks.some((pick) => pick.card === card.id),
   );
   const position = configuration.slots.find((slot) => slot.id === activeSlot);
-  const changedSlots = configuration.slots.filter((slot) => {
-    const pick = picks.find((p) => p.slot === slot.id);
-    const card = pick && cardsById.get(pick.card);
-    return card && !fitsSlot(card, slot.positions) && !lockedSlots.includes(slot.id);
-  });
   const vacant = configuration.slots.filter(slot => !picks.some(pick => pick.slot === slot.id));
   const openSlots = vacant.filter(slot => !lockedSlots.includes(slot.id));
   const availablePositions = new Map<string, number>();
@@ -346,7 +344,7 @@ export function TeamEditor({
           Retry change
         </button>
       )}
-      {(retryPicks || needsReload) && (
+      {(retryPicks || needsReload || unsaved) && (
         <button type="button" onClick={refresh}>
           Reload saved team
         </button>
@@ -362,18 +360,6 @@ export function TeamEditor({
           >
             Use previous lineup
           </button>
-        )}
-        {!!changedSlots.length && (
-          <div className="team-starter">
-            <p>Positions have changed. Check these players before saving.</p>
-            <div className="picker-controls">
-              {changedSlots.map(({ id }) => (
-                <button key={id} type="button" onClick={() => setActiveSlot(id)}>
-                  Review {id}
-                </button>
-              ))}
-            </div>
-          </div>
         )}
         <div className="lineup-pitch personal-pitch">
           <div className="lineup-guide">

@@ -273,8 +273,12 @@ function MemberMarketplace({ member }: { member: string }) {
     };
     back();
     window.addEventListener("popstate", back);
+    // SportProvider clears sport-specific filters with replaceState, which
+    // does not fire popstate. Read the cleaned URL before the next query.
+    window.addEventListener("docked:sport-changed", back);
     return () => {
       window.removeEventListener("popstate", back);
+      window.removeEventListener("docked:sport-changed", back);
     };
   }, []);
   useEffect(() => {

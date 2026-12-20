@@ -21,7 +21,7 @@ import {
 import { authCookieOptions } from "@/core/auth-cookies";
 import { assertDeploymentEnvironment } from "@/core/deployment-environment";
 import { sameApplicationOrigin } from "./config";
-export async function authClient() {
+export async function authClient(mode?: "metadata-only") {
   assertDeploymentEnvironment(process.env);
   if (
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
@@ -36,6 +36,10 @@ export async function authClient() {
       cookies: {
         getAll: () => jar.getAll(),
         setAll: (items) => {
+          // A background metadata update emits USER_UPDATED. Never replay its
+          // session cookies over a concurrent sign-out or a different login.
+          // requireIdentity() handles normal session refresh before this write.
+          if (mode === "metadata-only") return;
           try {
             items.forEach(({ name, value, options }) =>
               jar.set(name, value, authCookieOptions(options)),
